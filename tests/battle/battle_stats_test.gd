@@ -105,3 +105,16 @@ func test_matches_a_real_battle_log() -> void:
 	assert_int(total).is_equal(dealt)
 	assert_int(total_kos).is_equal(deaths)
 	assert_int(stats.mvp(sim.winner)).is_not_equal(-1)
+
+
+func test_hp_left_is_the_sides_remaining_share_of_max_hp() -> void:
+	var units := _units()
+	units[2].hp = 0
+	units[3].hp = roundi(units[3].max_hp * 0.5)
+	assert_float(BattleStats.hp_left(units, BattleSim.DEFENDER)).is_equal_approx(0.25, 0.0001)
+	assert_float(BattleStats.hp_left(units, BattleSim.ATTACKER)).is_equal_approx(1.0, 0.0001)
+
+
+func test_hp_left_is_zero_for_an_empty_side() -> void:
+	var units: Array[BattleUnit] = []
+	assert_float(BattleStats.hp_left(units, BattleSim.DEFENDER)).is_equal(0.0)

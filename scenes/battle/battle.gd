@@ -406,6 +406,9 @@ func _show_result(winner: int) -> void:
 		func(u: BattleUnit) -> bool: return u.side == BattleSim.ATTACKER and u.is_alive()
 	)
 	var detail := "Round limit reached." if survivors else "Your team was wiped out."
+	# Rounded up, so a nearly beaten enemy team never reads as 0%.
+	var enemy_hp := ceili(BattleStats.hp_left(sim.units, BattleSim.DEFENDER) * 100.0)
+	detail += "\nEnemies had %d%% HP left." % enemy_hp
 	_finish(false, "Defeat", detail + mvp)
 
 

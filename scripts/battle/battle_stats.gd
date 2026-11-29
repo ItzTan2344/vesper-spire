@@ -54,5 +54,16 @@ func mvp(side: int) -> int:
 	return best
 
 
+## Share of `side`'s total max HP still standing (0.0–1.0). 0.0 for an empty side.
+static func hp_left(units: Array[BattleUnit], side: int) -> float:
+	var hp := 0
+	var max_hp := 0
+	for unit in units:
+		if unit.side == side:
+			hp += maxi(unit.hp, 0)
+			max_hp += unit.max_hp
+	return float(hp) / max_hp if max_hp > 0 else 0.0
+
+
 func _is_enemy(actor: int, target: int) -> bool:
 	return actor in _sides and target in _sides and _sides[actor] != _sides[target]

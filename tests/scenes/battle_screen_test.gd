@@ -25,6 +25,17 @@ func test_battle_plays_to_the_end() -> void:
 		assert_int(card.hp).is_equal(unit.hp)
 
 
+func test_defeat_shows_how_much_enemy_hp_was_left() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.set_speed(40.0)
+	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
+	var left := ceili(BattleStats.hp_left(battle.sim.units, BattleSim.DEFENDER) * 100.0)
+	battle.call("_show_result", BattleSim.DEFENDER)
+	assert_str(battle.get_node("%ResultTitle").text).is_equal("Defeat")
+	assert_str(battle.get_node("%ResultDetail").text).contains("Enemies had %d%% HP left." % left)
+
+
 func test_retreat_stops_playback() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()
