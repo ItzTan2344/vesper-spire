@@ -13,9 +13,11 @@ var healing: Dictionary[int, int] = {}
 var kos: Dictionary[int, int] = {}
 
 var _sides: Dictionary[int, int] = {}
+var _units: Array[BattleUnit] = []
 
 
 func _init(units: Array[BattleUnit], events: Array[BattleEvent]) -> void:
+	_units = units
 	for unit in units:
 		_sides[unit.id] = unit.side
 		damage[unit.id] = 0
@@ -52,6 +54,31 @@ func mvp(side: int) -> int:
 			best = id
 			best_score = score
 	return best
+
+
+## One line per unit on `side`, in slot order: "Name: 120 damage · 40 healed · took 50 · 2 KOs".
+## A unit that fell ends with "down"; one that did and took nothing reads "did nothing".
+func report(side: int) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for unit in _units:
+		if unit.side != side:
+			continue
+		var id := unit.id
+		var parts := PackedStringArray()
+		if damage[id]:
+			parts.append("%d damage" % damage[id])
+		if healing[id]:
+			parts.append("%d healed" % healing[id])
+		if taken[id]:
+			parts.append("took %d" % taken[id])
+		if kos[id]:
+			parts.append("%d KO%s" % [kos[id], "" if kos[id] == 1 else "s"])
+		if parts.is_empty():
+			parts.append("did nothing")
+		if not unit.is_alive():
+			parts.append("down")
+		lines.append("%s: %s" % [unit.troop.display_name, " · ".join(parts)])
+	return lines
 
 
 ## Share of `side`'s total max HP still standing (0.0–1.0). 0.0 for an empty side.

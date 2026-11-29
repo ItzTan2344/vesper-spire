@@ -400,7 +400,8 @@ func _knock_direction(actor_id: int, target_id: int) -> Vector2:
 
 
 func _show_result(winner: int) -> void:
-	var mvp := _mvp_text(BattleStats.new(sim.units, sim.events))
+	var stats := BattleStats.new(sim.units, sim.events)
+	var mvp := _mvp_text(stats) + _report_text(stats)
 	if winner == BattleSim.ATTACKER:
 		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
@@ -427,6 +428,12 @@ func _mvp_text(stats: BattleStats) -> String:
 	if stats.kos[id]:
 		parts.append("%d KO%s" % [stats.kos[id], "" if stats.kos[id] == 1 else "s"])
 	return "\nMVP: %s (%s)" % [sim.units[id].troop.display_name, ", ".join(parts)]
+
+
+## A blank line, then one line per player troop with what it did, or "" if there are none.
+func _report_text(stats: BattleStats) -> String:
+	var lines := stats.report(BattleSim.ATTACKER)
+	return "" if lines.is_empty() else "\n\n" + "\n".join(lines)
 
 
 func _on_again() -> void:

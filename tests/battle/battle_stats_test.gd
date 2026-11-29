@@ -107,6 +107,50 @@ func test_matches_a_real_battle_log() -> void:
 	assert_int(stats.mvp(sim.winner)).is_not_equal(-1)
 
 
+func _named_units() -> Array[BattleUnit]:
+	var units := _units()
+	for i in units.size():
+		units[i].troop.display_name = ["Ash", "Bryn", "Cole", "Dara"][i]
+	return units
+
+
+func test_report_has_one_line_per_unit_on_the_side_in_order() -> void:
+	var events := _log(
+		[
+			_event(BattleEvent.Type.DAMAGE, 0, 2, 120),
+			_event(BattleEvent.Type.DEATH, -1, 2),
+			_event(BattleEvent.Type.DAMAGE, 2, 1, 50),
+			_event(BattleEvent.Type.HEAL, 1, 1, 40),
+		]
+	)
+	var lines := BattleStats.new(_named_units(), events).report(BattleSim.ATTACKER)
+	assert_array(lines).is_equal(
+		["Ash: 120 damage · 1 KO", "Bryn: 40 healed · took 50"] as PackedStringArray
+	)
+
+
+func test_report_marks_fallen_units_and_idle_ones() -> void:
+	var units := _named_units()
+	units[1].hp = 0
+	var events := _log([_event(BattleEvent.Type.DAMAGE, 2, 1, 1000)])
+	var lines := BattleStats.new(units, events).report(BattleSim.ATTACKER)
+	assert_str(lines[0]).is_equal("Ash: did nothing")
+	assert_str(lines[1]).is_equal("Bryn: took 1000 · down")
+
+
+func test_report_pluralizes_kos() -> void:
+	var events := _log(
+		[
+			_event(BattleEvent.Type.DAMAGE, 0, 2, 5),
+			_event(BattleEvent.Type.DEATH, -1, 2),
+			_event(BattleEvent.Type.DAMAGE, 0, 3, 5),
+			_event(BattleEvent.Type.DEATH, -1, 3),
+		]
+	)
+	var lines := BattleStats.new(_named_units(), events).report(BattleSim.ATTACKER)
+	assert_str(lines[0]).is_equal("Ash: 10 damage · 2 KOs")
+
+
 func test_hp_left_is_the_sides_remaining_share_of_max_hp() -> void:
 	var units := _units()
 	units[2].hp = 0
