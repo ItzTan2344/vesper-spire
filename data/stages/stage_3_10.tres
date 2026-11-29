@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/affix_data.gd" id="affix"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/nightwarden_sable.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/ihara.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/affixes/thorned.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/affixes/warded.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/gear/weapon_t4.tres" id="r11"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_3_10"
+display_name = "3-10 The Unseen Sanctum"
+level = 80
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+is_boss = true
+boss_troop = ExtResource("r2")
+affixes = Array[ExtResource("affix")]([ExtResource("r9"), null, null, ExtResource("r10")])
+gold = 4500
+crystals = 5
+first_clear_crystals = 250
+xp_potions = 27
+gear_drops = Array[ExtResource("gear")]([ExtResource("r11")])
+troop_shards = 5
+universal_shards = 1
+reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])

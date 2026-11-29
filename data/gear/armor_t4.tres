@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="stat"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("stat")
+hp = 1200
+def = 90
+crit_dmg = 0
+
+[resource]
+script = ExtResource("gear")
+id = &"armor_t4"
+display_name = "Tidewall Mail"
+slot = &"armor"
+tier = 4
+stats = SubResource("Resource_stats")

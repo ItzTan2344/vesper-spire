@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="1_ysjip"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="3_tn5m3"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="4_3bgpo"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="5_1nn6e"]
+[ext_resource type="Resource" path="res://data/gear/charm_t2.tres" id="6_4pdt3"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="7_tge36"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="8_xccfb"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="9_xrrdf"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="10_4wr0a"]
+[ext_resource type="Resource" path="res://data/troops/solenne.tres" id="m7_solenne"]
+
+[resource]
+script = ExtResource("10_4wr0a")
+id = &"stage_08"
+display_name = "1-8 Seal-Weaver Shrine"
+level = 28
+enemies = Array[ExtResource("1_ysjip")]([ExtResource("3_tn5m3"), ExtResource("m7_solenne"), null, ExtResource("4_3bgpo")])
+gold = 980
+crystals = 5
+first_clear_crystals = 50
+xp_potions = 8
+gear_drops = Array[ExtResource("5_1nn6e")]([ExtResource("6_4pdt3")])
+reference_team = Array[ExtResource("1_ysjip")]([ExtResource("7_tge36"), ExtResource("3_tn5m3"), ExtResource("8_xccfb"), ExtResource("9_xrrdf")])

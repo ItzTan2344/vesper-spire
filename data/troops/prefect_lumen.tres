@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_ekh6l"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_mmg8j"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_k7r6q"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_2q0wt"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="5_4ryng"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_mf3hs"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/prefect_lumen.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_hl3hv"]
+script = ExtResource("1_ekh6l")
+hp = 2860
+atk = 204
+def = 209
+spd = 100
+crit_rate = 0.15
+crit_dmg = 1.5
+effectiveness = 0.05
+resistance = 0.05
+
+[sub_resource type="Resource" id="Resource_wiunc"]
+script = ExtResource("3_k7r6q")
+type = 2
+multiplier = 0.3
+status = 2
+duration = 3
+
+[sub_resource type="Resource" id="Resource_h64k1"]
+script = ExtResource("5_4ryng")
+family = &"crown_academy"
+
+[sub_resource type="Resource" id="Resource_461p5"]
+script = ExtResource("4_2q0wt")
+id = &"discipline"
+display_name = "Discipline"
+target_type = 5
+effects = Array[ExtResource("3_k7r6q")]([SubResource("Resource_wiunc")])
+trigger = 1
+trigger_condition = SubResource("Resource_h64k1")
+
+[sub_resource type="Resource" id="Resource_cn4f8"]
+script = ExtResource("3_k7r6q")
+type = 2
+multiplier = 0.3
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="Resource_dmkur"]
+script = ExtResource("4_2q0wt")
+id = &"order_of_dawn"
+display_name = "Order of Dawn"
+cooldown = 4
+target_type = 7
+effects = Array[ExtResource("3_k7r6q")]([SubResource("Resource_cn4f8")])
+
+[sub_resource type="Resource" id="Resource_i3dcb"]
+script = ExtResource("3_k7r6q")
+multiplier = 2.0
+
+[sub_resource type="Resource" id="Resource_j34un"]
+script = ExtResource("4_2q0wt")
+id = &"judgment_ray"
+display_name = "Judgment Ray"
+cooldown = 3
+effects = Array[ExtResource("3_k7r6q")]([SubResource("Resource_i3dcb")])
+
+[resource]
+script = ExtResource("6_mf3hs")
+id = &"prefect_lumen"
+display_name = "Crown Prefect Lumen"
+family = &"crown_academy"
+element = &"light"
+rarity = &"rare"
+role = &"support"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_hl3hv")
+skill_1 = SubResource("Resource_dmkur")
+skill_2 = SubResource("Resource_j34un")
+basic = ExtResource("2_mmg8j")
+passive = SubResource("Resource_461p5")

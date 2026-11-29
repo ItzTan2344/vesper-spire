@@ -1,0 +1,120 @@
+class_name StageFlow
+extends RefCounted
+## Stage unlocks, building the player's battle team, and stage rewards.
+
+
+## `stages` is the play order (Catalog.stages). The first is always open; every other
+## stage needs the one before it cleared, so a chapter opens when the last one is beaten.
+static func is_unlocked(save: PlayerSave, stages: Array[StageData], index: int) -> bool:
+	if index < 0 or index >= stages.size():
+		return false
+	return index == 0 or save.cleared.has(stages[index - 1].id)
+
+
+## The player's team as battle-ready troops (level, gear and skill levels applied).
+static func player_team(save: PlayerSave, catalog: Catalog) -> Array[TroopData]:
+	var result: Array[TroopData] = []
+	for id in save.team:
+		result.append(owned_troop(save, id, catalog) if id else null)
+	return result
+
+
+static func owned_troop(save: PlayerSave, id: StringName, catalog: Catalog) -> TroopData:
+	var owned: PlayerSave.OwnedTroop = save.troops[id]
+	var gear: Array[GearData] = []
+	for uid: int in owned.gear.values():
+		gear.append(catalog.gear[save.gear[uid]])
+	return Leveling.build(
+		catalog.troops[id], owned.level, owned.skill_levels, gear, catalog.balance
+	)
+
+
+static func enemy_team(stage: StageData, balance: BalanceData) -> Array[TroopData]:
+	return Leveling.team_at(stage.enemies, stage.level, balance)
+
+
+## Owned troop ids, strongest first: rarity, then level, then id.
+static func ranked_troops(save: PlayerSave, catalog: Catalog) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	ids.assign(save.troops.keys())
+	ids.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			var rank_a := TroopData.RARITIES.find(catalog.troops[a].rarity)
+			var rank_b := TroopData.RARITIES.find(catalog.troops[b].rarity)
+			if rank_a != rank_b:
+				return rank_a > rank_b
+			var level_a: int = save.troops[a].level
+			var level_b: int = save.troops[b].level
+			if level_a != level_b:
+				return level_a > level_b
+			# StringName < compares interned pointers, not text.
+			return String(a) < String(b)
+	)
+	return ids
+
+
+## Fields the first TEAM_SIZE of `ids`, highest base HP in Front (hit first).
+## Returns the fielded ids in slot order.
+static func place_team(save: PlayerSave, ids: Array, catalog: Catalog) -> Array:
+	var picked := ids.slice(0, PlayerSave.TEAM_SIZE)
+	picked.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			var hp_a: int = catalog.troops[a].base_stats.hp
+			var hp_b: int = catalog.troops[b].base_stats.hp
+			return hp_a > hp_b if hp_a != hp_b else String(a) < String(b)
+	)
+	for slot in PlayerSave.TEAM_SIZE:
+		save.team[slot] = picked[slot] if slot < picked.size() else &""
+	return picked
+
+
+static func has_team(save: PlayerSave) -> bool:
+	return save.team.any(func(id: StringName) -> bool: return id != &"")
+
+
+## Applies a battle's outcome to the save and returns what was gained.
+static func resolve(
+	save: PlayerSave, stage: StageData, won: bool, catalog: Catalog, rng: RandomNumberGenerator
+) -> StageReward:
+	var gained := StageReward.new()
+	gained.won = won
+	if not won:
+		return gained
+	var balance := catalog.balance
+	var first := not save.cleared.has(stage.id)
+	gained.first_clear = first
+	gained.gold = stage.gold
+	gained.crystals = stage.crystals + (stage.first_clear_crystals if first else 0)
+	gained.xp_potions = stage.xp_potions
+	gained.universal_shards = stage.universal_shards
+	for piece in stage.gear_drops:
+		if first or rng.randf() < balance.gear_repeat_chance:
+			save.add_gear(piece.id)
+			gained.gear.append(piece.id)
+	for key in StageReward.CURRENCIES:
+		save.set(key, save.get(key) + gained.get(key))
+	if stage.boss_troop:
+		if first:
+			Upgrades.add_troop(save, stage.boss_troop.id, balance)
+			gained.boss = stage.boss_troop.id
+		if save.troops.has(stage.boss_troop.id):
+			Upgrades.add_boss_shards(save, stage.boss_troop.id, stage.troop_shards, balance)
+			gained.troop_shards = stage.troop_shards
+	save.cleared[stage.id] = true
+	return gained
+
+
+## Runs one battle with no playback. Returns true if the player won.
+static func simulate(
+	save: PlayerSave, stage: StageData, catalog: Catalog, battle_seed: int
+) -> bool:
+	var sim := BattleSim.new(
+		player_team(save, catalog),
+		enemy_team(stage, catalog.balance),
+		battle_seed,
+		catalog.balance,
+		stage.omen,
+		stage.affixes
+	)
+	sim.run()
+	return sim.winner == BattleSim.ATTACKER

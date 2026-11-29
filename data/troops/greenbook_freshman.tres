@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_m7dkh"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_5u15k"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_tmp8f"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_5q0nf"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="5_fw4tj"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_6g2pi"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/greenbook_freshman.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_6kxr7"]
+script = ExtResource("1_m7dkh")
+hp = 1900
+atk = 200
+def = 145
+spd = 118
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.1
+resistance = 0.1
+
+[sub_resource type="Resource" id="Resource_wornx"]
+script = ExtResource("3_tmp8f")
+type = 1
+multiplier = 0.4
+
+[sub_resource type="Resource" id="Resource_ot1ta"]
+script = ExtResource("5_fw4tj")
+type = 2
+family = &"crown_academy"
+
+[sub_resource type="Resource" id="Resource_o5tbe"]
+script = ExtResource("4_5q0nf")
+id = &"study_group"
+display_name = "Study Group"
+target_type = 6
+effects = Array[ExtResource("3_tmp8f")]([SubResource("Resource_wornx")])
+trigger = 6
+trigger_condition = SubResource("Resource_ot1ta")
+
+[sub_resource type="Resource" id="Resource_2heg3"]
+script = ExtResource("3_tmp8f")
+type = 1
+multiplier = 1.5
+
+[sub_resource type="Resource" id="Resource_1ig8k"]
+script = ExtResource("4_5q0nf")
+id = &"first_aid"
+display_name = "First Aid"
+cooldown = 3
+target_type = 6
+effects = Array[ExtResource("3_tmp8f")]([SubResource("Resource_2heg3")])
+
+[sub_resource type="Resource" id="Resource_qngg2"]
+script = ExtResource("3_tmp8f")
+multiplier = 1.4
+
+[sub_resource type="Resource" id="Resource_dflx7"]
+script = ExtResource("3_tmp8f")
+type = 2
+multiplier = 0.2
+status = 5
+duration = 2
+chance = 0.5
+
+[sub_resource type="Resource" id="Resource_wnycc"]
+script = ExtResource("4_5q0nf")
+id = &"vine_quiz"
+display_name = "Vine Quiz"
+cooldown = 3
+effects = Array[ExtResource("3_tmp8f")]([SubResource("Resource_qngg2"), SubResource("Resource_dflx7")])
+
+[resource]
+script = ExtResource("6_6g2pi")
+id = &"greenbook_freshman"
+display_name = "Crown Greenbook Freshman"
+family = &"crown_academy"
+element = &"nature"
+rarity = &"common"
+role = &"healer"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_6kxr7")
+skill_1 = SubResource("Resource_1ig8k")
+skill_2 = SubResource("Resource_wnycc")
+basic = ExtResource("2_5u15k")
+passive = SubResource("Resource_o5tbe")

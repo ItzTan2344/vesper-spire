@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_xxp40"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_krfkk"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_jljq0"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_tk2vv"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_3fel6"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/pale_saint.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_ba2oe"]
+script = ExtResource("1_xxp40")
+hp = 2565
+atk = 270
+def = 196
+spd = 118
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.1
+resistance = 0.1
+
+[sub_resource type="Resource" id="Resource_4gh6b"]
+script = ExtResource("3_jljq0")
+type = 1
+multiplier = 0.4
+
+[sub_resource type="Resource" id="Resource_tq38a"]
+script = ExtResource("4_tk2vv")
+id = &"hollow_halo"
+display_name = "Hollow Halo"
+target_type = 5
+effects = Array[ExtResource("3_jljq0")]([SubResource("Resource_4gh6b")])
+trigger = 2
+
+[sub_resource type="Resource" id="Resource_ew188"]
+script = ExtResource("3_jljq0")
+multiplier = 1.3
+
+[sub_resource type="Resource" id="Resource_yxxhd"]
+script = ExtResource("3_jljq0")
+type = 2
+multiplier = 0.25
+status = 5
+duration = 2
+
+[sub_resource type="Resource" id="Resource_jjgaj"]
+script = ExtResource("4_tk2vv")
+id = &"bleach_rite"
+display_name = "Bleach Rite"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_jljq0")]([SubResource("Resource_ew188"), SubResource("Resource_yxxhd")])
+
+[sub_resource type="Resource" id="Resource_c37ol"]
+script = ExtResource("3_jljq0")
+type = 1
+multiplier = 0.8
+
+[sub_resource type="Resource" id="Resource_27q1g"]
+script = ExtResource("4_tk2vv")
+id = &"litany"
+display_name = "Litany"
+cooldown = 3
+target_type = 7
+effects = Array[ExtResource("3_jljq0")]([SubResource("Resource_c37ol")])
+
+[resource]
+script = ExtResource("5_3fel6")
+id = &"pale_saint"
+display_name = "Hollowborn Pale Saint"
+family = &"hollowborn"
+element = &"light"
+rarity = &"legendary"
+role = &"healer"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_ba2oe")
+skill_1 = SubResource("Resource_jjgaj")
+skill_2 = SubResource("Resource_27q1g")
+basic = ExtResource("2_krfkk")
+passive = SubResource("Resource_tq38a")

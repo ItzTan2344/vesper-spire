@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/verdant_dryad.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2400
+atk = 270
+def = 180
+spd = 112
+crit_rate = 0.22
+crit_dmg = 1.5
+effectiveness = 0.12
+resistance = 0.08
+
+[sub_resource type="Resource" id="Resource_passive_e1"]
+script = ExtResource("3_effect")
+type = 1
+multiplier = 0.85
+
+[sub_resource type="Resource" id="Resource_passive_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.25
+status = 2
+duration = 2
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"ash_renewal"
+display_name = "Ash Renewal"
+target_type = 5
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_passive_e1"), SubResource("Resource_passive_e2")])
+trigger = 3
+
+[sub_resource type="Resource" id="Resource_s1_e1"]
+script = ExtResource("3_effect")
+multiplier = 1.25
+
+[sub_resource type="Resource" id="Resource_s1_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.25
+status = 5
+duration = 2
+chance = 0.65
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("5_skill")
+id = &"sunpetal_wave"
+display_name = "Sunpetal Wave"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s1_e1"), SubResource("Resource_s1_e2")])
+
+[sub_resource type="Resource" id="Resource_s2_c1"]
+script = ExtResource("4_cond")
+type = 0
+family = &"verdant_pact"
+
+[sub_resource type="Resource" id="Resource_s2_e1"]
+script = ExtResource("3_effect")
+multiplier = 2.05
+bonus_condition = SubResource("Resource_s2_c1")
+bonus_mult = 1.2
+
+[sub_resource type="Resource" id="Resource_s2_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.2
+status = 3
+duration = 2
+chance = 0.6
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("5_skill")
+id = &"sun_lance"
+display_name = "Sun Lance"
+cooldown = 3
+target_type = 3
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s2_e1"), SubResource("Resource_s2_e2")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"verdant_dryad"
+display_name = "Verdant Dawn Dryad"
+family = &"verdant_pact"
+element = &"light"
+rarity = &"epic"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_s1")
+skill_2 = SubResource("Resource_s2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

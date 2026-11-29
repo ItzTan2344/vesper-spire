@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Resource" path="res://data/troops/verdant_stag.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/tide_corsair.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/iron_halberdier.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/verdant_mystic.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/gale_reaver.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/ash_chanter.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/gear/armor_t3.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/omens/overgrowth.tres" id="r9"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_2_05"
+display_name = "2-5 Mirewood Shrine"
+level = 42
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+omen = ExtResource("r9")
+gold = 2100
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 15
+gear_drops = Array[ExtResource("gear")]([ExtResource("r8")])
+reference_team = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7")])

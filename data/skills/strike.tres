@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="1_tdu2h"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_n12is"]
+
+[sub_resource type="Resource" id="Resource_goack"]
+script = ExtResource("1_tdu2h")
+
+[resource]
+script = ExtResource("2_n12is")
+id = &"strike"
+display_name = "Strike"
+effects = Array[ExtResource("1_tdu2h")]([SubResource("Resource_goack")])

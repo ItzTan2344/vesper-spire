@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Resource" path="res://data/troops/verdant_archdruid.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/tide_admiral.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/tide_deckhand.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/tide_beacon.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/tide_corsair.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/gear/charm_t3.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/omens/black_market.tres" id="r9"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_2_06"
+display_name = "2-6 Smuggler's Grotto"
+level = 44
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+omen = ExtResource("r9")
+gold = 2260
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 15
+gear_drops = Array[ExtResource("gear")]([ExtResource("r8")])
+reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r4")])

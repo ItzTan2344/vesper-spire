@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_1s13j"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_h3j4o"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_e77ws"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_bwb8a"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="5_ixudm"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_3npsf"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/ember_seal_weaver.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_aa6lp"]
+script = ExtResource("1_1s13j")
+hp = 2100
+atk = 288
+def = 150
+spd = 108
+crit_rate = 0.15
+crit_dmg = 1.5
+effectiveness = 0.15
+resistance = 0.05
+
+[sub_resource type="Resource" id="Resource_8yobp"]
+script = ExtResource("3_e77ws")
+type = 2
+multiplier = 0.15
+status = 2
+duration = 1
+
+[sub_resource type="Resource" id="Resource_b43oa"]
+script = ExtResource("5_ixudm")
+family = &"veil_clan"
+
+[sub_resource type="Resource" id="Resource_80w2t"]
+script = ExtResource("4_bwb8a")
+id = &"seal_chain"
+display_name = "Seal Chain"
+target_type = 5
+effects = Array[ExtResource("3_e77ws")]([SubResource("Resource_8yobp")])
+trigger = 2
+trigger_condition = SubResource("Resource_b43oa")
+
+[sub_resource type="Resource" id="Resource_2vftt"]
+script = ExtResource("3_e77ws")
+multiplier = 1.2
+
+[sub_resource type="Resource" id="Resource_s84qb"]
+script = ExtResource("3_e77ws")
+type = 2
+multiplier = 0.3
+duration = 2
+chance = 0.5
+
+[sub_resource type="Resource" id="Resource_htbf3"]
+script = ExtResource("4_bwb8a")
+id = &"fire_seal"
+display_name = "Fire Seal"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_e77ws")]([SubResource("Resource_2vftt"), SubResource("Resource_s84qb")])
+
+[sub_resource type="Resource" id="Resource_2r7dt"]
+script = ExtResource("3_e77ws")
+multiplier = 1.5
+
+[sub_resource type="Resource" id="Resource_s2qko"]
+script = ExtResource("3_e77ws")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.4
+
+[sub_resource type="Resource" id="Resource_u2pie"]
+script = ExtResource("4_bwb8a")
+id = &"binding_sigil"
+display_name = "Binding Sigil"
+cooldown = 4
+effects = Array[ExtResource("3_e77ws")]([SubResource("Resource_2r7dt"), SubResource("Resource_s2qko")])
+
+[resource]
+script = ExtResource("6_3npsf")
+id = &"ember_seal_weaver"
+display_name = "Veil Ember Sealweaver"
+family = &"veil_clan"
+element = &"fire"
+rarity = &"epic"
+role = &"controller"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_aa6lp")
+skill_1 = SubResource("Resource_htbf3")
+skill_2 = SubResource("Resource_u2pie")
+basic = ExtResource("2_h3j4o")
+passive = SubResource("Resource_80w2t")

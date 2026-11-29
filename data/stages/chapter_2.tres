@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/chapter_data.gd" id="chapter"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_01.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_02.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_03.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_04.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_05.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_06.tres" id="s6"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_07.tres" id="s7"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_08.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_09.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/stages/stage_2_10.tres" id="s10"]
+
+[resource]
+script = ExtResource("chapter")
+id = &"chapter_2"
+display_name = "Chapter 2: The Saltglass Coast"
+stages = Array[ExtResource("stage")]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9"), ExtResource("s10")])

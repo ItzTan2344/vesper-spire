@@ -1,0 +1,675 @@
+class_name BattleScreen
+extends Control
+## Battle screen. Runs a BattleSim up front, then plays its event log back with animations.
+## Playback speed uses Engine.time_scale, so every tween and timer speeds up together.
+
+signal playback_finished
+
+const AttackEffect := preload("res://scenes/battle/attack_effect.gd")
+const SkillBanner := preload("res://scenes/battle/skill_banner.gd")
+const CARD_SIZE := TroopCard.SIZE
+## Card centers for the attacker's slots (Front, Mid A, Mid B, Back). The defender mirrors them.
+const SLOT_CENTERS := [Vector2(520, 404), Vector2(330, 274), Vector2(330, 534), Vector2(132, 404)]
+const ALLY_GLOW := Color("4fa8ff")
+const ENEMY_GLOW := Color("ff5a5a")
+const BURN_COLOR := Color("ff7a3d")
+const STRONG_COLOR := Color("ff9f43")
+const WEAK_COLOR := Color("aab7b8")
+const CRIT_COLOR := Color("f4d03f")
+const HEAL_COLOR := Color("58d68d")
+const STATUS_COLOR := Color("af7ac5")
+const STAGES := "res://scenes/stages/stages.tscn"
+const VFX := {
+	&"hit": preload("res://assets/vfx/hit.tscn"),
+	&"crit": preload("res://assets/vfx/crit.tscn"),
+	&"heal": preload("res://assets/vfx/heal.tscn"),
+	&"burst": preload("res://assets/vfx/burst.tscn"),
+}
+const SHAKE_CRIT := 6.0
+const SHAKE_DEATH := 4.0
+const SHAKE_SKILL := 2.5
+## Seconds the arena freezes on a crit. Battle speed scales it like everything else.
+const HIT_STOP := 0.06
+## Upcoming turns shown in the turn-order bar.
+const TURN_BAR_LENGTH := 9
+
+## Teams by slot: Front, Middle A, Middle B, Back.
+@export var attackers: Array[TroopData] = []
+@export var defenders: Array[TroopData] = []
+## 0 = a new random seed every battle.
+@export var battle_seed := 0
+
+var sim: BattleSim
+## Set when the battle comes from the Stages screen. Rewards are applied when it ends.
+var stage: StageData
+
+var _cards := {}
+var _active: TroopCard
+var _playback_id := 0
+var _shake_tween: Tween
+var _hit_stop_timer: SceneTreeTimer
+var _marker: GameIcon
+var _marker_tween: Tween
+var _fx_overlay: Control
+var _last_cast_active := false
+var _last_cast_element := &""
+var _skill_shake_pending := false
+## Turn order bar. `_turns` is [actor id, round] for every turn in the log, in play order.
+var _turn_bar: HBoxContainer
+var _turns: Array[Array] = []
+var _turn_index := -1
+
+@onready var _arena: Control = %Arena
+@onready var _round_label: Label = %RoundLabel
+@onready var _speed_buttons: Array[Button] = [%Speed1, %Speed2, %Speed3]
+@onready var _retreat_button: Button = %RetreatButton
+@onready var _results: Control = %Results
+@onready var _result_title: Label = %ResultTitle
+@onready var _result_detail: Label = %ResultDetail
+@onready var _again_button: Button = %AgainButton
+@onready var _reward_row: HBoxContainer = %RewardRow
+@onready var _result_panel: PanelContainer = %Panel
+@onready var _stage_label: Label = %StageLabel
+
+
+func _init() -> void:
+	# Added before the scene's own children, so the backdrop sits behind all of them.
+	add_child(Screen.backdrop(Color("4a3a8c"), 1.0))
+
+
+func _ready() -> void:
+	for i in _speed_buttons.size():
+		_speed_buttons[i].pressed.connect(set_speed.bind(PlayerSave.BATTLE_SPEEDS[i]))
+	_retreat_button.pressed.connect(retreat)
+	_again_button.pressed.connect(_on_again)
+	set_speed(PlayerSave.BATTLE_SPEEDS[0])
+	_style_hud()
+	_fx_overlay = Control.new()
+	_fx_overlay.name = "FxOverlay"
+	_fx_overlay.z_index = 20
+	_fx_overlay.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_fx_overlay.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_fx_overlay)
+	move_child(_fx_overlay, _arena.get_index() + 1)
+	_turn_bar = HBoxContainer.new()
+	_turn_bar.name = "TurnBar"
+	_turn_bar.add_theme_constant_override("separation", 5)
+	_turn_bar.mouse_filter = MOUSE_FILTER_IGNORE
+	_turn_bar.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE)
+	_turn_bar.grow_horizontal = GROW_DIRECTION_BOTH
+	_turn_bar.position.y = 66
+	add_child(_turn_bar)
+	if GameState.pending_stage:
+		stage = GameState.pending_stage
+		GameState.pending_stage = null
+		attackers = StageFlow.player_team(GameState.save, GameState.catalog)
+		defenders = StageFlow.enemy_team(stage, GameState.catalog.balance)
+		_again_button.text = "Continue"
+		set_speed(GameState.save.battle_speed)
+		_stage_label.text = stage.display_name
+		if stage.omen:
+			_stage_label.text += "   ·   Omen: %s" % stage.omen.display_name
+			_stage_label.tooltip_text = SkillText.omen(stage.omen)
+			_stage_label.mouse_filter = MOUSE_FILTER_PASS
+		if stage.is_boss:
+			get_child(0).material.set_shader_parameter("glow_color", Color("8c2f3a"))
+	start()
+
+
+func _exit_tree() -> void:
+	_playback_id += 1
+	Engine.time_scale = 1.0
+
+
+func set_speed(value: float) -> void:
+	Engine.time_scale = value
+	for i in _speed_buttons.size():
+		_speed_buttons[i].set_pressed_no_signal(is_equal_approx(PlayerSave.BATTLE_SPEEDS[i], value))
+
+
+func start() -> void:
+	_playback_id += 1
+	var playback_id := _playback_id
+	if _hit_stop_timer:
+		_hit_stop_timer.timeout.disconnect(_end_hit_stop)
+		_end_hit_stop()
+	if _shake_tween:
+		_shake_tween.kill()
+		_shake_tween = null
+	_arena.position = Vector2.ZERO
+	Screen.clear(_arena)
+	if _fx_overlay:
+		Screen.clear(_fx_overlay)
+	_cards.clear()
+	_active = null
+	_last_cast_active = false
+	_last_cast_element = &""
+	_skill_shake_pending = false
+	_results.hide()
+	Screen.clear(_reward_row)
+	_retreat_button.disabled = false
+	_arena.add_child(_make_floor())
+	_marker = GameIcon.make(&"down", 22, Palette.GOLD)
+	_marker.hide()
+
+	sim = BattleSim.new(
+		attackers,
+		defenders,
+		battle_seed if battle_seed else randi(),
+		null,
+		stage.omen if stage else null,
+		stage.affixes if stage else ([] as Array[AffixData])
+	)
+	var events := sim.run()
+	_turns.clear()
+	_turn_index = -1
+	for event in events:
+		if event.type == BattleEvent.Type.TURN_START:
+			_turns.append([event.actor, event.round_num])
+	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
+	_refresh_turn_bar()
+	for unit in sim.units:
+		var card := TroopCard.new()
+		_arena.add_child(card)
+		card.setup(unit)
+		if unit.affix:
+			card.set_elite(unit.affix)
+		card.position = _slot_center(unit) - CARD_SIZE / 2
+		card.home_position = card.position
+		_cards[unit.id] = card
+	_arena.add_child(_marker)
+
+	for event in events:
+		var wait := _show(event)
+		if wait > 0.0:
+			await get_tree().create_timer(wait).timeout
+		if playback_id != _playback_id:
+			return
+
+
+func retreat() -> void:
+	if _results.visible:
+		return
+	_playback_id += 1
+	_finish(false, "Retreated", "Retreating counts as a loss.")
+
+
+func _slot_center(unit: BattleUnit) -> Vector2:
+	var center: Vector2 = SLOT_CENTERS[unit.slot]
+	if unit.side == BattleSim.DEFENDER:
+		center.x = size.x - center.x
+	return center
+
+
+## Applies one event's visuals and returns how long to wait before the next event.
+func _show(event: BattleEvent) -> float:
+	var wait := 0.0
+	match event.type:
+		BattleEvent.Type.ROUND_START:
+			_round_label.text = "Round %d / %d" % [event.round_num, sim.balance.round_cap]
+			_round_callout(event.round_num)
+			wait = 0.4
+		BattleEvent.Type.TURN_START:
+			_last_cast_active = false
+			_skill_shake_pending = false
+			_set_active(_cards[event.actor])
+			wait = 0.15
+		BattleEvent.Type.SKILL_USED:
+			wait = _show_skill(event)
+		BattleEvent.Type.DAMAGE:
+			wait = 0.12 + _show_damage(event)
+		BattleEvent.Type.HEAL:
+			var healed: TroopCard = _cards[event.target]
+			healed.set_hp(mini(healed.max_hp, healed.hp + event.amount))
+			healed.play_support_glow(HEAL_COLOR)
+			_float_text(healed, "+%d" % event.amount, HEAL_COLOR, 24)
+			_burst(healed, &"heal")
+			Sfx.play(&"heal", 0.05)
+			wait = 0.12
+		BattleEvent.Type.DODGE:
+			_cards[event.target].play_dodge_step()
+			_float_text(_cards[event.target], "Miss", WEAK_COLOR, 22)
+			Sfx.play(&"miss", 0.1)
+			wait = 0.12
+		BattleEvent.Type.STATUS_APPLIED:
+			var status_name := SkillText.status_name(event.status)
+			_float_text(_cards[event.target], status_name, STATUS_COLOR, 20)
+			_cards[event.target].add_status(event.status)
+			if EffectData.status_sign(event.status) > 0:
+				_cards[event.target].play_support_glow(Palette.GOOD)
+			Sfx.play(&"status", 0.05)
+			wait = 0.12
+		BattleEvent.Type.STATUS_RESISTED:
+			_float_text(_cards[event.target], "Resist", WEAK_COLOR, 20)
+			Sfx.play(&"resist")
+			wait = 0.12
+		BattleEvent.Type.STATUS_EXPIRED:
+			_cards[event.target].remove_status(event.status)
+		BattleEvent.Type.TURN_SKIPPED:
+			_float_text(_cards[event.actor], "Stunned", STATUS_COLOR, 20)
+			wait = 0.3
+		BattleEvent.Type.PASSIVE_TRIGGERED:
+			var passive := sim.units[event.actor].troop.passive
+			if sim.omen and sim.omen.passive and event.skill_id == sim.omen.passive.id:
+				# Omen passives can fire every turn, so they get a quick tag, not a cast.
+				_float_text(_cards[event.actor], sim.omen.display_name, Palette.OMEN, 16)
+				return 0.12
+			var affix := sim.units[event.actor].affix
+			if affix and affix.passive and event.skill_id == affix.passive.id:
+				_float_text(_cards[event.actor], affix.display_name, Palette.ELITE, 16)
+				return 0.12
+			_last_cast_active = false
+			_last_cast_element = sim.units[event.actor].troop.element
+			_skill_shake_pending = false
+			_callout(_cards[event.actor], passive.display_name, Palette.GOLD)
+			wait = _animate_cast(event, false)
+		BattleEvent.Type.DEATH:
+			_cards[event.target].die()
+			_burst(_cards[event.target], &"burst")
+			Sfx.play(&"death", 0.05)
+			_shake(SHAKE_DEATH)
+			wait = 0.3
+		BattleEvent.Type.BATTLE_END:
+			_show_result(event.winner)
+	return wait
+
+
+func _show_skill(event: BattleEvent) -> float:
+	var unit := sim.units[event.actor]
+	var card: TroopCard = _cards[event.actor]
+	var basic := event.basic
+	var skill := unit.troop.basic
+	for candidate: SkillData in [unit.troop.skill_1, unit.troop.skill_2]:
+		if not basic and candidate and candidate.id == event.skill_id:
+			skill = candidate
+	_last_cast_active = not basic
+	_last_cast_element = unit.troop.element
+	_skill_shake_pending = not basic
+	if not basic:
+		Sfx.play(&"skill", 0.05)
+		if GameState.save.reduce_effects:
+			_callout(card, skill.display_name, Palette.element(unit.troop.element))
+		else:
+			_show_skill_banner(unit, skill.display_name, 0.54)
+	return _animate_cast(event, basic)
+
+
+func _show_skill_banner(unit: BattleUnit, skill_name: String, duration: float) -> void:
+	if not _fx_overlay:
+		return
+	Screen.clear(_fx_overlay)
+	var banner := SkillBanner.new()
+	_fx_overlay.add_child(banner)
+	banner.play(unit.troop, skill_name, unit.side == BattleSim.ATTACKER, duration)
+
+
+func _animate_cast(event: BattleEvent, basic: bool) -> float:
+	var active_skill := event.type == BattleEvent.Type.SKILL_USED and not basic
+	var duration := 0.24 if basic else 0.28
+	if active_skill:
+		duration = 0.54
+	if GameState.save.reduce_effects or event.targets.is_empty():
+		return duration
+	var caster := sim.units[event.actor]
+	var card: TroopCard = _cards[event.actor]
+	var home := _slot_center(caster) - CARD_SIZE / 2
+	var multi := event.targets.size() > 1
+	for id in event.targets:
+		var target := sim.units[id]
+		var effect := AttackEffect.new()
+		effect.active_skill = active_skill
+		effect.show_cast_seal = active_skill and id == event.targets[0]
+		effect.multi_target = multi
+		effect.origin = home + CARD_SIZE / 2
+		effect.destination = _slot_center(target)
+		if target.side == caster.side:
+			effect.shape = AttackEffect.Shape.WARD
+		elif basic:
+			effect.shape = AttackEffect.Shape.SLASH
+		else:
+			effect.shape = AttackEffect.Shape.BOLT
+		_arena.add_child(effect)
+		effect.play(caster.troop.element, duration)
+	var aim := home.direction_to(_slot_center(sim.units[event.targets[0]]) - CARD_SIZE / 2)
+	if aim == Vector2.ZERO:
+		aim = Vector2.RIGHT if caster.side == BattleSim.ATTACKER else Vector2.LEFT
+	if basic:
+		card.play_lunge(aim, duration)
+	else:
+		var pulse_color := Palette.element(caster.troop.element) if active_skill else Palette.GOLD
+		card.play_cast_surge(pulse_color, aim, duration, active_skill)
+	return duration
+
+
+## Returns the extra wait from hit-stop (crits only).
+func _show_damage(event: BattleEvent) -> float:
+	var card: TroopCard = _cards[event.target]
+	card.set_hp(maxi(0, card.hp - event.amount))
+	var color := Color.WHITE
+	if event.status == EffectData.Status.BURN:
+		color = BURN_COLOR
+	elif event.crit:
+		color = CRIT_COLOR
+	elif event.element_mult > 1.0:
+		color = STRONG_COLOR
+	elif event.element_mult < 1.0:
+		color = WEAK_COLOR
+	var hit_tint := Color.WHITE
+	if event.status == EffectData.Status.BURN:
+		hit_tint = BURN_COLOR
+	elif event.crit:
+		hit_tint = CRIT_COLOR
+	elif _last_cast_active and _last_cast_element != &"":
+		hit_tint = Palette.element(_last_cast_element)
+	if event.status == EffectData.Status.BURN:
+		card.play_hit_recoil(Vector2(0.0, 0.45), false, BURN_COLOR)
+	else:
+		var knock := _knock_direction(event.actor, event.target)
+		card.play_hit_recoil(knock, event.crit or _last_cast_active, hit_tint)
+	var text := str(event.amount) + ("!" if event.crit else "")
+	_float_text(card, text, color, 34 if event.crit else 26)
+	if not event.crit:
+		var spark_tint := (
+			hit_tint.lightened(0.25)
+			if _last_cast_active or event.status == EffectData.Status.BURN
+			else Color.WHITE
+		)
+		_burst(card, &"hit", spark_tint)
+		Sfx.play(&"hit", 0.1)
+		if _skill_shake_pending and event.status != EffectData.Status.BURN:
+			_skill_shake_pending = false
+			_shake(SHAKE_SKILL)
+		return 0.0
+	_skill_shake_pending = false
+	_burst(card, &"crit")
+	Sfx.play(&"crit", 0.05)
+	_shake(SHAKE_CRIT)
+	return _hit_stop()
+
+
+func _knock_direction(actor_id: int, target_id: int) -> Vector2:
+	if actor_id >= 0 and actor_id < sim.units.size() and actor_id != target_id:
+		var dir := _slot_center(sim.units[actor_id]).direction_to(
+			_slot_center(sim.units[target_id])
+		)
+		if dir != Vector2.ZERO:
+			return dir
+	return Vector2.RIGHT if sim.units[target_id].side == BattleSim.DEFENDER else Vector2.LEFT
+
+
+func _show_result(winner: int) -> void:
+	if winner == BattleSim.ATTACKER:
+		_finish(true, "Victory!", "Won in round %d." % sim.round_num)
+		return
+	var survivors := sim.units.filter(
+		func(u: BattleUnit) -> bool: return u.side == BattleSim.ATTACKER and u.is_alive()
+	)
+	var detail := "Round limit reached." if survivors else "Your team was wiped out."
+	_finish(false, "Defeat", detail)
+
+
+func _on_again() -> void:
+	if stage:
+		GameState.change_screen(STAGES)
+	else:
+		start()
+
+
+func _finish(won: bool, title: String, detail: String) -> void:
+	if stage:
+		var gained := StageFlow.resolve(
+			GameState.save, stage, won, GameState.catalog, GameState.rng
+		)
+		GameState.commit()
+		if won:
+			detail += "\n" + _rewards_text(gained)
+	Sfx.play(&"victory" if won else &"defeat")
+	if _fx_overlay:
+		Screen.clear(_fx_overlay)
+	_set_active(null)
+	_retreat_button.disabled = true
+	_result_title.text = title
+	var tint := Palette.GOLD if won else Color("e8a0a0")
+	_result_title.label_settings = Palette.title_settings(64, tint)
+	_result_panel.add_theme_stylebox_override(
+		"panel", Palette.panel_style(Color(Palette.PANEL, 0.97), Palette.LINE, 16, tint)
+	)
+	_result_detail.text = detail
+	_results.show()
+	_results.modulate.a = 0.0
+	_result_panel.pivot_offset = _result_panel.size / 2
+	_result_panel.scale = Vector2(0.85, 0.85)
+	var tween := _results.create_tween().set_parallel()
+	tween.tween_property(_results, "modulate:a", 1.0, 0.25)
+	(
+		tween
+		. tween_property(_result_panel, "scale", Vector2.ONE, 0.35)
+		. set_trans(Tween.TRANS_BACK)
+		. set_ease(Tween.EASE_OUT)
+	)
+	playback_finished.emit()
+
+
+## The next TURN_BAR_LENGTH turns from the event log, current one first (gold frame).
+## "R2" marks where the next round begins.
+func _refresh_turn_bar() -> void:
+	Screen.clear(_turn_bar)
+	var first := maxi(_turn_index, 0)
+	var last_round := -1
+	for i in range(first, mini(first + TURN_BAR_LENGTH, _turns.size())):
+		var unit := sim.units[_turns[i][0]]
+		var turn_round: int = _turns[i][1]
+		if last_round != -1 and turn_round != last_round:
+			_turn_bar.add_child(Screen.label("R%d" % turn_round, 14, Palette.MUTED))
+		last_round = turn_round
+		_turn_bar.add_child(_turn_chip(unit, i == _turn_index))
+
+
+func _turn_chip(unit: BattleUnit, current: bool) -> PanelContainer:
+	var side_color := ALLY_GLOW if unit.side == BattleSim.ATTACKER else ENEMY_GLOW
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.95), side_color, 8)
+	style.set_border_width_all(3 if current else 2)
+	if current:
+		style.border_color = Palette.GOLD
+	style.content_margin_left = 4
+	style.content_margin_right = 4
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	var chip := PanelContainer.new()
+	chip.name = "Turn%d" % unit.id
+	chip.custom_minimum_size = Vector2(46, 40)
+	chip.mouse_filter = MOUSE_FILTER_PASS
+	chip.tooltip_text = "%s (SPD %d)" % [unit.troop.display_name, roundi(unit.get_spd(false))]
+	chip.add_theme_stylebox_override("panel", style)
+	var initials := ""
+	for word in unit.troop.display_name.split(" ", false).slice(-2):
+		initials += word[0]
+	var text := Screen.label(initials, 18, Palette.TEXT)
+	text.add_theme_font_override("font", Palette.HEAVY_FONT)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	chip.add_child(text)
+	return chip
+
+
+func _set_active(card: TroopCard) -> void:
+	if _active:
+		_active.set_active(false)
+	_active = card
+	if _marker_tween:
+		_marker_tween.kill()
+		_marker_tween = null
+	if not is_instance_valid(_marker):
+		return
+	_marker.visible = card != null
+	if card:
+		card.set_active(true)
+		var top := card.position + Vector2(CARD_SIZE.x / 2 - 11, -40)
+		_marker.position = top
+		_marker.move_to_front()
+		_marker_tween = _marker.create_tween().set_loops()
+		_marker_tween.tween_property(_marker, "position:y", top.y + 6, 0.3)
+		_marker_tween.tween_property(_marker, "position:y", top.y, 0.3)
+
+
+func _float_text(card: TroopCard, text: String, color: Color, font_size: int) -> void:
+	var label := Label.new()
+	label.z_index = 10
+	label.text = text
+	var settings := Palette.text_settings(font_size, color, Palette.HEAVY_FONT)
+	settings.outline_size = 7
+	settings.outline_color = Color(0.03, 0.02, 0.06, 0.95)
+	settings.shadow_size = 4
+	settings.shadow_color = Color(0, 0, 0, 0.5)
+	label.label_settings = settings
+	_arena.add_child(label)
+	var label_size := label.get_combined_minimum_size()
+	label.pivot_offset = label_size / 2
+	var jitter := randf_range(-14, 14)
+	label.position = card.position + Vector2((CARD_SIZE.x - label_size.x) / 2 + jitter, 30)
+	label.scale = Vector2(1.6, 1.6)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(label, "position:y", label.position.y - 56, 0.9).set_ease(Tween.EASE_OUT)
+	tween.tween_property(label, "modulate:a", 0.0, 0.35).set_delay(0.55)
+	tween.chain().tween_callback(label.queue_free)
+
+
+## A pill with a skill or passive name above the card.
+func _callout(card: TroopCard, text: String, accent: Color) -> void:
+	var style := Palette.panel_style(Color(0.04, 0.04, 0.09, 0.92), accent, 14)
+	style.set_border_width_all(2)
+	style.content_margin_top = 5
+	style.content_margin_bottom = 5
+	var pill := PanelContainer.new()
+	pill.add_theme_stylebox_override("panel", style)
+	pill.mouse_filter = MOUSE_FILTER_IGNORE
+	var text_label := Label.new()
+	text_label.text = text
+	text_label.label_settings = Palette.text_settings(17, Palette.TEXT, Palette.HEAVY_FONT)
+	pill.add_child(text_label)
+	_arena.add_child(pill)
+	var pill_size := pill.get_combined_minimum_size()
+	pill.size = pill_size
+	pill.pivot_offset = pill_size / 2
+	pill.position = card.position + Vector2((CARD_SIZE.x - pill_size.x) / 2, -pill_size.y - 6)
+	pill.scale = Vector2(0.6, 0.6)
+	pill.modulate.a = 0.0
+	var tween := pill.create_tween().set_parallel()
+	tween.tween_property(pill, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(pill, "modulate:a", 1.0, 0.1)
+	tween.chain().tween_interval(0.55)
+	tween.chain().tween_property(pill, "modulate:a", 0.0, 0.2)
+	tween.chain().tween_callback(pill.queue_free)
+
+
+## A big "ROUND N" that swells and fades in the middle of the arena.
+func _round_callout(round_num: int) -> void:
+	var label := Label.new()
+	label.text = "ROUND %d" % round_num
+	label.label_settings = Palette.title_settings(54, Color(Palette.GOLD, 0.9))
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	_arena.add_child(label)
+	var label_size := label.get_combined_minimum_size()
+	label.size = label_size
+	label.pivot_offset = label_size / 2
+	label.position = Vector2((size.x - label_size.x) / 2, 84)
+	label.modulate.a = 0.0
+	label.scale = Vector2(0.8, 0.8)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "modulate:a", 1.0, 0.12)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_property(label, "modulate:a", 0.0, 0.25)
+	tween.chain().tween_callback(label.queue_free)
+
+
+## Glowing platforms under every formation slot.
+func _make_floor() -> Control:
+	var floor_node := Control.new()
+	floor_node.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	floor_node.mouse_filter = MOUSE_FILTER_IGNORE
+	floor_node.draw.connect(_draw_floor.bind(floor_node))
+	return floor_node
+
+
+func _draw_floor(canvas: Control) -> void:
+	for side in [BattleSim.ATTACKER, BattleSim.DEFENDER]:
+		var glow: Color = ALLY_GLOW if side == BattleSim.ATTACKER else ENEMY_GLOW
+		for slot_center: Vector2 in SLOT_CENTERS:
+			var center := slot_center + Vector2(0, CARD_SIZE.y / 2 - 4)
+			if side == BattleSim.DEFENDER:
+				center.x = size.x - center.x
+			canvas.draw_set_transform(center, 0.0, Vector2(1.0, 0.26))
+			for ring in 6:
+				canvas.draw_circle(
+					Vector2.ZERO, 100.0 - ring * 13.0, Color(glow, 0.04 + ring * 0.02)
+				)
+			canvas.draw_arc(Vector2.ZERO, 94.0, 0, TAU, 48, Color(glow, 0.6), 2.0, true)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+func _style_hud() -> void:
+	_round_label.label_settings = Palette.title_settings(24, Palette.TEXT)
+	_stage_label.label_settings = Palette.title_settings(28)
+	var ally_label: Label = %YourTeamLabel
+	ally_label.label_settings = Palette.text_settings(
+		16, ALLY_GLOW.lightened(0.3), Palette.HEAVY_FONT
+	)
+	var enemy_label: Label = %EnemyLabel
+	enemy_label.label_settings = Palette.text_settings(
+		16, ENEMY_GLOW.lightened(0.3), Palette.HEAVY_FONT
+	)
+	_result_detail.add_theme_font_size_override("font_size", 19)
+
+
+func _burst(card: TroopCard, effect: StringName, tint := Color.WHITE) -> void:
+	var particles: CPUParticles2D = VFX[effect].instantiate()
+	particles.position = card.position + CARD_SIZE / 2
+	particles.modulate = tint
+	_arena.add_child(particles)
+	particles.finished.connect(particles.queue_free)
+	particles.emitting = true
+
+
+func _shake(strength: float) -> void:
+	if GameState.save.reduce_effects:
+		return
+	if _shake_tween:
+		_shake_tween.kill()
+	_shake_tween = _arena.create_tween()
+	for i in 4:
+		var offset := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength
+		_shake_tween.tween_property(_arena, "position", offset, 0.03)
+	_shake_tween.tween_property(_arena, "position", Vector2.ZERO, 0.03)
+
+
+## Freezes everything in the arena (tweens, particles, floating text) for HIT_STOP seconds.
+## Returns how long playback should wait for it.
+func _hit_stop() -> float:
+	if GameState.save.reduce_effects:
+		return 0.0
+	_arena.process_mode = PROCESS_MODE_DISABLED
+	_hit_stop_timer = get_tree().create_timer(HIT_STOP)
+	_hit_stop_timer.timeout.connect(_end_hit_stop)
+	return HIT_STOP
+
+
+func _end_hit_stop() -> void:
+	_hit_stop_timer = null
+	_arena.process_mode = PROCESS_MODE_INHERIT
+
+
+func _rewards_text(gained: StageReward) -> String:
+	for key in StageReward.CURRENCIES:
+		if gained.get(key):
+			_reward_row.add_child(Screen.chip_panel(key, "+%d" % gained[key], 20))
+	var lines := PackedStringArray()
+	if gained.first_clear:
+		lines.append("First clear!")
+	for gear_id: StringName in gained.gear:
+		lines.append("Gear: %s" % GameState.catalog.gear[gear_id].display_name)
+	if gained.boss:
+		lines.append("New troop: %s!" % GameState.catalog.troops[gained.boss].display_name)
+	if gained.troop_shards:
+		lines.append("+%d boss shards" % gained.troop_shards)
+	return "\n".join(lines)

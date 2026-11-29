@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_gvtsp"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_r4oym"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_lf7ud"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_m2g3o"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="5_j5wse"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_jc2gh"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/shade_courier.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_c0qyj"]
+script = ExtResource("1_gvtsp")
+hp = 2200
+atk = 248
+def = 165
+spd = 125
+crit_rate = 0.25
+crit_dmg = 1.5
+effectiveness = 0.05
+
+[sub_resource type="Resource" id="Resource_o3pcu"]
+script = ExtResource("3_lf7ud")
+multiplier = 0.8
+
+[sub_resource type="Resource" id="Resource_tm534"]
+script = ExtResource("5_j5wse")
+type = 2
+family = &"veil_clan"
+
+[sub_resource type="Resource" id="Resource_twiun"]
+script = ExtResource("4_m2g3o")
+id = &"silent_relay"
+display_name = "Silent Relay"
+target_type = 3
+effects = Array[ExtResource("3_lf7ud")]([SubResource("Resource_o3pcu")])
+trigger = 6
+trigger_condition = SubResource("Resource_tm534")
+
+[sub_resource type="Resource" id="Resource_2whp0"]
+script = ExtResource("3_lf7ud")
+multiplier = 2.2
+
+[sub_resource type="Resource" id="Resource_abbp4"]
+script = ExtResource("4_m2g3o")
+id = &"backstab"
+display_name = "Backstab"
+cooldown = 3
+target_type = 4
+target_row = 2
+effects = Array[ExtResource("3_lf7ud")]([SubResource("Resource_2whp0")])
+
+[sub_resource type="Resource" id="Resource_36p5t"]
+script = ExtResource("3_lf7ud")
+
+[sub_resource type="Resource" id="Resource_mggx2"]
+script = ExtResource("3_lf7ud")
+type = 2
+multiplier = 0.3
+status = 7
+duration = 2
+chance = 0.7
+
+[sub_resource type="Resource" id="Resource_y4wui"]
+script = ExtResource("4_m2g3o")
+id = &"numbing_dart"
+display_name = "Numbing Dart"
+cooldown = 3
+effects = Array[ExtResource("3_lf7ud")]([SubResource("Resource_36p5t"), SubResource("Resource_mggx2")])
+
+[resource]
+script = ExtResource("6_jc2gh")
+id = &"shade_courier"
+display_name = "Veil Shade Courier"
+family = &"veil_clan"
+element = &"dark"
+rarity = &"rare"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_c0qyj")
+skill_1 = SubResource("Resource_abbp4")
+skill_2 = SubResource("Resource_y4wui")
+basic = ExtResource("2_r4oym")
+passive = SubResource("Resource_twiun")

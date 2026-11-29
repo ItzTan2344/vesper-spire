@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_tn4wl"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_5cvf4"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_pyj2l"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_3hhdl"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_2w412"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/mist_initiate.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_60qa2"]
+script = ExtResource("1_tn4wl")
+hp = 2000
+atk = 225
+def = 150
+spd = 112
+crit_rate = 0.25
+crit_dmg = 1.5
+effectiveness = 0.05
+
+[sub_resource type="Resource" id="Resource_1yguq"]
+script = ExtResource("3_pyj2l")
+multiplier = 0.6
+
+[sub_resource type="Resource" id="Resource_tcy0e"]
+script = ExtResource("4_3hhdl")
+id = &"veil_ward"
+display_name = "Veil Ward"
+target_type = 8
+effects = Array[ExtResource("3_pyj2l")]([SubResource("Resource_1yguq")])
+trigger = 5
+
+[sub_resource type="Resource" id="Resource_orap6"]
+script = ExtResource("3_pyj2l")
+multiplier = 1.8
+
+[sub_resource type="Resource" id="Resource_neex0"]
+script = ExtResource("3_pyj2l")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.3
+
+[sub_resource type="Resource" id="Resource_bhyk3"]
+script = ExtResource("4_3hhdl")
+id = &"mist_needle"
+display_name = "Mist Needle"
+cooldown = 3
+effects = Array[ExtResource("3_pyj2l")]([SubResource("Resource_orap6"), SubResource("Resource_neex0")])
+
+[sub_resource type="Resource" id="Resource_r0ku1"]
+script = ExtResource("3_pyj2l")
+multiplier = 0.9
+
+[sub_resource type="Resource" id="Resource_dq7om"]
+script = ExtResource("4_3hhdl")
+id = &"twin_kunai"
+display_name = "Twin Kunai"
+cooldown = 3
+target_type = 2
+target_count = 2
+effects = Array[ExtResource("3_pyj2l")]([SubResource("Resource_r0ku1")])
+
+[resource]
+script = ExtResource("5_2w412")
+id = &"mist_initiate"
+display_name = "Veil Mist Initiate"
+family = &"veil_clan"
+element = &"water"
+rarity = &"common"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_60qa2")
+skill_1 = SubResource("Resource_bhyk3")
+skill_2 = SubResource("Resource_dq7om")
+basic = ExtResource("2_5cvf4")
+passive = SubResource("Resource_tcy0e")

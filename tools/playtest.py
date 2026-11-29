@@ -1,0 +1,122 @@
+"""Run Godot playtests with disposable user data and checked engine diagnostics."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+REPORTS = ROOT / "reports"
+DEFAULT_ENGINE = r"D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
+
+
+def run_engine(command, env, timeout, expected_output=None):
+    try:
+        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
+                                text=True, encoding="utf-8", errors="replace")
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return [str(error)]
+    log = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout + result.stderr)
+    errors = [line for line in log.splitlines()
+              if re.match(r"^\s*(?:SCRIPT ERROR|ERROR|WARNING):", line)]
+    if result.returncode:
+        errors.append(f"Godot exited with {result.returncode}")
+    if expected_output and expected_output not in log:
+        errors.append("Godot exited before reaching " + expected_output)
+    if errors:
+        print(log)
+    return errors
+
+
+def summarize(runs, errors):
+    lines = ["# Chapter playtest", "", "| Strategy | Cleared chapter | First stall |",
+             "|---|---:|---|"]
+    for policy in dict.fromkeys(r["strategy"] for r in runs):
+        group = [r for r in runs if r["strategy"] == policy]
+        stalled = [r for r in group if r["status"] != "complete"]
+        first = min(stalled, key=lambda r: len(r["cleared"]), default=None)
+        detail = f"{first['stopped_at']} (seed {first['seed']}, {first['reason']})" if first else "—"
+        lines.append(f"| {policy} | {len(group) - len(stalled)}/{len(group)} | {detail} |")
+    stages = sorted({stage for run in runs for stage in run["battles"]})
+    lines += ["", "Win rates include frontier and farming fights. Other columns are means "
+              "at first clear, accumulated since account creation.", "",
+              "| Stage | Wins / fights | Win rate | Turns | Pulls | Crystals spent |",
+              "|---|---:|---:|---:|---:|---:|"]
+    for stage in stages:
+        counts = [r["battles"][stage] for r in runs if stage in r["battles"]]
+        wins = sum(c["wins"] for c in counts)
+        fights = sum(c["played"] for c in counts)
+        rows = [s for r in runs if stage in r["cleared"] for s in r["stages"] if s["id"] == stage]
+        means = [f"{sum(s[k] for s in rows)/len(rows):.1f}" if rows else "—"
+                 for k in ("turns", "pulls", "crystals_spent")]
+        lines.append(f"| {stage} | {wins}/{fights} | {wins/fights:.1%} | " + " | ".join(means) + " |")
+    lines += ["", "| Currency | Earned | Spent |", "|---|---:|---:|"]
+    for key in ("gold", "crystals", "xp_potions"):
+        lines.append(f"| {key} | {sum(r['income'][key] for r in runs)} | "
+                     f"{sum(r['spent'][key] for r in runs)} |")
+    if errors:
+        lines += ["", "## Engine diagnostics", "", *errors]
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=["run", "smoke", "visual"], nargs="?", default="run")
+    parser.add_argument("--seeds", type=int, default=20)
+    parser.add_argument("--first-seed", type=int, default=0)
+    parser.add_argument("--godot", default=os.environ.get("GODOT_PATH", DEFAULT_ENGINE))
+    args = parser.parse_args()
+    if args.seeds < 1:
+        parser.error("--seeds must be positive")
+    REPORTS.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="godot-playtest-") as tmp:
+        env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
+        base = [args.godot, "--path", str(ROOT)]
+        raw = Path(tmp) / "runs.json"
+        if args.mode == "run":
+            commands = [["--headless", "-s", "res://tools/playtest_run.gd", "--",
+                         str(args.seeds), str(raw), str(args.first_seed)]]
+        elif args.mode == "smoke":
+            commands = [["--headless", "-s", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd",
+                         "--ignoreHeadlessMode", "-a", "res://tests/scenes"],
+                        ["--headless", "-s", "res://tools/playtest_navigation.gd"]]
+        else:
+            from datetime import datetime
+            output = REPORTS / datetime.now().strftime("playtest-visual-%Y%m%d-%H%M%S-%f")
+            commands = [["res://tools/capture.tscn", "--", str(output), "--bot", str(args.first_seed)]]
+        errors = []
+        for command in commands:
+            expected = None
+            if args.mode == "smoke":
+                expected = "Playtest reached Hub Quit" if command == commands[-1] else "Overall Summary:"
+            errors = run_engine(base + command, env, max(300, args.seeds * 60), expected)
+            if errors:
+                print("\n".join(errors))
+                break
+        if args.mode == "run":
+            runs = []
+            if raw.exists():
+                try:
+                    runs = json.loads(raw.read_text(encoding="utf-8"))
+                except (OSError, ValueError) as error:
+                    errors.append(f"Unreadable run results: {error}")
+            if len(runs) != args.seeds * 4:
+                errors.append("Incomplete seed matrix")
+            (REPORTS / "playtest.json").write_text(json.dumps({"runs": runs, "errors": errors},
+                                                   indent=2), encoding="utf-8")
+            summary = summarize(runs, errors)
+            (REPORTS / "playtest.md").write_text(summary, encoding="utf-8")
+            print(summary)
+            return 100 if errors or any(r["status"] != "complete" for r in runs) else 0
+        if args.mode == "visual" and not errors:
+            print(output)
+        return 100 if errors else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

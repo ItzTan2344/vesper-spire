@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/elder_morrow.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("stat")
+hp = 2900
+atk = 280
+def = 210
+spd = 112
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.2
+resistance = 0.2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("eff")
+type = 1
+multiplier = 0.55
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.25
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("skill")
+id = &"monsoon_canopy"
+display_name = "Monsoon Canopy"
+cooldown = 4
+target_type = 7
+effects = Array[ExtResource("eff")]([SubResource("Resource_2"), SubResource("Resource_3")])
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("eff")
+type = 0
+multiplier = 1.2
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("skill")
+id = &"rootbind_deluge"
+display_name = "Rootbind Deluge"
+cooldown = 3
+target_type = 1
+effects = Array[ExtResource("eff")]([SubResource("Resource_5"), SubResource("Resource_6")])
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("eff")
+type = 1
+multiplier = 0.35
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("skill")
+id = &"elder_bark"
+display_name = "Elder Bark"
+target_type = 6
+effects = Array[ExtResource("eff")]([SubResource("Resource_8")])
+trigger = 2
+
+[resource]
+script = ExtResource("troop")
+id = &"elder_morrow"
+display_name = "Verdant Elder Morrow"
+family = &"verdant_pact"
+element = &"water"
+rarity = &"legendary"
+role = &"healer"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_1")
+skill_1 = SubResource("Resource_4")
+skill_2 = SubResource("Resource_7")
+basic = ExtResource("strike")
+passive = SubResource("Resource_9")

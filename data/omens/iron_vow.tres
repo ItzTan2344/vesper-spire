@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="OmenData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/omen_data.gd" id="omen"]
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="bonus"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="skill"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="eff"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("bonus")
+type = 5
+value = 0.3
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("bonus")
+type = 10
+value = 0.2
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("cond")
+type = 4
+family = &"iron_oath"
+
+[resource]
+script = ExtResource("omen")
+id = &"iron_vow"
+display_name = "Iron Vow"
+bonuses = Array[ExtResource("bonus")]([SubResource("Resource_1"), SubResource("Resource_2")])
+condition = SubResource("Resource_3")

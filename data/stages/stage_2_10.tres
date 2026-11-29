@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/hierophant_vael.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/verdant_stag.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/verdant_acolyte.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/ash_canticle.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/gear/charm_t4.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/omens/silent_hymn.tres" id="r9"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_2_10"
+display_name = "2-10 The Last Cantata"
+level = 60
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+is_boss = true
+boss_troop = ExtResource("r2")
+omen = ExtResource("r9")
+gold = 2900
+crystals = 5
+first_clear_crystals = 250
+xp_potions = 21
+gear_drops = Array[ExtResource("gear")]([ExtResource("r8")])
+troop_shards = 5
+universal_shards = 1
+reference_team = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7")])

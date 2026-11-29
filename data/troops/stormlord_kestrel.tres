@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/stormlord_kestrel.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("stat")
+hp = 2650
+atk = 315
+def = 190
+spd = 130
+crit_rate = 0.3
+crit_dmg = 1.6
+effectiveness = 0.1
+resistance = 0.1
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("eff")
+type = 0
+multiplier = 1.4
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.2
+status = 7
+duration = 2
+chance = 0.5
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("skill")
+id = &"thunderhoof_charge"
+display_name = "Thunderhoof Charge"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("eff")]([SubResource("Resource_2"), SubResource("Resource_3")])
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("eff")
+type = 0
+multiplier = 2.6
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("skill")
+id = &"kestrel_dive"
+display_name = "Kestrel Dive"
+cooldown = 3
+target_type = 3
+effects = Array[ExtResource("eff")]([SubResource("Resource_5")])
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.3
+status = 6
+duration = 99
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("skill")
+id = &"riders_momentum"
+display_name = "Rider's Momentum"
+target_type = 5
+effects = Array[ExtResource("eff")]([SubResource("Resource_7")])
+trigger = 4
+
+[resource]
+script = ExtResource("troop")
+id = &"stormlord_kestrel"
+display_name = "Gale Stormlord Kestrel"
+family = &"gale_riders"
+element = &"nature"
+rarity = &"legendary"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_1")
+skill_1 = SubResource("Resource_4")
+skill_2 = SubResource("Resource_6")
+basic = ExtResource("strike")
+passive = SubResource("Resource_8")

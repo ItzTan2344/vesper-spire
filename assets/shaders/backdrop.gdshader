@@ -1,0 +1,74 @@
+shader_type canvas_item;
+// Moonlit backdrop: vertical gradient, drifting fog, faint stars, an optional perspective
+// floor (battle arena) and a vignette. Cheap enough for GL Compatibility.
+
+uniform vec4 top_color : source_color = vec4(0.07, 0.08, 0.16, 1.0);
+uniform vec4 bottom_color : source_color = vec4(0.03, 0.035, 0.07, 1.0);
+uniform vec4 glow_color : source_color = vec4(0.36, 0.28, 0.62, 1.0);
+uniform vec2 glow_center = vec2(0.5, 0.15);
+uniform float glow_strength = 0.35;
+uniform float fog_strength = 0.18;
+uniform float star_strength = 0.6;
+uniform float floor_amount = 0.0;
+uniform float horizon = 0.42;
+uniform vec4 floor_color : source_color = vec4(0.09, 0.08, 0.14, 1.0);
+uniform vec2 aspect = vec2(1.7778, 1.0);
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+		mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+float fbm(vec2 p) {
+	float value = 0.0;
+	float amp = 0.5;
+	for (int i = 0; i < 4; i++) {
+		value += noise(p) * amp;
+		p *= 2.03;
+		amp *= 0.5;
+	}
+	return value;
+}
+
+void fragment() {
+	vec2 uv = UV;
+	vec3 col = mix(top_color.rgb, bottom_color.rgb, uv.y);
+	vec2 a = uv * aspect;
+	float glow = 1.0 - smoothstep(0.0, 0.9, distance(a, glow_center * aspect));
+	col += glow_color.rgb * glow * glow * glow_strength;
+
+	float t = TIME * 0.02;
+	float fog = fbm(a * 2.2 + vec2(t, t * 0.4)) * fbm(a * 1.3 - vec2(t * 0.7, 0.0));
+	col += glow_color.rgb * fog * fog_strength;
+
+	vec2 grid = a * 60.0;
+	vec2 cell = floor(grid);
+	vec2 spot = vec2(hash(cell + 7.0), hash(cell + 13.0)) * 0.6 + 0.2;
+	float star = step(0.985, hash(cell)) * smoothstep(0.09, 0.0, distance(fract(grid), spot));
+	float twinkle = 0.5 + 0.5 * sin(TIME * 1.5 + hash(cell + 3.0) * 30.0);
+	col += vec3(star * twinkle * star_strength * (1.0 - uv.y) * (1.0 - floor_amount));
+
+	if (floor_amount > 0.0 && uv.y > horizon) {
+		float depth = (uv.y - horizon) / (1.0 - horizon);
+		vec3 ground = mix(floor_color.rgb * 0.6, floor_color.rgb * 1.4, depth);
+		float x = (uv.x - 0.5) / max(depth, 0.02);
+		float lines_x = smoothstep(0.03, 0.0, abs(fract(x * 3.0) - 0.5) - 0.47);
+		float z = 1.0 / max(depth, 0.02);
+		float lines_z = smoothstep(0.08, 0.0, abs(fract(z * 0.6 - TIME * 0.0) - 0.5) - 0.42);
+		ground += glow_color.rgb * (lines_x + lines_z) * 0.07 * depth;
+		float edge = smoothstep(0.0, 0.04, uv.y - horizon);
+		col = mix(col, ground, edge * floor_amount);
+		col += glow_color.rgb * (1.0 - smoothstep(0.0, 0.05, uv.y - horizon)) * 0.25 * floor_amount;
+	}
+
+	vec2 v = uv - 0.5;
+	col *= 1.0 - dot(v, v) * 1.1;
+	COLOR = vec4(col, 1.0);
+}

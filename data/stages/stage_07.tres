@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Resource" path="res://data/troops/thornveil_matriarch.tres" id="1_37mne"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="2_82ay5"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="4_fejmb"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="5_2vtq1"]
+[ext_resource type="Resource" path="res://data/gear/armor_t3.tres" id="6_f768r"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="7_q6gvr"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="9_3q3at"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="10_13phg"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="m7_hexwright_corvin"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="m7_shade_courier"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="m7_cinder_ghoul"]
+
+[resource]
+script = ExtResource("10_13phg")
+id = &"stage_07"
+display_name = "1-7 Thornveil Hollow"
+level = 23
+enemies = Array[ExtResource("2_82ay5")]([ExtResource("m7_hexwright_corvin"), ExtResource("m7_shade_courier"), ExtResource("1_37mne"), null])
+is_boss = true
+boss_troop = ExtResource("1_37mne")
+gold = 820
+crystals = 5
+first_clear_crystals = 250
+xp_potions = 7
+gear_drops = Array[ExtResource("5_2vtq1")]([ExtResource("6_f768r")])
+troop_shards = 5
+universal_shards = 1
+reference_team = Array[ExtResource("2_82ay5")]([ExtResource("7_q6gvr"), ExtResource("m7_cinder_ghoul"), ExtResource("9_3q3at"), ExtResource("4_fejmb")])

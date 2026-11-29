@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/nightwarden_sable.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("stat")
+hp = 2750
+atk = 200
+def = 200
+spd = 114
+crit_rate = 0.2
+crit_dmg = 1.55
+effectiveness = 0.55
+resistance = 0.2
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("eff")
+type = 0
+multiplier = 1.1
+
+[sub_resource type="Resource" id="Resource_3"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.25
+status = 3
+duration = 2
+chance = 0.45
+
+[sub_resource type="Resource" id="Resource_4"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.2
+status = 7
+duration = 2
+chance = 0.45
+
+[sub_resource type="Resource" id="Resource_5"]
+script = ExtResource("skill")
+id = &"thousand_seals"
+display_name = "Thousand Seals"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("eff")]([SubResource("Resource_2"), SubResource("Resource_3"), SubResource("Resource_4")])
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("eff")
+type = 0
+multiplier = 2.1
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.3
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("skill")
+id = &"moonless_sever"
+display_name = "Moonless Sever"
+cooldown = 3
+target_type = 0
+effects = Array[ExtResource("eff")]([SubResource("Resource_6"), SubResource("Resource_7")])
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.2
+status = 2
+duration = 3
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("skill")
+id = &"shadow_ledger"
+display_name = "Shadow Ledger"
+target_type = 7
+effects = Array[ExtResource("eff")]([SubResource("Resource_9")])
+trigger = 3
+
+[resource]
+script = ExtResource("troop")
+id = &"nightwarden_sable"
+display_name = "Veil Nightwarden Sable"
+family = &"veil_clan"
+element = &"fire"
+rarity = &"legendary"
+role = &"controller"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_1")
+skill_1 = SubResource("Resource_5")
+skill_2 = SubResource("Resource_8")
+basic = ExtResource("strike")
+passive = SubResource("Resource_10")

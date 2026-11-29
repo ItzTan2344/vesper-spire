@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="412" viewBox="0 0 300 412">
+<defs>
+ <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#202b40"/><stop offset=".34" stop-color="#182235"/><stop offset="1" stop-color="#101727"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2=".78" y2="1"><stop stop-color="#d4e6ea"/><stop offset=".26" stop-color="#40617d"/><stop offset=".54" stop-color="#8eafc3"/><stop offset="1" stop-color="#394f73"/></linearGradient>
+</defs>
+<path d="M0 8l8-8h284l8 8v396l-8 8H8l-8-8z M8 8h284v208H8z" fill="#111221" fill-rule="evenodd"/>
+<path d="M8 216h284v188H8z" fill="url(#plate)"/>
+<path d="M1 9l8-8h282l8 8v394l-8 8H9l-8-8z M5 10v392l5 5h280l5-5V10l-5-5H10z" fill="url(#steel)" fill-rule="evenodd"/>
+<path d="M7.5 216V7.5h285V216m0 4v183.5H7.5V220" stroke="#7c99ac" fill="none"/>
+<path d="M8 216h284v4h-11l-7-1H26l-7 1H8z" fill="url(#steel)"/>
+<path d="M20 237v-7h25m235 7v-7h-25M20 385v7h25m235-7v7h-25" fill="none" stroke="#547185"/>
+<path d="M135 403h30l-5 4h-20z" fill="#3c5870"/>
+<path d="M147 405l3-2 3 2-3 2z" fill="#8eafc3"/>
+<path d="M3 16V9l6-6h10m278 13V9l-6-6h-10M3 396v7l6 6h10m278-13v7l-6 6h-10" stroke="#c2d6e0" stroke-opacity=".68" fill="none"/>
+<circle cx="5" cy="9" r="1.55" fill="#e5f0f4" stroke="#4c7190" stroke-width=".45"/><circle cx="5" cy="403" r="1.55" fill="#e5f0f4" stroke="#4c7190" stroke-width=".45"/><circle cx="295" cy="9" r="1.55" fill="#e5f0f4" stroke="#4c7190" stroke-width=".45"/><circle cx="295" cy="403" r="1.55" fill="#e5f0f4" stroke="#4c7190" stroke-width=".45"/></svg>

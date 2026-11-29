@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="stat"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("stat")
+atk = 120
+crit_dmg = 0.3
+
+[resource]
+script = ExtResource("gear")
+id = &"weapon_t4"
+display_name = "Oathbreaker Edge"
+slot = &"weapon"
+tier = 4
+stats = SubResource("Resource_stats")

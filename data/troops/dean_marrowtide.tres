@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_rk02f"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_gegm1"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_2wry3"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_dk2i8"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_050x2"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/dean_marrowtide.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_mccj0"]
+script = ExtResource("1_rk02f")
+hp = 2363
+atk = 324
+def = 169
+spd = 108
+crit_rate = 0.15
+crit_dmg = 1.5
+effectiveness = 0.15
+resistance = 0.05
+
+[sub_resource type="Resource" id="Resource_037vy"]
+script = ExtResource("3_2wry3")
+type = 1
+multiplier = 0.5
+
+[sub_resource type="Resource" id="Resource_dsmqp"]
+script = ExtResource("4_dk2i8")
+id = &"tenure"
+display_name = "Tenure"
+target_type = 7
+effects = Array[ExtResource("3_2wry3")]([SubResource("Resource_037vy")])
+trigger = 3
+
+[sub_resource type="Resource" id="Resource_qfouc"]
+script = ExtResource("3_2wry3")
+multiplier = 1.4
+
+[sub_resource type="Resource" id="Resource_mpmhv"]
+script = ExtResource("3_2wry3")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.3
+
+[sub_resource type="Resource" id="Resource_di4f4"]
+script = ExtResource("4_dk2i8")
+id = &"tidal_exam"
+display_name = "Tidal Exam"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_2wry3")]([SubResource("Resource_qfouc"), SubResource("Resource_mpmhv")])
+
+[sub_resource type="Resource" id="Resource_0232q"]
+script = ExtResource("3_2wry3")
+type = 1
+multiplier = 0.6
+
+[sub_resource type="Resource" id="Resource_s372r"]
+script = ExtResource("4_dk2i8")
+id = &"office_hours"
+display_name = "Office Hours"
+cooldown = 3
+target_type = 7
+effects = Array[ExtResource("3_2wry3")]([SubResource("Resource_0232q")])
+
+[resource]
+script = ExtResource("5_050x2")
+id = &"dean_marrowtide"
+display_name = "Crown Dean Marrowtide"
+family = &"crown_academy"
+element = &"water"
+rarity = &"legendary"
+role = &"healer"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_mccj0")
+skill_1 = SubResource("Resource_di4f4")
+skill_2 = SubResource("Resource_s372r")
+basic = ExtResource("2_gegm1")
+passive = SubResource("Resource_dsmqp")

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/affix_data.gd" id="affix"]
+[ext_resource type="Resource" path="res://data/troops/iron_banneret.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/stormlord_kestrel.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/gale_reaver.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/gale_herald.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/ash_canticle.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/affixes/bulwark.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/affixes/elusive.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/gear/weapon_t4.tres" id="r11"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_3_04"
+display_name = "3-4 Eyrie of the Stormlord"
+level = 72
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+is_boss = true
+boss_troop = ExtResource("r2")
+affixes = Array[ExtResource("affix")]([ExtResource("r9"), ExtResource("r10"), null, null])
+gold = 3540
+crystals = 5
+first_clear_crystals = 250
+xp_potions = 25
+gear_drops = Array[ExtResource("gear")]([ExtResource("r11")])
+troop_shards = 5
+universal_shards = 1
+reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])

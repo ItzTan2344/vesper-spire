@@ -1,0 +1,87 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/verdant_acolyte.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 1900
+atk = 200
+def = 145
+spd = 115
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.1
+resistance = 0.1
+
+[sub_resource type="Resource" id="Resource_passive_e1"]
+script = ExtResource("3_effect")
+type = 1
+multiplier = 0.35
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"deep_roots"
+display_name = "Deep Roots"
+target_type = 5
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_passive_e1")])
+trigger = 2
+
+[sub_resource type="Resource" id="Resource_s1_c1"]
+script = ExtResource("4_cond")
+type = 1
+family = &"verdant_pact"
+
+[sub_resource type="Resource" id="Resource_s1_e1"]
+script = ExtResource("3_effect")
+type = 1
+multiplier = 1.4
+bonus_condition = SubResource("Resource_s1_c1")
+bonus_mult = 1.2
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("5_skill")
+id = &"nightshade_sap"
+display_name = "Nightshade Sap"
+cooldown = 3
+target_type = 6
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s1_e1")])
+
+[sub_resource type="Resource" id="Resource_s2_e1"]
+script = ExtResource("3_effect")
+multiplier = 1.6
+
+[sub_resource type="Resource" id="Resource_s2_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.2
+status = 3
+duration = 2
+chance = 0.65
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("5_skill")
+id = &"wither_dew"
+display_name = "Wither Dew"
+cooldown = 3
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s2_e1"), SubResource("Resource_s2_e2")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"verdant_acolyte"
+display_name = "Verdant Moss Acolyte"
+family = &"verdant_pact"
+element = &"dark"
+rarity = &"common"
+role = &"healer"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_s1")
+skill_2 = SubResource("Resource_s2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

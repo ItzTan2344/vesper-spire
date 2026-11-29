@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BalanceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/balance_data.gd" id="1_balance"]
+[ext_resource type="Script" path="res://scripts/resources/family_data.gd" id="2_family"]
+[ext_resource type="Resource" path="res://data/families/hollowborn.tres" id="3_hollowborn"]
+[ext_resource type="Resource" path="res://data/families/veil_clan.tres" id="3_veil_clan"]
+[ext_resource type="Resource" path="res://data/families/crown_academy.tres" id="3_crown_academy"]
+[ext_resource type="Resource" path="res://data/families/iron_oath.tres" id="3_iron_oath"]
+[ext_resource type="Resource" path="res://data/families/ash_choir.tres" id="3_ash_choir"]
+[ext_resource type="Resource" path="res://data/families/gale_riders.tres" id="3_gale_riders"]
+[ext_resource type="Resource" path="res://data/families/tide_syndicate.tres" id="3_tide_syndicate"]
+[ext_resource type="Resource" path="res://data/families/verdant_pact.tres" id="3_verdant_pact"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="4_troop"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="5_cinder"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="5_mist"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="5_greenbook"]
+
+[resource]
+script = ExtResource("1_balance")
+def_k = 1000.0
+round_cap = 20
+min_damage = 1
+growth = 0.05
+element_chart = {
+&"dark": {
+&"light": 1.5
+},
+&"fire": {
+&"nature": 1.5,
+&"water": 0.8
+},
+&"light": {
+&"dark": 1.5
+},
+&"nature": {
+&"fire": 0.8,
+&"water": 1.5
+},
+&"water": {
+&"fire": 1.5,
+&"nature": 0.8
+}
+}
+families = Array[ExtResource("2_family")]([ExtResource("3_hollowborn"), ExtResource("3_veil_clan"), ExtResource("3_crown_academy"), ExtResource("3_iron_oath"), ExtResource("3_ash_choir"), ExtResource("3_gale_riders"), ExtResource("3_tide_syndicate"), ExtResource("3_verdant_pact")])
+max_stars = 7
+star_costs = Array[int]([1, 1, 1, 2, 2, 3, 3])
+levels_per_star = 10
+level_potions_base = 1
+level_potions_step = 7
+level_gold = 45
+skill_max_level = 5
+skill_bonus_per_level = 0.1
+skill_gold = 175
+boss_shards_per_dupe = 25
+spare_dupe_crystals = 50
+gear_repeat_chance = 0.25
+start_crystals = 1000
+start_gold = 500
+start_potions = 5
+starter_team = Array[ExtResource("4_troop")]([ExtResource("5_cinder"), ExtResource("5_mist"), null, ExtResource("5_greenbook")])

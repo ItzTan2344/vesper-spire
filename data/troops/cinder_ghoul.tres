@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_7guwy"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_4qm4i"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_1iimd"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_1q1b3"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_t52dy"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/cinder_ghoul.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_g4ie0"]
+script = ExtResource("1_7guwy")
+hp = 2600
+atk = 185
+def = 190
+spd = 100
+crit_rate = 0.15
+crit_dmg = 1.5
+effectiveness = 0.05
+resistance = 0.05
+
+[sub_resource type="Resource" id="Resource_5hoy4"]
+script = ExtResource("3_1iimd")
+type = 2
+multiplier = 0.2
+status = 2
+duration = 2
+
+[sub_resource type="Resource" id="Resource_pb111"]
+script = ExtResource("4_1q1b3")
+id = &"hunger"
+display_name = "Hunger"
+target_type = 5
+effects = Array[ExtResource("3_1iimd")]([SubResource("Resource_5hoy4")])
+trigger = 5
+
+[sub_resource type="Resource" id="Resource_7ww81"]
+script = ExtResource("3_1iimd")
+multiplier = 2.0
+
+[sub_resource type="Resource" id="Resource_icven"]
+script = ExtResource("3_1iimd")
+type = 2
+multiplier = 0.3
+duration = 2
+chance = 0.6
+
+[sub_resource type="Resource" id="Resource_7qqqf"]
+script = ExtResource("4_1q1b3")
+id = &"gnaw"
+display_name = "Gnaw"
+cooldown = 3
+effects = Array[ExtResource("3_1iimd")]([SubResource("Resource_7ww81"), SubResource("Resource_icven")])
+
+[sub_resource type="Resource" id="Resource_56rwl"]
+script = ExtResource("3_1iimd")
+multiplier = 0.7
+
+[sub_resource type="Resource" id="Resource_orj31"]
+script = ExtResource("4_1q1b3")
+id = &"flare_spit"
+display_name = "Flare Spit"
+cooldown = 4
+target_type = 4
+effects = Array[ExtResource("3_1iimd")]([SubResource("Resource_56rwl")])
+
+[resource]
+script = ExtResource("5_t52dy")
+id = &"cinder_ghoul"
+display_name = "Hollowborn Cinder Ghoul"
+family = &"hollowborn"
+element = &"fire"
+rarity = &"common"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_g4ie0")
+skill_1 = SubResource("Resource_7qqqf")
+skill_2 = SubResource("Resource_orj31")
+basic = ExtResource("2_4qm4i")
+passive = SubResource("Resource_pb111")

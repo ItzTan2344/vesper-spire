@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_ii0ac"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_82010"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_ubhsc"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_oa5vi"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_5l8k5"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/rotroot_stalker.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_1123c"]
+script = ExtResource("1_ii0ac")
+hp = 2200
+atk = 248
+def = 165
+spd = 112
+crit_rate = 0.25
+crit_dmg = 1.5
+effectiveness = 0.05
+
+[sub_resource type="Resource" id="Resource_qrsq2"]
+script = ExtResource("3_ubhsc")
+type = 1
+
+[sub_resource type="Resource" id="Resource_m1mwn"]
+script = ExtResource("4_oa5vi")
+id = &"scavenge"
+display_name = "Scavenge"
+target_type = 5
+effects = Array[ExtResource("3_ubhsc")]([SubResource("Resource_qrsq2")])
+trigger = 4
+
+[sub_resource type="Resource" id="Resource_jspcx"]
+script = ExtResource("3_ubhsc")
+multiplier = 1.6
+
+[sub_resource type="Resource" id="Resource_v41vy"]
+script = ExtResource("3_ubhsc")
+type = 2
+multiplier = 0.3
+status = 5
+duration = 2
+chance = 0.7
+
+[sub_resource type="Resource" id="Resource_0lbc4"]
+script = ExtResource("4_oa5vi")
+id = &"root_snare"
+display_name = "Root Snare"
+cooldown = 3
+effects = Array[ExtResource("3_ubhsc")]([SubResource("Resource_jspcx"), SubResource("Resource_v41vy")])
+
+[sub_resource type="Resource" id="Resource_tf752"]
+script = ExtResource("3_ubhsc")
+multiplier = 1.8
+
+[sub_resource type="Resource" id="Resource_4uqtk"]
+script = ExtResource("4_oa5vi")
+id = &"pick_off"
+display_name = "Pick Off"
+cooldown = 4
+target_type = 3
+effects = Array[ExtResource("3_ubhsc")]([SubResource("Resource_tf752")])
+
+[resource]
+script = ExtResource("5_5l8k5")
+id = &"rotroot_stalker"
+display_name = "Hollowborn Rotroot Stalker"
+family = &"hollowborn"
+element = &"nature"
+rarity = &"rare"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_1123c")
+skill_1 = SubResource("Resource_0lbc4")
+skill_2 = SubResource("Resource_4uqtk")
+basic = ExtResource("2_82010")
+passive = SubResource("Resource_m1mwn")

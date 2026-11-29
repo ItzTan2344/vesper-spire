@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/chapter_data.gd" id="1_jk4yj"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="2_dt4qn"]
+[ext_resource type="Resource" path="res://data/stages/stage_01.tres" id="3_54itf"]
+[ext_resource type="Resource" path="res://data/stages/stage_02.tres" id="4_s3bvu"]
+[ext_resource type="Resource" path="res://data/stages/stage_03.tres" id="5_sax6d"]
+[ext_resource type="Resource" path="res://data/stages/stage_04.tres" id="6_ks33e"]
+[ext_resource type="Resource" path="res://data/stages/stage_05.tres" id="7_ibdvm"]
+[ext_resource type="Resource" path="res://data/stages/stage_06.tres" id="8_bp7o4"]
+[ext_resource type="Resource" path="res://data/stages/stage_07.tres" id="9_bnnp6"]
+[ext_resource type="Resource" path="res://data/stages/stage_08.tres" id="10_emkga"]
+[ext_resource type="Resource" path="res://data/stages/stage_09.tres" id="11_ybu12"]
+[ext_resource type="Resource" path="res://data/stages/stage_10.tres" id="12_322jt"]
+
+[resource]
+script = ExtResource("1_jk4yj")
+id = &"chapter_1"
+display_name = "Chapter 1"
+stages = Array[ExtResource("2_dt4qn")]([ExtResource("3_54itf"), ExtResource("4_s3bvu"), ExtResource("5_sax6d"), ExtResource("6_ks33e"), ExtResource("7_ibdvm"), ExtResource("8_bp7o4"), ExtResource("9_bnnp6"), ExtResource("10_emkga"), ExtResource("11_ybu12"), ExtResource("12_322jt")])

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="1_g8abh"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="2_aivqs"]
+[ext_resource type="Resource" path="res://data/troops/rotroot_stalker.tres" id="3_6tm2r"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="4_68ul6"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="5_oe77w"]
+[ext_resource type="Resource" path="res://data/gear/weapon_t2.tres" id="6_ccbyo"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="7_yh6ik"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="8_e8ost"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="9_vj2xk"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="m7_cinder_ghoul"]
+
+[resource]
+script = ExtResource("9_vj2xk")
+id = &"stage_09"
+display_name = "1-9 Hex Library"
+level = 29
+enemies = Array[ExtResource("1_g8abh")]([ExtResource("2_aivqs"), ExtResource("3_6tm2r"), ExtResource("m7_cinder_ghoul"), ExtResource("4_68ul6")])
+gold = 1140
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 9
+gear_drops = Array[ExtResource("5_oe77w")]([ExtResource("6_ccbyo")])
+reference_team = Array[ExtResource("1_g8abh")]([ExtResource("2_aivqs"), ExtResource("7_yh6ik"), ExtResource("8_e8ost"), ExtResource("4_68ul6")])

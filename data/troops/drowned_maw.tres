@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_ik5mc"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_1td54"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_uaxce"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_sqaja"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_yjkeu"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/drowned_maw.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_88c4q"]
+script = ExtResource("1_ik5mc")
+hp = 3600
+atk = 180
+def = 300
+spd = 92
+crit_rate = 0.1
+crit_dmg = 1.5
+resistance = 0.15
+
+[sub_resource type="Resource" id="Resource_6hkov"]
+script = ExtResource("3_uaxce")
+type = 2
+multiplier = 0.3
+status = 2
+duration = 3
+
+[sub_resource type="Resource" id="Resource_vmyit"]
+script = ExtResource("4_sqaja")
+id = &"grief_tide"
+display_name = "Grief Tide"
+target_type = 5
+effects = Array[ExtResource("3_uaxce")]([SubResource("Resource_6hkov")])
+trigger = 3
+
+[sub_resource type="Resource" id="Resource_t4cb0"]
+script = ExtResource("3_uaxce")
+
+[sub_resource type="Resource" id="Resource_eyrqg"]
+script = ExtResource("3_uaxce")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.25
+
+[sub_resource type="Resource" id="Resource_bock4"]
+script = ExtResource("4_sqaja")
+id = &"undertow"
+display_name = "Undertow"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_uaxce")]([SubResource("Resource_t4cb0"), SubResource("Resource_eyrqg")])
+
+[sub_resource type="Resource" id="Resource_4teen"]
+script = ExtResource("3_uaxce")
+type = 2
+multiplier = 0.4
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="Resource_p2343"]
+script = ExtResource("4_sqaja")
+id = &"brine_hide"
+display_name = "Brine Hide"
+cooldown = 3
+target_type = 5
+effects = Array[ExtResource("3_uaxce")]([SubResource("Resource_4teen")])
+
+[resource]
+script = ExtResource("5_yjkeu")
+id = &"drowned_maw"
+display_name = "Hollowborn Drowned Maw"
+family = &"hollowborn"
+element = &"water"
+rarity = &"epic"
+role = &"tank"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_88c4q")
+skill_1 = SubResource("Resource_bock4")
+skill_2 = SubResource("Resource_p2343")
+basic = ExtResource("2_1td54")
+passive = SubResource("Resource_vmyit")

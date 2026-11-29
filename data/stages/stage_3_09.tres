@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/affix_data.gd" id="affix"]
+[ext_resource type="Resource" path="res://data/troops/solenne.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/ihara.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/affixes/bulwark.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/affixes/wrathful.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/gear/charm_t4.tres" id="r11"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_3_09"
+display_name = "3-9 Shrine of Hollow Masks"
+level = 79
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+affixes = Array[ExtResource("affix")]([ExtResource("r9"), null, ExtResource("r10"), null])
+gold = 4340
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 27
+gear_drops = Array[ExtResource("gear")]([ExtResource("r11")])
+reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])

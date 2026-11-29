@@ -1,0 +1,230 @@
+extends Screen
+## The banner: rates, pity, ×1 / ×10 pulls and the last pull's results, revealed one by one.
+
+const RESULT_TEXT := {"new": "NEW!", "dupe": "Duplicate", "crystals": "+Crystals"}
+const RESULT_COLORS := {"new": Palette.GOLD, "dupe": Palette.MUTED, "crystals": Color("7fd8ff")}
+const PORTRAIT_SHADER := preload("res://assets/shaders/portrait.gdshader")
+
+var _last: Array[Dictionary] = []
+var _history: AcceptDialog
+## True right after a pull, so only that refresh plays the reveal animation.
+var _reveal := false
+
+
+func _title() -> String:
+	return "Summon"
+
+
+func _ready() -> void:
+	_history = AcceptDialog.new()
+	_history.ok_button_text = "Close"
+	_history.min_size = Vector2i(620, 560)
+	add_child(_history)
+	super()
+
+
+func _backdrop_glow() -> Color:
+	return Color("6a3a8c")
+
+
+func refresh() -> void:
+	clear(content)
+	var row := HBoxContainer.new()
+	row.size_flags_vertical = SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 22)
+	content.add_child(row)
+	row.add_child(_banner_panel())
+
+	var results := VBoxContainer.new()
+	results.size_flags_horizontal = SIZE_EXPAND_FILL
+	results.add_theme_constant_override("separation", 10)
+	row.add_child(results)
+	if _last.is_empty():
+		var hint := label("Recruits appear here.", 22, Palette.MUTED)
+		hint.size_flags_vertical = SIZE_EXPAND_FILL
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		results.add_child(hint)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	results.add_child(grid)
+	for i in _last.size():
+		grid.add_child(_result_cell(_last[i], i))
+	_reveal = false
+
+
+func _banner_panel() -> PanelContainer:
+	var banner := GameState.catalog.banner
+	var save := GameState.save
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 392
+	box.add_theme_constant_override("separation", 12)
+	var frame := panel(box, Palette.rarity(&"legendary"))
+	frame.size_flags_vertical = SIZE_SHRINK_BEGIN
+
+	var art := ColorRect.new()
+	art.custom_minimum_size = Vector2(0, 210)
+	var shader_mat := ShaderMaterial.new()
+	shader_mat.shader = PORTRAIT_SHADER
+	shader_mat.set_shader_parameter("base_color", Color("7a4cc9"))
+	shader_mat.set_shader_parameter("deep_color", Color("0d0920"))
+	shader_mat.set_shader_parameter("foil", 1.0)
+	shader_mat.set_shader_parameter("aspect", 1.9)
+	art.material = shader_mat
+	box.add_child(art)
+	var art_column := VBoxContainer.new()
+	art_column.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	art_column.alignment = BoxContainer.ALIGNMENT_CENTER
+	art.add_child(art_column)
+	var name_label := heading(banner.display_name, 38)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	art_column.add_child(name_label)
+	var families := GameState.catalog.balance.families
+	var sigils := VBoxContainer.new()
+	sigils.add_theme_constant_override("separation", 8)
+	var icon_px := 32.0 if families.size() > 4 else 40.0
+	for start in range(0, families.size(), 4):
+		var sigil_row := HBoxContainer.new()
+		sigil_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		sigil_row.add_theme_constant_override("separation", 16)
+		for i in range(start, mini(start + 4, families.size())):
+			sigil_row.add_child(GameIcon.make(families[i].id, icon_px))
+		sigils.add_child(sigil_row)
+	art_column.add_child(sigils)
+	var featured := label("All %d archetypes recruit here" % families.size(), 16, Palette.TEXT)
+	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	art_column.add_child(featured)
+
+	var rates := HFlowContainer.new()
+	rates.add_theme_constant_override("h_separation", 8)
+	box.add_child(rates)
+	for rarity: StringName in banner.rates:
+		var text := "%s %d%%" % [String(rarity).capitalize(), roundi(banner.rates[rarity] * 100)]
+		rates.add_child(chip_panel(&"crystals", text, 15, Palette.rarity(rarity)))
+
+	var left := banner.pity - save.pity
+	box.add_child(
+		label(
+			"%s guaranteed within %d summons." % [String(banner.pity_rarity).capitalize(), left],
+			18,
+			Palette.rarity(banner.pity_rarity)
+		)
+	)
+	var pity := ProgressBar.new()
+	pity.custom_minimum_size.y = 10
+	pity.show_percentage = false
+	pity.max_value = banner.pity
+	pity.value = save.pity
+	box.add_child(pity)
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	box.add_child(buttons)
+	for count: int in [1, 10]:
+		var cost := banner.cost * count
+		var pull_button := accent_button(
+			"Summon ×%d" % count, pull.bind(count), save.crystals < cost
+		)
+		pull_button.size_flags_horizontal = SIZE_EXPAND_FILL
+		pull_button.custom_minimum_size.y = 64
+		pull_button.tooltip_text = "%d Crystals" % cost
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = SIZE_EXPAND_FILL
+		column.add_child(pull_button)
+		var price := chip_panel(&"crystals", _format_amount(cost), 15)
+		price.size_flags_horizontal = SIZE_SHRINK_CENTER
+		column.add_child(price)
+		buttons.add_child(column)
+	box.add_child(button("History", show_history))
+	return frame
+
+
+## Opens the banner's pull history, newest first.
+func show_history() -> void:
+	var banner := GameState.catalog.banner
+	var entries: Array = GameState.save.history.get(String(banner.id), [])
+	_history.title = "%s · last %d summons" % [banner.display_name, entries.size()]
+	clear(_history)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_history.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.name = "HistoryRows"
+	rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	rows.add_theme_constant_override("separation", 4)
+	scroll.add_child(rows)
+	if entries.is_empty():
+		rows.add_child(label("No summons yet.", 18, Palette.MUTED))
+	var bias := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	for i in range(entries.size() - 1, -1, -1):
+		rows.add_child(_history_row(entries[i], bias))
+	_history.popup_centered()
+
+
+func _history_row(entry: Dictionary, bias: int) -> Control:
+	var troop: TroopData = GameState.catalog.troops.get(StringName(entry.troop))
+	var rarity: StringName = troop.rarity if troop else &"common"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var number := label("#%d" % entry.n, 16, Palette.MUTED)
+	number.custom_minimum_size.x = 56
+	row.add_child(number)
+	var troop_name := label(
+		troop.display_name if troop else entry.troop, 17, Palette.rarity(rarity)
+	)
+	troop_name.add_theme_font_override("font", Palette.BOLD_FONT)
+	troop_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(troop_name)
+	var tag := label(
+		RESULT_TEXT.get(entry.result, entry.result),
+		15,
+		RESULT_COLORS.get(entry.result, Palette.MUTED)
+	)
+	tag.custom_minimum_size.x = 90
+	row.add_child(tag)
+	var offset: int = entry.get("offset", bias)
+	var when := Time.get_datetime_string_from_unix_time(entry.time + offset, true)
+	row.add_child(label(when.left(16), 15, Palette.MUTED))
+	if rarity == &"legendary":
+		return panel(row, Palette.rarity(rarity))
+	return row
+
+
+func _result_cell(result: Dictionary, index: int) -> VBoxContainer:
+	var troop: TroopData = result.troop
+	var cell := VBoxContainer.new()
+	cell.add_theme_constant_override("separation", 2)
+	var card := owned_card(troop.id) if GameState.save.troops.has(troop.id) else TroopCard.new()
+	cell.add_child(card)
+	var tag := label(RESULT_TEXT[result.result], 15, RESULT_COLORS[result.result])
+	tag.add_theme_font_override("font", Palette.HEAVY_FONT)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.add_child(tag)
+	if _reveal:
+		cell.modulate.a = 0.0
+		card.scale = Vector2(0.6, 0.6)
+		var delay := 0.07 * index
+		var tween := cell.create_tween().set_parallel()
+		tween.tween_property(cell, "modulate:a", 1.0, 0.2).set_delay(delay)
+		(
+			tween
+			. tween_property(card, "scale", Vector2.ONE, 0.32)
+			. set_delay(delay)
+			. set_trans(Tween.TRANS_BACK)
+			. set_ease(Tween.EASE_OUT)
+		)
+		if troop.rarity == &"legendary" or troop.rarity == &"epic":
+			tween.chain().tween_callback(card.flash)
+	return cell
+
+
+func pull(count: int) -> void:
+	_last = Summon.pull(GameState.save, GameState.catalog, count, GameState.rng)
+	var legendary := _last.any(
+		func(result: Dictionary) -> bool: return result.troop.rarity == &"legendary"
+	)
+	Sfx.play(&"summon_legendary" if legendary else &"summon")
+	_reveal = true
+	GameState.commit()

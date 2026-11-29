@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="1_nqm85"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="2_233me"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="3_5ox8f"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="4_a154h"]
+[ext_resource type="Resource" path="res://data/gear/weapon_t1.tres" id="5_u1kn1"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="6_lstpg"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="7_dk08l"]
+
+[resource]
+script = ExtResource("7_dk08l")
+id = &"stage_01"
+display_name = "1-1 Ashen Gate"
+level = 1
+enemies = Array[ExtResource("1_nqm85")]([ExtResource("3_5ox8f"), ExtResource("6_lstpg"), ExtResource("2_233me"), null])
+gold = 250
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 1
+gear_drops = Array[ExtResource("4_a154h")]([ExtResource("5_u1kn1")])
+reference_team = Array[ExtResource("1_nqm85")]([ExtResource("2_233me"), ExtResource("6_lstpg"), null, ExtResource("3_5ox8f")])

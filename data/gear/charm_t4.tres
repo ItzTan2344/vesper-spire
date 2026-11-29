@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="stat"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("stat")
+spd = 15
+crit_rate = 0.12
+crit_dmg = 0
+effectiveness = 0.15
+resistance = 0.15
+
+[resource]
+script = ExtResource("gear")
+id = &"charm_t4"
+display_name = "Cantata Bell"
+slot = &"charm"
+tier = 4
+stats = SubResource("Resource_stats")

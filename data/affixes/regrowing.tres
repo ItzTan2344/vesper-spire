@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AffixData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/affix_data.gd" id="affix"]
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="bonus"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="skill"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="eff"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("eff")
+type = 1
+multiplier = 0.3
+
+[sub_resource type="Resource" id="Resource_2"]
+script = ExtResource("skill")
+id = &"affix_regrowing"
+display_name = "Regrowing"
+target_type = 5
+effects = Array[ExtResource("eff")]([SubResource("Resource_1")])
+trigger = 2
+
+[resource]
+script = ExtResource("affix")
+id = &"regrowing"
+display_name = "Regrowing"
+bonuses = Array[ExtResource("bonus")]([])
+passive = SubResource("Resource_2")

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="1_euujq"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="2_07w3t"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="3_qrj7p"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="4_fu4ne"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="5_64dmk"]
+[ext_resource type="Resource" path="res://data/gear/armor_t1.tres" id="6_kojtg"]
+[ext_resource type="Resource" path="res://data/troops/rotroot_stalker.tres" id="7_1824o"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="8_thi81"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="m7_ember_seal_weaver"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="m7_drowned_maw"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="m7_prefect_lumen"]
+
+[resource]
+script = ExtResource("8_thi81")
+id = &"stage_02"
+display_name = "1-2 Misty Ford"
+level = 6
+enemies = Array[ExtResource("1_euujq")]([ExtResource("m7_ember_seal_weaver"), ExtResource("m7_drowned_maw"), ExtResource("m7_prefect_lumen"), ExtResource("4_fu4ne")])
+gold = 300
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 2
+gear_drops = Array[ExtResource("5_64dmk")]([ExtResource("6_kojtg")])
+reference_team = Array[ExtResource("1_euujq")]([ExtResource("2_07w3t"), ExtResource("3_qrj7p"), ExtResource("7_1824o"), ExtResource("4_fu4ne")])

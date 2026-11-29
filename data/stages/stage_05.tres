@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="1_e0ep6"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="3_qb1bi"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="4_pp3he"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="5_xyir7"]
+[ext_resource type="Resource" path="res://data/gear/weapon_t2.tres" id="6_4a07l"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="7_uo7gb"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="9_ueno4"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="10_mtiib"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="m7_ember_seal_weaver"]
+
+[resource]
+script = ExtResource("10_mtiib")
+id = &"stage_05"
+display_name = "1-5 Courier's Road"
+level = 17
+enemies = Array[ExtResource("1_e0ep6")]([ExtResource("3_qb1bi"), ExtResource("4_pp3he"), ExtResource("m7_ember_seal_weaver"), null])
+gold = 580
+crystals = 5
+first_clear_crystals = 50
+xp_potions = 5
+gear_drops = Array[ExtResource("5_xyir7")]([ExtResource("6_4a07l")])
+reference_team = Array[ExtResource("1_e0ep6")]([ExtResource("7_uo7gb"), ExtResource("3_qb1bi"), ExtResource("m7_ember_seal_weaver"), ExtResource("9_ueno4")])

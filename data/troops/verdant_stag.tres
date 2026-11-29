@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/verdant_stag.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 3200
+atk = 175
+def = 265
+spd = 96
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.08
+resistance = 0.15
+
+[sub_resource type="Resource" id="Resource_passive_e1"]
+script = ExtResource("3_effect")
+type = 1
+multiplier = 0.3
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("4_skill")
+id = &"moss_hide"
+display_name = "Moss Hide"
+target_type = 5
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_passive_e1")])
+trigger = 2
+
+[sub_resource type="Resource" id="Resource_s1_e1"]
+script = ExtResource("3_effect")
+multiplier = 1.6
+
+[sub_resource type="Resource" id="Resource_s1_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.25
+duration = 2
+chance = 0.55
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("4_skill")
+id = &"antler_rush"
+display_name = "Antler Rush"
+cooldown = 3
+target_type = 4
+target_row = 0
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s1_e1"), SubResource("Resource_s1_e2")])
+
+[sub_resource type="Resource" id="Resource_s2_e1"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.25
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="Resource_s2_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.15
+status = 2
+duration = 2
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("4_skill")
+id = &"bark_canopy"
+display_name = "Bark Canopy"
+cooldown = 4
+target_type = 7
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s2_e1"), SubResource("Resource_s2_e2")])
+
+[resource]
+script = ExtResource("5_troop")
+id = &"verdant_stag"
+display_name = "Verdant Ember Stag"
+family = &"verdant_pact"
+element = &"fire"
+rarity = &"rare"
+role = &"tank"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_s1")
+skill_2 = SubResource("Resource_s2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

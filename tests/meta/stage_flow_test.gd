@@ -1,0 +1,137 @@
+extends GdUnitTestSuite
+
+const H := preload("res://tests/meta/meta_helpers.gd")
+
+var catalog: Catalog
+var save: PlayerSave
+
+
+func before_test() -> void:
+	catalog = Catalog.load_default()
+	save = H.new_save(catalog)
+
+
+func _stage(n: int) -> StageData:
+	return catalog.stages[n - 1]
+
+
+func test_stages_unlock_in_order() -> void:
+	assert_bool(StageFlow.is_unlocked(save, catalog.stages, 0)).is_true()
+	assert_bool(StageFlow.is_unlocked(save, catalog.stages, 1)).is_false()
+	StageFlow.resolve(save, _stage(1), true, catalog, H.rng())
+	assert_bool(StageFlow.is_unlocked(save, catalog.stages, 1)).is_true()
+
+
+func test_stage_after_last_is_not_unlocked() -> void:
+	save.cleared[catalog.stages[-1].id] = true
+	assert_bool(StageFlow.is_unlocked(save, catalog.stages, catalog.stages.size())).is_false()
+
+
+func test_next_chapter_opens_after_the_last_stage_of_the_one_before() -> void:
+	var first_of_2 := catalog.chapters[0].stages.size()
+	assert_object(catalog.stages[first_of_2]).is_same(catalog.chapters[1].stages[0])
+	assert_bool(StageFlow.is_unlocked(save, catalog.stages, first_of_2)).is_false()
+	save.cleared[catalog.chapters[0].stages[-1].id] = true
+	assert_bool(StageFlow.is_unlocked(save, catalog.stages, first_of_2)).is_true()
+
+
+func test_first_clear_gives_bonus_crystals_and_gear_once() -> void:
+	var stage := _stage(1)
+	var crystals := save.crystals
+	var first := StageFlow.resolve(save, stage, true, catalog, H.rng())
+	assert_bool(first.first_clear).is_true()
+	assert_int(save.crystals).is_equal(crystals + stage.crystals + stage.first_clear_crystals)
+	assert_array(first.gear).is_equal([&"weapon_t1"])
+	var second := StageFlow.resolve(save, stage, true, catalog, H.rng())
+	assert_bool(second.first_clear).is_false()
+	assert_int(second.crystals).is_equal(stage.crystals)
+
+
+func test_repeat_gear_drops_about_a_quarter_of_the_time() -> void:
+	var stage := _stage(1)
+	StageFlow.resolve(save, stage, true, catalog, H.rng())
+	var rng := H.rng(9)
+	var drops := 0
+	for i in 1000:
+		drops += StageFlow.resolve(save, stage, true, catalog, rng).gear.size()
+	assert_int(drops).is_between(200, 300)
+
+
+func test_a_loss_gives_nothing() -> void:
+	var gold := save.gold
+	var gained := StageFlow.resolve(save, _stage(1), false, catalog, H.rng())
+	assert_int(save.gold).is_equal(gold)
+	assert_bool(gained.won).is_false()
+	assert_bool(save.cleared.is_empty()).is_true()
+
+
+func test_boss_first_clear_gives_the_boss_then_shards() -> void:
+	var stage := _stage(4)
+	var gained := StageFlow.resolve(save, stage, true, catalog, H.rng())
+	assert_str(gained.boss).is_equal(&"pale_saint")
+	assert_bool(save.troops.has(&"pale_saint")).is_true()
+	assert_int(save.troops[&"pale_saint"].boss_shards).is_equal(stage.troop_shards)
+	StageFlow.resolve(save, stage, true, catalog, H.rng())
+	assert_int(save.troops[&"pale_saint"].dupes).is_equal(0)
+	assert_int(save.troops[&"pale_saint"].boss_shards).is_equal(stage.troop_shards * 2)
+
+
+func test_player_team_applies_level_gear_and_skills() -> void:
+	var owned: PlayerSave.OwnedTroop = save.troops[&"cinder_ghoul"]
+	owned.level = 11
+	owned.skill_levels[0] = 3
+	Upgrades.equip(save, &"cinder_ghoul", save.add_gear(&"weapon_t1"), catalog)
+	var team := StageFlow.player_team(save, catalog)
+	var base: TroopData = catalog.troops[&"cinder_ghoul"]
+	var built := team[0]
+	# Lv11 = ×1.5, then +20 ATK from the weapon.
+	assert_int(built.base_stats.atk).is_equal(roundi(base.base_stats.atk * 1.5) + 20)
+	assert_float(built.skill_1.effects[0].multiplier).is_equal_approx(
+		base.skill_1.effects[0].multiplier * 1.2, 0.0001
+	)
+	# Skill levels never touch status values, and the source data is left alone.
+	assert_float(built.skill_1.effects[1].multiplier).is_equal(base.skill_1.effects[1].multiplier)
+	assert_float(base.skill_1.effects[0].multiplier).is_equal(2.0)
+	assert_object(team[2]).is_null()
+
+
+func test_starters_win_stage_1_simulated() -> void:
+	var wins := 0
+	for battle_seed in 20:
+		if StageFlow.simulate(save, _stage(1), catalog, battle_seed):
+			wins += 1
+	assert_int(wins).is_greater_equal(16)
+
+
+func test_ranked_troops_puts_rarity_then_level_first() -> void:
+	var catalog := Catalog.load_default()
+	var save := H.new_save(catalog)
+	var ranked := StageFlow.ranked_troops(save, catalog)
+	for i in ranked.size() - 1:
+		var a := TroopData.RARITIES.find(catalog.troops[ranked[i]].rarity)
+		var b := TroopData.RARITIES.find(catalog.troops[ranked[i + 1]].rarity)
+		assert_bool(a >= b).is_true()
+
+
+func test_place_team_fields_highest_hp_in_front() -> void:
+	var catalog := Catalog.load_default()
+	var save := H.new_save(catalog)
+	var placed := StageFlow.place_team(save, StageFlow.ranked_troops(save, catalog), catalog)
+	assert_int(placed.size()).is_equal(mini(save.troops.size(), PlayerSave.TEAM_SIZE))
+	for slot in placed.size():
+		assert_str(save.team[slot]).is_equal(placed[slot])
+	for i in placed.size() - 1:
+		var hp_a: int = catalog.troops[placed[i]].base_stats.hp
+		var hp_b: int = catalog.troops[placed[i + 1]].base_stats.hp
+		assert_bool(hp_a >= hp_b).is_true()
+
+
+func test_reward_totals_add_up() -> void:
+	var catalog := Catalog.load_default()
+	var save := H.new_save(catalog)
+	var totals := StageReward.new()
+	totals.add(StageFlow.resolve(save, _stage(1), true, catalog, H.rng()))
+	totals.add(StageFlow.resolve(save, _stage(1), true, catalog, H.rng()))
+	assert_int(totals.gold).is_equal(_stage(1).gold * 2)
+	for key in StageReward.CURRENCIES:
+		assert_bool(key in GameIcon.KINDS).is_true()

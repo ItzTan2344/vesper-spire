@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_ofo2t"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_bjotc"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_lmd1w"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_anytk"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_rblvx"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/thornveil_matriarch.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_wggnl"]
+script = ExtResource("1_ofo2t")
+hp = 4050
+atk = 203
+def = 338
+spd = 92
+crit_rate = 0.1
+crit_dmg = 1.5
+resistance = 0.15
+
+[sub_resource type="Resource" id="Resource_6ov5m"]
+script = ExtResource("3_lmd1w")
+multiplier = 0.5
+
+[sub_resource type="Resource" id="Resource_akdmw"]
+script = ExtResource("4_anytk")
+id = &"thornskin"
+display_name = "Thornskin"
+target_type = 8
+effects = Array[ExtResource("3_lmd1w")]([SubResource("Resource_6ov5m")])
+trigger = 5
+
+[sub_resource type="Resource" id="Resource_e86fh"]
+script = ExtResource("3_lmd1w")
+multiplier = 1.2
+
+[sub_resource type="Resource" id="Resource_7w8mo"]
+script = ExtResource("3_lmd1w")
+type = 2
+multiplier = 0.3
+status = 5
+duration = 2
+
+[sub_resource type="Resource" id="Resource_lungp"]
+script = ExtResource("4_anytk")
+id = &"bramble_prison"
+display_name = "Bramble Prison"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_lmd1w")]([SubResource("Resource_e86fh"), SubResource("Resource_7w8mo")])
+
+[sub_resource type="Resource" id="Resource_exw5j"]
+script = ExtResource("3_lmd1w")
+
+[sub_resource type="Resource" id="Resource_ghkd4"]
+script = ExtResource("4_anytk")
+id = &"thorn_rain"
+display_name = "Thorn Rain"
+cooldown = 3
+target_type = 2
+target_count = 3
+effects = Array[ExtResource("3_lmd1w")]([SubResource("Resource_exw5j")])
+
+[resource]
+script = ExtResource("5_rblvx")
+id = &"thornveil_matriarch"
+display_name = "Veil Thorn Matriarch"
+family = &"veil_clan"
+element = &"nature"
+rarity = &"legendary"
+role = &"tank"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_wggnl")
+skill_1 = SubResource("Resource_lungp")
+skill_2 = SubResource("Resource_ghkd4")
+basic = ExtResource("2_bjotc")
+passive = SubResource("Resource_akdmw")

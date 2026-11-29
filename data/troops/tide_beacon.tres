@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/tide_beacon.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2090
+atk = 220
+def = 160
+spd = 114
+crit_rate = 0.15
+crit_dmg = 1.5
+effectiveness = 0.1
+resistance = 0.1
+
+[sub_resource type="Resource" id="Resource_passive_e1"]
+script = ExtResource("3_effect")
+type = 1
+multiplier = 0.55
+
+[sub_resource type="Resource" id="Resource_passive_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.2
+status = 2
+duration = 2
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("4_skill")
+id = &"salvage_crew"
+display_name = "Salvage Crew"
+target_type = 7
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_passive_e1"), SubResource("Resource_passive_e2")])
+trigger = 3
+
+[sub_resource type="Resource" id="Resource_s1_e1"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.2
+status = 2
+duration = 2
+
+[sub_resource type="Resource" id="Resource_s1_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.2
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("4_skill")
+id = &"signal_flare"
+display_name = "Signal Flare"
+cooldown = 4
+target_type = 7
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s1_e1"), SubResource("Resource_s1_e2")])
+
+[sub_resource type="Resource" id="Resource_s2_e1"]
+script = ExtResource("3_effect")
+multiplier = 1.15
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("4_skill")
+id = &"lantern_shot"
+display_name = "Lantern Shot"
+cooldown = 3
+target_type = 2
+target_count = 2
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s2_e1")])
+
+[resource]
+script = ExtResource("5_troop")
+id = &"tide_beacon"
+display_name = "Tide Beacon Mate"
+family = &"tide_syndicate"
+element = &"light"
+rarity = &"rare"
+role = &"support"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_s1")
+skill_2 = SubResource("Resource_s2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

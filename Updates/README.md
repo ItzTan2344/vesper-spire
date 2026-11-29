@@ -1,0 +1,46 @@
+# Updates
+
+This folder tracks the game's design and changes. It replaced `PLAN.md` on 2026-11-20.
+
+- `000-original-plan.md` is the original plan and v1 spec (milestones M1–M9). It is frozen: read it, never edit it.
+- Each later change gets its own file: `NNN-short-title.md`, numbered in order (`001`, `002`, ...).
+- **Newer files override older ones.** To learn the current design, start with `000` and read forward.
+
+## Writing an update
+
+Make the file when the work starts, and keep it current until the user approves it.
+
+```markdown
+# NNN: Title
+
+- **Date:** YYYY-MM-DD
+- **Status:** planned / in progress / done, awaiting user approval / approved (YYYY-MM-DD)
+- **Asked by the user:** what the user asked for, in a sentence or two.
+
+## Decisions
+Every design decision, and who made it: the user, or me as a default for a small task.
+
+## Changes
+Files touched, tests added, and anything left undone.
+```
+
+Only one update is in progress at a time. Don't start the next one until the user approves the current one.
+
+## Index
+
+| # | Title | Status |
+|---|---|---|
+| 000 | [Original plan (M1–M9)](000-original-plan.md) | approved, frozen |
+| 001 | [Summon History and visible duplicates](001-playtest-history-and-duplicates.md) | approved (2026-11-20) |
+| 002 | [Card design](002-card-design.md) | approved (2026-11-20) |
+| 003 | [Index](003-index.md) | approved (2026-11-25) |
+| 004 | [Bot playtest](004-plan.md) | approved (2026-11-25) |
+| 005 | [Battle attack effects](005-battle-attack-effects.md) | approved (2026-11-25) |
+| 006 | [Balance tuning](006-balance-tuning.md) | approved (2026-11-25) |
+| 007 | [Anime-style battle flair](007-anime-battle-flair.md) | approved (2026-11-26) |
+| 008 | [New archetypes and troops](008-new-archetypes-and-troops.md) | approved (2026-11-26) |
+| 009 | [Architecture deepening](009-architecture-deepening.md) | approved (2026-11-26) |
+| 010 | [Ponytail cleanup (mini)](010-ponytail-cleanup.md) | approved (2026-11-26) |
+| 011 | [Stage 10 difficulty and agent tooling](011-stage-10-difficulty.md) | approved (2026-11-26) |
+| 012 | [Chapter 2 and Stage Omens](012-chapter-2-and-omens.md) | approved (2026-11-26) |
+| 013 | [Chapter 3 and Elite affixes](013-chapter-3-and-elites.md) | approved (2026-11-27) |

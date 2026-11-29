@@ -1,0 +1,143 @@
+extends Node
+## Dev tool: screenshots every screen into a folder, using a throwaway save.
+## Run: Godot --path . res://tools/capture.tscn -- <output dir>
+
+const SAVE := "user://capture.json"
+const SCREENS := [
+	["hub", "res://scenes/hub/hub.tscn"],
+	["stages", "res://scenes/stages/stages.tscn"],
+	["summon", "res://scenes/summon/summon.tscn"],
+	["troops", "res://scenes/troops/troops.tscn"],
+	["team", "res://scenes/team/team.tscn"],
+	["index", "res://scenes/index/index.tscn"],
+	["settings", "res://scenes/settings/settings.tscn"],
+	["battle", "res://scenes/battle/battle.tscn"],
+]
+
+
+func _ready() -> void:
+	await get_tree().process_frame
+	var args := OS.get_cmdline_user_args()
+	var out := args[0] if args else OS.get_user_data_dir() + "/captures"
+	if DirAccess.make_dir_recursive_absolute(out) != OK:
+		push_error("Cannot create capture directory " + out)
+		get_tree().quit(100)
+		return
+	GameState.save_path = SAVE
+	if args.size() >= 3 and args[1] == "--bot":
+		await _capture_bot(out, int(args[2]))
+		return
+	GameState.new_game()
+	var save := GameState.save
+	for id: StringName in GameState.catalog.troops:
+		Upgrades.add_troop(save, id, GameState.catalog.balance)
+	save.crystals = 5000
+	var owned_list: Array = save.troops.values()
+	for i in owned_list.size():
+		(owned_list[i] as PlayerSave.OwnedTroop).dupes = i % 4
+	var stages := GameState.catalog.stages
+	for i in 4:
+		save.cleared[stages[i].id] = true
+	GameState.commit()
+	for entry: Array in SCREENS:
+		var screen: Node = load(entry[1]).instantiate()
+		get_tree().root.add_child(screen)
+		if entry[0] == "summon":
+			screen.call("pull", 10)
+		await _wait(2.5 if entry[0] == "battle" else 0.6)
+		_shot(out, entry[0])
+		if entry[0] == "index":
+			for tab in [1, 2, 3]:
+				screen.call("show_tab", tab)
+				await _wait(0.4)
+				_shot(out, "index_tab_%d" % tab)
+		if entry[0] == "summon":
+			screen.call("show_history")
+			await _wait(0.4)
+			_shot(out, "summon_history")
+		if entry[0] == "battle":
+			Engine.time_scale = 8.0
+			await screen.playback_finished
+			Engine.time_scale = 1.0
+			await _wait(0.8)
+			_shot(out, "battle_end")
+		screen.queue_free()
+		await get_tree().process_frame
+	DirAccess.remove_absolute(SAVE)
+	get_tree().quit()
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
+
+
+func _shot(out: String, shot_name: String) -> void:
+	var path := out.path_join(shot_name + ".png")
+	if get_viewport().get_texture().get_image().save_png(path) != OK:
+		push_error("Could not save " + path)
+
+
+func _capture_bot(out: String, run_seed: int) -> void:
+	var frames: Array[Dictionary] = []
+	var bot := PlaytestBot.new(GameState.catalog, "spread", run_seed)
+	var reward_rng := bot.rng
+	bot.milestone.connect(
+		func(kind: String, account: PlayerSave, stage: StageData, value: int) -> void:
+			frames.append(
+				{
+					"kind": kind,
+					"save": account.to_dict().duplicate(true),
+					"stage": stage,
+					"value": value,
+					"rng_state": reward_rng.state
+				}
+			)
+	)
+	var report := bot.run()
+	for frame in frames:
+		GameState.save = PlayerSave.from_dict(frame.save)
+		GameState.rng.state = frame.rng_state
+		var stage: StageData = frame.stage
+		match frame.kind:
+			"summon":
+				var summon := _open("summon")
+				summon.call("pull", 1)
+				await _wait(0.6)
+				_shot(out, "first_summon")
+				await _close(summon)
+			"repeat":
+				var stages := _open("stages")
+				await stages.call("repeat", stage, 5)
+				await _wait(0.4)
+				_shot(out, "repeat_results")
+				await _close(stages)
+			"battle":
+				GameState.pending_stage = stage
+				var battle: BattleScreen = load("res://scenes/battle/battle.tscn").instantiate()
+				battle.battle_seed = frame.value
+				add_child(battle)
+				await _wait(0.2)
+				_shot(out, "%s_start" % stage.id)
+				battle.set_speed(50)
+				await battle.playback_finished
+				battle.set_speed(1)
+				await _wait(0.4)
+				_shot(out, "%s_result" % stage.id)
+				await _close(battle)
+	GameState.save = bot.save
+	var troops := _open("troops")
+	await _wait(0.5)
+	_shot(out, "troops_details")
+	await _close(troops)
+	get_tree().quit(0 if report.status == "complete" else 100)
+
+
+func _open(screen_name: String) -> Node:
+	var screen: Node = load("res://scenes/%s/%s.tscn" % [screen_name, screen_name]).instantiate()
+	add_child(screen)
+	return screen
+
+
+func _close(screen: Node) -> void:
+	screen.queue_free()
+	await get_tree().process_frame

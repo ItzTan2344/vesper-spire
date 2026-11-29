@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="284" height="208" viewBox="0 0 284 208">
+<defs>
+  <linearGradient id="sky" x1="0%" y1="0%" x2="42%" y2="100%"><stop stop-color="#17192e"/><stop offset="1" stop-color="#5f5164"/></linearGradient>
+  <linearGradient id="earth" x1="0%" y1="0%" x2="10%" y2="100%"><stop stop-color="#2a2a42"/><stop offset="1" stop-color="#17182a"/></linearGradient>
+  <linearGradient id="moon" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="#fff0b2"/><stop offset="1" stop-color="#b59178"/></linearGradient>
+  <linearGradient id="cloth" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="#e3d3b8"/><stop offset="1" stop-color="#7e6b82"/></linearGradient>
+  <linearGradient id="gold" x1="0%" y1="0%" x2="80%" y2="100%"><stop stop-color="#fff1b1"/><stop offset="1" stop-color="#c98b3c"/></linearGradient>
+  <radialGradient id="radiance"><stop stop-color="#f3c574" stop-opacity="0.5"/><stop offset=".4" stop-color="#f3c574" stop-opacity="0.27"/><stop offset="1" stop-color="#f3c574" stop-opacity="0"/></radialGradient>
+  <radialGradient id="magic"><stop stop-color="#fff0b2" stop-opacity="0.82"/><stop offset=".4" stop-color="#fff0b2" stop-opacity="0.44"/><stop offset="1" stop-color="#fff0b2" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<ellipse cx="70" cy="62" rx="50" ry="42" fill="url(#radiance)"/>
+<circle cx="70" cy="62" r="24" fill="url(#moon)"/>
+<circle cx="148" cy="30" r="0.7" fill="#f3c574" opacity=".5"/>
+<circle cx="212" cy="40" r="0.8" fill="#f3c574" opacity=".55"/>
+<circle cx="244" cy="76" r="0.65" fill="#f3c574" opacity=".45"/>
+<circle cx="182" cy="68" r="0.6" fill="#f3c574" opacity=".40"/>
+<path d="M0 138v-28l16-18 14 18v30h24v-40l10-22 10 22v40h136v-36l12-26 12 26v36h22v-24l12-16 12 16v36H0Z" fill="#4b4156"/>
+<path d="M0 148q56-16 112-6t172-4v38H0Z" fill="#3a3652"/>
+<path d="M0 166q70-18 142-10t142-6v58H0Z" fill="url(#earth)"/>
+<path d="M98 182q48-6 78-4l22 5q-30 5-92 3Z" fill="#17182a" opacity=".84"/>
+<path d="M188 30l3 148" fill="none" stroke="#1c1b30" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M188 30l3 148" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M189 36q34 4 64-10-12 20-8 38-28-6-55 8Z" fill="url(#gold)" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M192 42q24 3 46-6-6 12-4 20-20-3-42 5Z" fill="#fff1b1"/>
+<path d="M210 47l4-6 4 6-4 6Z" fill="#c98b3c"/>
+<path d="M130 116h26l8 30 3 25 8 6-1 5h-21l-3-8-3-23-9-11-6 17-2 18 4 5-3 3h-23v-5l9-7 3-26Z" fill="#3a3652" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M128 70q-16 4-22 20l-10 42 22 4 19-6 21 6 20-4-10-42q-6-16-21-20Z" fill="url(#cloth)" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M126 76l16 8 15-8 5 18-10 21-10 10-10-10-10-21Z" fill="#fff1b1"/>
+<path d="M124 73l18 7 18-7-4 24-14 14-14-14Z" fill="#e6b84a" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M128 78l14 6 14-6-4 14-10 10-10-10Z" fill="#fff0b2"/>
+<path d="M122 76q-14 2-20 16l-10 10-8-14-9 4 10 24q6 7 15 2l16-16Z" fill="url(#cloth)" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M161 76q12 2 18 16l10 10-6 9-16-8-10-15Z" fill="#9a8899" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<ellipse cx="78" cy="70" rx="26" ry="20" fill="url(#magic)" opacity=".6"/>
+<path d="M116 56l-28-6-22-14-2 22 24-2 28 3Z" fill="url(#gold)" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M68 41l20 11 22 4-22-1-20-6Z" fill="#fff1b1"/>
+<path d="M84 82l6-4 6 4-3 7-7-1Zm96 14 7-3 5 6-5 6-7-3Z" fill="#d9a78f" stroke="#1c1b30" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M129 49q0-12 13-14 12 0 15 12l-2 12-11 7-11-6Z" fill="#d2a894" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M127 50l2-12 13-6 13 6 2 12-7-4-8-3-8 3Z" fill="url(#gold)" stroke="#1c1b30" stroke-width="1.2" stroke-linejoin="round"/>
+<path d="M128 43l-16-18 6 19-10-7 13 11Zm28 0 16-18-6 19 10-7-13 11Z" fill="#fff1b1" stroke="#1c1b30" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M135 51l5 1-4 2Zm9 0 5-1-2 2Z" fill="#1c1b30"/>
+<path d="M46 66q22-18 52-14m104 42q28-14 54-30" fill="none" stroke="#fff0b2" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>
+</svg>

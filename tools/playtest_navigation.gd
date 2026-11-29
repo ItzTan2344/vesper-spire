@@ -1,0 +1,107 @@
+extends SceneTree
+## Exercises real scene changes in a separate process so Quit and Reset are testable.
+
+var failed := false
+
+
+func _initialize() -> void:
+	_walk.call_deferred()
+
+
+func _walk() -> void:
+	root.get_node("GameState").rng.seed = 0
+	change_scene_to_file("res://scenes/hub/hub.tscn")
+	await scene_changed
+	for page in ["Settings", "Summon", "Team", "Troops", "Index", "Stages"]:
+		await _navigate(page, page.to_lower())
+		if failed:
+			return
+		match page:
+			"Settings":
+				for action in [
+					"1x",
+					"2x",
+					"3x",
+					"+1000 Crystals",
+					"+10000 Gold",
+					"+50",
+					"+10 shards",
+					"Unlock all",
+					"Reset save"
+				]:
+					_press(action)
+				var dialog: ConfirmationDialog = current_scene.get("_confirm")
+				dialog.get_ok_button().pressed.emit()
+				_press("+10 shards")
+				_press("+10000 Gold")
+				_press("+1000 Crystals")
+			"Summon":
+				_press("Summon ×1")
+				_press("Summon ×10")
+				_press("History")
+				var dialog: AcceptDialog = (
+					current_scene.find_children("*", "AcceptDialog", true, false)[0]
+				)
+				dialog.get_ok_button().pressed.emit()
+			"Team":
+				var picker: OptionButton = (
+					current_scene.find_children("*", "OptionButton", true, false)[0]
+				)
+				picker.item_selected.emit(picker.item_count - 1)
+			"Troops":
+				_press("Level up")
+				_press("Star up")
+				var confirm: ConfirmationDialog = current_scene.get("_confirm")
+				confirm.get_ok_button().pressed.emit()
+				_press("Upgrade")
+				for toggle: Button in current_scene.find_children("*", "Button", true, false):
+					if toggle.text == "i":
+						toggle.button_pressed = true
+			"Index":
+				for tab in ["Gear", "Families", "Veil Sage Ihara", "Status effects", "Troops"]:
+					_press(tab)
+			"Stages":
+				await _navigate("Fight", "battle")
+				for action in ["1x", "2x", "3x", "Retreat"]:
+					_press(action)
+				await _navigate("Continue", "stages")
+		if failed:
+			return
+		await _navigate("Back", "hub")
+		if failed:
+			return
+	print("Playtest reached Hub Quit")
+	_press("Quit")
+	await process_frame
+	await process_frame
+	push_error("Quit did not exit")
+	quit(100)
+
+
+func _navigate(label: String, destination: String) -> void:
+	_press(label)
+	for frame in 12:
+		await process_frame
+		if (
+			current_scene
+			and (
+				current_scene.scene_file_path
+				== "res://scenes/%s/%s.tscn" % [destination, destination]
+			)
+		):
+			return
+	_fail("No transition to " + destination)
+
+
+func _press(label: String) -> void:
+	for button: Button in current_scene.find_children("*", "Button", true, false):
+		if button.text.begins_with(label) and button.is_visible_in_tree() and not button.disabled:
+			button.pressed.emit()
+			return
+	_fail("Missing enabled button '%s' in %s" % [label, current_scene.scene_file_path])
+
+
+func _fail(message: String) -> void:
+	failed = true
+	push_error(message)
+	quit(100)

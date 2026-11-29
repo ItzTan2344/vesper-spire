@@ -1,0 +1,265 @@
+extends GdUnitTestSuite
+
+const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
+
+
+func after_test() -> void:
+	Engine.time_scale = 1.0
+
+
+func test_battle_plays_to_the_end() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.set_speed(40.0)
+	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
+	assert_bool(battle.get_node("%Results").visible).is_true()
+	assert_array(["Victory!", "Defeat"]).contains([battle.get_node("%ResultTitle").text])
+	# Every card's HP matches the sim's final state, so the whole log was played.
+	for unit in battle.sim.units:
+		var card: TroopCard = battle.get("_cards")[unit.id]
+		assert_int(card.hp).is_equal(unit.hp)
+
+
+func test_retreat_stops_playback() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.set_speed(40.0)
+	await runner.simulate_frames(5)
+	battle.retreat()
+	await runner.simulate_frames(200)
+	assert_str(battle.get_node("%ResultTitle").text).is_equal("Retreated")
+	assert_bool(battle.get_node("%RetreatButton").disabled).is_true()
+
+
+func test_speed_buttons_set_time_scale() -> void:
+	var battle: BattleScreen = auto_free(load(BATTLE_SCENE).instantiate())
+	add_child(battle)
+	battle.get_node("%Speed3").pressed.emit()
+	assert_float(Engine.time_scale).is_equal(3.0)
+	assert_bool(battle.get_node("%Speed3").button_pressed).is_true()
+	assert_bool(battle.get_node("%Speed1").button_pressed).is_false()
+	battle.get_parent().remove_child(battle)
+	assert_float(Engine.time_scale).is_equal(1.0)
+
+
+func test_playback_stops_when_battle_leaves_the_tree() -> void:
+	var battle: BattleScreen = auto_free(load(BATTLE_SCENE).instantiate())
+	add_child(battle)
+	remove_child(battle)
+	await get_tree().create_timer(0.5).timeout
+	assert_object(battle.get("_active")).is_null()
+
+
+func test_play_again_discards_the_previous_fights_effects() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var arena: Control = battle.get_node("%Arena")
+	var event := BattleEvent.new(BattleEvent.Type.DAMAGE, 1)
+	event.target = 0
+	event.amount = 1
+	event.crit = true
+	var reduce := GameState.save.reduce_effects
+	GameState.save.reduce_effects = false
+	battle.call("_show", event)
+	GameState.save.reduce_effects = reduce
+	var floating_text: Label = arena.get_children().filter(func(n: Node) -> bool: return n is Label)[0]
+	battle.retreat()
+	battle.get_node("%AgainButton").pressed.emit()
+	assert_bool(floating_text.is_inside_tree()).is_false()
+	assert_int(arena.process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
+
+
+func test_plays_m4_events() -> void:
+	const F := preload("res://tests/battle/troop_factory.gd")
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var caster := F.troop(&"caster", 100, 300)
+	caster.basic = (
+		F
+		. custom_skill(
+			&"scorch",
+			[
+				F.effect(EffectData.Type.DAMAGE),
+				F.status(EffectData.Status.BURN, 2, 0.2),
+				F.status(EffectData.Status.STUN, 1, 0.0, 0.5),
+			]
+		)
+	)
+	var defenders: Array[TroopData] = []
+	for i in 4:
+		var ninja := F.troop(StringName("ninja_%d" % i), 50, 10, 800)
+		ninja.family = &"veil_clan"  # 4 members: dodge.
+		ninja.passive = F.passive(
+			&"mend", SkillData.Trigger.ON_HIT, [F.effect(EffectData.Type.HEAL, 1.0)]
+		)
+		defenders.append(ninja)
+	battle.attackers = F.team([caster])
+	battle.defenders = defenders
+	battle.battle_seed = 3
+	battle.set_speed(40.0)
+	battle.start()
+	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
+	var seen := {}
+	for event in battle.sim.events:
+		seen[event.type] = true
+	for type in [
+		BattleEvent.Type.HEAL,
+		BattleEvent.Type.DODGE,
+		BattleEvent.Type.STATUS_APPLIED,
+		BattleEvent.Type.STATUS_RESISTED,
+		BattleEvent.Type.TURN_SKIPPED,
+		BattleEvent.Type.PASSIVE_TRIGGERED,
+	]:
+		assert_bool(seen.has(type)).override_failure_message(str(type)).is_true()
+	for unit in battle.sim.units:
+		var card: TroopCard = battle.get("_cards")[unit.id]
+		assert_int(card.hp).is_equal(unit.hp)
+
+
+func test_turn_bar_shows_the_next_turns_from_the_log() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var bar: HBoxContainer = battle.get_node("TurnBar")
+	var turns: Array = battle.get("_turns")
+	var expected := mini(BattleScreen.TURN_BAR_LENGTH, turns.size())
+	var chips := bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
+	assert_int(chips.size()).is_equal(expected)
+	assert_str(chips[0].name).is_equal("Turn%d" % turns[0][0])
+	battle.set_speed(40.0)
+	await runner.simulate_frames(30)
+	battle.set("_turn_index", 1)
+	battle.call("_refresh_turn_bar")
+	chips = bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
+	assert_str(chips[0].name).is_equal("Turn%d" % turns[1][0])
+
+
+func test_card_shows_framed_art_and_falls_back_without_it() -> void:
+	var troop: TroopData = Catalog.load_default().troops[&"ihara"]
+	var card: TroopCard = auto_free(TroopCard.new())
+	add_child(card)
+	card.setup_troop(troop, troop.base_stats, 1, 1, 5)
+	assert_bool(card.get("_has_art")).is_true()
+	assert_bool(card.get("_monogram").visible).is_false()
+	var bare: TroopData = troop.duplicate()
+	bare.art = null
+	var card2: TroopCard = auto_free(TroopCard.new())
+	add_child(card2)
+	card2.setup_troop(bare, bare.base_stats, 1, 1, 5)
+	assert_bool(card2.get("_has_art")).is_false()
+	assert_bool(card2.get("_monogram").visible).is_true()
+
+
+## Update 013: cards show at most 6 star slots; stars past 6 recolor slots from the left.
+func test_star_tiers_recolor_slots_from_the_left() -> void:
+	(
+		assert_array(range(6).map(func(i: int) -> int: return GameIcon.star_tier(3, i)))
+		. is_equal([1, 1, 1, 0, 0, 0])
+	)
+	(
+		assert_array(range(6).map(func(i: int) -> int: return GameIcon.star_tier(7, i)))
+		. is_equal([2, 1, 1, 1, 1, 1])
+	)
+	(
+		assert_array(range(6).map(func(i: int) -> int: return GameIcon.star_tier(12, i)))
+		. is_equal([2, 2, 2, 2, 2, 2])
+	)
+	var troop: TroopData = Catalog.load_default().troops[&"ihara"]
+	var card: TroopCard = auto_free(TroopCard.new())
+	add_child(card)
+	card.setup_troop(troop, troop.base_stats, 80, 7, 7)
+	var stars: Array = card.get("_stars").get_children()
+	assert_int(stars.size()).is_equal(GameIcon.STAR_SLOTS)
+	assert_object(stars[0].color_2).is_equal(Palette.STAR_TIERS[1][1])
+	assert_float(stars[1].color_2.a).is_equal(Palette.STAR_TIERS[0][1].a)
+	assert_object(stars[1].color).is_equal(Palette.STAR_TIERS[0][0])
+
+
+func test_cast_marks_each_logged_target_and_respects_reduce_effects() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var arena: Control = battle.get_node("%Arena")
+	var event := BattleEvent.new(BattleEvent.Type.SKILL_USED, 1)
+	event.actor = 0
+	event.targets.assign([0, 4, 5])
+	var reduce := GameState.save.reduce_effects
+	GameState.save.reduce_effects = false
+	var before := arena.get_child_count()
+	battle.call("_animate_cast", event, false)
+	assert_int(arena.get_child_count()).is_equal(before + 3)
+	assert_int(arena.get_child(before).get("shape")).is_equal(BattleScreen.AttackEffect.Shape.WARD)
+	assert_int(arena.get_child(before + 1).get("shape")).is_equal(
+		BattleScreen.AttackEffect.Shape.BOLT
+	)
+	assert_bool(arena.get_child(before).get("show_cast_seal")).is_true()
+	assert_bool(arena.get_child(before + 1).get("show_cast_seal")).is_false()
+	event.type = BattleEvent.Type.PASSIVE_TRIGGERED
+	battle.call("_animate_cast", event, false)
+	assert_bool(arena.get_child(-1).get("active_skill")).is_false()
+	event.type = BattleEvent.Type.SKILL_USED
+	battle.call("_animate_cast", event, true)
+	assert_bool(arena.get_child(-1).get("active_skill")).is_false()
+	before = arena.get_child_count()
+	GameState.save.reduce_effects = true
+	battle.call("_animate_cast", event, true)
+	assert_int(arena.get_child_count()).is_equal(before)
+	GameState.save.reduce_effects = reduce
+
+
+func test_active_skill_banner_and_reduce_effects_fallback() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.retreat()
+	var fx_overlay: Control = battle.get_node("FxOverlay")
+	var arena: Control = battle.get_node("%Arena")
+	var unit: BattleUnit = battle.sim.units[0]
+	var reduce := GameState.save.reduce_effects
+
+	# Active skill shows the cut-in banner in FxOverlay when Reduce Effects is off.
+	GameState.save.reduce_effects = false
+	var event := BattleEvent.new(BattleEvent.Type.SKILL_USED, 1)
+	event.actor = unit.id
+	event.skill_id = unit.troop.skill_1.id
+	event.targets.assign([4])
+	battle.call("_show_skill", event)
+	assert_int(fx_overlay.get_child_count()).is_equal(1)
+
+	# Basic attacks do not show a cut-in banner.
+	Screen.clear(fx_overlay)
+	event.skill_id = unit.troop.basic.id
+	event.basic = true
+	battle.call("_show_skill", event)
+	assert_int(fx_overlay.get_child_count()).is_equal(0)
+
+	# With Reduce Effects on, active skills skip the banner and use the calm arena callout pill.
+	var arena_before := arena.get_child_count()
+	GameState.save.reduce_effects = true
+	event.skill_id = unit.troop.skill_1.id
+	event.basic = false
+	battle.call("_show_skill", event)
+	assert_int(fx_overlay.get_child_count()).is_equal(0)
+	assert_int(arena.get_child_count()).is_equal(arena_before + 1)
+	GameState.save.reduce_effects = reduce
+
+
+func test_hit_recoil_respects_reduce_effects_and_returns_home() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.retreat()
+	var card: TroopCard = battle.get("_cards")[4]
+	var home := card.home_position
+	var reduce := GameState.save.reduce_effects
+
+	GameState.save.reduce_effects = true
+	card.play_hit_recoil(Vector2.RIGHT, true, Palette.GOLD)
+	await runner.simulate_frames(2, 20)
+	assert_vector(card.position).is_equal(home)
+	assert_float(card.rotation).is_equal(0.0)
+
+	GameState.save.reduce_effects = false
+	card.play_hit_recoil(Vector2.RIGHT, true, Palette.GOLD)
+	await runner.simulate_frames(2, 20)
+	assert_float(card.position.x).is_greater(home.x)
+	await runner.simulate_frames(20, 20)
+	assert_float(card.position.distance_to(home)).is_less(1.0)
+	assert_float(absf(card.rotation)).is_less(0.01)
+	GameState.save.reduce_effects = reduce

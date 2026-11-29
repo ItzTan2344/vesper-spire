@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/affix_data.gd" id="affix"]
+[ext_resource type="Resource" path="res://data/troops/gale_lancer.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/tide_admiral.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/gale_herald.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/ash_canticle.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/troops/verdant_mystic.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/affixes/hasted.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/gear/weapon_t4.tres" id="r10"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_3_01"
+display_name = "3-1 Stormstep Pass"
+level = 62
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+affixes = Array[ExtResource("affix")]([null, null, null, ExtResource("r9")])
+gold = 3060
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 21
+gear_drops = Array[ExtResource("gear")]([ExtResource("r10")])
+reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])

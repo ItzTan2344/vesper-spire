@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="412" viewBox="0 0 300 412">
+<defs>
+ <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#29233a"/><stop offset=".34" stop-color="#1b1a30"/><stop offset="1" stop-color="#11142a"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#fff2ae"/><stop offset=".24" stop-color="#b47949"/><stop offset=".44" stop-color="#f4cb7d"/><stop offset=".66" stop-color="#946149"/><stop offset="1" stop-color="#edba71"/></linearGradient>
+ <linearGradient id="bevel" x1="0" y1="0" x2=".45" y2="1"><stop stop-color="#bd8550"/><stop offset=".4" stop-color="#4c3040"/><stop offset=".63" stop-color="#996241"/><stop offset="1" stop-color="#664151"/></linearGradient>
+</defs>
+<path d="M0 8l8-8h284l8 8v396l-8 8H8l-8-8z M8 8h284v208H8z" fill="#120e23" fill-rule="evenodd"/>
+<path d="M8 216h284v188H8z" fill="url(#panel)"/>
+<path d="M1 9l8-8h282l8 8v394l-8 8H9l-8-8z M6 10v391l5 5h278l5-5V10l-4-4H10z" fill="url(#bevel)" fill-rule="evenodd"/>
+<path d="M2 10l8-8h280l8 8v392l-8 8H10l-8-8z" fill="none" stroke="url(#gold)" stroke-width="1.4"/>
+<path d="M7 215V7h286v208m0 10v175l-4 4H11l-4-4V225" fill="none" stroke="#e5a761"/>
+<path d="M6 211V22m288 0v189M21 6h94m70 0h94M21 406h100m58 0h100M6 385V253m288 0v132" fill="none" stroke="#ffe7a0" stroke-opacity=".76"/>
+<!-- Gilded corner leaves -->
+<path d="M2 39l1-24 5-6V4l10-2h34l-11 3H28l-9 3H8v10l-3 7zm296 0-1-24-5-6V4l-10-2h-34l11 3h13l9 3h11v10l3 7zM2 373l1 24 6 6-1 5 10 2h34l-11-3H28l-9-3H9v-10l-4-7zm296 0-1 24-6 6 1 5-10 2h-34l11-3h13l9-3h10v-10l4-7z" fill="url(#gold)"/>
+<path d="M3 27l1-8 3-5-1 7zm294 0-1-8-3-5 1 7zM21 4l8-1 7 1-9 2zm258 0-8-1-7 1 9 2z" fill="#fff0b4"/>
+<path d="M3 181l3 7-3 8-2-8zm294 0-3 7 3 8 2-8zM3 272l3 7-3 8-2-8zm294 0-3 7 3 8 2-8z" fill="#e6b36c"/>
+<!-- Crown crest within the top rail -->
+<path d="M105 2h90l-7 5h-76z" fill="#312039"/>
+<path d="M109 7l12-2 8 1-6-6 16 4 5-1 6-3 6 3 5 1 16-4-6 6 8-1 12 2-12 1h-58z" fill="#e8ae63"/>
+<path d="M144 5l6-4 6 4-6 3z" fill="#f3c16f"/>
+<path d="M147 5l3-3 3 3-3 2z" fill="#fff3bd"/>
+<path d="M104 5h9l5 1-5 1zm92 0h-9l-5 1 5 1z" fill="#e5a966"/>
+<!-- Nameplate rail and filigree -->
+<path d="M8 216h284v4h-23l-9 2H40l-9-2H8z" fill="url(#gold)"/>
+<path d="M10 220h25l15 7-13 1-11-4-8 6-3 14-6 12 2-16-2-7zm280 0h-25l-15 7 13 1 11-4 8 6 3 14 6 12-2-16 2-7z" fill="url(#bevel)" stroke="#c48b56" stroke-width=".9"/>
+<path d="M17 232l6-6 5 5-7 6zm266 0-6-6-5 5 7 6z" fill="#e5b470"/>
+<path d="M12 400v-23l4 9 2 8 14 3 14-3-9 6-16 2zm276 0v-23l-4 9-2 8-14 3-14-3 9 6 16 2z" fill="url(#bevel)" stroke="#bd8656" stroke-width=".9"/>
+<path d="M19 394l5-5 7 5-7 5zm262 0-5-5-7 5 7 5z" fill="url(#gold)"/>
+<path d="M19 378v8l5 3m-5-9 5 5 8 1m249-8v8l-5 3m5-9-5 5-8 1" fill="none" stroke="#a16b50" stroke-width=".9"/>
+<path d="M119 405l13 1 8-4 10-4 10 4 8 4 13-1-12 5h-38z" fill="url(#bevel)" stroke="#e0a969"/>
+<path d="M144 404l6-5 6 5-6 5z" fill="url(#gold)"/>
+<path d="M148 404l2-3 2 3-2 3z" fill="#fff1b2"/>
+</svg>

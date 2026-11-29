@@ -1,0 +1,86 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_atvuq"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_yf4m7"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_2xiu5"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cppgf"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_j1xkj"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_fd2sa"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/matron_vesk.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_4t17y"]
+script = ExtResource("1_atvuq")
+hp = 2700
+atk = 304
+def = 203
+spd = 112
+crit_rate = 0.25
+crit_dmg = 1.5
+effectiveness = 0.05
+
+[sub_resource type="Resource" id="Resource_dgds8"]
+script = ExtResource("4_cppgf")
+type = 1
+family = &"hollowborn"
+
+[sub_resource type="Resource" id="Resource_idnl5"]
+script = ExtResource("3_2xiu5")
+type = 2
+multiplier = 0.2
+status = 2
+duration = 3
+condition = SubResource("Resource_dgds8")
+
+[sub_resource type="Resource" id="Resource_arixn"]
+script = ExtResource("5_j1xkj")
+id = &"brood_call"
+display_name = "Brood Call"
+target_type = 7
+effects = Array[ExtResource("3_2xiu5")]([SubResource("Resource_idnl5")])
+trigger = 1
+
+[sub_resource type="Resource" id="Resource_nseil"]
+script = ExtResource("3_2xiu5")
+multiplier = 3.0
+
+[sub_resource type="Resource" id="Resource_ws7hr"]
+script = ExtResource("5_j1xkj")
+id = &"devour"
+display_name = "Devour"
+cooldown = 3
+target_type = 3
+effects = Array[ExtResource("3_2xiu5")]([SubResource("Resource_nseil")])
+
+[sub_resource type="Resource" id="Resource_iqqng"]
+script = ExtResource("3_2xiu5")
+
+[sub_resource type="Resource" id="Resource_huwpi"]
+script = ExtResource("3_2xiu5")
+type = 2
+multiplier = 0.25
+status = 3
+duration = 2
+chance = 0.6
+
+[sub_resource type="Resource" id="Resource_gpka3"]
+script = ExtResource("5_j1xkj")
+id = &"night_feast"
+display_name = "Night Feast"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_2xiu5")]([SubResource("Resource_iqqng"), SubResource("Resource_huwpi")])
+
+[resource]
+script = ExtResource("6_fd2sa")
+id = &"matron_vesk"
+display_name = "Hollowborn Matron Vesk"
+family = &"hollowborn"
+element = &"dark"
+rarity = &"legendary"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_4t17y")
+skill_1 = SubResource("Resource_ws7hr")
+skill_2 = SubResource("Resource_gpka3")
+basic = ExtResource("2_yf4m7")
+passive = SubResource("Resource_arixn")

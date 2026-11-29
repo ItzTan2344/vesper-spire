@@ -1,0 +1,90 @@
+extends GdUnitTestSuite
+
+const H := preload("res://tests/meta/meta_helpers.gd")
+
+var catalog: Catalog
+var save: PlayerSave
+
+
+func before_test() -> void:
+	catalog = Catalog.load_default()
+	save = H.new_save(catalog)
+
+
+func test_x10_costs_1000_and_gives_10() -> void:
+	var results := Summon.pull(save, catalog, 10, H.rng())
+	assert_int(results.size()).is_equal(10)
+	assert_int(save.crystals).is_equal(0)
+
+
+func test_cant_pull_without_crystals() -> void:
+	save.crystals = 99
+	assert_array(Summon.pull(save, catalog, 1, H.rng())).is_empty()
+	assert_int(save.crystals).is_equal(99)
+
+
+func test_negative_pull_count_cannot_add_crystals() -> void:
+	assert_array(Summon.pull(save, catalog, -1, H.rng())).is_empty()
+	assert_int(save.crystals).is_equal(1000)
+
+
+func test_pity_guarantees_a_legendary_on_the_50th() -> void:
+	save.pity = 49
+	var results := Summon.pull(save, catalog, 1, H.rng())
+	assert_str(results[0].troop.rarity).is_equal(&"legendary")
+	assert_int(save.pity).is_equal(0)
+
+
+func test_x10_guarantees_legendary_and_counts_remaining_pulls() -> void:
+	save.pity = 47
+	var results := Summon.pull(save, catalog, 10, H.rng(3))
+	assert_str(results[2].troop.rarity).is_equal(&"legendary")
+	assert_int(save.pity).is_equal(7)
+
+
+func test_rolled_legendary_resets_pity_during_x10() -> void:
+	save.pity = 47
+	var results := Summon.pull(save, catalog, 10, H.rng())
+	assert_str(results[-1].troop.rarity).is_equal(&"legendary")
+	assert_int(save.pity).is_equal(0)
+
+
+func test_pool_never_gives_a_boss() -> void:
+	save.crystals = 100 * 500
+	var boss_ids := []
+	for stage in catalog.stages:
+		if stage.boss_troop:
+			boss_ids.append(stage.boss_troop.id)
+	for result in Summon.pull(save, catalog, 500, H.rng(3)):
+		assert_bool(boss_ids.has(result.troop.id)).is_false()
+
+
+func test_rates_roughly_match() -> void:
+	var counts := {}
+	var rng := H.rng(5)
+	for i in 10000:
+		var rarity := Summon.roll_rarity(catalog.banner, rng)
+		counts[rarity] = counts.get(rarity, 0) + 1
+	assert_int(counts[&"common"]).is_between(5700, 6300)
+	assert_int(counts[&"rare"]).is_between(2700, 3300)
+	assert_int(counts[&"epic"]).is_between(750, 1050)
+	assert_int(counts.get(&"legendary", 0)).is_between(50, 160)
+
+
+func test_pulls_are_recorded_in_banner_history() -> void:
+	var results := Summon.pull(save, catalog, 10, H.rng())
+	var entries: Array = save.history[String(catalog.banner.id)]
+	assert_int(entries.size()).is_equal(10)
+	assert_int(entries[0].n).is_equal(1)
+	assert_int(entries[9].n).is_equal(10)
+	assert_str(entries[9].troop).is_equal(String(results[9].troop.id))
+	assert_str(entries[9].result).is_equal(results[9].result)
+
+
+func test_history_keeps_the_last_100_and_keeps_counting() -> void:
+	for i in PlayerSave.HISTORY_SIZE + 5:
+		save.add_history(&"standard", &"cinder_ghoul", "dupe", 0)
+	var entries: Array = save.history["standard"]
+	assert_int(entries.size()).is_equal(PlayerSave.HISTORY_SIZE)
+	assert_int(entries[0].n).is_equal(6)
+	assert_int(entries[-1].n).is_equal(PlayerSave.HISTORY_SIZE + 5)

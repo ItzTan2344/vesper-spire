@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="gear"]
+[ext_resource type="Script" path="res://scripts/resources/affix_data.gd" id="affix"]
+[ext_resource type="Resource" path="res://data/troops/verdant_stag.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/troops/tide_corsair.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/troops/verdant_mystic.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/ash_canticle.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/affixes/hasted.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/gear/armor_t4.tres" id="r9"]
+
+[resource]
+script = ExtResource("stage")
+id = &"stage_3_05"
+display_name = "3-5 Mossgate Hollow"
+level = 73
+enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
+affixes = Array[ExtResource("affix")]([null, null, ExtResource("r8"), null])
+gold = 3700
+crystals = 5
+first_clear_crystals = 100
+xp_potions = 25
+gear_drops = Array[ExtResource("gear")]([ExtResource("r9")])
+reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r2")])

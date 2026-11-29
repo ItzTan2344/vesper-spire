@@ -1,0 +1,276 @@
+extends GdUnitTestSuite
+## Smoke tests for the M6 screens. GameState is pointed at a test save, never the real one.
+
+const TEST_PATH := "user://test_screens.json"
+
+
+func before_test() -> void:
+	GameState.save_path = TEST_PATH
+	GameState.new_game()
+
+
+func after_test() -> void:
+	DirAccess.remove_absolute(TEST_PATH)
+	GameState.save_path = GameState.SAVE_PATH
+	if not GameState.load_game():
+		GameState.save = PlayerSave.new()
+	Engine.time_scale = 1.0
+
+
+func _buttons(node: Node) -> Array[Button]:
+	var result: Array[Button] = []
+	result.assign(node.find_children("*", "Button", true, false))
+	return result
+
+
+func _button(node: Node, prefix: String) -> Button:
+	for candidate in _buttons(node):
+		if candidate.text.begins_with(prefix):
+			return candidate
+	return null
+
+
+func test_hub_links_every_screen() -> void:
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	for text in ["Stages", "Summon", "Troops", "Team", "Index", "Settings", "Quit"]:
+		assert_object(_button(runner.scene(), text)).is_not_null()
+	assert_str(_buttons(runner.scene())[0].text).is_equal("Stages")
+
+
+func test_summon_x10_shows_10_results() -> void:
+	var runner := scene_runner("res://scenes/summon/summon.tscn")
+	_button(runner.scene(), "Summon ×10").pressed.emit()
+	assert_int(GameState.save.crystals).is_equal(0)
+	assert_str(runner.scene().get("_currency_labels")[&"crystals"].text).is_equal("0")
+	var grid: GridContainer = runner.scene().find_children("*", "GridContainer", true, false)[0]
+	assert_int(grid.get_child_count()).is_equal(10)
+	assert_bool(_button(runner.scene(), "Summon ×1").disabled).is_true()
+
+
+func test_summon_history_lists_pulls_newest_first() -> void:
+	var runner := scene_runner("res://scenes/summon/summon.tscn")
+	_button(runner.scene(), "Summon ×10").pressed.emit()
+	_button(runner.scene(), "History").pressed.emit()
+	var rows: VBoxContainer = runner.scene().find_child("HistoryRows", true, false)
+	assert_int(rows.get_child_count()).is_equal(10)
+	var first: Label = rows.get_child(0).find_children("*", "Label", true, false)[0]
+	assert_str(first.text).is_equal("#10")
+
+
+func test_team_moves_a_troop_between_slots() -> void:
+	var runner := scene_runner("res://scenes/team/team.tscn")
+	var pickers := runner.scene().find_children("*", "OptionButton", true, false)
+	_choose_option(pickers[2], &"cinder_ghoul")
+	assert_array(GameState.save.team).is_equal(
+		[&"", &"mist_initiate", &"cinder_ghoul", &"greenbook_freshman"]
+	)
+	assert_int(runner.scene().find_children("*", "OptionButton", true, false).size()).is_equal(4)
+
+
+func test_troops_level_up_button() -> void:
+	var runner := scene_runner("res://scenes/troops/troops.tscn")
+	var screen: Node = runner.scene()
+	screen.select(&"cinder_ghoul")
+	_button(screen, "Level up").pressed.emit()
+	assert_int(GameState.save.troops[&"cinder_ghoul"].level).is_equal(2)
+	assert_bool(_button(screen, "Star up").disabled).is_true()
+
+
+func test_troops_equip_gear() -> void:
+	var uid := GameState.save.add_gear(&"weapon_t1")
+	var runner := scene_runner("res://scenes/troops/troops.tscn")
+	runner.scene().select(&"mist_initiate")
+	var pickers := runner.scene().find_children("*", "OptionButton", true, false)
+	_choose_option(pickers[0], uid)
+	assert_str(GameState.save.gear_owner(uid)).is_equal(&"mist_initiate")
+	pickers = runner.scene().find_children("*", "OptionButton", true, false)
+	_choose_option(pickers[0], 0)
+	assert_str(GameState.save.gear_owner(uid)).is_equal(&"")
+
+
+func _choose_option(picker: OptionButton, value: Variant) -> void:
+	for i in picker.item_count:
+		if picker.get_item_metadata(i) == value:
+			picker.item_selected.emit(i)
+			return
+	fail("Missing picker option %s" % value)
+
+
+func test_stages_lock_and_repeat() -> void:
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	var screen: Node = runner.scene()
+	var fights := _buttons(screen).filter(func(b: Button) -> bool: return b.text == "Fight")
+	assert_bool(fights[0].disabled).is_false()
+	assert_bool(fights[1].disabled).is_true()
+	assert_bool(_button(screen, "Repeat").disabled).is_true()
+
+	var stage: StageData = GameState.catalog.stages[0]
+	StageFlow.resolve(GameState.save, stage, true, GameState.catalog, GameState.rng)
+	# Stage 1 is tuned to ~77% for fresh starters and Repeat stops at a loss, so overlevel them.
+	for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
+		owned.level = 10
+	GameState.commit()
+	var gold := GameState.save.gold
+	await screen.repeat(stage, 3)
+	assert_int(GameState.save.gold).is_greater(gold)
+	var results: AcceptDialog = screen.get("_results")
+	assert_bool(results.visible).is_true()
+	assert_str(results.title).is_equal("Repeat results")
+	(
+		assert_bool(_chip_texts(results).any(func(t: String) -> bool: return t.contains("Gold")))
+		. is_true()
+	)
+	(
+		assert_bool(_buttons(screen).any(func(b: Button) -> bool: return b.text == "Repeat ∞"))
+		. is_false()
+	)
+	GameState.save.team.fill(&"")
+	GameState.commit()
+	assert_bool(_button(screen, "Fight").disabled).is_true()
+	assert_bool(_button(screen, "Repeat").disabled).is_true()
+
+
+func test_stages_stop_cancels_a_repeat_waiting_for_the_next_frame() -> void:
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	var screen: Node = runner.scene()
+	var stage := GameState.catalog.stages[0]
+	GameState.save.cleared[stage.id] = true
+	GameState.commit()
+	var rng_state := GameState.rng.state
+	_button(screen, "Repeat ×10").pressed.emit()
+	_button(screen, "Stop").pressed.emit()
+	await runner.simulate_frames(3)
+	assert_int(GameState.rng.state).is_equal(rng_state)
+	assert_str(screen.get("_repeat_label").text).contains("0 wins")
+	assert_bool(_button(screen, "Stop").visible).is_false()
+
+
+func test_stages_rejects_a_second_repeat_while_one_is_running() -> void:
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	var screen: Node = runner.scene()
+	var stage := GameState.catalog.stages[0]
+	GameState.save.cleared[stage.id] = true
+	for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
+		owned.level = 10
+	GameState.commit()
+	var gold := GameState.save.gold
+	var repeat_button := _button(screen, "Repeat ×5")
+	repeat_button.pressed.emit()
+	repeat_button.pressed.emit()
+	await runner.simulate_frames(12)
+	assert_int(GameState.save.gold - gold).is_equal(5 * stage.gold)
+	assert_str(screen.get("_repeat_label").text).contains("5 wins")
+
+
+func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
+	for stage: StageData in GameState.catalog.stages:
+		GameState.save.cleared[stage.id] = true
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	var screen: Node = runner.scene()
+	var repeat_buttons := _buttons(screen).filter(
+		func(candidate: Button) -> bool: return candidate.text == "Repeat ×10"
+	)
+	var last_stage_repeat: Button = repeat_buttons.back()
+	var gold := GameState.save.gold
+	last_stage_repeat.pressed.emit()
+	await runner.simulate_frames(3)
+	assert_str(screen.get("_repeat_label").text).contains("0 wins")
+	assert_bool(screen.get("_results").visible).is_true()
+	assert_bool(_chip_texts(screen.get("_results")).is_empty()).is_true()
+	assert_int(GameState.save.gold).is_equal(gold)
+	assert_bool(_button(screen, "Stop").visible).is_false()
+
+
+func test_settings_keyboard_volume_applies_and_saves_without_losing_focus() -> void:
+	var runner := scene_runner("res://scenes/settings/settings.tscn")
+	var screen: Node = runner.scene()
+	var slider: HSlider = screen.find_children("*", "HSlider", true, false)[0]
+	var volume_db := AudioServer.get_bus_volume_db(0)
+	slider.grab_focus()
+	await runner.simulate_key_pressed(KEY_LEFT)
+	assert_bool(slider.has_focus()).is_true()
+	await runner.simulate_key_pressed(KEY_LEFT)
+	assert_float(slider.value).is_equal_approx(0.9, 0.001)
+	assert_float(GameState.save.volume).is_equal_approx(0.9, 0.001)
+	assert_float(AudioServer.get_bus_volume_db(0)).is_equal_approx(linear_to_db(0.9), 0.001)
+	assert_bool(GameState.load_game()).is_true()
+	assert_float(GameState.save.volume).is_equal_approx(0.9, 0.001)
+	AudioServer.set_bus_volume_db(0, volume_db)
+
+
+func test_troops_opens_with_an_empty_collection() -> void:
+	GameState.save.troops.clear()
+	GameState.save.team.fill(&"")
+	var runner := scene_runner("res://scenes/troops/troops.tscn")
+	var labels: Array[Node] = runner.scene().find_children("*", "Label", true, false)
+	var texts := labels.map(func(node: Label) -> String: return node.text)
+	assert_array(texts).contains(["No troops owned."])
+
+
+func test_settings_cheats_and_speed() -> void:
+	var runner := scene_runner("res://scenes/settings/settings.tscn")
+	var crystals := GameState.save.crystals
+	_button(runner.scene(), "+1000 Crystals").pressed.emit()
+	assert_int(GameState.save.crystals).is_equal(crystals + 1000)
+	_button(runner.scene(), "3x").pressed.emit()
+	assert_float(GameState.save.battle_speed).is_equal(3.0)
+	_button(runner.scene(), "Reduce effects").toggled.emit(true)
+	assert_bool(GameState.save.reduce_effects).is_true()
+
+
+func test_stage_battle_applies_rewards() -> void:
+	GameState.save.battle_speed = 3.0
+	GameState.pending_stage = GameState.catalog.stages[0]
+	var runner := scene_runner("res://scenes/battle/battle.tscn")
+	var battle: BattleScreen = runner.scene()
+	assert_object(GameState.pending_stage).is_null()
+	assert_str(battle.get_node("%AgainButton").text).is_equal("Continue")
+	assert_float(Engine.time_scale).is_equal(3.0)
+	battle.set_speed(40.0)
+	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
+	var won := battle.sim.winner == BattleSim.ATTACKER
+	assert_bool(GameState.save.cleared.has(&"stage_01")).is_equal(won)
+
+
+func _chip_texts(root: Node) -> Array[String]:
+	var texts: Array[String] = []
+	for chip in root.find_children("*", "PanelContainer", true, false):
+		if chip.has_meta(&"label"):
+			texts.append((chip.get_meta(&"label") as Label).text)
+	return texts
+
+
+func test_index_shows_every_troop_and_marks_owned() -> void:
+	var runner := scene_runner("res://scenes/index/index.tscn")
+	var screen: Node = runner.scene()
+	var total := GameState.catalog.troops.size()
+	var owned := GameState.save.troops.size()
+	var cards := screen.find_children("*", "TroopCard", true, false)
+	assert_int(cards.size()).is_equal(total)
+	var collected: Label = screen.find_child("Collected", true, false)
+	assert_str(collected.text).is_equal("%d / %d collected" % [owned, total])
+	var is_unowned := func(id: StringName) -> bool: return not GameState.save.troops.has(id)
+	var unowned: StringName = GameState.catalog.troops.keys().filter(is_unowned)[0]
+	screen.select(unowned)
+	var chip: PanelContainer = screen.find_child("OwnedChip", true, false)
+	assert_str(chip.get_meta(&"label").text).is_equal("Not owned yet")
+
+
+func test_index_tabs_and_family_links() -> void:
+	var runner := scene_runner("res://scenes/index/index.tscn")
+	var screen: Node = runner.scene()
+	_button(screen, "Gear").pressed.emit()
+	assert_str(_labels(screen)).contains("Drops from: ")
+	_button(screen, "Status effects").pressed.emit()
+	assert_str(_labels(screen)).contains("Skips its turns")
+	_button(screen, "Families").pressed.emit()
+	_button(screen, "Veil Sage Ihara").pressed.emit()
+	assert_int(screen.get("tab")).is_equal(0)
+	assert_str(screen.get("selected")).is_equal(&"ihara")
+
+
+func _labels(node: Node) -> String:
+	var texts := PackedStringArray()
+	for found: Label in node.find_children("*", "Label", true, false):
+		texts.append(found.text)
+	return "\n".join(texts)

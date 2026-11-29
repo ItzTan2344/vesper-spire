@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="1_42myp"]
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_2wuu6"]
+
+[sub_resource type="Resource" id="Resource_7vonl"]
+script = ExtResource("2_2wuu6")
+atk = 20
+crit_dmg = 0.0
+
+[resource]
+script = ExtResource("1_42myp")
+id = &"weapon_t1"
+display_name = "Chipped Blade"
+slot = &"weapon"
+tier = 1
+stats = SubResource("Resource_7vonl")

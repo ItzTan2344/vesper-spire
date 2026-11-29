@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="1_me4m2"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="2_r8ipj"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="3_nqvrd"]
+[ext_resource type="Resource" path="res://data/troops/rotroot_stalker.tres" id="4_x712s"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="5_i44np"]
+[ext_resource type="Resource" path="res://data/gear/armor_t2.tres" id="6_q2vya"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="7_m32xk"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="8_kcwd0"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="9_cdmts"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="10_5xx2r"]
+
+[resource]
+script = ExtResource("10_5xx2r")
+id = &"stage_06"
+display_name = "1-6 Sunken Archive"
+level = 18
+enemies = Array[ExtResource("1_me4m2")]([ExtResource("2_r8ipj"), ExtResource("3_nqvrd"), ExtResource("4_x712s"), ExtResource("9_cdmts")])
+gold = 700
+crystals = 5
+first_clear_crystals = 50
+xp_potions = 6
+gear_drops = Array[ExtResource("5_i44np")]([ExtResource("6_q2vya")])
+reference_team = Array[ExtResource("1_me4m2")]([ExtResource("2_r8ipj"), ExtResource("7_m32xk"), ExtResource("8_kcwd0"), ExtResource("3_nqvrd")])

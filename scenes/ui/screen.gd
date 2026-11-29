@@ -1,0 +1,339 @@
+class_name Screen
+extends Control
+## Base for menu screens: animated backdrop, a top bar (Back, title, currency chips) and a
+## content area. Subclasses fill `content` in refresh(), which reruns whenever the save changes.
+
+const HUB := "res://scenes/hub/hub.tscn"
+const BACKDROP_SHADER := preload("res://assets/shaders/backdrop.gdshader")
+const CURRENCY_NAMES := {
+	&"crystals": "Crystals",
+	&"gold": "Gold",
+	&"xp_potions": "XP potions",
+	&"universal_shards": "Universal shards",
+}
+const SLOT_NAMES := ["Front", "Middle A", "Middle B", "Back"]
+const SLOTS: Array[StringName] = [&"weapon", &"armor", &"charm"]
+const SLOT_ICONS := {&"weapon": &"atk", &"armor": &"def", &"charm": &"crystals"}
+const ROLE_ICONS := {
+	&"tank": &"def",
+	&"attacker": &"atk",
+	&"support": &"up",
+	&"healer": &"hp",
+	&"controller": &"star"
+}
+const STAT_ROWS := [
+	[&"hp", "HP"],
+	[&"atk", "ATK"],
+	[&"def", "DEF"],
+	[&"spd", "SPD"],
+	[&"star", "Crit"],
+	[&"star", "Crit DMG"],
+	[&"up", "Effectiveness"],
+	[&"def", "Resistance"],
+]
+
+var content: VBoxContainer
+
+## Currency id → the Label showing its amount.
+var _currency_labels := {}
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(backdrop(_backdrop_glow()))
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_bottom", 18)
+	add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	margin.add_child(column)
+
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 14)
+	column.add_child(bar)
+	if _has_back():
+		var back := with_icon(button("Back", GameState.change_screen.bind(HUB)), &"back", 16)
+		back.custom_minimum_size.y = 42
+		bar.add_child(back)
+	var title := Label.new()
+	title.text = _title()
+	title.label_settings = Palette.title_settings(36)
+	bar.add_child(title)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
+	bar.add_child(spacer)
+	for currency in StageReward.CURRENCIES:
+		var chip := chip_panel(currency, "0")
+		chip.tooltip_text = CURRENCY_NAMES[currency]
+		bar.add_child(chip)
+		_currency_labels[currency] = chip.get_meta(&"label")
+	column.add_child(divider())
+
+	content = VBoxContainer.new()
+	content.size_flags_vertical = SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 12)
+	column.add_child(content)
+
+	GameState.changed.connect(_on_changed)
+	_on_changed()
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
+
+
+func _title() -> String:
+	return ""
+
+
+func _has_back() -> bool:
+	return true
+
+
+## The backdrop's glow color. Screens override it for a little variety.
+func _backdrop_glow() -> Color:
+	return Color("4a3a8c")
+
+
+## Rebuilds the content from GameState.save. Override in each screen.
+func refresh() -> void:
+	pass
+
+
+func _on_changed() -> void:
+	var save := GameState.save
+	for currency in StageReward.CURRENCIES:
+		_currency_labels[currency].text = _format_amount(save.get(currency))
+	refresh()
+
+
+## Full-rect animated background used by every screen and the battle.
+static func backdrop(glow: Color, floor_amount := 0.0) -> ColorRect:
+	var rect := ColorRect.new()
+	rect.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	rect.mouse_filter = MOUSE_FILTER_IGNORE
+	var shader_mat := ShaderMaterial.new()
+	shader_mat.shader = BACKDROP_SHADER
+	shader_mat.set_shader_parameter("glow_color", glow)
+	shader_mat.set_shader_parameter("floor_amount", floor_amount)
+	rect.material = shader_mat
+	return rect
+
+
+static func label(text: String, font_size := 18, color := Palette.TEXT) -> Label:
+	var result := Label.new()
+	result.text = text
+	result.add_theme_font_size_override("font_size", font_size)
+	result.add_theme_color_override("font_color", color)
+	return result
+
+
+## A section heading in the display font.
+static func heading(text: String, font_size := 24, color := Palette.GOLD) -> Label:
+	var result := Label.new()
+	result.text = text
+	result.label_settings = Palette.title_settings(font_size, color)
+	return result
+
+
+static func button(text: String, on_pressed: Callable, disabled := false) -> Button:
+	var result := Button.new()
+	result.text = text
+	result.disabled = disabled
+	result.pressed.connect(on_pressed)
+	return result
+
+
+## The gold call-to-action button.
+static func accent_button(text: String, on_pressed: Callable, disabled := false) -> Button:
+	var result := button(text, on_pressed, disabled)
+	result.theme_type_variation = &"AccentButton"
+	return result
+
+
+## A rounded chip with an icon and a value. The value Label is in meta "label".
+static func chip_panel(
+	icon_kind: StringName, text: String, font_size := 18, icon_color := Color.TRANSPARENT
+) -> PanelContainer:
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"ChipPanel"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	chip.add_child(row)
+	row.add_child(GameIcon.make(icon_kind, font_size + 2, icon_color))
+	var value := label(text, font_size)
+	value.add_theme_font_override("font", Palette.BOLD_FONT)
+	row.add_child(value)
+	chip.set_meta(&"label", value)
+	return chip
+
+
+## A panel wrapping `child`, optionally with a colored top edge.
+static func panel(child: Control, accent := Color.TRANSPARENT) -> PanelContainer:
+	var result := PanelContainer.new()
+	if accent.a > 0.0:
+		result.add_theme_stylebox_override(
+			"panel", Palette.panel_style(Color(Palette.PANEL, 0.92), Palette.LINE, 12, accent)
+		)
+	result.add_child(child)
+	return result
+
+
+## A thin gold line that fades out at both ends.
+static func divider() -> TextureRect:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	gradient.colors = PackedColorArray(
+		[Color(Palette.GOLD, 0.0), Color(Palette.GOLD, 0.55), Color(Palette.GOLD, 0.0)]
+	)
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 256
+	texture.height = 1
+	var line := TextureRect.new()
+	line.texture = texture
+	line.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	line.stretch_mode = TextureRect.STRETCH_SCALE
+	line.custom_minimum_size.y = 1
+	line.mouse_filter = MOUSE_FILTER_IGNORE
+	return line
+
+
+static func clear(node: Node) -> void:
+	for child in node.get_children():
+		node.remove_child(child)
+		child.queue_free()
+
+
+static func troop_title(troop: TroopData) -> String:
+	return (
+		"%s  [%s · %s]"
+		% [
+			troop.display_name,
+			String(troop.rarity).capitalize(),
+			String(troop.element).capitalize()
+		]
+	)
+
+
+## Puts a GameIcon at the left edge of `target`, widening its left padding to fit.
+## Call after setting theme_type_variation.
+static func with_icon(
+	target: Button, kind: StringName, px := 22, color := Color.TRANSPARENT
+) -> Button:
+	var gap := 10.0
+	var left := target.get_theme_stylebox("normal").content_margin_left
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var style: StyleBox = target.get_theme_stylebox(state).duplicate()
+		style.content_margin_left += px + gap
+		target.add_theme_stylebox_override(state, style)
+	var icon := GameIcon.make(kind, px, color)
+	icon.anchor_top = 0.5
+	icon.anchor_bottom = 0.5
+	icon.offset_left = left
+	icon.offset_right = left + px
+	icon.offset_top = -px / 2.0
+	icon.offset_bottom = px / 2.0
+	target.add_child(icon)
+	return target
+
+
+static func _format_amount(amount: int) -> String:
+	var digits := str(absi(amount))
+	var grouped := ""
+	while digits.length() > 3:
+		grouped = "," + digits.right(3) + grouped
+		digits = digits.left(-3)
+	return ("-" if amount < 0 else "") + digits + grouped
+
+
+## A collection-mode card for an owned troop, with its built stats.
+static func owned_card(id: StringName) -> TroopCard:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var owned: PlayerSave.OwnedTroop = save.troops[id]
+	var card := TroopCard.new()
+	card.setup_troop(
+		catalog.troops[id],
+		StageFlow.owned_troop(save, id, catalog).base_stats,
+		owned.level,
+		owned.stars,
+		catalog.balance.max_stars
+	)
+	var cost := Upgrades.star_cost(owned, catalog.balance)
+	card.set_dupes(owned.dupes, cost.dupes + cost.shards if cost else 0)
+	return card
+
+
+## An empty card-sized slot with a caption.
+static func empty_slot(caption: String) -> PanelContainer:
+	var slot := PanelContainer.new()
+	slot.custom_minimum_size = TroopCard.SIZE
+	var style := Palette.panel_style(Color(0, 0, 0, 0.25), Color(Palette.LINE, 0.9), 10)
+	style.shadow_size = 0
+	slot.add_theme_stylebox_override("panel", style)
+	var text := label(caption, 16, Palette.MUTED)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	slot.add_child(text)
+	return slot
+
+
+## The 8 stats as a 4-column icon grid.
+static func stat_grid(stats: StatBlock) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 8)
+	var values := [
+		str(stats.hp),
+		str(stats.atk),
+		str(stats.def),
+		str(stats.spd),
+		"%d%%" % roundi(stats.crit_rate * 100),
+		"×%.2f" % stats.crit_dmg,
+		"%d%%" % roundi(stats.effectiveness * 100),
+		"%d%%" % roundi(stats.resistance * 100),
+	]
+	for i in STAT_ROWS.size():
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 6)
+		cell.custom_minimum_size.x = 150
+		cell.add_child(GameIcon.make(STAT_ROWS[i][0], 16))
+		cell.add_child(label(STAT_ROWS[i][1], 15, Palette.MUTED))
+		var value := label(values[i], 17)
+		value.size_flags_horizontal = SIZE_EXPAND_FILL
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		cell.add_child(value)
+		grid.add_child(cell)
+	return grid
+
+
+static func family_name(family: StringName) -> String:
+	var data := GameState.catalog.balance.family(family)
+	return data.display_name if data else String(family).capitalize()
+
+
+static func gear_stats(piece: GearData) -> String:
+	var parts := PackedStringArray()
+	var s := piece.stats
+	if s.hp:
+		parts.append("HP+%d" % s.hp)
+	if s.atk:
+		parts.append("ATK+%d" % s.atk)
+	if s.def:
+		parts.append("DEF+%d" % s.def)
+	if s.spd:
+		parts.append("SPD+%d" % s.spd)
+	if s.crit_rate:
+		parts.append("Crit+%d%%" % roundi(s.crit_rate * 100))
+	if s.crit_dmg:
+		parts.append("CritDmg+%d%%" % roundi(s.crit_dmg * 100))
+	if s.effectiveness:
+		parts.append("Eff+%d%%" % roundi(s.effectiveness * 100))
+	if s.resistance:
+		parts.append("Res+%d%%" % roundi(s.resistance * 100))
+	return " ".join(parts)

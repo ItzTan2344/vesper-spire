@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Resource" path="res://data/troops/dean_marrowtide.tres" id="1_io4qe"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="2_xxo8g"]
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="4_bltpw"]
+[ext_resource type="Resource" path="res://data/gear/weapon_t3.tres" id="5_wsn51"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="6_ltxsk"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="7_dmp8g"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="9_3x73h"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="m7_hexwright_corvin"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="m7_shade_courier"]
+[ext_resource type="Resource" path="res://data/troops/gale_lancer.tres" id="12_gale_lancer"]
+
+[resource]
+script = ExtResource("9_3x73h")
+id = &"stage_10"
+display_name = "1-10 Dean's Tower"
+level = 30
+enemies = Array[ExtResource("2_xxo8g")]([ExtResource("12_gale_lancer"), ExtResource("1_io4qe"), ExtResource("6_ltxsk"), ExtResource("m7_hexwright_corvin")])
+is_boss = true
+boss_troop = ExtResource("1_io4qe")
+gold = 1300
+crystals = 5
+first_clear_crystals = 250
+xp_potions = 11
+gear_drops = Array[ExtResource("4_bltpw")]([ExtResource("5_wsn51")])
+troop_shards = 5
+universal_shards = 1
+reference_team = Array[ExtResource("2_xxo8g")]([ExtResource("6_ltxsk"), ExtResource("7_dmp8g"), ExtResource("m7_hexwright_corvin"), ExtResource("m7_shade_courier")])

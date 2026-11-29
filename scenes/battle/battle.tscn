@@ -1,0 +1,190 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="2_troop"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="3_a0"]
+[ext_resource type="Resource" path="res://data/troops/rotroot_stalker.tres" id="3_a1"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="3_a2"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="3_a3"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="4_d0"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="4_d1"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="4_d2"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="4_d3"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_speed"]
+
+[node name="Battle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_battle")
+attackers = Array[ExtResource("2_troop")]([ExtResource("3_a0"), ExtResource("3_a1"), ExtResource("3_a2"), ExtResource("3_a3")])
+defenders = Array[ExtResource("2_troop")]([ExtResource("4_d0"), ExtResource("4_d1"), ExtResource("4_d2"), ExtResource("4_d3")])
+
+[node name="Arena" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="YourTeamLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 28.0
+offset_top = 672.0
+offset_right = 328.0
+offset_bottom = 702.0
+text = "YOUR TEAM"
+
+[node name="EnemyLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 952.0
+offset_top = 672.0
+offset_right = 1252.0
+offset_bottom = 702.0
+text = "ENEMY"
+horizontal_alignment = 2
+
+[node name="TopBar" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = 58.0
+grow_horizontal = 2
+theme_override_constants/separation = 8
+
+[node name="StageLabel" type="Label" parent="TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Exhibition"
+
+[node name="Spacer" type="Control" parent="TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Speed1" type="Button" parent="TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_speed")
+text = "1x"
+
+[node name="Speed2" type="Button" parent="TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_speed")
+text = "2x"
+
+[node name="Speed3" type="Button" parent="TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+toggle_mode = true
+button_group = SubResource("ButtonGroup_speed")
+text = "3x"
+
+[node name="Gap" type="Control" parent="TopBar"]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+
+[node name="RetreatButton" type="Button" parent="TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "Retreat"
+
+[node name="RoundBanner" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -90.0
+offset_top = 14.0
+offset_right = 90.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme_type_variation = &"ChipPanel"
+
+[node name="RoundLabel" type="Label" parent="RoundBanner"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Round 0 / 20"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Results" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Results"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.05, 0.7)
+
+[node name="Center" type="CenterContainer" parent="Results"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Results/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Results/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ResultTitle" type="Label" parent="Results/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Victory!"
+horizontal_alignment = 1
+
+[node name="ResultDetail" type="Label" parent="Results/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.925, 0.902, 0.839, 0.85)
+text = "Detail"
+horizontal_alignment = 1
+
+[node name="RewardRow" type="HBoxContainer" parent="Results/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="AgainButton" type="Button" parent="Results/Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"AccentButton"
+text = "Play again"

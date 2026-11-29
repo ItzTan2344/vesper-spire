@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/tide_deckhand.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2600
+atk = 185
+def = 190
+spd = 102
+crit_rate = 0.18
+crit_dmg = 1.5
+effectiveness = 0.05
+resistance = 0.05
+
+[sub_resource type="Resource" id="Resource_passive_e1"]
+script = ExtResource("3_effect")
+type = 1
+multiplier = 0.85
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("4_skill")
+id = &"plunder_sip"
+display_name = "Plunder Sip"
+target_type = 5
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_passive_e1")])
+trigger = 4
+
+[sub_resource type="Resource" id="Resource_s1_e1"]
+script = ExtResource("3_effect")
+multiplier = 1.75
+
+[sub_resource type="Resource" id="Resource_s1_e2"]
+script = ExtResource("3_effect")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.35
+
+[sub_resource type="Resource" id="Resource_s1"]
+script = ExtResource("4_skill")
+id = &"gaff_hook"
+display_name = "Gaff Hook"
+cooldown = 3
+target_type = 3
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s1_e1"), SubResource("Resource_s1_e2")])
+
+[sub_resource type="Resource" id="Resource_s2_e1"]
+script = ExtResource("3_effect")
+multiplier = 0.95
+
+[sub_resource type="Resource" id="Resource_s2"]
+script = ExtResource("4_skill")
+id = &"bilge_splash"
+display_name = "Bilge Splash"
+cooldown = 4
+target_type = 2
+target_count = 2
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_s2_e1")])
+
+[resource]
+script = ExtResource("5_troop")
+id = &"tide_deckhand"
+display_name = "Tide Salt Deckhand"
+family = &"tide_syndicate"
+element = &"water"
+rarity = &"common"
+role = &"attacker"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_s1")
+skill_2 = SubResource("Resource_s2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

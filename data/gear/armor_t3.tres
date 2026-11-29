@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="1_cukex"]
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_jb1rk"]
+
+[sub_resource type="Resource" id="Resource_gnm2a"]
+script = ExtResource("2_jb1rk")
+hp = 800
+def = 60
+crit_dmg = 0.0
+
+[resource]
+script = ExtResource("1_cukex")
+id = &"armor_t3"
+display_name = "Bulwark Plate"
+slot = &"armor"
+tier = 3
+stats = SubResource("Resource_gnm2a")
