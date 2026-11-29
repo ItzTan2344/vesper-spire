@@ -26,6 +26,7 @@ Read `Updates/README.md` before doing anything, then the updates it lists. `Upda
   ```
   Don't add `-d`: with it, a script parse error drops Godot into a debugger break loop that never exits.
   Test files are `tests/**/*_test.gd` and extend `GdUnitTestSuite`. Reports go to `reports/` (git-ignored).
+- **Gate before every commit: `python tools/verify.py`** (~2.5 min). It runs check.py, content validation and the smoke playtest, and exits 0 on pass or 100 on any failure. `--fast` skips the test suite and smoke (~10 s). `tools/README.md` lists every tool with its options and run time.
 - One-shot check: `python tools/check.py` runs the import, the full gdUnit4 suite, gdlint and the format check in a disposable user-data directory. It prints only failures (with their reports) and one summary line per step, and exits 0 when everything passes or 100 when anything fails. Prefer it to the raw commands below, whose test output runs to ~100 KB.
 - Lint and format: gdtoolkit 4.5. Its exes aren't on PATH, so call it through Python:
   - `python -m gdtoolkit.linter .` (config in `gdlintrc`, which excludes `addons/` and `.godot/`)
