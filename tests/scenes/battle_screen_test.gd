@@ -14,6 +14,11 @@ func test_battle_plays_to_the_end() -> void:
 	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
 	assert_bool(battle.get_node("%Results").visible).is_true()
 	assert_array(["Victory!", "Defeat"]).contains([battle.get_node("%ResultTitle").text])
+	# The results name the player's MVP from the battle's stats.
+	var mvp := BattleStats.new(battle.sim.units, battle.sim.events).mvp(BattleSim.ATTACKER)
+	if mvp != -1:
+		var mvp_name := battle.sim.units[mvp].troop.display_name
+		assert_str(battle.get_node("%ResultDetail").text).contains("MVP: %s (" % mvp_name)
 	# Every card's HP matches the sim's final state, so the whole log was played.
 	for unit in battle.sim.units:
 		var card: TroopCard = battle.get("_cards")[unit.id]

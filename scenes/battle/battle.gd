@@ -398,14 +398,30 @@ func _knock_direction(actor_id: int, target_id: int) -> Vector2:
 
 
 func _show_result(winner: int) -> void:
+	var mvp := _mvp_text(BattleStats.new(sim.units, sim.events))
 	if winner == BattleSim.ATTACKER:
-		_finish(true, "Victory!", "Won in round %d." % sim.round_num)
+		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
 	var survivors := sim.units.filter(
 		func(u: BattleUnit) -> bool: return u.side == BattleSim.ATTACKER and u.is_alive()
 	)
 	var detail := "Round limit reached." if survivors else "Your team was wiped out."
-	_finish(false, "Defeat", detail)
+	_finish(false, "Defeat", detail + mvp)
+
+
+## "\nMVP: name (damage, healing, KOs)" for the player's best troop, or "" if none.
+func _mvp_text(stats: BattleStats) -> String:
+	var id := stats.mvp(BattleSim.ATTACKER)
+	if id == -1:
+		return ""
+	var parts := PackedStringArray()
+	if stats.damage[id]:
+		parts.append("%d damage" % stats.damage[id])
+	if stats.healing[id]:
+		parts.append("%d healed" % stats.healing[id])
+	if stats.kos[id]:
+		parts.append("%d KO%s" % [stats.kos[id], "" if stats.kos[id] == 1 else "s"])
+	return "\nMVP: %s (%s)" % [sim.units[id].troop.display_name, ", ".join(parts)]
 
 
 func _on_again() -> void:
