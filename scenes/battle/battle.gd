@@ -30,8 +30,6 @@ const SHAKE_DEATH := 4.0
 const SHAKE_SKILL := 2.5
 ## Seconds the arena freezes on a crit. Battle speed scales it like everything else.
 const HIT_STOP := 0.06
-## Upcoming turns shown in the turn-order bar.
-const TURN_BAR_LENGTH := 9
 
 ## Teams by slot: Front, Middle A, Middle B, Back.
 @export var attackers: Array[TroopData] = []
@@ -54,10 +52,7 @@ var _fx_overlay: Control
 var _last_cast_active := false
 var _last_cast_element := &""
 var _skill_shake_pending := false
-## Turn order bar. `_turns` is [actor id, round] for every turn in the log, in play order.
 var _turn_bar: HBoxContainer
-var _turns: Array[Array] = []
-var _turn_index := -1
 
 @onready var _arena: Control = %Arena
 @onready var _round_label: Label = %RoundLabel
@@ -161,13 +156,8 @@ func start() -> void:
 		stage.affixes if stage else ([] as Array[AffixData])
 	)
 	var events := sim.run()
-	_turns.clear()
-	_turn_index = -1
-	for event in events:
-		if event.type == BattleEvent.Type.TURN_START:
-			_turns.append([event.actor, event.round_num])
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
-	_refresh_turn_bar()
+	Screen.clear(_turn_bar)
 	for unit in sim.units:
 		var card := TroopCard.new()
 		_arena.add_child(card)
@@ -207,13 +197,12 @@ func _show(event: BattleEvent) -> float:
 	match event.type:
 		BattleEvent.Type.ROUND_START:
 			_round_label.text = "Round %d / %d" % [event.round_num, sim.balance.round_cap]
+			_refresh_turn_bar(event.round_num)
 			_round_callout(event.round_num)
 			wait = 0.4
 		BattleEvent.Type.TURN_START:
 			_last_cast_active = false
 			_skill_shake_pending = false
-			_turn_index += 1
-			_refresh_turn_bar()
 			_set_active(_cards[event.actor])
 			wait = 0.15
 		BattleEvent.Type.SKILL_USED:
@@ -478,27 +467,18 @@ func _finish(won: bool, title: String, detail: String) -> void:
 	playback_finished.emit()
 
 
-## The next TURN_BAR_LENGTH turns from the event log, current one first (gold frame).
-## "R2" marks where the next round begins.
-func _refresh_turn_bar() -> void:
+func _refresh_turn_bar(round_num: int) -> void:
 	Screen.clear(_turn_bar)
-	var first := maxi(_turn_index, 0)
-	var last_round := -1
-	for i in range(first, mini(first + TURN_BAR_LENGTH, _turns.size())):
-		var unit := sim.units[_turns[i][0]]
-		var turn_round: int = _turns[i][1]
-		if last_round != -1 and turn_round != last_round:
-			_turn_bar.add_child(Screen.label("R%d" % turn_round, 14, Palette.MUTED))
-		last_round = turn_round
-		_turn_bar.add_child(_turn_chip(unit, i == _turn_index))
+	_turn_bar.add_child(Screen.label("Round %d:" % round_num, 18, Palette.TEXT))
+	for event in sim.events:
+		if event.round_num == round_num and event.type == BattleEvent.Type.TURN_START:
+			_turn_bar.add_child(_turn_chip(sim.units[event.actor]))
 
 
-func _turn_chip(unit: BattleUnit, current: bool) -> PanelContainer:
+func _turn_chip(unit: BattleUnit) -> PanelContainer:
 	var side_color := ALLY_GLOW if unit.side == BattleSim.ATTACKER else ENEMY_GLOW
 	var style := Palette.panel_style(Color(Palette.PANEL, 0.95), side_color, 8)
-	style.set_border_width_all(3 if current else 2)
-	if current:
-		style.border_color = Palette.GOLD
+	style.set_border_width_all(2)
 	style.content_margin_left = 4
 	style.content_margin_right = 4
 	style.content_margin_top = 2

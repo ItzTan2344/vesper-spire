@@ -136,35 +136,25 @@ func test_plays_m4_events() -> void:
 		assert_int(card.hp).is_equal(unit.hp)
 
 
-func test_turn_bar_shows_the_next_turns_from_the_log() -> void:
+func test_turn_bar_keeps_each_round_in_log_order() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()
 	var bar: HBoxContainer = battle.get_node("TurnBar")
-	var turns: Array = battle.get("_turns")
-	var expected := mini(BattleScreen.TURN_BAR_LENGTH, turns.size())
-	var chips := bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
-	assert_int(chips.size()).is_equal(expected)
-	assert_str(chips[0].name).is_equal("Turn%d" % turns[0][0])
-	battle.set_speed(40.0)
-	await runner.simulate_frames(30)
-	battle.set("_turn_index", 1)
-	battle.call("_refresh_turn_bar")
-	chips = bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
-	assert_str(chips[0].name).is_equal("Turn%d" % turns[1][0])
-
-
-func test_turn_bar_advances_with_playback() -> void:
-	var runner := scene_runner(BATTLE_SCENE)
-	var battle: BattleScreen = runner.scene()
-	var turns: Array = battle.get("_turns")
-	assert_int(turns.size()).is_greater(1)
-	battle.set_speed(40.0)
-	await runner.simulate_frames(10)
-	var index: int = battle.get("_turn_index")
-	assert_int(index).is_greater_equal(0)
-	var bar: HBoxContainer = battle.get_node("TurnBar")
-	var chips := bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
-	assert_str(chips[0].name).is_equal("Turn%d" % turns[index][0])
+	for round_num in [1, 2]:
+		var expected: Array[String] = []
+		for event in battle.sim.events:
+			if event.round_num != round_num:
+				continue
+			if event.type == BattleEvent.Type.ROUND_START:
+				battle.call("_show", event)
+			if event.type == BattleEvent.Type.TURN_START:
+				expected.append("Turn%d" % event.actor)
+				battle.call("_show", event)
+		assert_str(bar.get_child(0).text).is_equal("Round %d:" % round_num)
+		var chips: Array[String] = []
+		for chip in bar.get_children().slice(1):
+			chips.append(str(chip.name))
+		assert_array(chips).is_equal(expected)
 
 
 func test_card_shows_framed_art_and_falls_back_without_it() -> void:

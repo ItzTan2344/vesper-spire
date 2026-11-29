@@ -14,7 +14,7 @@ Make the file when the work starts, and keep it current until the user approves 
 # NNN: Title
 
 - **Date:** YYYY-MM-DD
-- **Status:** planned / in progress / done, awaiting user approval / approved (YYYY-MM-DD)
+- **Status:** planned / in progress / approved (2026-11-29) / approved (YYYY-MM-DD)
 - **Asked by the user:** what the user asked for, in a sentence or two.
 
 ## Decisions
@@ -47,4 +47,5 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 014 | [Auto-improve run](014-auto-improve-2026-11-29.md) | approved (2026-11-29) |
 | 015 | [Auto-improve run](015-auto-improve-2026-11-29.md) | approved (2026-11-29) |
 | 016 | [Rendered frame-time stress test](016-frame-time-stress-test.md) | approved (2026-11-29) |
-| 017 | [Official name "Vesper Spire"](017-game-name.md) | done, awaiting user approval |
+| 017 | [Official name "Vesper Spire"](017-game-name.md) | approved (2026-11-29) |
+| 018 | [Fixed round order](018-fixed-round-order.md) | approved (2026-11-29) |

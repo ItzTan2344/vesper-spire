@@ -1,7 +1,7 @@
 # 017: Official name "Vesper Spire"
 
 - **Date:** 2026-11-29
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-11-29)
 - **Asked by the user:** give the game an official name: Vesper Spire.
 
 ## Decisions
