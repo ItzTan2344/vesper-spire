@@ -105,13 +105,11 @@ func _banner_panel() -> PanelContainer:
 		rates.add_child(chip_panel(&"crystals", text, 15, Palette.rarity(rarity)))
 
 	var left := banner.pity - save.pity
-	box.add_child(
-		label(
-			"%s guaranteed within %d summons." % [String(banner.pity_rarity).capitalize(), left],
-			18,
-			Palette.rarity(banner.pity_rarity)
-		)
-	)
+	var rarity_name := String(banner.pity_rarity).capitalize()
+	var guarantee := "%s guaranteed within %d summons." % [rarity_name, left]
+	if left <= 1:
+		guarantee = "Next summon: guaranteed %s." % rarity_name
+	box.add_child(label(guarantee, 18, Palette.rarity(banner.pity_rarity)))
 	var pity := ProgressBar.new()
 	pity.custom_minimum_size.y = 10
 	pity.show_percentage = false

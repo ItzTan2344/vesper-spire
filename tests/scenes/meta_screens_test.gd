@@ -48,13 +48,22 @@ func test_summon_x10_shows_10_results() -> void:
 
 
 func test_summon_history_lists_pulls_newest_first() -> void:
+	GameState.save.crystals += GameState.catalog.banner.cost
+	var banner := GameState.catalog.banner
+	GameState.save.pity = banner.pity - 1
 	var runner := scene_runner("res://scenes/summon/summon.tscn")
+	var rarity := String(banner.pity_rarity).capitalize()
+	assert_str(_labels(runner.scene())).contains("Next summon: guaranteed %s." % rarity)
+	_button(runner.scene(), "Summon ×1").pressed.emit()
+	assert_str(_labels(runner.scene())).contains(
+		"%s guaranteed within %d summons." % [rarity, banner.pity]
+	)
 	_button(runner.scene(), "Summon ×10").pressed.emit()
 	_button(runner.scene(), "History").pressed.emit()
 	var rows: VBoxContainer = runner.scene().find_child("HistoryRows", true, false)
-	assert_int(rows.get_child_count()).is_equal(10)
+	assert_int(rows.get_child_count()).is_equal(11)
 	var first: Label = rows.get_child(0).find_children("*", "Label", true, false)[0]
-	assert_str(first.text).is_equal("#10")
+	assert_str(first.text).is_equal("#11")
 
 
 func test_team_moves_a_troop_between_slots() -> void:
