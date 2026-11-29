@@ -46,4 +46,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 013 | [Chapter 3 and Elite affixes](013-chapter-3-and-elites.md) | approved (2026-11-27) |
 | 014 | [Auto-improve run](014-auto-improve-2026-11-29.md) | approved (2026-11-29) |
 | 015 | [Auto-improve run](015-auto-improve-2026-11-29.md) | approved (2026-11-29) |
-| 016 | [Auto-improve run](016-auto-improve-2026-11-29.md) | done, awaiting user approval |
+| 016 | [Auto-improve run](016-auto-improve-2026-11-29.md) | approved (2026-11-29) |
