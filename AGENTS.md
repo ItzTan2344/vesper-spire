@@ -39,6 +39,8 @@ Read `Updates/README.md` before doing anything, then the updates it lists. `Upda
 
 Run these commands from the project root after the Godot import above. The launcher gives Godot a disposable user-data directory before startup.
 
+**Prefer headless.** Use `--headless` and the headless tools for everything you can. If you must open a rendered game window (visual playtest, screenshots, anything else), mute it first: launch with `--audio-driver Dummy` (or mute the Master bus). Never play sound out loud on the user's machine.
+
 - `python tools/playtest.py` runs greedy, spread, minimal and seeded random accounts for seeds 0–19. Use `--first-seed 7 --seeds 1` to replay seed 7 across the four policies. Read `reports/playtest.md` for the summary and `reports/playtest.json` for stage attempts, farm battles, teams, income and spending. Exit 100 means a stall or error.
 - `python tools/sim.py stage_10` simulates one stage headless: the reference team's win rate against the test band, plus the bots' win rate from the last `playtest.py` run. Add `--team a,b,c,d --level 27` to test a team, `--swap old=new` (repeatable) to try a different enemy lineup, `--search` to list every single-enemy swap that keeps the reference team in band, and `--seeds N` for the number of battles (default 200). Exit 2 means bad input.
 - `python tools/tune.py` balances stages against **both** difficulty tests at once. Use it, not ad hoc scripts, when adding or retuning stages (`python tools/tune.py -h` explains every option):
