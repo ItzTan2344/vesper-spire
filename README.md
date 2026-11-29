@@ -1,4 +1,4 @@
-# Random Troops
+# Vesper Spire
 
 A 2D single-player auto-battle collector game made in **Godot 4.7**. You summon troops, level them up, build a team of four and watch them fight through three campaign chapters.
 

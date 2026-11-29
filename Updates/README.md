@@ -47,3 +47,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 014 | [Auto-improve run](014-auto-improve-2026-11-29.md) | approved (2026-11-29) |
 | 015 | [Auto-improve run](015-auto-improve-2026-11-29.md) | approved (2026-11-29) |
 | 016 | [Rendered frame-time stress test](016-frame-time-stress-test.md) | approved (2026-11-29) |
+| 017 | [Official name "Vesper Spire"](017-game-name.md) | done, awaiting user approval |

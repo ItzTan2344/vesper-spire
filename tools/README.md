@@ -15,7 +15,7 @@ with no audio. Set `GODOT_PATH` to use a different Godot console exe. Exit codes
 | `python tools/check.py --skip-tests` | Import, lint and format only | ~5 s |
 | `python tools/validate.py refs` | Finds every `res://` path in `.tres`, `.tscn`, `.gd` and `project.godot` that points at nothing. Pure Python, no Godot | <1 s |
 | `python tools/validate.py content` | Runs refs, then Godot loads every `data/` resource and checks catalog references: troop family, rarity, role, art and skills; stage enemies, affix slots, reference team and drops; duplicate ids; banner pool and rates | ~1 s |
-| `python tools/validate.py save [PATH]` | Checks a save JSON with the game's own loader rules. With no path it checks the real save in `%APPDATA%\Godot\app_userdata\Random Troops\`. It reads a copy and never changes, renames or backs up the file | ~1 s |
+| `python tools/validate.py save [PATH]` | Checks a save JSON with the game's own loader rules. With no path it checks the real save in `%APPDATA%\Godot\app_userdata\Vesper Spire\`. It reads a copy and never changes, renames or backs up the file | ~1 s |
 | `python tools/playtest.py` | Bot accounts play the whole game (4 strategies x 20 seeds). The report goes to `reports/playtest.md` | minutes |
 | `python tools/playtest.py smoke` | Runs the scene test suites and walks the real Hub, battle, results, Back and Quit | ~20 s |
 | `python tools/playtest.py visual --first-seed 0` | Rendered replay with screenshots in `reports/`. Needs a display | minutes |

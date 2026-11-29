@@ -21,7 +21,7 @@ TEXT_SUFFIXES = {".tres", ".tscn", ".gd", ".godot"}
 RES_PATH = re.compile(r'res://[^"\'\s)\]]+')
 UID = re.compile(r'uid="(uid://[a-z0-9]+)"')
 EXT_RESOURCE = re.compile(r'\[ext_resource[^\]]*?(?:uid="(uid://[a-z0-9]+)")?[^\]]*?path="(res://[^"]+)"')
-DEFAULT_SAVE = Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / "Random Troops" / "save.json"
+DEFAULT_SAVE = Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / "Vesper Spire" / "save.json"
 
 
 def project_files():

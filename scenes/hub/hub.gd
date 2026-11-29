@@ -27,7 +27,7 @@ func refresh() -> void:
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
 	left.add_theme_constant_override("separation", 6)
 	row.add_child(left)
-	left.add_child(heading("Random Troops", 88))
+	left.add_child(heading("Vesper Spire", 88))
 	var tagline := label("Summon. Build your four. Watch them clash.", 22, Palette.MUTED)
 	left.add_child(tagline)
 	var gap := Control.new()

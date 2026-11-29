@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Random Troops"
+config/name="Vesper Spire"
 run/main_scene="res://scenes/hub/hub.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
