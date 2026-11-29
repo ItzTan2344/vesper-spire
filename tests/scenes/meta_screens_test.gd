@@ -60,11 +60,15 @@ func test_summon_history_lists_pulls_newest_first() -> void:
 func test_team_moves_a_troop_between_slots() -> void:
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	var pickers := runner.scene().find_children("*", "OptionButton", true, false)
+	assert_str(pickers[2].get_item_text(1)).starts_with("Front · Hollowborn Cinder Ghoul")
 	_choose_option(pickers[2], &"cinder_ghoul")
 	assert_array(GameState.save.team).is_equal(
 		[&"", &"mist_initiate", &"cinder_ghoul", &"greenbook_freshman"]
 	)
-	assert_int(runner.scene().find_children("*", "OptionButton", true, false).size()).is_equal(4)
+	pickers = runner.scene().find_children("*", "OptionButton", true, false)
+	assert_int(pickers.size()).is_equal(4)
+	assert_str(pickers[2].text).starts_with("Hollowborn Cinder Ghoul")
+	assert_str(pickers[3].get_item_text(1)).starts_with("Middle B · Hollowborn Cinder Ghoul")
 
 
 func test_troops_level_up_button() -> void:
