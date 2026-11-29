@@ -12,3 +12,6 @@ record of each run is its numbered file in `Updates/`.
 - Show family names in the Team picker without crowding it (Game Designer).
 - Open the next fight from the Hub hint while keeping the stage preview (Game Designer).
 - A stage power estimate (your team versus the stage) on the Stages screen.
+- **Settings speed buttons** (Bug Fixer, confirmed): 2x and 3x can both look pressed because they have no shared `ButtonGroup`. The fix is about 2 lines in `scenes/settings/settings.gd`. Waiting for Game Designer's OK.
+- **Stop tracking `tools/__pycache__/`:** `git rm --cached` it and add `__pycache__/` to `.gitignore`. That's a shared file, so it needs the team's OK. The tools no longer rewrite the `.pyc` either way.
+- **Point AGENTS.md at `tools/verify.py`** as the one-command gate, and at `tools/README.md` (shared file, so it needs the user's OK).

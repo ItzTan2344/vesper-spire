@@ -7,7 +7,8 @@ import subprocess
 import sys
 import tempfile
 
-from playtest import DEFAULT_ENGINE, REPORTS, ROOT
+sys.dont_write_bytecode = True
+from playtest import DEFAULT_ENGINE, REPORTS, ROOT, godot_command  # noqa: E402
 
 
 def bot_win_rate(stage):
@@ -38,9 +39,9 @@ def main():
         parser.error("--seeds must be positive")
     with tempfile.TemporaryDirectory(prefix="godot-sim-") as tmp:
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
-        command = [args.godot, "--headless", "--path", str(ROOT), "-s", "res://tools/sim_run.gd", "--",
-                   args.stage, args.team or "-", str(args.level), str(args.seeds),
-                   ",".join(args.swap) or "-", "1" if args.search else "0"]
+        command = godot_command(args.godot, "-s", "res://tools/sim_run.gd", "--",
+                                args.stage, args.team or "-", str(args.level), str(args.seeds),
+                                ",".join(args.swap) or "-", "1" if args.search else "0")
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
     for line in (result.stdout + result.stderr).splitlines():
