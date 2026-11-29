@@ -133,6 +133,20 @@ func test_turn_bar_shows_the_next_turns_from_the_log() -> void:
 	assert_str(chips[0].name).is_equal("Turn%d" % turns[1][0])
 
 
+func test_turn_bar_advances_with_playback() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var turns: Array = battle.get("_turns")
+	assert_int(turns.size()).is_greater(1)
+	battle.set_speed(40.0)
+	await runner.simulate_frames(10)
+	var index: int = battle.get("_turn_index")
+	assert_int(index).is_greater_equal(0)
+	var bar: HBoxContainer = battle.get_node("TurnBar")
+	var chips := bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
+	assert_str(chips[0].name).is_equal("Turn%d" % turns[index][0])
+
+
 func test_card_shows_framed_art_and_falls_back_without_it() -> void:
 	var troop: TroopData = Catalog.load_default().troops[&"ihara"]
 	var card: TroopCard = auto_free(TroopCard.new())
