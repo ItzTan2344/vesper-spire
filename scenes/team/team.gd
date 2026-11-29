@@ -12,7 +12,10 @@ func refresh() -> void:
 	var save := GameState.save
 	content.add_child(
 		label(
-			"Front is hit first, then the Middles, then Back. Enemies come from the right.",
+			(
+				"Front is hit first, then the Middles, then Back. Enemies come from the right. "
+				+ "Selecting an assigned troop moves it."
+			),
 			17,
 			Palette.MUTED
 		)
@@ -68,7 +71,11 @@ func _slot(slot: int) -> VBoxContainer:
 	for troop_id: StringName in ids:
 		var troop: TroopData = GameState.catalog.troops[troop_id]
 		var owned: PlayerSave.OwnedTroop = save.troops[troop_id]
-		picker.add_item("%s  Lv%d %d★" % [troop.display_name, owned.level, owned.stars])
+		var entry := "%s  Lv%d %d★" % [troop.display_name, owned.level, owned.stars]
+		var current_slot := save.team.find(troop_id)
+		if current_slot >= 0 and current_slot != slot:
+			entry = "%s · %s" % [SLOT_NAMES[current_slot], entry]
+		picker.add_item(entry)
 		picker.set_item_metadata(picker.item_count - 1, troop_id)
 		if save.team[slot] == troop_id:
 			picker.select(picker.item_count - 1)
