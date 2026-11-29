@@ -48,11 +48,16 @@ func refresh() -> void:
 		var cleared := save.cleared.has(stage.id)
 		var is_next := unlocked and not cleared and not next_found
 		next_found = next_found or is_next
-		_list.add_child(_stage_row(stage, unlocked, cleared, is_next, can_fight))
+		var chance := -1.0
+		# Only the next stage: an estimate costs ~70 ms, and it is the fight-or-upgrade question.
+		if is_next and StageFlow.has_team(save):
+			chance = StageFlow.win_chance(save, stage, catalog)
+		_list.add_child(_stage_row(stage, unlocked, cleared, is_next, can_fight, chance))
 
 
+## `chance` is the team's estimated win chance, or -1 when there is none to show.
 func _stage_row(
-	stage: StageData, unlocked: bool, cleared: bool, is_next: bool, can_fight: bool
+	stage: StageData, unlocked: bool, cleared: bool, is_next: bool, can_fight: bool, chance := -1.0
 ) -> PanelContainer:
 	var accent := Palette.BAD if stage.is_boss else Palette.GOLD
 	var bg := Color(Palette.PANEL_HI, 0.95) if is_next else Color(Palette.PANEL, 0.9)
@@ -95,6 +100,18 @@ func _stage_row(
 	var level := label("Lv %d" % stage.level, 15, Palette.MUTED)
 	level.size_flags_vertical = SIZE_SHRINK_CENTER
 	sub.add_child(level)
+	if chance >= 0.0:
+		var band := StageFlow.win_band(chance)
+		var color: Color = (
+			Palette.GOOD if band == &"likely" else Palette.WARN if band == &"even" else Palette.BAD
+		)
+		var odds := chip_panel(&"atk", "Win ~%d%%" % (roundi(chance * 20.0) * 5), 15, color)
+		odds.tooltip_text = (
+			"Your current team won %d of %d simulated fights here. Real fights vary."
+			% [roundi(chance * StageFlow.WIN_CHANCE_FIGHTS), StageFlow.WIN_CHANCE_FIGHTS]
+		)
+		odds.size_flags_vertical = SIZE_SHRINK_CENTER
+		sub.add_child(odds)
 	for enemy: TroopData in stage.enemies:
 		if enemy:
 			var icon := GameIcon.make(enemy.element, 15)

@@ -103,6 +103,39 @@ func test_starters_win_stage_1_simulated() -> void:
 	assert_int(wins).is_greater_equal(16)
 
 
+func test_win_chance_is_high_for_the_starters_on_stage_1() -> void:
+	assert_float(StageFlow.win_chance(save, _stage(1), catalog)).is_greater_equal(0.8)
+
+
+func test_win_chance_is_zero_for_the_starters_on_the_last_stage() -> void:
+	assert_float(StageFlow.win_chance(save, catalog.stages.back(), catalog)).is_equal(0.0)
+
+
+func test_win_chance_is_zero_without_a_team() -> void:
+	for slot in PlayerSave.TEAM_SIZE:
+		save.team[slot] = &""
+	assert_float(StageFlow.win_chance(save, _stage(1), catalog)).is_equal(0.0)
+
+
+func test_win_chance_is_the_same_every_time_it_is_asked() -> void:
+	var first := StageFlow.win_chance(save, _stage(3), catalog)
+	assert_float(StageFlow.win_chance(save, _stage(3), catalog)).is_equal(first)
+
+
+func test_win_chance_counts_whole_fights() -> void:
+	var chance := StageFlow.win_chance(save, _stage(2), catalog, 8)
+	assert_float(chance * 8.0).is_equal_approx(roundf(chance * 8.0), 0.0001)
+
+
+func test_win_chance_bands() -> void:
+	assert_str(StageFlow.win_band(1.0)).is_equal("likely")
+	assert_str(StageFlow.win_band(StageFlow.LIKELY_FROM)).is_equal("likely")
+	assert_str(StageFlow.win_band(StageFlow.LIKELY_FROM - 0.01)).is_equal("even")
+	assert_str(StageFlow.win_band(StageFlow.EVEN_FROM)).is_equal("even")
+	assert_str(StageFlow.win_band(StageFlow.EVEN_FROM - 0.01)).is_equal("unlikely")
+	assert_str(StageFlow.win_band(0.0)).is_equal("unlikely")
+
+
 func test_ranked_troops_puts_rarity_then_level_first() -> void:
 	var catalog := Catalog.load_default()
 	var save := H.new_save(catalog)

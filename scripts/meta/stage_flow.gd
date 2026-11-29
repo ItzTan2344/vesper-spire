@@ -2,6 +2,12 @@ class_name StageFlow
 extends RefCounted
 ## Stage unlocks, building the player's battle team, and stage rewards.
 
+## Display bands for `win_chance`. They only choose a color and a word; no rule uses them.
+const LIKELY_FROM := 0.75
+const EVEN_FROM := 0.35
+## Fights simulated per estimate.
+const WIN_CHANCE_FIGHTS := 16
+
 
 ## `stages` is the play order (Catalog.stages). The first is always open; every other
 ## stage needs the one before it cleared, so a chapter opens when the last one is beaten.
@@ -102,6 +108,27 @@ static func resolve(
 			gained.troop_shards = stage.troop_shards
 	save.cleared[stage.id] = true
 	return gained
+
+
+## The share (0.0-1.0) of `fights` simulated battles the current team wins on `stage`.
+## The seeds are fixed, so the same team and stage always give the same number.
+static func win_chance(
+	save: PlayerSave, stage: StageData, catalog: Catalog, fights := WIN_CHANCE_FIGHTS
+) -> float:
+	if not has_team(save) or fights < 1:
+		return 0.0
+	var wins := 0
+	for battle_seed in fights:
+		if simulate(save, stage, catalog, battle_seed):
+			wins += 1
+	return float(wins) / fights
+
+
+## "likely", "even" or "unlikely" for a `win_chance` value.
+static func win_band(chance: float) -> StringName:
+	if chance >= LIKELY_FROM:
+		return &"likely"
+	return &"even" if chance >= EVEN_FROM else &"unlikely"
 
 
 ## Runs one battle with no playback. Returns true if the player won.
