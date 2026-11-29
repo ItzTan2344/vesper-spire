@@ -78,6 +78,22 @@ func test_troops_level_up_button() -> void:
 	_button(screen, "Level up").pressed.emit()
 	assert_int(GameState.save.troops[&"cinder_ghoul"].level).is_equal(2)
 	assert_bool(_button(screen, "Star up").disabled).is_true()
+	var owned: PlayerSave.OwnedTroop = GameState.save.troops[&"cinder_ghoul"]
+	var balance := GameState.catalog.balance
+	owned.level = Upgrades.level_cap(owned, balance)
+	screen.select(&"cinder_ghoul")
+	var level_button := _button(screen, "Level cap (star up to raise)")
+	assert_object(level_button).is_not_null()
+	if level_button:
+		assert_bool(level_button.disabled).is_true()
+
+	owned.stars = balance.max_stars
+	owned.level = Upgrades.level_cap(owned, balance)
+	screen.select(&"cinder_ghoul")
+	var max_button := _button(screen, "Max level")
+	assert_object(max_button).is_not_null()
+	if max_button:
+		assert_bool(max_button.disabled).is_true()
 
 
 func test_troops_equip_gear() -> void:

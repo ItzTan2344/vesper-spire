@@ -91,6 +91,7 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var owned: PlayerSave.OwnedTroop = save.troops[id]
 	var built := StageFlow.owned_troop(save, id, catalog)
 	var stats := built.base_stats
+	var level_cap := Upgrades.level_cap(owned, balance)
 
 	var header := VBoxContainer.new()
 	header.add_theme_constant_override("separation", 6)
@@ -111,7 +112,7 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var spacer := Control.new()
 	spacer.custom_minimum_size.x = 12
 	progress.add_child(spacer)
-	progress.add_child(label("Lv %d / %d" % [owned.level, Upgrades.level_cap(owned, balance)], 18))
+	progress.add_child(label("Lv %d / %d" % [owned.level, level_cap], 18))
 	box.add_child(panel(header, Palette.rarity(troop.rarity)))
 	box.add_child(_star_progress(owned, balance))
 
@@ -120,15 +121,22 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 10)
 	box.add_child(actions)
-	var level_cost := Upgrades.level_cost(owned.level, balance)
-	var level_button := accent_button(
-		(
+	var level_text := "Max level"
+	if owned.level < level_cap:
+		var level_cost := Upgrades.level_cost(owned.level, balance)
+		level_text = (
 			"Level up (%d XP potion%s, %d Gold)"
 			% [level_cost.potions, "" if level_cost.potions == 1 else "s", level_cost.gold]
-		),
+		)
+	elif owned.stars < balance.max_stars:
+		level_text = "Level cap (star up to raise)"
+	var level_button := accent_button(
+		level_text,
 		_do.bind(Upgrades.level_up.bind(save, id, balance)),
 		not Upgrades.can_level_up(save, id, balance)
 	)
+	if owned.level >= level_cap:
+		level_button.add_theme_color_override("font_disabled_color", Palette.MUTED)
 	level_button.custom_minimum_size.y = 48
 	actions.add_child(level_button)
 	var star_cost := Upgrades.star_cost(owned, balance)
