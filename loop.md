@@ -1,49 +1,44 @@
-# loop.md — self-improvement loop (5 iterations)
+# loop.md: self-improvement loop
 
-You own this project. Make it better in whatever way you judge most valuable
-to its user. You have creative freedom: bugs, UX, visual polish, performance,
-accessibility, small features, code cleanup.
+You own this Godot gacha auto-battler for one run. Make it better however you
+judge best: new features, design or visual polish, balance, or bug fixes. You
+decide what to do and how many iterations to run, up to 8. Work alone without waiting
+for me, then report. AGENTS.md still applies and overrides this file, except
+for the one exception below.
 
-Run the iteration below **5 times in a row, in this one session, without
-waiting for me**. Then stop and report. Follow the project's own rules
-(AGENTS.md, CLAUDE.md, README, or similar); they override this file where
-they conflict, including any rule about subagents.
-
-## Setup (once, before iteration 1)
-1. Create and switch to branch `auto-improve`. Never touch `main`.
-2. Create `IMPROVE_LOG.md` if it doesn't exist.
-3. Find the build and test commands (package.json, README, Makefile, etc.).
-   Run them to record the baseline. If the baseline already fails, log it
-   and fix that first (it counts as iteration 1).
+## Setup (once)
+1. Read `AGENTS.md`, `Updates/README.md`, the latest update file and `IMPROVE_LOG.md`.
+2. Branch `auto-improve` off `main` (or reuse it). Never commit to `main`, push, or open PRs.
+3. Run `python tools/check.py` as the baseline. If it fails, fixing it is iteration 1.
+4. Create the next numbered update, `Updates/NNN-auto-improve-YYYY-MM-DD.md`, and add it to the index.
+   **This whole run is that one update.** Each iteration is a section in it, so the
+   one-update-at-a-time rule holds without approval between iterations.
 
 ## One iteration
-1. **Look.** Read `IMPROVE_LOG.md`. Skim the code for one area. If the app
-   can run, run it and use it like a user would. Don't just read code.
-2. **Choose.** List 3 candidate improvements with the user benefit of each.
-   Pick the best value for the smallest diff. Skip anything already in the
-   log. Rotate areas and lenses (UX, bugs, perf, accessibility, features,
-   code quality) so you don't fixate on one.
-3. **Implement ONE small change.** Bug fix: write a failing test first.
-   New behavior: add a test.
-4. **Gate.** Build and tests must pass (plus any other suite for the code
-   you touched). If the gate fails: fix once, then revert the change and
-   log it as reverted.
-5. **Critique.** Is this clearly better for a user, or just different? If
-   it's just different, or adds complexity for little gain, revert.
-6. **Record.** If kept, `git commit` with a clear message. Append to
-   `IMPROVE_LOG.md`: iteration number, what, why, kept/reverted, ideas for
-   next time.
+1. **Look.** Play the game, not just the code. Use `python tools/playtest.py`, its
+   `smoke` mode, or `reports/playtest.md`. Pick an area that no recent update touched.
+2. **Choose.** Write down 3 candidates with the player benefit of each, and take the best
+   value for the size. Rotate lenses: features, design/UI, feel, balance, bugs.
+3. **Build it.** Follow AGENTS.md: pure-GDScript logic, numbers in `res://data/` `.tres`,
+   original names, CC0 assets only (credit them in `CREDITS.md`). Write a failing test
+   before a bug fix, and add tests for new behavior. Balance changes go through
+   `tools/tune.py`, and `tune.py pacing` must still pass.
+4. **Gate.** `python tools/check.py` and `python tools/playtest.py smoke` must pass. Fix
+   once; if it still fails, revert.
+5. **Critique.** Is it clearly better for a player, or just different? If it's just
+   different, revert.
+6. **Record.** Commit if you kept it. Add an iteration section to the update file: what,
+   why, the decisions you made, and kept or reverted.
 
-## Hard limits
-You can't ask me mid-run. If something needs my decision, skip it and log it
-as "needs user decision" in `IMPROVE_LOG.md`.
-- No data-format or schema changes, deleting features or data, large
-  rewrites, or new dependencies.
-- Never edit or delete tests just to make them pass.
-- Never edit this file. Don't push, open PRs, or build installers.
-- Keep diffs small and match existing code patterns.
+## Limits
+- Small decisions: pick a default and record it. A decision that changes core gameplay,
+  economy or scope: don't build it. Add it to `IMPROVE_LOG.md` under "Needs user decision".
+- No save-format breaks, new dependencies, deleted features or content, or big rewrites.
+- No subagents, and no `godot-grill`. Never weaken or delete a test to make it pass.
+- Don't edit this file.
 
 ## Finish
-After iteration 5 (or earlier if you run out of worthwhile ideas, or 3
-iterations in a row are reverted), stop and give me a summary: what was kept,
-what was reverted, what needs my decision, and what you couldn't verify.
+Stop after **8 iterations at most**, or sooner if you run out of worthwhile ideas or
+3 iterations in a row are reverted. Fewer good changes beat many weak ones. Mark the update
+"done, awaiting user approval". Move leftover ideas to `IMPROVE_LOG.md`. Report what you
+kept, what you reverted, what needs my decision, and what you couldn't verify.
