@@ -1,0 +1,69 @@
+class_name BattleStats
+extends RefCounted
+## Per-unit totals read from a finished BattleSim event log, for the results screen.
+## Every dictionary maps unit id -> total and has an entry for every unit.
+
+## HP removed from enemies (burn ticks count for the unit that applied the burn).
+var damage: Dictionary[int, int] = {}
+## HP lost, from any source.
+var taken: Dictionary[int, int] = {}
+## HP restored to any unit, lifesteal included.
+var healing: Dictionary[int, int] = {}
+## Enemies knocked out. The KO goes to whoever dealt the last hit.
+var kos: Dictionary[int, int] = {}
+
+var _sides: Dictionary[int, int] = {}
+
+
+func _init(units: Array[BattleUnit], events: Array[BattleEvent]) -> void:
+	for unit in units:
+		_sides[unit.id] = unit.side
+		damage[unit.id] = 0
+		taken[unit.id] = 0
+		healing[unit.id] = 0
+		kos[unit.id] = 0
+	var last_hit: Dictionary[int, int] = {}
+	for event in events:
+		match event.type:
+			BattleEvent.Type.DAMAGE:
+				taken[event.target] += event.amount
+				if _is_enemy(event.actor, event.target):
+					damage[event.actor] += event.amount
+					last_hit[event.target] = event.actor
+			BattleEvent.Type.HEAL:
+				if event.actor in healing:
+					healing[event.actor] += event.amount
+			BattleEvent.Type.DEATH:
+				var killer: int = last_hit.get(event.target, -1)
+				if killer in kos:
+					kos[killer] += 1
+
+
+## The unit on `side` with the most damage plus healing, or -1 if none did either.
+## Ties go to the lower id (the earlier slot).
+func mvp(side: int) -> int:
+	var best := -1
+	var best_score := 0
+	for id in _sides:
+		if _sides[id] != side:
+			continue
+		var score := damage[id] + healing[id]
+		if score > best_score:
+			best = id
+			best_score = score
+	return best
+
+
+## Share of `side`'s total max HP still standing (0.0–1.0). 0.0 for an empty side.
+static func hp_left(units: Array[BattleUnit], side: int) -> float:
+	var hp := 0
+	var max_hp := 0
+	for unit in units:
+		if unit.side == side:
+			hp += maxi(unit.hp, 0)
+			max_hp += unit.max_hp
+	return float(hp) / max_hp if max_hp > 0 else 0.0
+
+
+func _is_enemy(actor: int, target: int) -> bool:
+	return actor in _sides and target in _sides and _sides[actor] != _sides[target]

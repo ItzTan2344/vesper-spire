@@ -60,11 +60,15 @@ func test_summon_history_lists_pulls_newest_first() -> void:
 func test_team_moves_a_troop_between_slots() -> void:
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	var pickers := runner.scene().find_children("*", "OptionButton", true, false)
+	assert_str(pickers[2].get_item_text(1)).starts_with("Front · Hollowborn Cinder Ghoul")
 	_choose_option(pickers[2], &"cinder_ghoul")
 	assert_array(GameState.save.team).is_equal(
 		[&"", &"mist_initiate", &"cinder_ghoul", &"greenbook_freshman"]
 	)
-	assert_int(runner.scene().find_children("*", "OptionButton", true, false).size()).is_equal(4)
+	pickers = runner.scene().find_children("*", "OptionButton", true, false)
+	assert_int(pickers.size()).is_equal(4)
+	assert_str(pickers[2].text).starts_with("Hollowborn Cinder Ghoul")
+	assert_str(pickers[3].get_item_text(1)).starts_with("Middle B · Hollowborn Cinder Ghoul")
 
 
 func test_troops_level_up_button() -> void:
@@ -94,6 +98,31 @@ func _choose_option(picker: OptionButton, value: Variant) -> void:
 			picker.item_selected.emit(i)
 			return
 	fail("Missing picker option %s" % value)
+
+
+func test_stages_actions_and_currencies_fit_at_1280() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	var screen: Screen = preload("res://scenes/stages/stages.tscn").instantiate()
+	viewport.add_child(screen)
+	add_child(auto_free(viewport))
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var actions_right := 0.0
+	for action in _buttons(screen):
+		if action.text == "Fight" or action.text.begins_with("Repeat"):
+			actions_right = maxf(actions_right, action.get_global_rect().end.x)
+	var currencies_right := 0.0
+	for amount: Label in screen.get("_currency_labels").values():
+		var chip := amount.get_parent().get_parent() as Control
+		currencies_right = maxf(currencies_right, chip.get_global_rect().end.x)
+	assert_float(actions_right).override_failure_message("Stage actions overflow").is_less_equal(
+		1256.0
+	)
+	assert_float(currencies_right).override_failure_message("Currency bar overflows").is_less_equal(
+		1256.0
+	)
 
 
 func test_stages_lock_and_repeat() -> void:
@@ -181,6 +210,20 @@ func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
 	assert_bool(_button(screen, "Stop").visible).is_false()
 
 
+func test_settings_speed_buttons_are_mutually_exclusive() -> void:
+	var runner := scene_runner("res://scenes/settings/settings.tscn")
+	var screen: Node = runner.scene()
+	var speed_1 := _button(screen, "1x")
+	var speed_2 := _button(screen, "2x")
+	var speed_3 := _button(screen, "3x")
+	assert_bool(speed_1.button_pressed).is_true()
+	speed_2.button_pressed = true
+	assert_bool(speed_1.button_pressed).is_false()
+	speed_3.button_pressed = true
+	assert_bool(speed_2.button_pressed).is_false()
+	assert_bool(speed_3.button_pressed).is_true()
+
+
 func test_settings_keyboard_volume_applies_and_saves_without_losing_focus() -> void:
 	var runner := scene_runner("res://scenes/settings/settings.tscn")
 	var screen: Node = runner.scene()
@@ -212,8 +255,10 @@ func test_settings_cheats_and_speed() -> void:
 	var crystals := GameState.save.crystals
 	_button(runner.scene(), "+1000 Crystals").pressed.emit()
 	assert_int(GameState.save.crystals).is_equal(crystals + 1000)
-	_button(runner.scene(), "3x").pressed.emit()
+	_button(runner.scene(), "3x").grab_focus()
+	await runner.simulate_key_pressed(KEY_ENTER)
 	assert_float(GameState.save.battle_speed).is_equal(3.0)
+	assert_bool(_button(runner.scene(), "3x").button_pressed).is_true()
 	_button(runner.scene(), "Reduce effects").toggled.emit(true)
 	assert_bool(GameState.save.reduce_effects).is_true()
 

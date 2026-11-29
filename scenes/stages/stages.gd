@@ -87,34 +87,38 @@ func _stage_row(
 	info.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(info)
 	var title := heading(parts[1] if parts.size() > 1 else stage.display_name, 24, Palette.TEXT)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.add_child(title)
-	var sub := HBoxContainer.new()
-	sub.add_theme_constant_override("separation", 6)
+	var sub := HFlowContainer.new()
+	sub.add_theme_constant_override("h_separation", 6)
 	info.add_child(sub)
-	sub.add_child(label("Lv %d" % stage.level, 15, Palette.MUTED))
+	var level := label("Lv %d" % stage.level, 15, Palette.MUTED)
+	level.size_flags_vertical = SIZE_SHRINK_CENTER
+	sub.add_child(level)
 	for enemy: TroopData in stage.enemies:
 		if enemy:
 			var icon := GameIcon.make(enemy.element, 15)
 			icon.tooltip_text = enemy.display_name
 			icon.mouse_filter = MOUSE_FILTER_PASS
+			icon.size_flags_vertical = SIZE_SHRINK_CENTER
 			sub.add_child(icon)
 	for affix: AffixData in stage.affixes:
 		if affix:
 			var elite := chip_panel(&"atk", affix.display_name, 15, Palette.ELITE)
 			elite.tooltip_text = SkillText.affix(affix)
 			elite.size_flags_vertical = SIZE_SHRINK_CENTER
-			row.add_child(elite)
+			sub.add_child(elite)
 	if stage.omen:
 		var omen := chip_panel(&"star", stage.omen.display_name, 15, Palette.OMEN)
 		omen.tooltip_text = SkillText.omen(stage.omen)
 		omen.size_flags_vertical = SIZE_SHRINK_CENTER
-		row.add_child(omen)
+		sub.add_child(omen)
 	if stage.is_boss:
 		var boss := chip_panel(
 			&"skull", "BOSS  %s" % stage.boss_troop.display_name, 15, Palette.BAD
 		)
 		boss.size_flags_vertical = SIZE_SHRINK_CENTER
-		row.add_child(boss)
+		sub.add_child(boss)
 	if cleared:
 		row.add_child(_state_icon(&"check", Palette.GOOD))
 	elif not unlocked:

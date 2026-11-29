@@ -44,3 +44,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 011 | [Stage 10 difficulty and agent tooling](011-stage-10-difficulty.md) | approved (2026-11-26) |
 | 012 | [Chapter 2 and Stage Omens](012-chapter-2-and-omens.md) | approved (2026-11-26) |
 | 013 | [Chapter 3 and Elite affixes](013-chapter-3-and-elites.md) | approved (2026-11-27) |
+| 014 | [Auto-improve run](014-auto-improve-2026-11-29.md) | approved (2026-11-29) |

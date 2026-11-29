@@ -333,7 +333,9 @@ func _ref_rate(stage: StageData) -> Array:
 	var wins := 0
 	var caps := 0
 	for battle_seed in int(_spec.seeds):
-		var sim := BattleSim.new(team, foes, battle_seed, _catalog.balance, stage.omen, stage.affixes)
+		var sim := BattleSim.new(
+			team, foes, battle_seed, _catalog.balance, stage.omen, stage.affixes
+		)
 		sim.run()
 		if sim.winner == BattleSim.ATTACKER:
 			wins += 1
@@ -350,7 +352,9 @@ func _proxy_rate(stage: StageData, arrivals: Array) -> float:
 	var seeds := int(_spec.proxy_seeds)
 	for team: Array[TroopData] in arrivals:
 		for i in seeds:
-			var sim := BattleSim.new(team, foes, 1000 + i, _catalog.balance, stage.omen, stage.affixes)
+			var sim := BattleSim.new(
+				team, foes, 1000 + i, _catalog.balance, stage.omen, stage.affixes
+			)
 			sim.run()
 			if sim.winner == BattleSim.ATTACKER:
 				wins += 1

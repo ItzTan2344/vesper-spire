@@ -14,12 +14,21 @@ REPORTS = ROOT / "reports"
 DEFAULT_ENGINE = r"D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 
 
-def run_engine(command, env, timeout, expected_output=None):
+def godot_command(godot, *args, headless=True):
+    """A Godot command line for this project: silent audio, and headless unless a window is needed."""
+    return [godot, *(["--headless"] if headless else []), "--audio-driver", "Dummy",
+            "--path", str(ROOT), *args]
+
+
+def run_godot(command, env, timeout, expected_output=None):
+    """Runs Godot and returns (exit code, log without colors, engine errors and warnings)."""
     try:
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
                                 text=True, encoding="utf-8", errors="replace")
-    except (OSError, subprocess.TimeoutExpired) as error:
-        return [str(error)]
+    except subprocess.TimeoutExpired:
+        return 1, "", [f"Godot timed out after {timeout}s: {' '.join(map(str, command))}"]
+    except OSError as error:
+        return 1, "", [f"Could not start Godot ({error}). Set GODOT_PATH or pass --godot."]
     log = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout + result.stderr)
     errors = [line for line in log.splitlines()
               if re.match(r"^\s*(?:SCRIPT ERROR|ERROR|WARNING):", line)]
@@ -27,6 +36,12 @@ def run_engine(command, env, timeout, expected_output=None):
         errors.append(f"Godot exited with {result.returncode}")
     if expected_output and expected_output not in log:
         errors.append("Godot exited before reaching " + expected_output)
+    return result.returncode, log, errors
+
+
+def run_engine(command, env, timeout, expected_output=None):
+    """Runs Godot, prints the whole log if anything went wrong, and returns the errors."""
+    _code, log, errors = run_godot(command, env, timeout, expected_output)
     if errors:
         print(log)
     return errors
@@ -76,25 +91,25 @@ def main():
     REPORTS.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="godot-playtest-") as tmp:
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
-        base = [args.godot, "--path", str(ROOT)]
         raw = Path(tmp) / "runs.json"
         if args.mode == "run":
-            commands = [["--headless", "-s", "res://tools/playtest_run.gd", "--",
-                         str(args.seeds), str(raw), str(args.first_seed)]]
+            commands = [godot_command(args.godot, "-s", "res://tools/playtest_run.gd", "--",
+                                      str(args.seeds), str(raw), str(args.first_seed))]
         elif args.mode == "smoke":
-            commands = [["--headless", "-s", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd",
-                         "--ignoreHeadlessMode", "-a", "res://tests/scenes"],
-                        ["--headless", "-s", "res://tools/playtest_navigation.gd"]]
+            commands = [godot_command(args.godot, "-s", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd",
+                                      "--ignoreHeadlessMode", "-a", "res://tests/scenes"),
+                        godot_command(args.godot, "-s", "res://tools/playtest_navigation.gd")]
         else:
             from datetime import datetime
             output = REPORTS / datetime.now().strftime("playtest-visual-%Y%m%d-%H%M%S-%f")
-            commands = [["res://tools/capture.tscn", "--", str(output), "--bot", str(args.first_seed)]]
+            commands = [godot_command(args.godot, "res://tools/capture.tscn", "--", str(output),
+                                      "--bot", str(args.first_seed), headless=False)]
         errors = []
         for command in commands:
             expected = None
             if args.mode == "smoke":
                 expected = "Playtest reached Hub Quit" if command == commands[-1] else "Overall Summary:"
-            errors = run_engine(base + command, env, max(300, args.seeds * 60), expected)
+            errors = run_engine(command, env, max(300, args.seeds * 60), expected)
             if errors:
                 print("\n".join(errors))
                 break

@@ -57,9 +57,11 @@ func refresh() -> void:
 	speed_row.add_theme_constant_override("separation", 8)
 	battle.add_child(speed_row)
 	speed_row.add_child(_row_label("Default speed"))
+	var speed_group := ButtonGroup.new()
 	for speed: float in PlayerSave.BATTLE_SPEEDS:
 		var speed_button := button("%dx" % speed, set_speed.bind(speed))
 		speed_button.toggle_mode = true
+		speed_button.button_group = speed_group
 		speed_button.custom_minimum_size.x = 64
 		speed_button.set_pressed_no_signal(is_equal_approx(save.battle_speed, speed))
 		speed_row.add_child(speed_button)

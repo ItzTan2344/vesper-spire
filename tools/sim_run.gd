@@ -114,7 +114,9 @@ func _win_rate(team: Array[TroopData], stage: StageData) -> float:
 	var foes := StageFlow.enemy_team(stage, _catalog.balance)
 	var wins := 0
 	for battle_seed in _seeds:
-		var sim := BattleSim.new(team, foes, battle_seed, _catalog.balance, stage.omen, stage.affixes)
+		var sim := BattleSim.new(
+			team, foes, battle_seed, _catalog.balance, stage.omen, stage.affixes
+		)
 		sim.run()
 		if sim.winner == BattleSim.ATTACKER:
 			wins += 1

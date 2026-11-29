@@ -31,7 +31,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-from playtest import DEFAULT_ENGINE, ROOT
+sys.dont_write_bytecode = True
+from playtest import DEFAULT_ENGINE, ROOT, godot_command  # noqa: E402
 
 
 def ids(value):
@@ -83,7 +84,7 @@ def main():
         spec_path = Path(tmp) / "spec.json"
         spec_path.write_text(json.dumps(spec), encoding="utf-8")
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
-        command = [args.godot, "--headless", "--path", str(ROOT), "-s", "res://tools/tune_run.gd", "--", str(spec_path)]
+        command = godot_command(args.godot, "-s", "res://tools/tune_run.gd", "--", str(spec_path))
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
     for line in (result.stdout + result.stderr).splitlines():

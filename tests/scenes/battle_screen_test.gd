@@ -14,10 +14,26 @@ func test_battle_plays_to_the_end() -> void:
 	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
 	assert_bool(battle.get_node("%Results").visible).is_true()
 	assert_array(["Victory!", "Defeat"]).contains([battle.get_node("%ResultTitle").text])
+	# The results name the player's MVP from the battle's stats.
+	var mvp := BattleStats.new(battle.sim.units, battle.sim.events).mvp(BattleSim.ATTACKER)
+	if mvp != -1:
+		var mvp_name := battle.sim.units[mvp].troop.display_name
+		assert_str(battle.get_node("%ResultDetail").text).contains("MVP: %s (" % mvp_name)
 	# Every card's HP matches the sim's final state, so the whole log was played.
 	for unit in battle.sim.units:
 		var card: TroopCard = battle.get("_cards")[unit.id]
 		assert_int(card.hp).is_equal(unit.hp)
+
+
+func test_defeat_shows_how_much_enemy_hp_was_left() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.set_speed(40.0)
+	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
+	var left := ceili(BattleStats.hp_left(battle.sim.units, BattleSim.DEFENDER) * 100.0)
+	battle.call("_show_result", BattleSim.DEFENDER)
+	assert_str(battle.get_node("%ResultTitle").text).is_equal("Defeat")
+	assert_str(battle.get_node("%ResultDetail").text).contains("Enemies had %d%% HP left." % left)
 
 
 func test_retreat_stops_playback() -> void:
@@ -131,6 +147,20 @@ func test_turn_bar_shows_the_next_turns_from_the_log() -> void:
 	battle.call("_refresh_turn_bar")
 	chips = bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
 	assert_str(chips[0].name).is_equal("Turn%d" % turns[1][0])
+
+
+func test_turn_bar_advances_with_playback() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var turns: Array = battle.get("_turns")
+	assert_int(turns.size()).is_greater(1)
+	battle.set_speed(40.0)
+	await runner.simulate_frames(10)
+	var index: int = battle.get("_turn_index")
+	assert_int(index).is_greater_equal(0)
+	var bar: HBoxContainer = battle.get_node("TurnBar")
+	var chips := bar.get_children().filter(func(c: Node) -> bool: return c is PanelContainer)
+	assert_str(chips[0].name).is_equal("Turn%d" % turns[index][0])
 
 
 func test_card_shows_framed_art_and_falls_back_without_it() -> void:
