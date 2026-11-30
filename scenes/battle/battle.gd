@@ -265,8 +265,6 @@ func _show(event: BattleEvent) -> float:
 		BattleEvent.Type.TURN_START:
 			_last_cast_active = false
 			_skill_shake_pending = false
-			_turn_index += 1
-			_refresh_turn_bar()
 			_set_active(_cards[event.actor])
 			_set_turn_bar_active(event.actor)
 			wait = 0.15
