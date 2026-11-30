@@ -37,6 +37,10 @@ func _ready() -> void:
 	_preview.custom_action.connect(_on_preview_action)
 	add_child(_preview)
 	super()
+	var source := GameState.pending_stage_preview
+	GameState.pending_stage_preview = null
+	if source:
+		preview(source)
 
 
 func _backdrop_glow() -> Color:
@@ -49,15 +53,18 @@ func refresh() -> void:
 	var save := GameState.save
 	var catalog := GameState.catalog
 	var frontier := _frontier_stage_index(save, catalog)
+	var source := GameState.pending_stage_preview
 	if chapter_index < 0 or chapter_index >= catalog.chapters.size():
-		chapter_index = _chapter_for_stage(catalog, frontier)
+		chapter_index = _chapter_for_stage(
+			catalog, catalog.stages.find(source) if source else frontier
+		)
 	_refresh_tabs(save, catalog)
 	clear(_list)
 	var can_fight := StageFlow.has_team(save) and not _repeating
 	if not StageFlow.has_team(save):
 		_list.add_child(label("Set up a team first (Hub → Team).", 18, Palette.WARN))
 	var chapter := catalog.chapters[chapter_index]
-	var frontier_row: Control = null
+	var initial_row: Control = null
 	for stage in chapter.stages:
 		var i := catalog.stages.find(stage)
 		var unlocked := StageFlow.is_unlocked(save, catalog.stages, i)
@@ -69,11 +76,11 @@ func refresh() -> void:
 			chance = StageFlow.win_chance(save, stage, catalog)
 		var row := _stage_row(stage, unlocked, cleared, is_next, can_fight, chance)
 		_list.add_child(row)
-		if is_next:
-			frontier_row = row
-	if not _did_initial_scroll and frontier_row:
+		if stage == source or (not source and is_next):
+			initial_row = row
+	if not _did_initial_scroll and initial_row:
 		_did_initial_scroll = true
-		call_deferred("_scroll_to_row", frontier_row)
+		call_deferred("_scroll_to_row", initial_row)
 
 
 func select_chapter(index: int) -> void:

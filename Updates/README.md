@@ -50,5 +50,6 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 017 | [Official name "Vesper Spire"](017-game-name.md) | approved (2026-11-29) |
 | 018 | [Fixed round order](018-fixed-round-order.md) | approved (2026-11-29) |
 | 019 | [Playthrough polish, balance & UX](019-playthrough-improvements.md) | approved (2026-11-30) |
-| 020 | [Auto-improve feature run](020-auto-improve-2026-11-30.md) | in progress |
+| 020 | [Auto-improve feature run](020-auto-improve-2026-11-30.md) | approved (2026-11-30) |
 | 021 | [Auto-improve run](021-auto-improve-2026-11-29.md) | approved (2026-11-29) |
+| 022 | [Auto-improve feature run](022-auto-improve-2026-11-30.md) | in progress |
