@@ -47,7 +47,7 @@ func _ready() -> void:
 		await _wait(2.5 if entry[0] == "battle" else 0.6)
 		_shot(out, entry[0])
 		if entry[0] == "index":
-			for tab in [1, 2, 3]:
+			for tab in [1, 2, 3, 4]:
 				screen.call("show_tab", tab)
 				await _wait(0.4)
 				_shot(out, "index_tab_%d" % tab)

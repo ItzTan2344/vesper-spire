@@ -328,6 +328,11 @@ func test_index_tabs_and_family_links() -> void:
 	_button(screen, "Veil Sage Ihara").pressed.emit()
 	assert_int(screen.get("tab")).is_equal(0)
 	assert_str(screen.get("selected")).is_equal(&"ihara")
+	GameState.save.battles_won = 3
+	_button(screen, "Records").pressed.emit()
+	var records: GridContainer = screen.find_child("RecordsGrid", true, false)
+	assert_object(records).is_not_null()
+	assert_str(_labels(records)).contains("Battles won\n3")
 
 
 func _labels(node: Node) -> String:

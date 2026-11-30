@@ -1,8 +1,9 @@
 extends Screen
-## Read-only reference of all game content: troops, gear, families and status effects.
+## Read-only reference of all game content: troops, gear, families and status effects,
+## plus the player's lifetime records.
 ## Every troop shows from the start; owned ones are marked (Updates/003-index.md).
 
-const TABS := ["Troops", "Gear", "Families", "Status effects"]
+const TABS := ["Troops", "Gear", "Families", "Status effects", "Records"]
 const UNOWNED_FADE := Color(1, 1, 1, 0.45)
 
 var tab := 0
@@ -35,6 +36,8 @@ func refresh() -> void:
 			_families_tab()
 		3:
 			_status_tab()
+		4:
+			_records_tab()
 
 
 func show_tab(index: int) -> void:
@@ -277,6 +280,20 @@ func _status_tab() -> void:
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(rules)
 	content.add_child(panel(box))
+
+
+func _records_tab() -> void:
+	var grid := GridContainer.new()
+	grid.name = "RecordsGrid"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 40)
+	grid.add_theme_constant_override("v_separation", 10)
+	for row: Array in Records.rows(GameState.save, GameState.catalog):
+		grid.add_child(label(row[0], 18, Palette.MUTED))
+		var value := label(row[1], 18, Palette.GOLD)
+		value.add_theme_font_override("font", Palette.BOLD_FONT)
+		grid.add_child(value)
+	content.add_child(panel(grid))
 
 
 ## A vertical-only ScrollContainer that fills the rest of `parent`.

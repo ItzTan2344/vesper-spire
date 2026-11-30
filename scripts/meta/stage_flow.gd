@@ -84,7 +84,10 @@ static func resolve(
 ) -> StageReward:
 	var gained := StageReward.new()
 	gained.won = won
-	if not won:
+	if won:
+		save.battles_won += 1
+	else:
+		save.battles_lost += 1
 		return gained
 	var balance := catalog.balance
 	var first := not save.cleared.has(stage.id)

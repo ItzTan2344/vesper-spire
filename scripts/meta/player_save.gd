@@ -46,6 +46,10 @@ var team_presets: Array[Array] = [
 var cleared := {}
 ## Summons since the last pity-rarity pull.
 var pity := 0
+## Lifetime records for the Index's Records tab. Missing in older saves (read as 0).
+var battles_won := 0
+var battles_lost := 0
+var total_pulls := 0
 ## Optional family id with rate-up on the summon banner (&"" = no focus).
 var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
@@ -171,6 +175,9 @@ func to_dict() -> Dictionary:
 		"team_presets": preset_dicts,
 		"cleared": cleared.keys().map(func(id: StringName) -> String: return String(id)),
 		"pity": pity,
+		"battles_won": battles_won,
+		"battles_lost": battles_lost,
+		"total_pulls": total_pulls,
 		"focus_family": String(focus_family),
 		"history": history,
 		"volume": volume,
@@ -190,7 +197,18 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	if not inventory is Dictionary or not troop_entries is Dictionary:
 		return null
 	if not _valid_counts(
-		data, ["gold", "crystals", "xp_potions", "universal_shards", "next_gear_uid", "pity"]
+		data,
+		[
+			"gold",
+			"crystals",
+			"xp_potions",
+			"universal_shards",
+			"next_gear_uid",
+			"pity",
+			"battles_won",
+			"battles_lost",
+			"total_pulls",
+		]
 	):
 		return null
 	var saved_volume: Variant = data.get("volume", 1.0)
@@ -228,6 +246,9 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			return null
 		result.cleared[StringName(id)] = true
 	result.pity = int(data.get("pity", 0))
+	result.battles_won = int(data.get("battles_won", 0))
+	result.battles_lost = int(data.get("battles_lost", 0))
+	result.total_pulls = int(data.get("total_pulls", 0))
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
 		return null

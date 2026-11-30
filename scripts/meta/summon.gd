@@ -14,6 +14,7 @@ static func pull(
 	if count <= 0 or banner.cost <= 0 or count > save.crystals / banner.cost:
 		return results
 	save.crystals -= banner.cost * count
+	save.total_pulls += count
 	var time := int(Time.get_unix_time_from_system())
 	var offset := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 	for i in count:
