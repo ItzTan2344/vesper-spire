@@ -31,7 +31,7 @@ A 2D single-player auto-battle collector game made in **Godot 4.7**. You summon 
 - Battle and meta logic is pure GDScript (`RefCounted`) and runs headless. Scenes only show the state and play back battle event logs.
 - All content (troops, skills, gear, stages, banners and balance numbers) is `.tres` Resources under `data/`.
 - **Tests:** 200+ headless [gdUnit4](https://github.com/MikeSchulze/gdUnit4) tests, plus gdtoolkit lint and format checks.
-- **Bot playtests:** scripted accounts play the whole campaign to check pacing and difficulty (`tools/playtest.py`, `tools/tune.py`).
+- **Bot playtests:** scripted accounts play the whole campaign to check pacing and difficulty (`tools/playtest.py`, `tools/stage_tuning&creation/tune.py`).
 
 ```
 python tools/verify.py   # full gate: tests, lint, content checks, smoke playtest

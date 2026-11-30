@@ -22,7 +22,7 @@ for the one exception below.
 3. **Build it.** Follow AGENTS.md: pure-GDScript logic, numbers in `res://data/` `.tres`,
    original names, CC0 assets only (credit them in `CREDITS.md`). Write a failing test
    before a bug fix, and add tests for new behavior. Balance changes go through
-   `tools/tune.py`, and `tune.py pacing` must still pass.
+   `"tools/stage_tuning&creation/tune.py"`, and `tune.py pacing` must still pass.
 4. **Gate.** `python tools/check.py` and `python tools/playtest.py smoke` must pass. Fix
    once; if it still fails, revert.
 5. **Critique.** Is it clearly better for a player, or just different? If it's just

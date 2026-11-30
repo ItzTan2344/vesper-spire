@@ -4,6 +4,7 @@ extends RefCounted
 
 const VERSION := 1
 const TEAM_SIZE := 4
+const PRESET_COUNT := 3
 const BATTLE_SPEEDS := [1.0, 2.0, 3.0]
 ## Summon history entries kept per banner. Older ones drop off.
 const HISTORY_SIZE := 100
@@ -35,10 +36,18 @@ var gear := {}
 var next_gear_uid := 1
 ## Troop ids by slot (Front, Middle A, Middle B, Back). &"" = empty slot.
 var team: Array[StringName] = [&"", &"", &"", &""]
+## Saved team presets (PRESET_COUNT slots, each an Array[StringName] of TEAM_SIZE).
+var team_presets: Array[Array] = [
+	[&"", &"", &"", &""],
+	[&"", &"", &"", &""],
+	[&"", &"", &"", &""],
+]
 ## Stage id -> true once cleared.
 var cleared := {}
 ## Summons since the last pity-rarity pull.
 var pity := 0
+## Optional family id with rate-up on the summon banner (&"" = no focus).
+var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
 ## "offset": local UTC offset in seconds at pull time (missing in older saves)},
 ## oldest first, at most HISTORY_SIZE. Stored JSON-ready.
@@ -85,6 +94,37 @@ func set_team_slot(slot: int, id: StringName) -> void:
 	team[slot] = id
 
 
+func save_team_preset(index: int) -> void:
+	if index < 0 or index >= PRESET_COUNT:
+		return
+	var copy: Array[StringName] = []
+	for slot in TEAM_SIZE:
+		copy.append(team[slot])
+	team_presets[index] = copy
+
+
+func has_team_preset(index: int) -> bool:
+	if index < 0 or index >= team_presets.size():
+		return false
+	for id: StringName in team_presets[index]:
+		if id != &"" and troops.has(id):
+			return true
+	return false
+
+
+func load_team_preset(index: int) -> bool:
+	if not has_team_preset(index):
+		return false
+	var preset: Array = team_presets[index]
+	var next_team: Array[StringName] = [&"", &"", &"", &""]
+	for slot in mini(preset.size(), TEAM_SIZE):
+		var id: StringName = preset[slot]
+		if id != &"" and troops.has(id) and not next_team.has(id):
+			next_team[slot] = id
+	team = next_team
+	return true
+
+
 func add_gear(gear_id: StringName) -> int:
 	var uid := next_gear_uid
 	next_gear_uid += 1
@@ -115,6 +155,9 @@ func to_dict() -> Dictionary:
 	var gear_dict := {}
 	for uid: int in gear:
 		gear_dict[str(uid)] = String(gear[uid])
+	var preset_dicts: Array = []
+	for preset: Array in team_presets:
+		preset_dicts.append(preset.map(func(id: StringName) -> String: return String(id)))
 	return {
 		"version": VERSION,
 		"gold": gold,
@@ -125,8 +168,10 @@ func to_dict() -> Dictionary:
 		"gear": gear_dict,
 		"next_gear_uid": next_gear_uid,
 		"team": team.map(func(id: StringName) -> String: return String(id)),
+		"team_presets": preset_dicts,
 		"cleared": cleared.keys().map(func(id: StringName) -> String: return String(id)),
 		"pity": pity,
+		"focus_family": String(focus_family),
 		"history": history,
 		"volume": volume,
 		"battle_speed": battle_speed,
@@ -176,17 +221,40 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			var id := StringName(team_ids[slot])
 			if result.troops.has(id) and not result.team.has(id):
 				result.team[slot] = id
+	if not result._load_team_presets(data.get("team_presets", [])):
+		return null
 	for id: Variant in cleared_ids:
 		if not _is_id(id):
 			return null
 		result.cleared[StringName(id)] = true
 	result.pity = int(data.get("pity", 0))
+	var saved_focus: Variant = data.get("focus_family", "")
+	if not saved_focus is String:
+		return null
+	result.focus_family = StringName(saved_focus)
 	if not result._load_history(data.get("history", {})):
 		return null
 	result.volume = float(saved_volume)
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects
 	return result
+
+
+func _load_team_presets(saved: Variant) -> bool:
+	if not saved is Array:
+		return false
+	for p in mini(saved.size(), PRESET_COUNT):
+		var entry: Variant = saved[p]
+		if not entry is Array:
+			return false
+		var loaded: Array[StringName] = [&"", &"", &"", &""]
+		for slot in mini(entry.size(), TEAM_SIZE):
+			if _is_id(entry[slot]):
+				var id := StringName(entry[slot])
+				if troops.has(id) and not loaded.has(id):
+					loaded[slot] = id
+		team_presets[p] = loaded
+	return true
 
 
 func _load_inventory(inventory: Dictionary) -> bool:

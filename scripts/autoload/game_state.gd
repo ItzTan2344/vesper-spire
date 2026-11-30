@@ -94,22 +94,36 @@ func load_game() -> bool:
 
 
 func _has_valid_content(loaded: PlayerSave) -> bool:
+	if not _has_valid_focus(loaded.focus_family):
+		return false
 	for gear_id: StringName in loaded.gear.values():
 		if not catalog.gear.has(gear_id):
 			return false
-	for id: StringName in loaded.troops:
-		var owned: PlayerSave.OwnedTroop = loaded.troops[id]
-		if not catalog.troops.has(id) or owned.stars > catalog.balance.max_stars:
+	return loaded.troops.keys().all(
+		func(id: StringName) -> bool: return _is_valid_troop(loaded, id)
+	)
+
+
+func _has_valid_focus(focus: StringName) -> bool:
+	return (
+		focus == &""
+		or catalog.balance.families.any(func(f: FamilyData) -> bool: return f.id == focus)
+	)
+
+
+func _is_valid_troop(loaded: PlayerSave, id: StringName) -> bool:
+	var owned: PlayerSave.OwnedTroop = loaded.troops[id]
+	if not catalog.troops.has(id) or owned.stars > catalog.balance.max_stars:
+		return false
+	if owned.level > Upgrades.level_cap(owned, catalog.balance):
+		return false
+	for level: int in owned.skill_levels:
+		if level > catalog.balance.skill_max_level:
 			return false
-		if owned.level > Upgrades.level_cap(owned, catalog.balance):
+	for slot: StringName in owned.gear:
+		var piece: GearData = catalog.gear[loaded.gear[owned.gear[slot]]]
+		if piece.slot != slot:
 			return false
-		for level: int in owned.skill_levels:
-			if level > catalog.balance.skill_max_level:
-				return false
-		for slot: StringName in owned.gear:
-			var piece: GearData = catalog.gear[loaded.gear[owned.gear[slot]]]
-			if piece.slot != slot:
-				return false
 	return true
 
 

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="1_cukex"]
 [ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_jb1rk"]
 
+[ext_resource type="Resource" path="res://data/gear_sets/aegis_ward.tres" id="3_set"]
+
 [sub_resource type="Resource" id="Resource_gnm2a"]
 script = ExtResource("2_jb1rk")
 hp = 800
@@ -16,3 +18,4 @@ display_name = "Bulwark Plate"
 slot = &"armor"
 tier = 3
 stats = SubResource("Resource_gnm2a")
+gear_set = ExtResource("3_set")

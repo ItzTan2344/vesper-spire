@@ -18,7 +18,7 @@
 script = ExtResource("stage")
 id = &"stage_2_07"
 display_name = "2-7 The Drowned Exchange"
-level = 50
+level = 53
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 is_boss = true
 boss_troop = ExtResource("r2")

@@ -88,3 +88,14 @@ func test_history_keeps_the_last_100_and_keeps_counting() -> void:
 	assert_int(entries.size()).is_equal(PlayerSave.HISTORY_SIZE)
 	assert_int(entries[0].n).is_equal(6)
 	assert_int(entries[-1].n).is_equal(PlayerSave.HISTORY_SIZE + 5)
+
+
+func test_focus_family_boosts_pull_rate() -> void:
+	save.crystals = 100 * 800
+	save.focus_family = &"hollowborn"
+	var focused := 0
+	for result in Summon.pull(save, catalog, 800, H.rng(9)):
+		if result.troop.family == &"hollowborn":
+			focused += 1
+	# Uniform across 8 families is ~12.5% (100/800); 2x focus weight is ~22% (~177/800).
+	assert_int(focused).is_greater(140)

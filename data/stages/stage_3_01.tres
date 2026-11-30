@@ -19,7 +19,7 @@
 script = ExtResource("stage")
 id = &"stage_3_01"
 display_name = "3-1 Stormstep Pass"
-level = 62
+level = 66
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 affixes = Array[ExtResource("affix")]([null, null, null, ExtResource("r9")])
 gold = 3060

@@ -5,7 +5,7 @@ extends Node
 const PATH := "res://assets/sfx/%s.ogg"
 const POOL_SIZE := 8
 
-var silent := DisplayServer.get_name() == "headless"
+var silent := DisplayServer.get_name() == "headless" or AudioServer.get_driver_name() == "Dummy"
 var _players: Array[AudioStreamPlayer] = []
 var _streams := {}
 var _next := 0
@@ -39,6 +39,13 @@ func play(sound: StringName, pitch_jitter := 0.0) -> void:
 	player.stream = _streams[sound]
 	player.pitch_scale = 1.0 + _rng.randf_range(-pitch_jitter, pitch_jitter)
 	player.play()
+
+
+func _exit_tree() -> void:
+	for player in _players:
+		player.stop()
+		player.stream = null
+	_streams.clear()
 
 
 func _on_node_added(node: Node) -> void:

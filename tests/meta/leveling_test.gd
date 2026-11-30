@@ -45,3 +45,20 @@ func test_team_at_keeps_empty_slots() -> void:
 	assert_int(result.size()).is_equal(4)
 	assert_object(result[1]).is_null()
 	assert_int(result[3].base_stats.hp).is_equal(1100)
+
+
+func test_gear_set_bonuses_apply_at_2_and_3_pieces() -> void:
+	var catalog := Catalog.load_default()
+	var troop := F.troop(&"a", 100, 200, 1000)
+	var w: GearData = catalog.gear[&"weapon_t4"]
+	var a: GearData = catalog.gear[&"armor_t4"]
+	var c: GearData = catalog.gear[&"charm_t4"]
+	var one := Leveling.build(troop, 1, [1, 1], [w], catalog.balance)
+	assert_int(one.base_stats.atk).is_equal(200 + w.stats.atk)
+	var two := Leveling.build(troop, 1, [1, 1], [w, a], catalog.balance)
+	assert_int(two.base_stats.atk).is_equal(200 + w.stats.atk + w.gear_set.bonus_2.atk)
+	assert_int(two.base_stats.spd).is_equal(100 + w.gear_set.bonus_2.spd)
+	var three := Leveling.build(troop, 1, [1, 1], [w, a, c], catalog.balance)
+	assert_float(three.base_stats.crit_rate).is_equal_approx(
+		troop.base_stats.crit_rate + c.stats.crit_rate + w.gear_set.bonus_3.crit_rate, 0.0001
+	)

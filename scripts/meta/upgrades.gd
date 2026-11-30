@@ -66,6 +66,47 @@ static func level_up(save: PlayerSave, id: StringName, balance: BalanceData) -> 
 	return true
 
 
+## {"levels", "potions", "gold"} for up to `max_steps` level-ups (`max_steps < 0` = max to cap).
+static func level_up_preview(
+	save: PlayerSave, id: StringName, max_steps: int, balance: BalanceData
+) -> Dictionary:
+	var owned: PlayerSave.OwnedTroop = save.troops.get(id)
+	if owned == null:
+		return {"levels": 0, "potions": 0, "gold": 0}
+	var cap := level_cap(owned, balance)
+	var limit := cap - owned.level if max_steps < 0 else mini(max_steps, cap - owned.level)
+	var rem_potions := save.xp_potions
+	var rem_gold := save.gold
+	var levels := 0
+	var potions := 0
+	var gold := 0
+	for i in limit:
+		var cost := level_cost(owned.level + i, balance)
+		if rem_potions < cost.potions or rem_gold < cost.gold:
+			break
+		rem_potions -= cost.potions
+		rem_gold -= cost.gold
+		potions += cost.potions
+		gold += cost.gold
+		levels += 1
+	return {"levels": levels, "potions": potions, "gold": gold}
+
+
+## Applies up to `max_steps` level-ups (`max_steps < 0` = max affordable to cap).
+## Returns the number of levels gained.
+static func level_up_many(
+	save: PlayerSave, id: StringName, max_steps: int, balance: BalanceData
+) -> int:
+	var preview := level_up_preview(save, id, max_steps, balance)
+	var levels: int = preview.levels
+	if levels <= 0:
+		return 0
+	save.xp_potions -= preview.potions
+	save.gold -= preview.gold
+	(save.troops[id] as PlayerSave.OwnedTroop).level += levels
+	return levels
+
+
 ## {"dupes", "shards"} the next star-up would spend, or {} at max stars.
 static func star_cost(owned: PlayerSave.OwnedTroop, balance: BalanceData) -> Dictionary:
 	if owned.stars >= balance.max_stars:

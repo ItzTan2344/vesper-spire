@@ -20,6 +20,7 @@ func refresh() -> void:
 			Palette.MUTED
 		)
 	)
+	content.add_child(_presets_bar())
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 26)
@@ -146,3 +147,47 @@ func _bonus_panel() -> PanelContainer:
 func set_slot(slot: int, id: StringName) -> void:
 	GameState.save.set_team_slot(slot, id)
 	GameState.commit()
+
+
+func save_preset(index: int) -> void:
+	GameState.save.save_team_preset(index)
+	GameState.commit()
+
+
+func load_preset(index: int) -> void:
+	if GameState.save.load_team_preset(index):
+		GameState.commit()
+
+
+func _presets_bar() -> HBoxContainer:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var bar := HBoxContainer.new()
+	bar.name = "PresetsBar"
+	bar.add_theme_constant_override("separation", 12)
+	var caption := label("Presets:", 16, Palette.GOLD)
+	caption.size_flags_vertical = SIZE_SHRINK_CENTER
+	bar.add_child(caption)
+	var can_save := StageFlow.has_team(save)
+	for i in PlayerSave.PRESET_COUNT:
+		var group := HBoxContainer.new()
+		group.add_theme_constant_override("separation", 4)
+		var has_data := save.has_team_preset(i)
+		var load_btn := button("Preset %d" % (i + 1), load_preset.bind(i), not has_data)
+		load_btn.custom_minimum_size = Vector2(98, 34)
+		if has_data:
+			var names := PackedStringArray()
+			for slot in PlayerSave.TEAM_SIZE:
+				var tid: StringName = save.team_presets[i][slot]
+				if tid and catalog.troops.has(tid):
+					names.append("%s: %s" % [SLOT_NAMES[slot], catalog.troops[tid].display_name])
+			load_btn.tooltip_text = "Load preset:\n" + "\n".join(names)
+		else:
+			load_btn.tooltip_text = "Empty preset slot"
+		group.add_child(load_btn)
+		var save_btn := button("Save %d" % (i + 1), save_preset.bind(i), not can_save)
+		save_btn.custom_minimum_size = Vector2(74, 34)
+		save_btn.tooltip_text = "Save current team into Preset %d" % (i + 1)
+		group.add_child(save_btn)
+		bar.add_child(group)
+	return bar

@@ -18,7 +18,7 @@
 script = ExtResource("stage")
 id = &"stage_2_02"
 display_name = "2-2 Gullcry Cliffs"
-level = 35
+level = 37
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 omen = ExtResource("r10")
 gold = 1620

@@ -11,4 +11,6 @@ extends Resource
 ## Summon number that guarantees `pity_rarity`. The counter resets when it's pulled.
 @export var pity: int
 @export var pity_rarity: StringName
+## Relative pull weight for troops of the player's chosen focus family (1.0 = no rate-up).
+@export var focus_weight: float = 2.0
 @export var pool: Array[TroopData] = []

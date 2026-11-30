@@ -49,3 +49,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 016 | [Rendered frame-time stress test](016-frame-time-stress-test.md) | approved (2026-11-29) |
 | 017 | [Official name "Vesper Spire"](017-game-name.md) | approved (2026-11-29) |
 | 018 | [Fixed round order](018-fixed-round-order.md) | approved (2026-11-29) |
+| 019 | [Playthrough polish, balance & UX](019-playthrough-improvements.md) | approved (2026-11-30) |

@@ -20,7 +20,7 @@
 script = ExtResource("stage")
 id = &"stage_3_04"
 display_name = "3-4 Eyrie of the Stormlord"
-level = 72
+level = 76
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 is_boss = true
 boss_troop = ExtResource("r2")

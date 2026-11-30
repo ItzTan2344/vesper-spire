@@ -15,7 +15,7 @@
 script = ExtResource("9_lsvbn")
 id = &"stage_04"
 display_name = "1-4 Bleached Chapel"
-level = 10
+level = 11
 enemies = Array[ExtResource("2_alj52")]([ExtResource("8_5hwko"), ExtResource("7_ueeae"), ExtResource("1_mifwg"), ExtResource("m7_drowned_maw")])
 is_boss = true
 boss_troop = ExtResource("1_mifwg")

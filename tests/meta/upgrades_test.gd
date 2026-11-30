@@ -21,15 +21,18 @@ func _owned() -> PlayerSave.OwnedTroop:
 func test_level_up_spends_potions_and_gold() -> void:
 	save.xp_potions = 10
 	save.gold = 1000
+	var cost := Upgrades.level_cost(1, balance)
 	assert_bool(Upgrades.level_up(save, ID, balance)).is_true()
 	assert_int(_owned().level).is_equal(2)
-	assert_int(save.xp_potions).is_equal(9)  # 1 + 1/7
+	assert_int(save.xp_potions).is_equal(10 - cost.potions)
 	assert_int(save.gold).is_equal(1000 - balance.level_gold)
 
 
 func test_level_cost_rises_with_level() -> void:
+	@warning_ignore("integer_division")
+	var expected_potions := balance.level_potions_base + 25 / balance.level_potions_step
 	assert_dict(Upgrades.level_cost(25, balance)).is_equal(
-		{"potions": 1 + 25 / balance.level_potions_step, "gold": 25 * balance.level_gold}
+		{"potions": expected_potions, "gold": 25 * balance.level_gold}
 	)
 
 
@@ -118,3 +121,14 @@ func test_equip_replaces_the_same_slot() -> void:
 	Upgrades.equip(save, ID, second, catalog)
 	assert_dict(_owned().gear).is_equal({&"weapon": second})
 	assert_str(save.gear_owner(first)).is_equal(&"")
+
+
+func test_level_up_many_stops_at_budget_or_cap() -> void:
+	save.gold = 99999
+	save.xp_potions = 99999
+	assert_int(Upgrades.level_up_many(save, ID, 5, balance)).is_equal(5)
+	assert_int(_owned().level).is_equal(6)
+	var cap := Upgrades.level_cap(_owned(), balance)
+	assert_int(Upgrades.level_up_many(save, ID, -1, balance)).is_equal(cap - 6)
+	assert_int(_owned().level).is_equal(cap)
+	assert_int(Upgrades.level_up_many(save, ID, 5, balance)).is_equal(0)

@@ -5,11 +5,12 @@ Two checks gate every stage (see Updates/012 for why both matter):
   * pacing          - tests/content/pacing_test.gd (fresh accounts, repeat clears per stage)
 
 Usage
-  python tools/tune.py pacing                       # per-stage repeat clears, same as the test (~30 s)
-  python tools/tune.py stage_2_08                   # current lineup: ref %, caps, first-try %
-  python tools/tune.py stage_2_08 --swap a=b --level 56 --ref w,x,y,z    # try a variant
-  python tools/tune.py stage_2_08 --sweep 54,56,58  # same lineup at other levels
-  python tools/tune.py stage_2_08 --search [--pool ash_choir,gale_lancer]  # every single swap
+  python "tools/stage_tuning&creation/tune.py" audit [--chapter 2]          # all reference bands in one boot (~2 s)
+  python "tools/stage_tuning&creation/tune.py" pacing [--through-chapter 2] # per-stage repeat clears (~30 s)
+  python "tools/stage_tuning&creation/tune.py" stage_2_08                   # current lineup: ref %, caps, first-try %
+  python "tools/stage_tuning&creation/tune.py" stage_2_08 --swap a=b --level 56 --ref w,x,y,z    # try a variant
+  python "tools/stage_tuning&creation/tune.py" stage_2_08 --sweep 54,56,58  # same lineup at other levels
+  python "tools/stage_tuning&creation/tune.py" stage_2_08 --search [--pool ash_choir,gale_lancer]  # every single swap
   add --json for one machine-readable line (prefixed JSON:) instead of the table.
 
 How to use it (lessons from Update 012)
@@ -32,6 +33,7 @@ import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from playtest import DEFAULT_ENGINE, ROOT, godot_command  # noqa: E402
 
 
@@ -42,7 +44,14 @@ def ids(value):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("target", help='"pacing", or a stage id such as stage_2_08')
+    parser.add_argument("target", help='"audit", "pacing", or a stage id such as stage_2_08')
+    parser.add_argument("--chapter", type=int, default=0, help="audit only chapter N (1-based)")
+    parser.add_argument(
+        "--through-chapter",
+        type=int,
+        default=0,
+        help="pacing only through chapter N (1-based, faster when tuning early chapters)",
+    )
     parser.add_argument("--swap", action="append", default=[], metavar="OLD=NEW", help="replace an enemy; repeatable")
     parser.add_argument("--level", type=int, default=0, help="stage level for the variant")
     parser.add_argument("--ref", default="", help="comma-separated reference team for the variant")
@@ -56,18 +65,22 @@ def main():
     parser.add_argument("--json", action="store_true", help="print one JSON line instead of a table")
     parser.add_argument("--godot", default=os.environ.get("GODOT_PATH", DEFAULT_ENGINE))
     args = parser.parse_args()
-    for name in ("seeds", "proxy_seeds", "accounts", "level", "top"):
+    for name in ("seeds", "proxy_seeds", "accounts", "level", "top", "chapter", "through_chapter"):
         if getattr(args, name) < 0:
             parser.error(f"--{name.replace('_', '-')} must not be negative")
     try:
         sweep = [int(level) for level in ids(args.sweep)]
     except ValueError:
         parser.error("--sweep takes comma-separated levels")
+    if sweep and args.search:
+        parser.error("--sweep and --search cannot be combined")
 
-    pacing = args.target == "pacing"
+    mode = args.target if args.target in ("pacing", "audit") else "stage"
     spec = {
-        "mode": "pacing" if pacing else "stage",
+        "mode": mode,
         "stage": args.target,
+        "chapter": args.chapter,
+        "through_chapter": args.through_chapter,
         "swaps": args.swap,
         "level": args.level,
         "ref": ids(args.ref),
@@ -77,14 +90,14 @@ def main():
         "top": args.top,
         "seeds": args.seeds or (60 if args.search else 200),
         "proxy_seeds": args.proxy_seeds or (8 if args.search else 25),
-        "accounts": args.accounts or (24 if pacing else 8),
+        "accounts": args.accounts or (24 if mode == "pacing" else 8),
         "json": args.json,
     }
     with tempfile.TemporaryDirectory(prefix="godot-tune-") as tmp:
         spec_path = Path(tmp) / "spec.json"
         spec_path.write_text(json.dumps(spec), encoding="utf-8")
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
-        command = godot_command(args.godot, "-s", "res://tools/tune_run.gd", "--", str(spec_path))
+        command = godot_command(args.godot, "-s", "res://tools/stage_tuning&creation/tune_run.gd", "--", str(spec_path))
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
     for line in (result.stdout + result.stderr).splitlines():

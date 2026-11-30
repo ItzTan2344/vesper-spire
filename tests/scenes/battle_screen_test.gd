@@ -140,6 +140,7 @@ func test_turn_bar_keeps_each_round_in_log_order() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()
 	var bar: HBoxContainer = battle.get_node("TurnBar")
+	assert_int(bar.get_index()).is_less(battle.get_node("%Results").get_index())
 	for round_num in [1, 2]:
 		var expected: Array[String] = []
 		for event in battle.sim.events:
@@ -287,3 +288,35 @@ func test_hit_recoil_respects_reduce_effects_and_returns_home() -> void:
 	assert_float(card.position.distance_to(home)).is_less(1.0)
 	assert_float(absf(card.rotation)).is_less(0.01)
 	GameState.save.reduce_effects = reduce
+
+
+func test_battle_readability_turn_bar_cooldowns_and_synergy_hud() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var bar: HBoxContainer = battle.get_node("TurnBar")
+	var round_event := BattleEvent.new(BattleEvent.Type.ROUND_START, 1)
+	battle.call("_show", round_event)
+	var turns: Array[BattleEvent] = []
+	for ev in battle.sim.events:
+		if ev.round_num == 1 and ev.type == BattleEvent.Type.TURN_START:
+			turns.append(ev)
+	battle.call("_show", turns[0])
+	var first_chip: PanelContainer = bar.get_node("Turn%d" % turns[0].actor)
+	assert_float(first_chip.modulate.a).is_equal(1.0)
+	battle.call("_show", turns[1])
+	assert_float(first_chip.modulate.a).is_less(0.6)
+
+	var actor_id := turns[0].actor
+	var unit: BattleUnit = battle.sim.units[actor_id]
+	var card: TroopCard = battle.get("_cards")[actor_id]
+	var cast := BattleEvent.new(BattleEvent.Type.SKILL_USED, 1)
+	cast.actor = actor_id
+	cast.skill_id = unit.troop.skill_1.id
+	cast.basic = false
+	battle.call("_show_skill", cast)
+	var expected_cd := maxi(0, maxi(1, unit.troop.skill_1.cooldown - unit.cooldown_reduction) - 1)
+	assert_int(battle.get("_playback_cooldowns")[actor_id][0]).is_equal(expected_cd)
+	assert_bool(card.get("_cooldown_row").visible).is_true()
+
+	var enemy_synergy: Label = battle.get_node("EnemySynergyLabel")
+	assert_str(enemy_synergy.text).contains("Crown Academy")

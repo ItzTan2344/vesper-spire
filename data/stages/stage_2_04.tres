@@ -18,7 +18,7 @@
 script = ExtResource("stage")
 id = &"stage_2_04"
 display_name = "2-4 Oathbreaker's Bastion"
-level = 40
+level = 42
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 is_boss = true
 boss_troop = ExtResource("r1")

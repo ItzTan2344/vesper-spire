@@ -211,3 +211,21 @@ func test_set_team_slot_moves_a_troop_instead_of_duplicating_it() -> void:
 	assert_str(save.team[0]).is_equal(&"")
 	save.set_team_slot(3, &"")
 	assert_bool(save.team.has(first)).is_false()
+
+
+func test_team_presets_save_load_and_round_trip() -> void:
+	var save := H.new_save(Catalog.load_default())
+	assert_bool(save.has_team_preset(0)).is_false()
+	assert_bool(save.load_team_preset(0)).is_false()
+	var original := save.team.duplicate()
+	save.save_team_preset(0)
+	assert_bool(save.has_team_preset(0)).is_true()
+	save.team.fill(&"")
+	assert_bool(save.load_team_preset(0)).is_true()
+	assert_array(save.team).is_equal(original)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(save.to_dict()))
+	var loaded := PlayerSave.from_dict(data)
+	assert_bool(loaded.has_team_preset(0)).is_true()
+	assert_array(loaded.team_presets[0]).is_equal(original)
+	data.erase("team_presets")
+	assert_bool(PlayerSave.from_dict(data).has_team_preset(0)).is_false()

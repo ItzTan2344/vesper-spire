@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="1_vk0qy"]
 [ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_y1ppy"]
 
+[ext_resource type="Resource" path="res://data/gear_sets/aegis_ward.tres" id="3_set"]
+
 [sub_resource type="Resource" id="Resource_tqf5c"]
 script = ExtResource("2_y1ppy")
 atk = 80
@@ -15,3 +17,4 @@ display_name = "Sovereign Blade"
 slot = &"weapon"
 tier = 3
 stats = SubResource("Resource_tqf5c")
+gear_set = ExtResource("3_set")

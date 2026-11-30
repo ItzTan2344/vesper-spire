@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="1_85sht"]
 [ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_w5t60"]
 
+[ext_resource type="Resource" path="res://data/gear_sets/ironbound.tres" id="3_set"]
+
 [sub_resource type="Resource" id="Resource_7a4m8"]
 script = ExtResource("2_w5t60")
 spd = 3
@@ -16,3 +18,4 @@ display_name = "Lucky Pebble"
 slot = &"charm"
 tier = 1
 stats = SubResource("Resource_7a4m8")
+gear_set = ExtResource("3_set")

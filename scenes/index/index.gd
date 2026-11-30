@@ -195,6 +195,19 @@ func _gear_tab() -> void:
 			label("Tier %d %s" % [piece.tier, String(piece.slot).capitalize()], 15, Palette.MUTED)
 		)
 		box.add_child(label(gear_stats(piece), 17, Palette.GOLD))
+		if piece.gear_set:
+			var gs := piece.gear_set
+			var set_text := (
+				"Set: %s  (2pc: %s · 3pc: %s)"
+				% [
+					gs.display_name,
+					stat_bonus_text(gs.bonus_2) if gs.bonus_2 else "",
+					stat_bonus_text(gs.bonus_3) if gs.bonus_3 else "",
+				]
+			)
+			var set_label := label(set_text, 14, Palette.GOOD)
+			set_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+			box.add_child(set_label)
 		var names := PackedStringArray()
 		for stage in catalog.gear_sources(piece.id):
 			names.append(stage.display_name)

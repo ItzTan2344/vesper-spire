@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const CHAPTER := "res://data/stages/chapter_1.tres"
 const BOSS_STAGES := [4, 7, 10]
 ## Each chapter's last stage level, in Catalog.CHAPTERS order.
-const FINAL_LEVELS: Array[int] = [30, 60, 80]
+const FINAL_LEVELS: Array[int] = [30, 64, 87]
 
 
 func _load_dir(path: String) -> Array:

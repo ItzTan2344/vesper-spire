@@ -20,7 +20,7 @@
 script = ExtResource("stage")
 id = &"stage_3_02"
 display_name = "3-2 Hawkrest Ridge"
-level = 69
+level = 72
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 affixes = Array[ExtResource("affix")]([ExtResource("r9"), null, null, ExtResource("r10")])
 gold = 3220

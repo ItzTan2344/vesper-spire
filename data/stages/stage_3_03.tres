@@ -19,7 +19,7 @@
 script = ExtResource("stage")
 id = &"stage_3_03"
 display_name = "3-3 Thunderfold Steppe"
-level = 70
+level = 73
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 affixes = Array[ExtResource("affix")]([null, null, ExtResource("r9"), null])
 gold = 3380

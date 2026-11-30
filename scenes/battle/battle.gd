@@ -19,6 +19,9 @@ const CRIT_COLOR := Color("f4d03f")
 const HEAL_COLOR := Color("58d68d")
 const STATUS_COLOR := Color("af7ac5")
 const STAGES := "res://scenes/stages/stages.tscn"
+const BATTLE := "res://scenes/battle/battle.tscn"
+const TROOPS := "res://scenes/troops/troops.tscn"
+const TEAM := "res://scenes/team/team.tscn"
 const VFX := {
 	&"hit": preload("res://assets/vfx/hit.tscn"),
 	&"crit": preload("res://assets/vfx/crit.tscn"),
@@ -53,6 +56,18 @@ var _last_cast_active := false
 var _last_cast_element := &""
 var _skill_shake_pending := false
 var _turn_bar: HBoxContainer
+var _turn_chips := {}
+var _active_turn_id := -1
+var _acted_units := {}
+var _dead_units := {}
+var _playback_cooldowns := {}
+var _omen_banner: PanelContainer
+var _ally_synergy_label: Label
+var _enemy_synergy_label: Label
+var _next_stage_button: Button
+var _retry_button: Button
+var _troops_button: Button
+var _team_button: Button
 
 @onready var _arena: Control = %Arena
 @onready var _round_label: Label = %RoundLabel
@@ -63,6 +78,9 @@ var _turn_bar: HBoxContainer
 @onready var _result_detail: Label = %ResultDetail
 @onready var _again_button: Button = %AgainButton
 @onready var _reward_row: HBoxContainer = %RewardRow
+@onready var _rewards_card: PanelContainer = %RewardsCard
+@onready var _reward_extras: VBoxContainer = %RewardExtras
+@onready var _result_actions: HBoxContainer = %ResultActions
 @onready var _result_panel: PanelContainer = %Panel
 @onready var _stage_label: Label = %StageLabel
 
@@ -79,6 +97,7 @@ func _ready() -> void:
 	_again_button.pressed.connect(_on_again)
 	set_speed(PlayerSave.BATTLE_SPEEDS[0])
 	_style_hud()
+	_build_results_layout()
 	_fx_overlay = Control.new()
 	_fx_overlay.name = "FxOverlay"
 	_fx_overlay.z_index = 20
@@ -94,6 +113,8 @@ func _ready() -> void:
 	_turn_bar.grow_horizontal = GROW_DIRECTION_BOTH
 	_turn_bar.position.y = 66
 	add_child(_turn_bar)
+	move_child(_turn_bar, _results.get_index())
+	_build_readability_hud()
 	if GameState.pending_stage:
 		stage = GameState.pending_stage
 		GameState.pending_stage = null
@@ -136,6 +157,11 @@ func start() -> void:
 	if _fx_overlay:
 		Screen.clear(_fx_overlay)
 	_cards.clear()
+	_turn_chips.clear()
+	_active_turn_id = -1
+	_acted_units.clear()
+	_dead_units.clear()
+	_playback_cooldowns.clear()
 	_active = null
 	_last_cast_active = false
 	_last_cast_element = &""
@@ -167,6 +193,8 @@ func start() -> void:
 		card.position = _slot_center(unit) - CARD_SIZE / 2
 		card.home_position = card.position
 		_cards[unit.id] = card
+		_playback_cooldowns[unit.id] = [0, 0]
+	_refresh_readability_hud()
 	_arena.add_child(_marker)
 
 	for event in events:
@@ -204,6 +232,7 @@ func _show(event: BattleEvent) -> float:
 			_last_cast_active = false
 			_skill_shake_pending = false
 			_set_active(_cards[event.actor])
+			_set_turn_bar_active(event.actor)
 			wait = 0.15
 		BattleEvent.Type.SKILL_USED:
 			wait = _show_skill(event)
@@ -256,6 +285,8 @@ func _show(event: BattleEvent) -> float:
 			wait = _animate_cast(event, false)
 		BattleEvent.Type.DEATH:
 			_cards[event.target].die()
+			_dead_units[event.target] = true
+			_style_turn_chip(event.target)
 			_burst(_cards[event.target], &"burst")
 			Sfx.play(&"death", 0.05)
 			_shake(SHAKE_DEATH)
@@ -270,9 +301,20 @@ func _show_skill(event: BattleEvent) -> float:
 	var card: TroopCard = _cards[event.actor]
 	var basic := event.basic
 	var skill := unit.troop.basic
-	for candidate: SkillData in [unit.troop.skill_1, unit.troop.skill_2]:
+	var cast_idx := -1
+	var active_skills: Array[SkillData] = [unit.troop.skill_1, unit.troop.skill_2]
+	for i in active_skills.size():
+		var candidate := active_skills[i]
 		if not basic and candidate and candidate.id == event.skill_id:
 			skill = candidate
+			cast_idx = i
+	if _playback_cooldowns.has(unit.id):
+		var cds: Array = _playback_cooldowns[unit.id]
+		if cast_idx >= 0 and skill.cooldown > 0:
+			cds[cast_idx] = maxi(1, skill.cooldown - unit.cooldown_reduction)
+		for i in cds.size():
+			cds[i] = maxi(0, cds[i] - 1)
+		card.set_cooldowns(cds[0], cds[1])
 	_last_cast_active = not basic
 	_last_cast_element = unit.troop.element
 	_skill_shake_pending = not basic
@@ -432,14 +474,91 @@ func _on_again() -> void:
 		start()
 
 
+func _next_unlocked_stage() -> StageData:
+	if not stage:
+		return null
+	var stages := GameState.catalog.stages
+	var idx := stages.find(stage)
+	if idx < 0 or idx + 1 >= stages.size():
+		return null
+	if StageFlow.is_unlocked(GameState.save, stages, idx + 1):
+		return stages[idx + 1]
+	return null
+
+
+func _on_next_stage() -> void:
+	var next := _next_unlocked_stage()
+	if next:
+		GameState.pending_stage = next
+		GameState.change_screen(BATTLE)
+
+
+func _on_retry() -> void:
+	if stage:
+		attackers = StageFlow.player_team(GameState.save, GameState.catalog)
+		defenders = StageFlow.enemy_team(stage, GameState.catalog.balance)
+	start()
+
+
+func _build_results_layout() -> void:
+	(%ReportHeading as Label).label_settings = Palette.title_settings(20, Palette.GOLD)
+	(%RewardsHeading as Label).label_settings = Palette.title_settings(20, Palette.GOLD)
+	_rewards_card.add_theme_stylebox_override(
+		"panel", Palette.panel_style(Color(Palette.PANEL, 0.92), Palette.LINE, 12, Palette.GOLD)
+	)
+	_next_stage_button = _result_btn(_result_actions, "Next Stage", _on_next_stage, 150, true)
+	_retry_button = _result_btn(_result_actions, "Retry", _on_retry, 116)
+	_result_actions.move_child(_again_button, _result_actions.get_child_count() - 1)
+	_troops_button = _result_btn(
+		_result_actions, "Troops", GameState.change_screen.bind(TROOPS), 110
+	)
+	_team_button = _result_btn(_result_actions, "Team", GameState.change_screen.bind(TEAM), 104)
+
+
+func _result_btn(
+	parent: HBoxContainer, text: String, cb: Callable, width: int, accent := false
+) -> Button:
+	var btn := Screen.accent_button(text, cb) if accent else Screen.button(text, cb)
+	btn.custom_minimum_size = Vector2(width, 48)
+	btn.hide()
+	parent.add_child(btn)
+	return btn
+
+
 func _finish(won: bool, title: String, detail: String) -> void:
+	Screen.clear(_reward_row)
+	if _reward_extras:
+		Screen.clear(_reward_extras)
+	var show_rewards := false
 	if stage:
 		var gained := StageFlow.resolve(
 			GameState.save, stage, won, GameState.catalog, GameState.rng
 		)
 		GameState.commit()
 		if won:
-			detail += "\n" + _rewards_text(gained)
+			_populate_rewards(gained)
+			show_rewards = true
+	if _rewards_card:
+		_rewards_card.visible = show_rewards
+	_result_panel.custom_minimum_size.x = 760 if show_rewards else 560
+	var next_stage := _next_unlocked_stage() if (stage and won) else null
+	if _next_stage_button:
+		_next_stage_button.visible = next_stage != null
+		if next_stage:
+			_next_stage_button.tooltip_text = next_stage.display_name
+	if _retry_button:
+		_retry_button.visible = stage != null
+		_retry_button.theme_type_variation = &"AccentButton" if (stage and not won) else &""
+	if _troops_button:
+		_troops_button.visible = stage != null
+	if _team_button:
+		_team_button.visible = stage != null
+	if stage:
+		_again_button.theme_type_variation = (
+			&"AccentButton" if (won and next_stage == null) else &""
+		)
+	else:
+		_again_button.theme_type_variation = &"AccentButton"
 	Sfx.play(&"victory" if won else &"defeat")
 	if _fx_overlay:
 		Screen.clear(_fx_overlay)
@@ -469,35 +588,179 @@ func _finish(won: bool, title: String, detail: String) -> void:
 
 func _refresh_turn_bar(round_num: int) -> void:
 	Screen.clear(_turn_bar)
+	_turn_chips.clear()
+	_active_turn_id = -1
+	_acted_units.clear()
 	_turn_bar.add_child(Screen.label("Round %d:" % round_num, 18, Palette.TEXT))
 	for event in sim.events:
 		if event.round_num == round_num and event.type == BattleEvent.Type.TURN_START:
-			_turn_bar.add_child(_turn_chip(sim.units[event.actor]))
+			var unit := sim.units[event.actor]
+			var chip := _turn_chip(unit)
+			_turn_bar.add_child(chip)
+			_turn_chips[unit.id] = chip
+			_style_turn_chip(unit.id)
 
 
 func _turn_chip(unit: BattleUnit) -> PanelContainer:
-	var side_color := ALLY_GLOW if unit.side == BattleSim.ATTACKER else ENEMY_GLOW
-	var style := Palette.panel_style(Color(Palette.PANEL, 0.95), side_color, 8)
-	style.set_border_width_all(2)
-	style.content_margin_left = 4
-	style.content_margin_right = 4
-	style.content_margin_top = 2
-	style.content_margin_bottom = 2
 	var chip := PanelContainer.new()
 	chip.name = "Turn%d" % unit.id
-	chip.custom_minimum_size = Vector2(46, 40)
+	chip.custom_minimum_size = Vector2(50, 44)
+	chip.pivot_offset = Vector2(25, 22)
 	chip.mouse_filter = MOUSE_FILTER_PASS
 	chip.tooltip_text = "%s (SPD %d)" % [unit.troop.display_name, roundi(unit.get_spd(false))]
-	chip.add_theme_stylebox_override("panel", style)
-	var initials := ""
-	for word in unit.troop.display_name.split(" ", false).slice(-2):
-		initials += word[0]
-	var text := Screen.label(initials, 18, Palette.TEXT)
-	text.add_theme_font_override("font", Palette.HEAVY_FONT)
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	chip.add_child(text)
+	var box := Control.new()
+	box.clip_contents = true
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	chip.add_child(box)
+	if unit.troop.art:
+		var art := TextureRect.new()
+		art.texture = unit.troop.art
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_fill_ignore(art)
+		box.add_child(art)
+	else:
+		var bg := ColorRect.new()
+		bg.color = Palette.element(unit.troop.element).darkened(0.55)
+		_fill_ignore(bg)
+		box.add_child(bg)
+		var initials := ""
+		for word in unit.troop.display_name.split(" ", false).slice(-2):
+			initials += word[0]
+		var text := Screen.label(initials, 16, Palette.TEXT)
+		text.add_theme_font_override("font", Palette.HEAVY_FONT)
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_fill_ignore(text)
+		box.add_child(text)
+	var elem := GameIcon.make(unit.troop.element, 14)
+	elem.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
+	elem.position = Vector2(-16, -16)
+	elem.mouse_filter = MOUSE_FILTER_IGNORE
+	box.add_child(elem)
 	return chip
+
+
+static func _fill_ignore(node: Control) -> void:
+	node.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	node.mouse_filter = MOUSE_FILTER_IGNORE
+
+
+func _set_turn_bar_active(unit_id: int) -> void:
+	var prev := _active_turn_id
+	_active_turn_id = unit_id
+	if prev != -1 and prev != unit_id:
+		_acted_units[prev] = true
+		_style_turn_chip(prev)
+	_style_turn_chip(unit_id)
+
+
+func _style_turn_chip(unit_id: int) -> void:
+	var chip: PanelContainer = _turn_chips.get(unit_id)
+	if not is_instance_valid(chip):
+		return
+	var unit := sim.units[unit_id]
+	var is_active := unit_id == _active_turn_id
+	var border := (
+		Palette.GOLD
+		if is_active
+		else (ALLY_GLOW if unit.side == BattleSim.ATTACKER else ENEMY_GLOW)
+	)
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.95), border, 8)
+	style.set_border_width_all(3 if is_active else 2)
+	style.set_content_margin_all(2)
+	chip.add_theme_stylebox_override("panel", style)
+	if _dead_units.has(unit_id):
+		chip.modulate = Color(0.42, 0.36, 0.44, 0.35)
+		chip.scale = Vector2(0.92, 0.92)
+	elif is_active:
+		chip.modulate = Color.WHITE
+		chip.scale = Vector2(1.12, 1.12)
+	elif _acted_units.has(unit_id):
+		chip.modulate = Color(0.58, 0.58, 0.65, 0.45)
+		chip.scale = Vector2(0.95, 0.95)
+	else:
+		chip.modulate = Color.WHITE
+		chip.scale = Vector2.ONE
+
+
+func _build_readability_hud() -> void:
+	_omen_banner = PanelContainer.new()
+	_omen_banner.name = "OmenBanner"
+	_omen_banner.mouse_filter = MOUSE_FILTER_IGNORE
+	_omen_banner.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE)
+	_omen_banner.grow_horizontal = GROW_DIRECTION_BOTH
+	_omen_banner.position.y = 114
+	var omen_style := Palette.panel_style(Color(Palette.PANEL, 0.88), Palette.OMEN, 10)
+	omen_style.set_border_width_all(1)
+	omen_style.set_content_margin_all(4)
+	omen_style.content_margin_left = 12
+	omen_style.content_margin_right = 12
+	_omen_banner.add_theme_stylebox_override("panel", omen_style)
+	var omen_lbl := Screen.label("", 14, Palette.TEXT)
+	omen_lbl.name = "OmenText"
+	_omen_banner.add_child(omen_lbl)
+	_omen_banner.hide()
+	add_child(_omen_banner)
+	move_child(_omen_banner, _results.get_index())
+	_ally_synergy_label = _make_synergy_label(
+		"AllySynergyLabel", Vector2(148, 675), ALLY_GLOW.lightened(0.4), HORIZONTAL_ALIGNMENT_LEFT
+	)
+	_enemy_synergy_label = _make_synergy_label(
+		"EnemySynergyLabel",
+		Vector2(672, 675),
+		ENEMY_GLOW.lightened(0.4),
+		HORIZONTAL_ALIGNMENT_RIGHT
+	)
+
+
+func _make_synergy_label(
+	node_name: String, pos: Vector2, color: Color, align: HorizontalAlignment
+) -> Label:
+	var lbl := Screen.label("", 13, color)
+	lbl.name = node_name
+	lbl.mouse_filter = MOUSE_FILTER_IGNORE
+	lbl.position = pos
+	lbl.custom_minimum_size = Vector2(460, 24)
+	lbl.horizontal_alignment = align
+	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	add_child(lbl)
+	move_child(lbl, _results.get_index())
+	return lbl
+
+
+func _refresh_readability_hud() -> void:
+	if _omen_banner:
+		var active_omen := sim.omen if sim else null
+		_omen_banner.visible = active_omen != null
+		if active_omen:
+			var omen_lbl: Label = _omen_banner.get_node("OmenText")
+			omen_lbl.text = (
+				"Omen · %s: %s" % [active_omen.display_name, SkillText.omen(active_omen)]
+			)
+	if _ally_synergy_label:
+		_ally_synergy_label.text = _synergy_summary(BattleSim.ATTACKER)
+	if _enemy_synergy_label:
+		_enemy_synergy_label.text = _synergy_summary(BattleSim.DEFENDER)
+
+
+func _synergy_summary(side: int) -> String:
+	if not sim:
+		return ""
+	var parts := PackedStringArray()
+	for family in sim.balance.families:
+		var count := 0
+		for unit in sim.units:
+			if unit.side == side and unit.troop.family == family.id:
+				count += 1
+		var active := family.active_bonuses(count)
+		if active.is_empty():
+			continue
+		var bonus_texts := PackedStringArray()
+		for b in active:
+			bonus_texts.append(SkillText.family_bonus(b))
+		parts.append("%s (%d): %s" % [family.display_name, count, ", ".join(bonus_texts)])
+	return "  ·  ".join(parts)
 
 
 func _set_active(card: TroopCard) -> void:
@@ -667,17 +930,33 @@ func _end_hit_stop() -> void:
 	_arena.process_mode = PROCESS_MODE_INHERIT
 
 
-func _rewards_text(gained: StageReward) -> String:
+func _populate_rewards(gained: StageReward) -> void:
 	for key in StageReward.CURRENCIES:
 		if gained.get(key):
-			_reward_row.add_child(Screen.chip_panel(key, "+%d" % gained[key], 20))
-	var lines := PackedStringArray()
+			_reward_row.add_child(Screen.chip_panel(key, "+%d" % gained[key], 18))
+	if not _reward_extras:
+		return
 	if gained.first_clear:
-		lines.append("First clear!")
-	for gear_id: StringName in gained.gear:
-		lines.append("Gear: %s" % GameState.catalog.gear[gear_id].display_name)
+		_reward_extras.add_child(Screen.chip_panel(&"star", "First clear!", 16, Palette.GOLD))
 	if gained.boss:
-		lines.append("New troop: %s!" % GameState.catalog.troops[gained.boss].display_name)
+		_reward_extras.add_child(
+			Screen.chip_panel(
+				&"skull",
+				"New troop: %s!" % GameState.catalog.troops[gained.boss].display_name,
+				16,
+				Palette.GOLD
+			)
+		)
 	if gained.troop_shards:
-		lines.append("+%d boss shards" % gained.troop_shards)
-	return "\n".join(lines)
+		_reward_extras.add_child(
+			Screen.chip_panel(&"star", "+%d boss shards" % gained.troop_shards, 16)
+		)
+	for gear_id: StringName in gained.gear:
+		var piece: GearData = GameState.catalog.gear[gear_id]
+		var chip := Screen.chip_panel(
+			Screen.SLOT_ICONS.get(piece.slot, &"def"), "Gear: %s" % piece.display_name, 16
+		)
+		chip.tooltip_text = (
+			"T%d %s · %s" % [piece.tier, String(piece.slot).capitalize(), Screen.gear_stats(piece)]
+		)
+		_reward_extras.add_child(chip)

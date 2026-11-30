@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="1_1nfcq"]
 [ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_g0ev3"]
 
+[ext_resource type="Resource" path="res://data/gear_sets/ironbound.tres" id="3_set"]
+
 [sub_resource type="Resource" id="Resource_n6nds"]
 script = ExtResource("2_g0ev3")
 hp = 200
@@ -16,3 +18,4 @@ display_name = "Patched Vest"
 slot = &"armor"
 tier = 1
 stats = SubResource("Resource_n6nds")
+gear_set = ExtResource("3_set")

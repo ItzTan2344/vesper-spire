@@ -9,3 +9,5 @@ extends Resource
 @export var tier: int
 ## Flat bonuses added to the wearer's stats.
 @export var stats: StatBlock
+## Optional set this piece belongs to for 2-piece / 3-piece bonuses.
+@export var gear_set: GearSetData

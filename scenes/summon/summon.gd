@@ -119,6 +119,8 @@ func _banner_panel() -> PanelContainer:
 	pity.value = save.pity
 	box.add_child(pity)
 
+	box.add_child(_focus_picker(banner, save))
+
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	box.add_child(buttons)
@@ -139,6 +141,37 @@ func _banner_panel() -> PanelContainer:
 		buttons.add_child(column)
 	box.add_child(button("History", show_history))
 	return frame
+
+
+func _focus_picker(banner: BannerData, save: PlayerSave) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(label("Focus", 16, Palette.MUTED))
+	var picker := OptionButton.new()
+	picker.name = "FocusPicker"
+	picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	picker.clip_text = true
+	picker.fit_to_longest_item = false
+	picker.add_item("All families (no rate-up)")
+	picker.set_item_metadata(0, &"")
+	picker.select(0)
+	var rate_tag := " (×%d rate)" % roundi(banner.focus_weight)
+	for family: FamilyData in GameState.catalog.balance.families:
+		picker.add_item(family.display_name + rate_tag)
+		var index := picker.item_count - 1
+		picker.set_item_metadata(index, family.id)
+		if save.focus_family == family.id:
+			picker.select(index)
+	picker.item_selected.connect(
+		func(index: int) -> void: set_focus_family(picker.get_item_metadata(index))
+	)
+	row.add_child(picker)
+	return row
+
+
+func set_focus_family(family_id: StringName) -> void:
+	GameState.save.focus_family = family_id
+	GameState.commit()
 
 
 ## Opens the banner's pull history, newest first.

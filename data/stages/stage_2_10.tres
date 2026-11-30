@@ -8,7 +8,7 @@
 [ext_resource type="Resource" path="res://data/troops/verdant_stag.tres" id="r3"]
 [ext_resource type="Resource" path="res://data/troops/verdant_acolyte.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r5"]
-[ext_resource type="Resource" path="res://data/troops/ash_canticle.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="r7"]
 [ext_resource type="Resource" path="res://data/gear/charm_t4.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/omens/silent_hymn.tres" id="r9"]
@@ -17,7 +17,7 @@
 script = ExtResource("stage")
 id = &"stage_2_10"
 display_name = "2-10 The Last Cantata"
-level = 60
+level = 64
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 is_boss = true
 boss_troop = ExtResource("r2")

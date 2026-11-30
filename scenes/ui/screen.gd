@@ -318,8 +318,11 @@ static func family_name(family: StringName) -> String:
 
 
 static func gear_stats(piece: GearData) -> String:
+	return stat_bonus_text(piece.stats)
+
+
+static func stat_bonus_text(s: StatBlock) -> String:
 	var parts := PackedStringArray()
-	var s := piece.stats
 	if s.hp:
 		parts.append("HP+%d" % s.hp)
 	if s.atk:

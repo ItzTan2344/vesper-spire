@@ -20,7 +20,7 @@
 script = ExtResource("stage")
 id = &"stage_3_09"
 display_name = "3-9 Shrine of Hollow Masks"
-level = 79
+level = 85
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 affixes = Array[ExtResource("affix")]([ExtResource("r9"), null, ExtResource("r10"), null])
 gold = 4340

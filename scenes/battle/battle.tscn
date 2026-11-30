@@ -168,22 +168,66 @@ layout_mode = 2
 text = "Victory!"
 horizontal_alignment = 1
 
-[node name="ResultDetail" type="Label" parent="Results/Center/Panel/VBox"]
+[node name="ResultBody" type="HBoxContainer" parent="Results/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CombatReportCard" type="PanelContainer" parent="Results/Center/Panel/VBox/ResultBody"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="Results/Center/Panel/VBox/ResultBody/CombatReportCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ReportHeading" type="Label" parent="Results/Center/Panel/VBox/ResultBody/CombatReportCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Combat Report"
+
+[node name="ResultDetail" type="Label" parent="Results/Center/Panel/VBox/ResultBody/CombatReportCard/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.925, 0.902, 0.839, 0.85)
 text = "Detail"
-horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="RewardRow" type="HBoxContainer" parent="Results/Center/Panel/VBox"]
+[node name="RewardsCard" type="PanelContainer" parent="Results/Center/Panel/VBox/ResultBody"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="Results/Center/Panel/VBox/ResultBody/RewardsCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RewardsHeading" type="Label" parent="Results/Center/Panel/VBox/ResultBody/RewardsCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rewards"
+
+[node name="RewardRow" type="HBoxContainer" parent="Results/Center/Panel/VBox/ResultBody/RewardsCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RewardExtras" type="VBoxContainer" parent="Results/Center/Panel/VBox/ResultBody/RewardsCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ResultActions" type="HBoxContainer" parent="Results/Center/Panel/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="AgainButton" type="Button" parent="Results/Center/Panel/VBox"]
+[node name="AgainButton" type="Button" parent="Results/Center/Panel/VBox/ResultActions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 48)
+custom_minimum_size = Vector2(140, 48)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"AccentButton"

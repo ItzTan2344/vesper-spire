@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/resources/gear_data.gd" id="1_hl0t6"]
 [ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_wo3vg"]
 
+[ext_resource type="Resource" path="res://data/gear_sets/crimson_edge.tres" id="3_set"]
+
 [sub_resource type="Resource" id="Resource_ycwmn"]
 script = ExtResource("2_wo3vg")
 atk = 45
@@ -15,3 +17,4 @@ display_name = "Tempered Blade"
 slot = &"weapon"
 tier = 2
 stats = SubResource("Resource_ycwmn")
+gear_set = ExtResource("3_set")

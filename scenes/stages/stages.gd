@@ -4,12 +4,19 @@ extends Screen
 const BATTLE := "res://scenes/battle/battle.tscn"
 const REPEAT_COUNTS: Array[int] = [5, 10]
 
+var chapter_index := -1
+
+var _tabs: HBoxContainer
+var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _repeat_label: Label
 var _stop_button: Button
 var _results: AcceptDialog
+var _preview: AcceptDialog
+var _preview_stage: StageData
 var _repeating := false
 var _stop_requested := false
+var _did_initial_scroll := false
 
 
 func _title() -> String:
@@ -20,8 +27,15 @@ func _ready() -> void:
 	_results = AcceptDialog.new()
 	_results.title = "Repeat results"
 	_results.ok_button_text = "Collect"
-	_results.min_size = Vector2i(560, 0)
+	_results.min_size = Vector2i(580, 0)
 	add_child(_results)
+	_preview = AcceptDialog.new()
+	_preview.title = "Stage preview"
+	_preview.ok_button_text = "Close"
+	_preview.min_size = Vector2i(720, 0)
+	_preview.add_button("Start Fight", false, "fight")
+	_preview.custom_action.connect(_on_preview_action)
+	add_child(_preview)
 	super()
 
 
@@ -32,27 +46,83 @@ func _backdrop_glow() -> Color:
 func refresh() -> void:
 	if not _list:
 		_build_layout()
-	clear(_list)
 	var save := GameState.save
 	var catalog := GameState.catalog
+	var frontier := _frontier_stage_index(save, catalog)
+	if chapter_index < 0 or chapter_index >= catalog.chapters.size():
+		chapter_index = _chapter_for_stage(catalog, frontier)
+	_refresh_tabs(save, catalog)
+	clear(_list)
 	var can_fight := StageFlow.has_team(save) and not _repeating
 	if not StageFlow.has_team(save):
 		_list.add_child(label("Set up a team first (Hub → Team).", 18, Palette.WARN))
-	var next_found := false
-	for i in catalog.stages.size():
-		var stage := catalog.stages[i]
-		for chapter in catalog.chapters:
-			if chapter.stages[0] == stage:
-				_list.add_child(heading(chapter.display_name, 26, Palette.GOLD))
+	var chapter := catalog.chapters[chapter_index]
+	var frontier_row: Control = null
+	for stage in chapter.stages:
+		var i := catalog.stages.find(stage)
 		var unlocked := StageFlow.is_unlocked(save, catalog.stages, i)
 		var cleared := save.cleared.has(stage.id)
-		var is_next := unlocked and not cleared and not next_found
-		next_found = next_found or is_next
+		var is_next := i == frontier and unlocked and not cleared
 		var chance := -1.0
 		# Only the next stage: an estimate costs ~70 ms, and it is the fight-or-upgrade question.
 		if is_next and StageFlow.has_team(save):
 			chance = StageFlow.win_chance(save, stage, catalog)
-		_list.add_child(_stage_row(stage, unlocked, cleared, is_next, can_fight, chance))
+		var row := _stage_row(stage, unlocked, cleared, is_next, can_fight, chance)
+		_list.add_child(row)
+		if is_next:
+			frontier_row = row
+	if not _did_initial_scroll and frontier_row:
+		_did_initial_scroll = true
+		call_deferred("_scroll_to_row", frontier_row)
+
+
+func select_chapter(index: int) -> void:
+	chapter_index = clampi(index, 0, GameState.catalog.chapters.size() - 1)
+	if _scroll:
+		_scroll.scroll_vertical = 0
+	refresh()
+
+
+func _frontier_stage_index(save: PlayerSave, catalog: Catalog) -> int:
+	for i in catalog.stages.size():
+		var stage := catalog.stages[i]
+		if StageFlow.is_unlocked(save, catalog.stages, i) and not save.cleared.has(stage.id):
+			return i
+	return maxi(0, catalog.stages.size() - 1)
+
+
+func _chapter_for_stage(catalog: Catalog, stage_index: int) -> int:
+	if catalog.stages.is_empty():
+		return 0
+	var target := catalog.stages[clampi(stage_index, 0, catalog.stages.size() - 1)]
+	for c in catalog.chapters.size():
+		if catalog.chapters[c].stages.has(target):
+			return c
+	return 0
+
+
+func _refresh_tabs(save: PlayerSave, catalog: Catalog) -> void:
+	clear(_tabs)
+	var group := ButtonGroup.new()
+	for i in catalog.chapters.size():
+		var chapter := catalog.chapters[i]
+		var cleared_count := 0
+		for stage in chapter.stages:
+			if save.cleared.has(stage.id):
+				cleared_count += 1
+		var text := "%s (%d/%d)" % [chapter.display_name, cleared_count, chapter.stages.size()]
+		var tab_button := button(text, select_chapter.bind(i))
+		tab_button.toggle_mode = true
+		tab_button.button_group = group
+		tab_button.button_pressed = i == chapter_index
+		tab_button.custom_minimum_size.y = 40
+		_tabs.add_child(tab_button)
+
+
+func _scroll_to_row(row: Control) -> void:
+	if not is_instance_valid(row) or not is_instance_valid(_scroll):
+		return
+	_scroll.scroll_vertical = maxi(0, int(row.position.y) - 16)
 
 
 ## `chance` is the team's estimated win chance, or -1 when there is none to show.
@@ -141,10 +211,14 @@ func _stage_row(
 	elif not unlocked:
 		row.add_child(_state_icon(&"lock", Palette.MUTED))
 
+	var preview_button := button("Preview", preview.bind(stage))
+	preview_button.custom_minimum_size = Vector2(84, 44)
+	preview_button.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(preview_button)
 	var fight_button := button("Fight", fight.bind(stage), not (unlocked and can_fight))
 	if is_next:
 		fight_button.theme_type_variation = &"AccentButton"
-	fight_button.custom_minimum_size = Vector2(96, 44)
+	fight_button.custom_minimum_size = Vector2(90, 44)
 	fight_button.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(fight_button)
 	for count in REPEAT_COUNTS:
@@ -165,14 +239,18 @@ func _state_icon(kind: StringName, color: Color) -> GameIcon:
 
 
 func _build_layout() -> void:
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(scroll)
+	_tabs = HBoxContainer.new()
+	_tabs.name = "ChapterTabs"
+	_tabs.add_theme_constant_override("separation", 8)
+	content.add_child(_tabs)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 8)
-	scroll.add_child(_list)
+	_scroll.add_child(_list)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
 	content.add_child(bottom)
@@ -185,6 +263,170 @@ func _build_layout() -> void:
 	_stop_button = button("Stop", stop)
 	_stop_button.hide()
 	bottom.add_child(_stop_button)
+
+
+func preview(stage: StageData) -> void:
+	_preview_stage = stage
+	_preview.title = "Preview · %s" % stage.display_name
+	clear(_preview)
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var balance := catalog.balance
+	var idx := catalog.stages.find(stage)
+	var unlocked := StageFlow.is_unlocked(save, catalog.stages, idx)
+	var cleared := save.cleared.has(stage.id)
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(680, 440)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_preview.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.name = "PreviewBox"
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 12)
+	scroll.add_child(box)
+
+	var meta := HFlowContainer.new()
+	meta.add_theme_constant_override("h_separation", 8)
+	meta.add_theme_constant_override("v_separation", 6)
+	meta.add_child(chip_panel(&"atk", "Enemy Lv %d" % stage.level, 16))
+	if stage.is_boss and stage.boss_troop:
+		meta.add_child(
+			chip_panel(&"skull", "BOSS  %s" % stage.boss_troop.display_name, 16, Palette.BAD)
+		)
+	if cleared:
+		meta.add_child(chip_panel(&"check", "Cleared", 16, Palette.GOOD))
+	elif not unlocked:
+		meta.add_child(chip_panel(&"lock", "Locked", 16, Palette.MUTED))
+	box.add_child(meta)
+
+	if stage.omen:
+		var omen_box := VBoxContainer.new()
+		omen_box.add_theme_constant_override("separation", 4)
+		omen_box.add_child(heading("Omen · %s" % stage.omen.display_name, 20, Palette.OMEN))
+		var omen_text := label(SkillText.omen(stage.omen), 15, Palette.TEXT)
+		omen_text.autowrap_mode = TextServer.AUTOWRAP_WORD
+		omen_box.add_child(omen_text)
+		box.add_child(panel(omen_box, Palette.OMEN))
+
+	var formation_box := VBoxContainer.new()
+	formation_box.add_theme_constant_override("separation", 8)
+	formation_box.add_child(heading("Enemy Formation", 20))
+	var enemies := StageFlow.enemy_team(stage, balance)
+	for slot in enemies.size():
+		var enemy := enemies[slot]
+		if not enemy:
+			continue
+		var affix: AffixData = stage.affixes[slot] if slot < stage.affixes.size() else null
+		var card_box := VBoxContainer.new()
+		card_box.add_theme_constant_override("separation", 4)
+		var top := HFlowContainer.new()
+		top.add_theme_constant_override("h_separation", 8)
+		top.add_child(label("[%s]" % SLOT_NAMES[slot], 15, Palette.GOLD))
+		var name_lbl := label(enemy.display_name, 17, Palette.rarity(enemy.rarity))
+		name_lbl.add_theme_font_override("font", Palette.BOLD_FONT)
+		top.add_child(name_lbl)
+		top.add_child(chip_panel(enemy.element, String(enemy.element).capitalize(), 14))
+		top.add_child(chip_panel(ROLE_ICONS[enemy.role], String(enemy.role).capitalize(), 14))
+		top.add_child(chip_panel(enemy.family, family_name(enemy.family), 14))
+		if affix:
+			top.add_child(chip_panel(&"atk", "ELITE · %s" % affix.display_name, 14, Palette.ELITE))
+		card_box.add_child(top)
+		if affix:
+			var affix_lbl := label(SkillText.affix(affix), 14, Palette.ELITE.lightened(0.2))
+			affix_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+			card_box.add_child(affix_lbl)
+		for skill_info: Array in [
+			["Skill 1", enemy.skill_1],
+			["Skill 2", enemy.skill_2],
+			["Passive", enemy.passive],
+		]:
+			var sk: SkillData = skill_info[1]
+			if not sk:
+				continue
+			var cd := " (CD %d)" % sk.cooldown if sk.cooldown > 0 else ""
+			var sk_lbl := label(
+				"%s · %s%s: %s" % [skill_info[0], sk.display_name, cd, SkillText.describe(sk)],
+				14,
+				Palette.MUTED
+			)
+			sk_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+			card_box.add_child(sk_lbl)
+		formation_box.add_child(panel(card_box, Palette.ELITE if affix else Color.TRANSPARENT))
+	box.add_child(formation_box)
+
+	var drops_box := VBoxContainer.new()
+	drops_box.add_theme_constant_override("separation", 6)
+	drops_box.add_child(heading("Drops & Rewards", 20))
+	var base_chips := HFlowContainer.new()
+	base_chips.add_theme_constant_override("h_separation", 8)
+	base_chips.add_theme_constant_override("v_separation", 6)
+	if stage.gold:
+		base_chips.add_child(chip_panel(&"gold", "+%d Gold" % stage.gold, 15))
+	if stage.crystals:
+		base_chips.add_child(chip_panel(&"crystals", "+%d Crystals" % stage.crystals, 15))
+	if stage.xp_potions:
+		base_chips.add_child(chip_panel(&"xp_potions", "+%d XP potions" % stage.xp_potions, 15))
+	if stage.universal_shards:
+		base_chips.add_child(
+			chip_panel(&"universal_shards", "+%d Universal shards" % stage.universal_shards, 15)
+		)
+	if stage.troop_shards and stage.boss_troop:
+		base_chips.add_child(
+			chip_panel(
+				&"star", "+%d %s shards" % [stage.troop_shards, stage.boss_troop.display_name], 15
+			)
+		)
+	drops_box.add_child(base_chips)
+	if (
+		not cleared
+		and (stage.first_clear_crystals > 0 or stage.boss_troop or not stage.gear_drops.is_empty())
+	):
+		var first_parts := PackedStringArray()
+		if stage.first_clear_crystals > 0:
+			first_parts.append("+%d Crystals" % stage.first_clear_crystals)
+		if stage.boss_troop:
+			first_parts.append("Unlock %s" % stage.boss_troop.display_name)
+		if not stage.gear_drops.is_empty():
+			first_parts.append("Guaranteed gear drop")
+		var first_lbl := label("First clear: " + ", ".join(first_parts), 15, Palette.GOLD)
+		first_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		drops_box.add_child(first_lbl)
+	if not stage.gear_drops.is_empty():
+		var pct := roundi(balance.gear_repeat_chance * 100.0)
+		drops_box.add_child(label("Gear drops (%d%% on repeat):" % pct, 15, Palette.MUTED))
+		for piece: GearData in stage.gear_drops:
+			var set_tag := " [%s]" % piece.gear_set.display_name if piece.gear_set else ""
+			var piece_lbl := label(
+				(
+					"• %s%s (T%d %s)  ·  %s"
+					% [
+						piece.display_name,
+						set_tag,
+						piece.tier,
+						String(piece.slot).capitalize(),
+						gear_stats(piece),
+					]
+				),
+				15,
+				Palette.TEXT
+			)
+			piece_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+			drops_box.add_child(piece_lbl)
+	box.add_child(panel(drops_box))
+
+	for child in _preview.find_children("*", "Button", true, false):
+		var btn := child as Button
+		if btn and btn.text == "Start Fight":
+			btn.disabled = not (unlocked and StageFlow.has_team(save) and not _repeating)
+	_preview.popup_centered()
+
+
+func _on_preview_action(action: StringName) -> void:
+	if action == &"fight" and _preview_stage:
+		var target := _preview_stage
+		_preview.hide()
+		fight(target)
 
 
 func fight(stage: StageData) -> void:
@@ -254,10 +496,40 @@ func _show_results(stage: StageData, totals: StageReward, wins: int, lost: bool)
 		func(key: StringName) -> Array: return [key, totals.get(key), CURRENCY_NAMES[key]]
 	)
 	rows.append([&"star", totals.troop_shards, "Boss shards"])
-	rows.append([&"def", totals.gear.size(), "Gear"])
 	for row: Array in rows:
 		if row[1]:
 			chips.add_child(chip_panel(row[0], "+%d %s" % [row[1], row[2]], 20))
-	if chips.get_child_count() == 0:
+	if not totals.gear.is_empty():
+		var counts := {}
+		var order: Array[StringName] = []
+		for gear_id: StringName in totals.gear:
+			if not counts.has(gear_id):
+				order.append(gear_id)
+				counts[gear_id] = 0
+			counts[gear_id] += 1
+		var gear_box := VBoxContainer.new()
+		gear_box.name = "GearDropsBox"
+		gear_box.add_theme_constant_override("separation", 6)
+		var gear_head := label("Gear dropped (%d):" % totals.gear.size(), 16, Palette.GOLD)
+		gear_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		gear_box.add_child(gear_head)
+		var gear_chips := HFlowContainer.new()
+		gear_chips.alignment = FlowContainer.ALIGNMENT_CENTER
+		gear_chips.add_theme_constant_override("h_separation", 8)
+		gear_chips.add_theme_constant_override("v_separation", 8)
+		for gear_id: StringName in order:
+			var piece: GearData = GameState.catalog.gear[gear_id]
+			var count: int = counts[gear_id]
+			var suffix := " ×%d" % count if count > 1 else ""
+			var chip := chip_panel(
+				SLOT_ICONS.get(piece.slot, &"def"), "%s%s" % [piece.display_name, suffix], 17
+			)
+			chip.tooltip_text = (
+				"T%d %s · %s" % [piece.tier, String(piece.slot).capitalize(), gear_stats(piece)]
+			)
+			gear_chips.add_child(chip)
+		gear_box.add_child(gear_chips)
+		box.add_child(gear_box)
+	if chips.get_child_count() == 0 and totals.gear.is_empty():
 		box.add_child(label("No rewards.", 18, Palette.MUTED))
 	_results.popup_centered()

@@ -10,7 +10,7 @@
 [ext_resource type="Resource" path="res://data/troops/tide_corsair.tres" id="r4"]
 [ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="r6"]
-[ext_resource type="Resource" path="res://data/troops/ash_canticle.tres" id="r7"]
+[ext_resource type="Resource" path="res://data/troops/ash_chanter.tres" id="r7"]
 [ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/affixes/thorned.tres" id="r9"]
 [ext_resource type="Resource" path="res://data/affixes/regrowing.tres" id="r10"]
@@ -21,7 +21,7 @@
 script = ExtResource("stage")
 id = &"stage_3_07"
 display_name = "3-7 Heart of the Old Wood"
-level = 77
+level = 83
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 is_boss = true
 boss_troop = ExtResource("r2")

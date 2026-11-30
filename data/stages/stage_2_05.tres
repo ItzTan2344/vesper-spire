@@ -17,7 +17,7 @@
 script = ExtResource("stage")
 id = &"stage_2_05"
 display_name = "2-5 Mirewood Shrine"
-level = 42
+level = 43
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 omen = ExtResource("r9")
 gold = 2100

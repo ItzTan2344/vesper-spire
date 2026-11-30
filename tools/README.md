@@ -19,8 +19,11 @@ with no audio. Set `GODOT_PATH` to use a different Godot console exe. Exit codes
 | `python tools/playtest.py` | Bot accounts play the whole game (4 strategies x 20 seeds). The report goes to `reports/playtest.md` | minutes |
 | `python tools/playtest.py smoke` | Runs the scene test suites and walks the real Hub, battle, results, Back and Quit | ~20 s |
 | `python tools/playtest.py visual --first-seed 0` | Rendered replay with screenshots in `reports/`. Needs a display | minutes |
-| `python tools/sim.py stage_10 [--team a,b,c,d] [--swap old=new] [--search]` | Win rates for one stage | seconds |
-| `python tools/tune.py pacing` / `tune.py <stage_id> ...` | Stage balance against both difficulty tests (`-h` lists the options) | ~30 s+ |
+| `python "tools/stage_tuning&creation/sim.py" stage_10 [--team a,b,c,d] [--ref ...] [--swap old=new] [--search] [--json]` | Win rates for one stage | seconds |
+| `python "tools/stage_tuning&creation/tune.py" audit\|pacing\|<stage_id> ...` | Audit all reference bands, check pacing, or tune one stage (`stage_tuning&creation/README.md`) | ~2 s–30 s+ |
+| `python "tools/stage_tuning&creation/find_ref.py" <stage_id> [--level N] [--swap ...] [--pool ...] [--json]` | Finds in-band non-Legendary reference teams for a stage | seconds |
+| `python "tools/stage_tuning&creation/scaffold_stage.py" stage\|chapter ...` | Generates valid stage `.tres` or 10-stage chapter skeletons | instant |
+| `python "tools/stage_tuning&creation/edit_stage.py" <stage_id> [--level N] [--swap ...] [--ref ...] [--dry-run]` | Safely edits an existing stage `.tres` with resource validation | instant |
 | `python tools/build_theme.py` | Rebuilds `scenes/ui/theme.tres` | instant |
 
 Run Godot `--import` once in a fresh checkout or worktree before validate.py or smoke.

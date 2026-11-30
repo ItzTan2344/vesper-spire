@@ -20,7 +20,7 @@
 script = ExtResource("stage")
 id = &"stage_3_10"
 display_name = "3-10 The Unseen Sanctum"
-level = 80
+level = 87
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 is_boss = true
 boss_troop = ExtResource("r2")

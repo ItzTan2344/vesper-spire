@@ -1,11 +1,23 @@
 extends Screen
 ## Collection and troop details: level up, star up, skill upgrades and gear.
 
+const SORT_MODES := [
+	[&"rarity", "Rarity"],
+	[&"level", "Level"],
+	[&"name", "Name"],
+]
+
 var selected: StringName
+var sort_mode: StringName = &"rarity"
+var filter_family: StringName = &""
+var filter_element: StringName = &""
+var filter_role: StringName = &""
 
 var _open_info := {}
 var _confirm: ConfirmationDialog
 var _list_scroll: ScrollContainer
+var _details_scroll: ScrollContainer
+var _last_selected: StringName
 
 
 func _title() -> String:
@@ -21,66 +33,190 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var scroll_position := _list_scroll.scroll_vertical if is_instance_valid(_list_scroll) else 0
+	var details_scroll_pos := (
+		_details_scroll.scroll_vertical
+		if is_instance_valid(_details_scroll) and _last_selected == selected
+		else 0
+	)
 	clear(content)
 	var save := GameState.save
 	var catalog := GameState.catalog
-	var ids: Array = save.troops.keys()
-	if ids.is_empty():
+	var all_ids: Array = save.troops.keys()
+	if all_ids.is_empty():
 		selected = &""
+		_last_selected = &""
 		var empty := label("No troops owned.", 22, Palette.MUTED)
 		empty.size_flags_vertical = SIZE_EXPAND_FILL
 		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		content.add_child(empty)
 		return
-	ids.sort_custom(
-		func(a: StringName, b: StringName) -> bool:
-			var ra := TroopData.RARITIES.find(catalog.troops[a].rarity)
-			var rb := TroopData.RARITIES.find(catalog.troops[b].rarity)
-			return ra > rb or (ra == rb and String(a) < String(b))
-	)
+	var ids := _filtered_sorted_ids(all_ids, save, catalog)
 	if not selected or not save.troops.has(selected):
+		selected = ids[0] if not ids.is_empty() else all_ids[0]
+	elif not ids.is_empty() and not ids.has(selected):
 		selected = ids[0]
+		details_scroll_pos = 0
 
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 20)
 	content.add_child(split)
+	var left := VBoxContainer.new()
+	left.custom_minimum_size.x = 500
+	left.add_theme_constant_override("separation", 8)
+	split.add_child(left)
+	left.add_child(_filter_bar(catalog))
 	_list_scroll = ScrollContainer.new()
-	_list_scroll.custom_minimum_size.x = 500
+	_list_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	split.add_child(_list_scroll)
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	var grid_margin := MarginContainer.new()
-	for side in ["left", "top", "right", "bottom"]:
-		grid_margin.add_theme_constant_override("margin_" + side, 8)
-	grid_margin.add_child(grid)
-	_list_scroll.add_child(grid_margin)
-	for id: StringName in ids:
-		var card := owned_card(id)
-		card.clickable = true
-		card.selected = id == selected
-		card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
-		grid.add_child(card)
-	_list_scroll.set_deferred("scroll_vertical", scroll_position)
+	left.add_child(_list_scroll)
+	if ids.is_empty():
+		var none := label("No troops match the active filters.", 17, Palette.MUTED)
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_list_scroll.add_child(none)
+	else:
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 12)
+		var grid_margin := MarginContainer.new()
+		for side in ["left", "top", "right", "bottom"]:
+			grid_margin.add_theme_constant_override("margin_" + side, 8)
+		grid_margin.add_child(grid)
+		_list_scroll.add_child(grid_margin)
+		for id: StringName in ids:
+			var card := owned_card(id)
+			card.set_team_slot(save.team.find(id))
+			card.clickable = true
+			card.selected = id == selected
+			card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
+			grid.add_child(card)
+		_list_scroll.set_deferred("scroll_vertical", scroll_position)
 
-	var details_scroll := ScrollContainer.new()
-	details_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
-	details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	split.add_child(details_scroll)
+	_details_scroll = ScrollContainer.new()
+	_details_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
+	_details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	split.add_child(_details_scroll)
 	var details := VBoxContainer.new()
 	details.size_flags_horizontal = SIZE_EXPAND_FILL
 	details.add_theme_constant_override("separation", 12)
-	details_scroll.add_child(details)
+	_details_scroll.add_child(details)
 	_fill_details(details, selected)
+	_last_selected = selected
+	_details_scroll.set_deferred("scroll_vertical", details_scroll_pos)
 
 
 func select(id: StringName) -> void:
 	selected = id
 	refresh()
+
+
+func set_sort(mode: StringName) -> void:
+	sort_mode = mode
+	refresh()
+
+
+func set_family_filter(id: StringName) -> void:
+	filter_family = id
+	refresh()
+
+
+func set_element_filter(id: StringName) -> void:
+	filter_element = id
+	refresh()
+
+
+func set_role_filter(id: StringName) -> void:
+	filter_role = id
+	refresh()
+
+
+func clear_filters() -> void:
+	filter_family = &""
+	filter_element = &""
+	filter_role = &""
+	refresh()
+
+
+func _filtered_sorted_ids(all_ids: Array, save: PlayerSave, catalog: Catalog) -> Array:
+	var ids: Array = []
+	for id: StringName in all_ids:
+		var troop: TroopData = catalog.troops[id]
+		if filter_family and troop.family != filter_family:
+			continue
+		if filter_element and troop.element != filter_element:
+			continue
+		if filter_role and troop.role != filter_role:
+			continue
+		ids.append(id)
+	ids.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			var ta: TroopData = catalog.troops[a]
+			var tb: TroopData = catalog.troops[b]
+			match sort_mode:
+				&"level":
+					var la: int = save.troops[a].level
+					var lb: int = save.troops[b].level
+					if la != lb:
+						return la > lb
+				&"name":
+					if ta.display_name != tb.display_name:
+						return ta.display_name < tb.display_name
+			var ra := TroopData.RARITIES.find(ta.rarity)
+			var rb := TroopData.RARITIES.find(tb.rarity)
+			return ra > rb or (ra == rb and String(a) < String(b))
+	)
+	return ids
+
+
+func _filter_bar(catalog: Catalog) -> HFlowContainer:
+	var bar := HFlowContainer.new()
+	bar.name = "FilterBar"
+	bar.add_theme_constant_override("h_separation", 6)
+	bar.add_theme_constant_override("v_separation", 6)
+
+	var sort_label := "Rarity"
+	for entry: Array in SORT_MODES:
+		if entry[0] == sort_mode:
+			sort_label = entry[1]
+	bar.add_child(_menu_picker("Sort: %s" % sort_label, SORT_MODES, set_sort))
+
+	var fam_items: Array = [[&"", "All families"]]
+	for fam: FamilyData in catalog.balance.families:
+		fam_items.append([fam.id, fam.display_name])
+	var fam_text := family_name(filter_family) if filter_family else "All"
+	bar.add_child(_menu_picker("Family: %s" % fam_text, fam_items, set_family_filter))
+
+	var elem_items: Array = [[&"", "All elements"]]
+	for elem: StringName in Palette.ELEMENTS.keys():
+		elem_items.append([elem, String(elem).capitalize()])
+	var elem_text := String(filter_element).capitalize() if filter_element else "All"
+	bar.add_child(_menu_picker("Elem: %s" % elem_text, elem_items, set_element_filter))
+
+	var role_items: Array = [[&"", "All roles"]]
+	for role: StringName in TroopData.ROLES:
+		role_items.append([role, String(role).capitalize()])
+	var role_text := String(filter_role).capitalize() if filter_role else "All"
+	bar.add_child(_menu_picker("Role: %s" % role_text, role_items, set_role_filter))
+
+	if filter_family or filter_element or filter_role:
+		var reset := button("Reset", clear_filters)
+		reset.custom_minimum_size.y = 32
+		bar.add_child(reset)
+	return bar
+
+
+func _menu_picker(caption: String, items: Array, on_pick: Callable) -> MenuButton:
+	var menu := MenuButton.new()
+	menu.text = caption
+	menu.flat = false
+	menu.custom_minimum_size.y = 32
+	var popup := menu.get_popup()
+	for i in items.size():
+		popup.add_item(items[i][1], i)
+	popup.id_pressed.connect(func(idx: int) -> void: on_pick.call(items[idx][0]))
+	return menu
 
 
 func _fill_details(box: VBoxContainer, id: StringName) -> void:
@@ -118,8 +254,9 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 
 	box.add_child(panel(stat_grid(stats)))
 
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 10)
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", 10)
+	actions.add_theme_constant_override("v_separation", 8)
 	box.add_child(actions)
 	var level_text := "Max level"
 	if owned.level < level_cap:
@@ -139,6 +276,38 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 		level_button.add_theme_color_override("font_disabled_color", Palette.MUTED)
 	level_button.custom_minimum_size.y = 48
 	actions.add_child(level_button)
+	var p5 := Upgrades.level_up_preview(save, id, 5, balance)
+	var x5_button := button(
+		"×5" if p5.levels == 5 or p5.levels == 0 else "+%d" % p5.levels,
+		_do_many.bind(Upgrades.level_up_many.bind(save, id, 5, balance)),
+		p5.levels == 0
+	)
+	x5_button.custom_minimum_size = Vector2(64, 48)
+	if p5.levels > 0:
+		x5_button.tooltip_text = (
+			"Gain +%d level%s (to Lv %d): %d XP potions, %d Gold"
+			% [
+				p5.levels,
+				"" if p5.levels == 1 else "s",
+				owned.level + p5.levels,
+				p5.potions,
+				p5.gold,
+			]
+		)
+	actions.add_child(x5_button)
+	var pmax := Upgrades.level_up_preview(save, id, -1, balance)
+	var max_button := button(
+		"Max (+%d)" % pmax.levels if pmax.levels > 0 else "Max",
+		_do_many.bind(Upgrades.level_up_many.bind(save, id, -1, balance)),
+		pmax.levels == 0
+	)
+	max_button.custom_minimum_size = Vector2(96, 48)
+	if pmax.levels > 0:
+		max_button.tooltip_text = (
+			"Level up to Lv %d: %d XP potions, %d Gold"
+			% [owned.level + pmax.levels, pmax.potions, pmax.gold]
+		)
+	actions.add_child(max_button)
 	var star_cost := Upgrades.star_cost(owned, balance)
 	var star_text := "Max stars"
 	if not star_cost.is_empty():
@@ -205,6 +374,18 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	gear_box.add_child(heading("Gear", 22))
 	for slot in SLOTS:
 		gear_box.add_child(_gear_row(id, slot))
+	var worn_gear: Array[GearData] = []
+	for uid: int in owned.gear.values():
+		worn_gear.append(catalog.gear[save.gear[uid]])
+	for entry in Leveling.active_gear_sets(worn_gear):
+		var gear_set: GearSetData = entry.set
+		var count: int = entry.count
+		var b2 := stat_bonus_text(gear_set.bonus_2) if gear_set.bonus_2 else ""
+		var b3 := stat_bonus_text(gear_set.bonus_3) if gear_set.bonus_3 else ""
+		var set_line := "%s (%d/3)  ·  2pc: %s  ·  3pc: %s" % [gear_set.display_name, count, b2, b3]
+		var set_label := label(set_line, 15, Palette.GOOD if count >= 2 else Palette.MUTED)
+		set_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+		gear_box.add_child(set_label)
 	box.add_child(panel(gear_box))
 
 
@@ -310,8 +491,9 @@ func _gear_row(id: StringName, slot: StringName) -> HBoxContainer:
 		var suffix := ""
 		if wearer and wearer != id:
 			suffix = "  (on %s)" % catalog.troops[wearer].display_name
+		var set_tag := " [%s]" % piece.gear_set.display_name if piece.gear_set else ""
 		picker.add_item(
-			"%s  T%d  %s%s" % [piece.display_name, piece.tier, gear_stats(piece), suffix]
+			"%s%s  T%d  %s%s" % [piece.display_name, set_tag, piece.tier, gear_stats(piece), suffix]
 		)
 		picker.set_item_metadata(picker.item_count - 1, uid)
 		if save.troops[id].gear.get(slot, 0) == uid:
@@ -348,5 +530,11 @@ func confirm_star_up(id: StringName) -> void:
 
 func _do(action: Callable) -> void:
 	if action.call():
+		Sfx.play(&"upgrade")
+		GameState.commit()
+
+
+func _do_many(action: Callable) -> void:
+	if action.call() > 0:
 		Sfx.play(&"upgrade")
 		GameState.commit()

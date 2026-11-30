@@ -40,8 +40,31 @@ static func build(
 	var result := troop_at(troop, level, balance)
 	for piece in gear:
 		_add_stats(result.base_stats, piece.stats)
+	for entry in active_gear_sets(gear):
+		var gear_set: GearSetData = entry.set
+		if entry.count >= 2 and gear_set.bonus_2:
+			_add_stats(result.base_stats, gear_set.bonus_2)
+		if entry.count >= 3 and gear_set.bonus_3:
+			_add_stats(result.base_stats, gear_set.bonus_3)
 	result.skill_1 = skill_at(troop.skill_1, skill_levels[0], balance)
 	result.skill_2 = skill_at(troop.skill_2, skill_levels[1], balance)
+	return result
+
+
+## Counts equipped pieces per GearSetData. Returns [{"set": GearSetData, "count": int}].
+static func active_gear_sets(gear: Array[GearData]) -> Array[Dictionary]:
+	var sets := {}
+	var counts := {}
+	for piece in gear:
+		if piece and piece.gear_set:
+			var id := piece.gear_set.id
+			sets[id] = piece.gear_set
+			counts[id] = counts.get(id, 0) + 1
+	var ids: Array = sets.keys()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	var result: Array[Dictionary] = []
+	for id: StringName in ids:
+		result.append({"set": sets[id], "count": counts[id]})
 	return result
 
 

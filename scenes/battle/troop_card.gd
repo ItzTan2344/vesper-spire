@@ -64,6 +64,11 @@ var _stars: HBoxContainer
 var _star_row: HBoxContainer
 var _dupe_badge: PanelContainer
 var _dupe_label: Label
+var _team_badge: PanelContainer
+var _team_label: Label
+var _cooldown_row: HBoxContainer
+var _cooldown_pills: Array[PanelContainer] = []
+var _cooldown_labels: Array[Label] = []
 var _stat_labels := {}
 var _hp_bar: HealthBar
 
@@ -132,6 +137,19 @@ func _build() -> void:
 	_gems.add_theme_constant_override("separation", 1)
 	_gems.position = Vector2(6, 6)
 	portrait.add_child(_gems)
+	_team_badge = PanelContainer.new()
+	_team_badge.name = "TeamBadge"
+	_team_badge.mouse_filter = MOUSE_FILTER_IGNORE
+	_team_badge.position = Vector2(6, 22)
+	var team_style := _round_style(Palette.GOLD, Color.TRANSPARENT, 0)
+	team_style.content_margin_left = 5
+	team_style.content_margin_right = 5
+	_team_badge.add_theme_stylebox_override("panel", team_style)
+	_team_label = Label.new()
+	_team_label.label_settings = Palette.text_settings(10, Palette.INK, Palette.HEAVY_FONT)
+	_team_badge.add_child(_team_label)
+	_team_badge.hide()
+	portrait.add_child(_team_badge)
 	var badge := PanelContainer.new()
 	badge.theme_type_variation = &"ChipPanel"
 	badge.add_theme_stylebox_override("panel", _round_style(Color(0, 0, 0, 0.55)))
@@ -209,6 +227,25 @@ func _build() -> void:
 	_dupe_label = Label.new()
 	_dupe_label.label_settings = Palette.text_settings(13, Palette.INK, Palette.HEAVY_FONT)
 	_dupe_badge.add_child(_dupe_label)
+	_cooldown_row = HBoxContainer.new()
+	_cooldown_row.name = "CooldownRow"
+	_cooldown_row.add_theme_constant_override("separation", 4)
+	_cooldown_row.custom_minimum_size.y = 18
+	_cooldown_row.mouse_filter = MOUSE_FILTER_IGNORE
+	_cooldown_row.hide()
+	for idx in 2:
+		var pill := PanelContainer.new()
+		pill.mouse_filter = MOUSE_FILTER_IGNORE
+		pill.size_flags_horizontal = SIZE_EXPAND_FILL
+		var pill_lbl := Label.new()
+		pill_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pill_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		pill_lbl.label_settings = Palette.text_settings(11, Palette.TEXT, Palette.HEAVY_FONT)
+		pill.add_child(pill_lbl)
+		_cooldown_row.add_child(pill)
+		_cooldown_pills.append(pill)
+		_cooldown_labels.append(pill_lbl)
+	info.add_child(_cooldown_row)
 	var stats := HBoxContainer.new()
 	stats.add_theme_constant_override("separation", 6)
 	info.add_child(stats)
@@ -243,6 +280,9 @@ func setup(unit: BattleUnit) -> void:
 		roundi(unit.get_atk(false)), roundi(unit.get_def(false)), roundi(unit.get_spd(false))
 	)
 	_star_row.hide()
+	_team_badge.hide()
+	_cooldown_row.show()
+	set_cooldowns(0, 0)
 	_corner_label.text = ""
 	max_hp = unit.max_hp
 	_hp_bar.show()
@@ -256,10 +296,44 @@ func setup_troop(
 	_apply_troop(p_troop)
 	_set_stats(stats.atk, stats.def, stats.spd)
 	_hp_bar.hide()
+	_cooldown_row.hide()
 	_corner_label.text = "Lv %d" % level
 	Screen.clear(_stars)
 	GameIcon.add_stars(_stars, stars, max_stars, 12)
 	_star_row.show()
+
+
+## Collection mode: marks a troop that is assigned to an active team slot (-1 hides it).
+func set_team_slot(slot_index: int) -> void:
+	_team_badge.visible = slot_index >= 0
+	if slot_index >= 0:
+		var short_names := ["FRONT", "MID A", "MID B", "BACK"]
+		_team_label.text = short_names[slot_index] if slot_index < short_names.size() else "TEAM"
+
+
+## Battle mode: updates the S1/S2 skill cooldown pips (0 = ready, >0 = turns remaining).
+func set_cooldowns(cd1: int, cd2: int) -> void:
+	var values := [cd1, cd2]
+	var skills: Array[SkillData] = [
+		troop.skill_1 if troop else null,
+		troop.skill_2 if troop else null,
+	]
+	for i in 2:
+		var has_skill := skills[i] != null
+		_cooldown_pills[i].visible = has_skill
+		if not has_skill:
+			continue
+		var rem: int = maxi(0, values[i])
+		var ready := rem == 0
+		_cooldown_labels[i].text = "S%d READY" % (i + 1) if ready else "S%d CD %d" % [i + 1, rem]
+		_cooldown_labels[i].label_settings.font_color = (
+			Palette.INK if ready else Palette.MUTED.lightened(0.15)
+		)
+		var bg := Palette.GOLD if ready else Color("1c2238")
+		var border := Palette.GOLD.lightened(0.2) if ready else Color("3a4468")
+		var style := _round_style(bg, border, 1)
+		style.set_corner_radius_all(5)
+		_cooldown_pills[i].add_theme_stylebox_override("panel", style)
 
 
 ## Collection mode: a pill with unspent duplicates. Green once they pay for the next star.

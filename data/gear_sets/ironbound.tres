@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GearSetData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/gear_set_data.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="2_stat"]
+
+[sub_resource type="Resource" id="Resource_b2"]
+script = ExtResource("2_stat")
+hp = 60
+def = 6
+crit_dmg = 0.0
+
+[sub_resource type="Resource" id="Resource_b3"]
+script = ExtResource("2_stat")
+atk = 10
+spd = 2
+crit_dmg = 0.0
+
+[resource]
+script = ExtResource("1_set")
+id = &"ironbound"
+display_name = "Ironbound"
+bonus_2 = SubResource("Resource_b2")
+bonus_3 = SubResource("Resource_b3")

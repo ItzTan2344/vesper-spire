@@ -20,7 +20,7 @@
 script = ExtResource("stage")
 id = &"stage_3_08"
 display_name = "3-8 Lanternless Path"
-level = 78
+level = 84
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 affixes = Array[ExtResource("affix")]([ExtResource("r9"), null, null, ExtResource("r10")])
 gold = 4180

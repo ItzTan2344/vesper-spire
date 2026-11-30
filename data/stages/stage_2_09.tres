@@ -16,7 +16,7 @@
 script = ExtResource("stage")
 id = &"stage_2_09"
 display_name = "2-9 Choir Spire"
-level = 59
+level = 61
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 omen = ExtResource("r8")
 gold = 2740

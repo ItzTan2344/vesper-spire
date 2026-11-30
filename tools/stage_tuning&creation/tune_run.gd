@@ -1,5 +1,6 @@
 extends SceneTree
-## Headless stage tuner for tools/tune.py. The only arg after -- is a JSON spec file (see tune.py).
+## Headless stage tuner for tools/stage_tuning&creation/tune.py.
+## The only arg after -- is a JSON spec file (see tune.py).
 ## Modes:
 ##   pacing: replays tests/content/pacing_test.gd's policy and prints mean repeat clears per stage.
 ##   stage:  scores lineup variants for one stage on the reference band and the pacing proxy.
@@ -34,10 +35,76 @@ func _run() -> void:
 	_spec = parsed
 	_json = _spec.get("json", false)
 	_catalog = Catalog.load_default()
-	if _spec.mode == "pacing":
+	if _spec.mode == "audit":
+		quit(_audit())
+	elif _spec.mode == "pacing":
 		quit(_pacing())
 	else:
 		quit(_stage())
+
+
+# --- audit ----------------------------------------------------------------------------------
+
+
+func _audit() -> int:
+	var chapter_num := int(_spec.get("chapter", 0))
+	var chapters: Array[ChapterData] = _catalog.chapters
+	if chapter_num > 0:
+		if chapter_num > chapters.size():
+			_fail("Unknown chapter: %d (have %d)" % [chapter_num, chapters.size()])
+			return 2
+		chapters = [chapters[chapter_num - 1]]
+	var rows: Array[Dictionary] = []
+	var failed := false
+	for chapter in chapters:
+		for stage in chapter.stages:
+			var band := BOSS_BAND if stage.is_boss else NORMAL_BAND
+			var ref := _ref_rate(stage)
+			var ok := _in_band(ref[0], band)
+			var status := "ok"
+			if ref[0] < band.x:
+				status = "LOW"
+			elif ref[0] > band.y:
+				status = "HIGH"
+			failed = failed or not ok
+			(
+				rows
+				. append(
+					{
+						"chapter": String(chapter.id),
+						"stage": String(stage.id),
+						"level": stage.level,
+						"boss": stage.is_boss,
+						"ref": ref[0],
+						"caps": ref[1],
+						"band": [band.x, band.y],
+						"ok": ok,
+						"status": status,
+					}
+				)
+			)
+	if _json:
+		_emit({"seeds": int(_spec.seeds), "stages": rows, "ok": not failed})
+	else:
+		print("Reference band audit (%d seeds, matches stage_balance_test.gd)" % int(_spec.seeds))
+		for row in rows:
+			print(
+				(
+					"  %-12s Lv %3d %s  ref %5.1f%% (%d-%d%%)  caps %3d%s"
+					% [
+						row.stage,
+						row.level,
+						"boss" if row.boss else "    ",
+						row.ref,
+						row.band[0],
+						row.band[1],
+						row.caps,
+						"" if row.ok else "  " + row.status,
+					]
+				)
+			)
+		print("PASS" if not failed else "FAIL")
+	return 100 if failed else 0
 
 
 # --- pacing ---------------------------------------------------------------------------------
@@ -45,7 +112,18 @@ func _run() -> void:
 
 func _pacing() -> int:
 	var accounts := int(_spec.accounts)
-	var stages := _catalog.stages
+	var through := int(_spec.get("through_chapter", 0))
+	var chapters_to_run: Array[ChapterData] = _catalog.chapters
+	if through > 0:
+		if through > chapters_to_run.size():
+			_fail("Unknown chapter: %d (have %d)" % [through, chapters_to_run.size()])
+			return 2
+		chapters_to_run = chapters_to_run.slice(0, through)
+	var stage_count := 0
+	for chapter in chapters_to_run:
+		stage_count += chapter.stages.size()
+	var stages: Array[StageData] = []
+	stages.assign(_catalog.stages.slice(0, stage_count))
 	var totals: Array[int] = []
 	totals.resize(stages.size())
 	totals.fill(0)
@@ -65,7 +143,7 @@ func _pacing() -> int:
 	var failed := not stalls.is_empty()
 	var start := 0
 	var chapters: Array[Dictionary] = []
-	for chapter in _catalog.chapters:
+	for chapter in chapters_to_run:
 		var boss_means: Array[float] = []
 		var normal_means: Array[float] = []
 		for index in range(maxi(start, 1), start + chapter.stages.size()):
@@ -145,9 +223,12 @@ func _stage() -> int:
 	if base == null:
 		return 2
 	var arrivals := _arrival_teams(k)
-	var candidates: Array[Array] = [
-		["current" if base.enemies == stage.enemies else "variant", base]
-	]
+	var is_current := (
+		base.enemies == stage.enemies
+		and base.level == stage.level
+		and base.reference_team == stage.reference_team
+	)
+	var candidates: Array[Array] = [["current" if is_current else "variant", base]]
 	for level: int in _spec.get("sweep", []):
 		var swept: StageData = base.duplicate()
 		swept.level = level
@@ -256,10 +337,14 @@ func _variant(stage: StageData, swaps: Array, level: int, ref: Array) -> StageDa
 	var enemies: Array[TroopData] = stage.enemies.duplicate()
 	for pair: String in swaps:
 		var parts := pair.split("=")
-		if parts.size() != 2 or not _catalog.troops.has(StringName(parts[1])):
+		if (
+			parts.size() != 2
+			or not _catalog.troops.has(StringName(parts[0]))
+			or not _catalog.troops.has(StringName(parts[1]))
+		):
 			_fail("Bad swap: %s" % pair)
 			return null
-		var index := enemies.find(_catalog.troops.get(StringName(parts[0])))
+		var index := enemies.find(_catalog.troops[StringName(parts[0])])
 		if index < 0:
 			_fail("%s is not an enemy on %s" % [parts[0], stage.id])
 			return null

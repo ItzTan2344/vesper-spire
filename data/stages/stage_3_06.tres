@@ -20,7 +20,7 @@
 script = ExtResource("stage")
 id = &"stage_3_06"
 display_name = "3-6 Weeping Grove"
-level = 76
+level = 80
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 affixes = Array[ExtResource("affix")]([ExtResource("r9"), null, ExtResource("r10"), null])
 gold = 3860
@@ -28,4 +28,4 @@ crystals = 5
 first_clear_crystals = 100
 xp_potions = 26
 gear_drops = Array[ExtResource("gear")]([ExtResource("r11")])
-reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("r8")])
+reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r7"), ExtResource("r6"), ExtResource("r8")])

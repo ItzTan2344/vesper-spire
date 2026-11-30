@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless battle sim for tools/sim.py. Args after --:
+## Headless battle sim for tools/stage_tuning&creation/sim.py. Args after --:
 ## <stage_id> <team ids "a,b" or "-"> <level or 0> <seeds>
 ## <swaps "a=b,c=d" or "-"> <search 0|1>
 
@@ -32,22 +32,64 @@ func _run() -> void:
 	if args[4] != "-":
 		for pair in args[4].split(","):
 			var parts := pair.split("=")
-			if parts.size() != 2 or not _catalog.troops.has(StringName(parts[1])):
+			if (
+				parts.size() != 2
+				or not _catalog.troops.has(StringName(parts[0]))
+				or not _catalog.troops.has(StringName(parts[1]))
+			):
 				return _fail("Bad swap: %s" % pair)
-			var index := stage.enemies.find(_catalog.troops.get(StringName(parts[0])))
+			var index := stage.enemies.find(_catalog.troops[StringName(parts[0])])
 			if index < 0:
 				return _fail("%s is not an enemy on %s" % [parts[0], stage.id])
 			stage = _swapped(stage, index, _catalog.troops[StringName(parts[1])])
 
+	var as_json := args.size() > 7 and args[7] == "1"
+	if args.size() > 6 and args[6] != "-":
+		var custom_ref: Array[TroopData] = []
+		for id in args[6].split(","):
+			if not _catalog.troops.has(StringName(id)):
+				return _fail("Unknown troop: %s" % id)
+			custom_ref.append(_catalog.troops[StringName(id)])
+		stage = stage.duplicate()
+		stage.reference_team = custom_ref
+
 	var band := BOSS_BAND if stage.is_boss else NORMAL_BAND
+	var ref := _win_rate(
+		Leveling.team_at(stage.reference_team, stage.level, _catalog.balance), stage
+	)
+	var team_wr := -1.0
+	if team:
+		team_wr = _win_rate(Leveling.team_at(team, level, _catalog.balance), stage)
+	var search_rows: Array[Array] = []
+	if args[5] == "1":
+		search_rows = _search_rows(stage, team, level, band)
+	if as_json:
+		var payload := {
+			"stage": String(stage.id),
+			"level": stage.level,
+			"boss": stage.is_boss,
+			"enemies": _ids(stage.enemies),
+			"reference_team": _ids(stage.reference_team),
+			"ref": ref,
+			"band": [band.x, band.y],
+			"ref_ok": _in_band(ref, band),
+		}
+		if team:
+			payload["team"] = _ids(team)
+			payload["team_level"] = level
+			payload["team_wr"] = team_wr
+		if args[5] == "1":
+			payload["swaps"] = search_rows.map(
+				func(r: Array) -> Dictionary: return {"swap": r[0], "ref": r[1], "team": r[2]}
+			)
+		print("JSON:" + JSON.stringify(payload))
+		quit()
+		return
 	print(
 		(
 			"Stage %s (level %d%s): %s"
 			% [stage.id, stage.level, ", boss" if stage.is_boss else "", _ids(stage.enemies)]
 		)
-	)
-	var ref := _win_rate(
-		Leveling.team_at(stage.reference_team, stage.level, _catalog.balance), stage
 	)
 	print(
 		(
@@ -62,23 +104,28 @@ func _run() -> void:
 		)
 	)
 	if team:
+		print("Team %s at level %d: %.1f%%" % [_ids(team), level, team_wr])
+	if args[5] == "1":
 		print(
 			(
-				"Team %s at level %d: %.1f%%"
-				% [
-					_ids(team),
-					level,
-					_win_rate(Leveling.team_at(team, level, _catalog.balance), stage)
-				]
+				"Swaps keeping the reference team in band (%d), sorted by %s:"
+				% [search_rows.size(), "team win rate" if team else "reference win rate"]
 			)
 		)
-	if args[5] == "1":
-		_search(stage, team, level, band)
+		for row in search_rows:
+			print(
+				(
+					"  %-40s ref %5.1f%%%s"
+					% [row[0], row[1], "  team %5.1f%%" % row[2] if team else ""]
+				)
+			)
 	quit()
 
 
 ## Every single non-boss enemy swap that keeps the reference team in band.
-func _search(stage: StageData, team: Array[TroopData], level: int, band: Vector2) -> void:
+func _search_rows(
+	stage: StageData, team: Array[TroopData], level: int, band: Vector2
+) -> Array[Array]:
 	var ref_team := Leveling.team_at(stage.reference_team, stage.level, _catalog.balance)
 	var leveled := Leveling.team_at(team, level, _catalog.balance) if team else ref_team
 	var rows: Array[Array] = []
@@ -87,7 +134,7 @@ func _search(stage: StageData, team: Array[TroopData], level: int, band: Vector2
 		if old == stage.boss_troop:
 			continue
 		for troop: TroopData in _catalog.troops.values():
-			if troop.rarity == &"legendary" or troop == old:
+			if troop in stage.enemies or _is_boss_of_any_stage(troop):
 				continue
 			var candidate := _swapped(stage, index, troop)
 			var ref := _win_rate(ref_team, candidate)
@@ -100,14 +147,7 @@ func _search(stage: StageData, team: Array[TroopData], level: int, band: Vector2
 					]
 				)
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
-	print(
-		(
-			"Swaps keeping the reference team in band (%d), sorted by %s:"
-			% [rows.size(), "team win rate" if team else "reference win rate"]
-		)
-	)
-	for row in rows:
-		print("  %-40s ref %5.1f%%%s" % [row[0], row[1], "  team %5.1f%%" % row[2] if team else ""])
+	return rows
 
 
 func _win_rate(team: Array[TroopData], stage: StageData) -> float:
@@ -129,6 +169,10 @@ func _swapped(stage: StageData, index: int, troop: TroopData) -> StageData:
 	enemies[index] = troop
 	result.enemies = enemies
 	return result
+
+
+func _is_boss_of_any_stage(troop: TroopData) -> bool:
+	return _catalog.stages.any(func(s: StageData) -> bool: return s.boss_troop == troop)
 
 
 func _find_stage(id: String) -> StageData:
