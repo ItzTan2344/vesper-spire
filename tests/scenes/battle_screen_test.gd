@@ -344,12 +344,63 @@ func test_combat_log_fills_during_playback_and_toggles() -> void:
 	assert_str(fresh).not_contains("Defeat.")
 
 
+func test_pause_and_speed_controls_clear_round_banner_at_1280() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	var battle: BattleScreen = load(BATTLE_SCENE).instantiate()
+	viewport.add_child(battle)
+	add_child(auto_free(viewport))
+	var stage_label: Label = battle.get_node("%StageLabel")
+	stage_label.text = "2-7 The Drowned Exchange   ·   Omen: Undertow"
+	_top_bar_button(battle, "Pause").button_pressed = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var banner: Control = battle.get_node("RoundBanner")
+	for caption: String in ["1x", "2x", "3x", "Resume"]:
+		var control := _top_bar_button(battle, caption)
+		var bounds := control.get_global_rect()
+		var banner_bounds := banner.get_global_rect()
+		(
+			assert_bool(bounds.intersects(banner_bounds))
+			. override_failure_message(
+				"%s at %s overlaps round banner at %s" % [caption, bounds, banner_bounds]
+			)
+			. is_false()
+		)
+
+
+func test_pause_holds_playback_until_resumed() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var pause := _top_bar_button(battle, "Pause")
+	assert_object(pause).is_not_null()
+	if not pause:
+		return
+	battle.set_speed(40.0)
+	pause.button_pressed = true
+	var at_event: int = battle.get("_shown_events")
+	await runner.simulate_frames(30)
+	assert_int(battle.get("_shown_events")).is_equal(at_event)
+	assert_str(pause.text).is_equal("Resume")
+	battle.toggle_log()
+	assert_bool(battle.find_child("LogPanel", true, false).visible).is_true()
+	pause.button_pressed = false
+	await runner.simulate_frames(30)
+	assert_int(battle.get("_shown_events")).is_greater(at_event)
+	battle.retreat()
+	assert_bool(pause.disabled).is_true()
+	battle.start()
+	assert_bool(pause.disabled).is_false()
+	assert_bool(pause.button_pressed).is_false()
+
+
 func test_skip_jumps_to_the_sims_result_once() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()
 	var finished := [0]
 	battle.playback_finished.connect(func() -> void: finished[0] += 1)
 	await runner.simulate_frames(3)
+	_top_bar_button(battle, "Pause").button_pressed = true
 	battle.skip()
 	assert_bool(battle.get_node("%Results").visible).is_true()
 	var won := battle.sim.winner == BattleSim.ATTACKER

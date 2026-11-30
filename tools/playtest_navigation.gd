@@ -36,6 +36,18 @@ func _walk() -> void:
 				_press("+10000 Gold")
 				_press("+1000 Crystals")
 			"Summon":
+				_press("Rate Details")
+				var rates: AcceptDialog = current_scene.find_child("SummonRates", true, false)
+				if (
+					failed
+					or not rates
+					or not rates.visible
+					or not rates.find_child("cinder_ghoul", true, false)
+				):
+					if not failed:
+						_fail("Summon odds did not show banner troops")
+					return
+				rates.hide()
 				_press("Summon ×1")
 				_press("Summon ×10")
 				_press("History")
@@ -60,6 +72,15 @@ func _walk() -> void:
 			"Index":
 				for tab in ["Gear", "Families", "Veil Sage Ihara", "Status effects", "Troops"]:
 					_press(tab)
+				_press("Gear")
+				await _navigate("1-1 Ashen Gate", "stages")
+				if failed:
+					return
+				var preview: AcceptDialog = current_scene.get("_preview")
+				if not preview.visible or not preview.title.ends_with("1-1 Ashen Gate"):
+					_fail("Gear source did not open its stage preview")
+					return
+				preview.hide()
 			"Stages":
 				await _navigate("Fight", "battle")
 				for action in ["1x", "2x", "3x", "Retreat"]:

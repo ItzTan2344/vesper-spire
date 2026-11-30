@@ -211,17 +211,22 @@ func _gear_tab() -> void:
 			var set_label := label(set_text, 14, Palette.GOOD)
 			set_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 			box.add_child(set_label)
-		var names := PackedStringArray()
-		for stage in catalog.gear_sources(piece.id):
-			names.append(stage.display_name)
-		var drops := label(
-			"Drops from: %s" % (", ".join(names) if names else "nowhere yet"), 15, Palette.MUTED
+		var sources := catalog.gear_sources(piece.id)
+		box.add_child(
+			label("Drops from: " + ("nowhere yet" if sources.is_empty() else ""), 15, Palette.MUTED)
 		)
-		drops.autowrap_mode = TextServer.AUTOWRAP_WORD
-		box.add_child(drops)
+		var stage_links := HFlowContainer.new()
+		for stage in sources:
+			stage_links.add_child(button(stage.display_name, _open_drop_source.bind(stage)))
+		box.add_child(stage_links)
 		var have: int = copies.get(piece.id, 0)
 		box.add_child(label("Owned: %d" % have, 15, Palette.GOOD if have else Palette.MUTED))
 		grid.add_child(panel(box))
+
+
+func _open_drop_source(stage: StageData) -> void:
+	GameState.pending_stage_preview = stage
+	GameState.change_screen("res://scenes/stages/stages.tscn")
 
 
 func _families_tab() -> void:

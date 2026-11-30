@@ -22,14 +22,51 @@ static func pull(
 		var rarity := banner.pity_rarity if save.pity >= banner.pity else roll_rarity(banner, rng)
 		if rarity == banner.pity_rarity:
 			save.pity = 0
-		var choices := banner.pool.filter(func(t: TroopData) -> bool: return t.rarity == rarity)
-		if choices.is_empty():
-			choices = banner.pool
+		var choices := _choices_for(banner, rarity)
 		var troop: TroopData = _pick_troop(choices, save.focus_family, banner.focus_weight, rng)
 		var result := Upgrades.add_troop(save, troop.id, catalog.balance)
 		save.add_history(banner.id, troop.id, result, time, offset)
 		results.append({"troop": troop, "result": result})
 	return results
+
+
+## Unconditional chance for each troop on the very next pull, from 0 to 1.
+static func next_pull_rates(banner: BannerData, focus_family: StringName, pity: int) -> Dictionary:
+	var rates := {}
+	for troop in banner.pool:
+		rates[troop.id] = 0.0
+	var rarity_weights := {banner.pity_rarity: 1.0} if pity + 1 >= banner.pity else banner.rates
+	var total := _rarity_total(rarity_weights)
+	if total == 0.0 and not rarity_weights.is_empty():
+		# Match the roll's last-rarity fallback when all weights are zero.
+		rarity_weights = {rarity_weights.keys()[-1]: 1.0}
+		total = 1.0
+	for rarity: StringName in rarity_weights:
+		var choices := _choices_for(banner, rarity)
+		var tier_rate: float = rarity_weights[rarity] / total
+		var troop_total := _troop_total(choices, focus_family, banner.focus_weight)
+		for troop in choices:
+			var weight := _troop_weight(troop, focus_family, banner.focus_weight)
+			rates[troop.id] += tier_rate * weight / troop_total
+	return rates
+
+
+static func _choices_for(banner: BannerData, rarity: StringName) -> Array[TroopData]:
+	var choices := banner.pool.filter(func(t: TroopData) -> bool: return t.rarity == rarity)
+	return banner.pool if choices.is_empty() else choices
+
+
+static func _troop_weight(troop: TroopData, focus_family: StringName, focus_weight: float) -> float:
+	return maxf(1.0, focus_weight) if focus_family and troop.family == focus_family else 1.0
+
+
+static func _troop_total(
+	choices: Array[TroopData], focus_family: StringName, focus_weight: float
+) -> float:
+	var total := 0.0
+	for troop in choices:
+		total += _troop_weight(troop, focus_family, focus_weight)
+	return total
 
 
 static func _pick_troop(
@@ -40,22 +77,23 @@ static func _pick_troop(
 ) -> TroopData:
 	if focus_family == &"" or focus_weight <= 1.0:
 		return choices[rng.randi_range(0, choices.size() - 1)]
-	var total := 0.0
+	var roll := rng.randf() * _troop_total(choices, focus_family, focus_weight)
 	for troop in choices:
-		total += focus_weight if troop.family == focus_family else 1.0
-	var roll := rng.randf() * total
-	for troop in choices:
-		roll -= focus_weight if troop.family == focus_family else 1.0
+		roll -= _troop_weight(troop, focus_family, focus_weight)
 		if roll < 0.0:
 			return troop
 	return choices[-1]
 
 
-static func roll_rarity(banner: BannerData, rng: RandomNumberGenerator) -> StringName:
+static func _rarity_total(weights: Dictionary) -> float:
 	var total := 0.0
-	for weight: float in banner.rates.values():
+	for weight: float in weights.values():
 		total += weight
-	var roll := rng.randf() * total
+	return total
+
+
+static func roll_rarity(banner: BannerData, rng: RandomNumberGenerator) -> StringName:
+	var roll := rng.randf() * _rarity_total(banner.rates)
 	for rarity: StringName in banner.rates:
 		roll -= banner.rates[rarity]
 		if roll < 0.0:

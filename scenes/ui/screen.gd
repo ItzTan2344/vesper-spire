@@ -288,16 +288,7 @@ static func stat_grid(stats: StatBlock) -> GridContainer:
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 8)
-	var values := [
-		str(stats.hp),
-		str(stats.atk),
-		str(stats.def),
-		str(stats.spd),
-		"%d%%" % roundi(stats.crit_rate * 100),
-		"×%.2f" % stats.crit_dmg,
-		"%d%%" % roundi(stats.effectiveness * 100),
-		"%d%%" % roundi(stats.resistance * 100),
-	]
+	var values := stat_values(stats)
 	for i in STAT_ROWS.size():
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 6)
@@ -310,6 +301,19 @@ static func stat_grid(stats: StatBlock) -> GridContainer:
 		cell.add_child(value)
 		grid.add_child(cell)
 	return grid
+
+
+static func stat_values(stats: StatBlock) -> Array[String]:
+	return [
+		str(stats.hp),
+		str(stats.atk),
+		str(stats.def),
+		str(stats.spd),
+		"%d%%" % roundi(stats.crit_rate * 100),
+		"×%.2f" % stats.crit_dmg,
+		"%d%%" % roundi(stats.effectiveness * 100),
+		"%d%%" % roundi(stats.resistance * 100),
+	]
 
 
 static func family_name(family: StringName) -> String:

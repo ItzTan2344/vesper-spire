@@ -12,9 +12,11 @@ var sort_mode: StringName = &"rarity"
 var filter_family: StringName = &""
 var filter_element: StringName = &""
 var filter_role: StringName = &""
+var filter_favorites := false
 
 var _open_info := {}
 var _confirm: ConfirmationDialog
+var _comparison: AcceptDialog
 var _list_scroll: ScrollContainer
 var _details_scroll: ScrollContainer
 var _last_selected: StringName
@@ -28,6 +30,12 @@ func _ready() -> void:
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Star up"
 	add_child(_confirm)
+	_comparison = AcceptDialog.new()
+	_comparison.name = "TroopComparison"
+	_comparison.title = "Troop comparison"
+	_comparison.ok_button_text = "Close"
+	_comparison.min_size = Vector2i(700, 0)
+	add_child(_comparison)
 	super()
 
 
@@ -136,6 +144,7 @@ func clear_filters() -> void:
 	filter_family = &""
 	filter_element = &""
 	filter_role = &""
+	filter_favorites = false
 	refresh()
 
 
@@ -143,6 +152,8 @@ func _filtered_sorted_ids(all_ids: Array, save: PlayerSave, catalog: Catalog) ->
 	var ids: Array = []
 	for id: StringName in all_ids:
 		var troop: TroopData = catalog.troops[id]
+		if filter_favorites and not save.troops[id].favorite:
+			continue
 		if filter_family and troop.family != filter_family:
 			continue
 		if filter_element and troop.element != filter_element:
@@ -200,7 +211,16 @@ func _filter_bar(catalog: Catalog) -> HFlowContainer:
 	var role_text := String(filter_role).capitalize() if filter_role else "All"
 	bar.add_child(_menu_picker("Role: %s" % role_text, role_items, set_role_filter))
 
-	if filter_family or filter_element or filter_role:
+	var favorites := button(
+		"Favorites only",
+		func() -> void:
+			filter_favorites = not filter_favorites
+			refresh()
+	)
+	favorites.toggle_mode = true
+	favorites.button_pressed = filter_favorites
+	bar.add_child(favorites)
+	if filter_family or filter_element or filter_role or filter_favorites:
 		var reset := button("Reset", clear_filters)
 		reset.custom_minimum_size.y = 32
 		bar.add_child(reset)
@@ -249,6 +269,19 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	spacer.custom_minimum_size.x = 12
 	progress.add_child(spacer)
 	progress.add_child(label("Lv %d / %d" % [owned.level, level_cap], 18))
+	var favorite := button(
+		"Remove favorite" if owned.favorite else "Add to favorites",
+		func() -> void:
+			owned.favorite = not owned.favorite
+			GameState.commit()
+	)
+	var header_actions := HFlowContainer.new()
+	header_actions.add_theme_constant_override("h_separation", 8)
+	header_actions.add_child(favorite)
+	header_actions.add_child(
+		button("Compare stats", _compare_troops.bind(id), save.troops.size() < 2)
+	)
+	header.add_child(header_actions)
 	box.add_child(panel(header, Palette.rarity(troop.rarity)))
 	box.add_child(_star_progress(owned, balance))
 
@@ -387,6 +420,69 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 		set_label.autowrap_mode = TextServer.AUTOWRAP_WORD
 		gear_box.add_child(set_label)
 	box.add_child(panel(gear_box))
+
+
+func _compare_troops(id: StringName) -> void:
+	var catalog := GameState.catalog
+	var candidates := GameState.save.troops.keys()
+	candidates.erase(id)
+	if candidates.is_empty():
+		return
+	candidates.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			return catalog.troops[a].display_name < catalog.troops[b].display_name
+	)
+	clear(_comparison)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_comparison.add_child(box)
+	var picker_row := HBoxContainer.new()
+	picker_row.add_child(label("Compare with", 17, Palette.MUTED))
+	var picker := OptionButton.new()
+	picker.name = "CompareWith"
+	picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	for candidate_id: StringName in candidates:
+		picker.add_item(catalog.troops[candidate_id].display_name)
+		picker.set_item_metadata(picker.item_count - 1, candidate_id)
+	picker_row.add_child(picker)
+	box.add_child(picker_row)
+	box.add_child(label("Current gear and levels · before battle bonuses", 16, Palette.MUTED))
+	var table := GridContainer.new()
+	table.columns = 3
+	table.add_theme_constant_override("h_separation", 22)
+	table.add_theme_constant_override("v_separation", 6)
+	box.add_child(panel(table))
+	picker.item_selected.connect(
+		func(index: int) -> void: _fill_comparison(table, id, picker.get_item_metadata(index))
+	)
+	_fill_comparison(table, id, candidates[0])
+	_comparison.popup_centered()
+
+
+func _fill_comparison(table: GridContainer, left_id: StringName, right_id: StringName) -> void:
+	clear(table)
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var left := StageFlow.owned_troop(save, left_id, catalog)
+	var right := StageFlow.owned_troop(save, right_id, catalog)
+	table.add_child(label("Stat", 17, Palette.MUTED))
+	for troop: TroopData in [left, right]:
+		var header := VBoxContainer.new()
+		header.size_flags_horizontal = SIZE_EXPAND_FILL
+		var level: int = save.troops[troop.id].level
+		header.add_child(heading(troop.display_name, 20, Palette.rarity(troop.rarity)))
+		var context := (
+			"Lv %d · %s · %s" % [level, troop.element.capitalize(), troop.role.capitalize()]
+		)
+		header.add_child(label(context, 16, Palette.MUTED))
+		table.add_child(header)
+	var left_stats := stat_values(left.base_stats)
+	var right_stats := stat_values(right.base_stats)
+	for i in STAT_ROWS.size():
+		var color := Palette.GOLD if left_stats[i] != right_stats[i] else Palette.TEXT
+		table.add_child(label(STAT_ROWS[i][1], 17, Palette.MUTED))
+		table.add_child(label(left_stats[i], 17, color))
+		table.add_child(label(right_stats[i], 17, color))
 
 
 ## An "i" button that drops the skill's description down inside `holder`.

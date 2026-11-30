@@ -14,6 +14,7 @@ const HISTORY_SIZE := 100
 class OwnedTroop:
 	extends RefCounted
 	var level := 1
+	var favorite := false
 	var stars := 0
 	## Unspent duplicates.
 	var dupes := 0
@@ -150,6 +151,7 @@ func to_dict() -> Dictionary:
 		var owned: OwnedTroop = troops[id]
 		troop_dicts[String(id)] = {
 			"level": owned.level,
+			"favorite": owned.favorite,
 			"stars": owned.stars,
 			"dupes": owned.dupes,
 			"boss_shards": owned.boss_shards,
@@ -339,13 +341,16 @@ func _load_troops(entries: Dictionary) -> bool:
 		owned.boss_shards = int(entry.get("boss_shards", 0))
 		var levels: Variant = entry.get("skill_levels", [1, 1])
 		var worn: Variant = entry.get("gear", {})
+		var favorite: Variant = entry.get("favorite", false)
 		if (
 			owned.level < 1
 			or not levels is Array
 			or levels.size() != owned.skill_levels.size()
 			or not worn is Dictionary
+			or not favorite is bool
 		):
 			return false
+		owned.favorite = favorite
 		for index in owned.skill_levels.size():
 			if not _is_count(levels[index]) or levels[index] < 1:
 				return false
