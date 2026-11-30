@@ -217,11 +217,7 @@ func _gear_tab() -> void:
 		)
 		var stage_links := HFlowContainer.new()
 		for stage in sources:
-			var link := button(stage.display_name, _open_drop_source.bind(stage))
-			link.clip_text = true
-			link.custom_minimum_size.x = 174
-			link.tooltip_text = stage.display_name
-			stage_links.add_child(link)
+			stage_links.add_child(button(stage.display_name, _open_drop_source.bind(stage)))
 		box.add_child(stage_links)
 		var have: int = copies.get(piece.id, 0)
 		box.add_child(label("Owned: %d" % have, 15, Palette.GOOD if have else Palette.MUTED))

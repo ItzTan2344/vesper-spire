@@ -545,12 +545,12 @@ func _build_log() -> void:
 	var log_button := Screen.button("Log", toggle_log)
 	log_button.custom_minimum_size.x = 70
 	$TopBar.add_child(log_button)
-	$TopBar.move_child(log_button, $TopBar/Gap.get_index())
+	$TopBar.move_child(log_button, _retreat_button.get_index())
 	_skip_button = Screen.button("Skip", skip)
 	_skip_button.custom_minimum_size.x = 70
 	_skip_button.tooltip_text = "Jump to the result. The outcome doesn't change."
 	$TopBar.add_child(_skip_button)
-	$TopBar.move_child(_skip_button, $TopBar/Gap.get_index())
+	$TopBar.move_child(_skip_button, _retreat_button.get_index())
 	_result_btn(_result_actions, "Log", toggle_log, 80).show()
 	_log_panel = CombatLogPanel.new()
 	_log_panel.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)

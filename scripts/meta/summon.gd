@@ -37,6 +37,10 @@ static func next_pull_rates(banner: BannerData, focus_family: StringName, pity: 
 		rates[troop.id] = 0.0
 	var rarity_weights := {banner.pity_rarity: 1.0} if pity + 1 >= banner.pity else banner.rates
 	var total := _rarity_total(rarity_weights)
+	if total == 0.0 and not rarity_weights.is_empty():
+		# Match the roll's last-rarity fallback when all weights are zero.
+		rarity_weights = {rarity_weights.keys()[-1]: 1.0}
+		total = 1.0
 	for rarity: StringName in rarity_weights:
 		var choices := _choices_for(banner, rarity)
 		var tier_rate: float = rarity_weights[rarity] / total

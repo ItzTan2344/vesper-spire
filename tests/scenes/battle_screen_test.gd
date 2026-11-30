@@ -344,6 +344,31 @@ func test_combat_log_fills_during_playback_and_toggles() -> void:
 	assert_str(fresh).not_contains("Defeat.")
 
 
+func test_pause_and_speed_controls_clear_round_banner_at_1280() -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(1280, 720)
+	var battle: BattleScreen = load(BATTLE_SCENE).instantiate()
+	viewport.add_child(battle)
+	add_child(auto_free(viewport))
+	var stage_label: Label = battle.get_node("%StageLabel")
+	stage_label.text = "2-7 The Drowned Exchange   ·   Omen: Undertow"
+	_top_bar_button(battle, "Pause").button_pressed = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var banner: Control = battle.get_node("RoundBanner")
+	for caption: String in ["1x", "2x", "3x", "Resume"]:
+		var control := _top_bar_button(battle, caption)
+		var bounds := control.get_global_rect()
+		var banner_bounds := banner.get_global_rect()
+		(
+			assert_bool(bounds.intersects(banner_bounds))
+			. override_failure_message(
+				"%s at %s overlaps round banner at %s" % [caption, bounds, banner_bounds]
+			)
+			. is_false()
+		)
+
+
 func test_pause_holds_playback_until_resumed() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()

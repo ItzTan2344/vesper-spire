@@ -1,6 +1,6 @@
 # Improvement log
 
-Ideas the auto-improve loop (`loop.md`) carries from one run to the next. The
+Ideas the auto-improve loop (`loop/loop-v2.md`) carries from one run to the next. The
 record of each run is its numbered file in `Updates/`.
 
 ## Update 022
@@ -9,6 +9,7 @@ record of each run is its numbered file in `Updates/`.
 - Summon Rate Details lists the next-pull odds for each troop and accounts for family focus and pity.
 - Pause and resume battle playback to inspect the board and Combat Log at your own pace.
 - Mark favorite troops and filter the collection down to that shortlist. Marks persist in the save.
+- Compare any two owned troops side by side with their current levels and gear.
 
 ## Needs user decision
 - **Achievements or milestone rewards** (020): the new Records counters could unlock one-time crystal or shard rewards (for example "Win 50 battles"). That adds income, so it is an economy and balance call.

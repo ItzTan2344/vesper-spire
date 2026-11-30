@@ -41,6 +41,39 @@ func test_favorites_filter_uses_saved_marks() -> void:
 	assert_object(_button(screen, "Add to favorites")).is_not_null()
 
 
+func test_comparison_shows_both_troops_with_equipped_gear() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var blade := save.add_gear(&"weapon_t1")
+	Upgrades.equip(save, &"mist_initiate", blade, catalog)
+	var level_one_atk: int = catalog.troops[&"mist_initiate"].base_stats.atk
+	var blade_atk: int = catalog.gear[&"weapon_t1"].stats.atk
+	var source_atk: int = catalog.troops[&"cinder_ghoul"].base_stats.atk
+	var screen: Node = scene_runner(TROOPS_SCENE).scene()
+	screen.select(&"cinder_ghoul")
+	var compare := _button(screen, "Compare stats")
+	assert_object(compare).is_not_null()
+	if not compare:
+		return
+	compare.pressed.emit()
+	var dialog: AcceptDialog = screen.find_child("TroopComparison", true, false)
+	assert_bool(dialog.visible).is_true()
+	var picker: OptionButton = dialog.find_child("CompareWith", true, false)
+	var mist_index := -1
+	for index in picker.item_count:
+		if picker.get_item_metadata(index) == &"mist_initiate":
+			mist_index = index
+	assert_int(mist_index).is_greater_equal(0)
+	if mist_index < 0:
+		return
+	picker.select(mist_index)
+	picker.item_selected.emit(mist_index)
+	var comparison := _labels(dialog)
+	assert_str(comparison).contains("Hollowborn Cinder Ghoul")
+	assert_str(comparison).contains("Veil Mist Initiate")
+	assert_str(comparison).contains("ATK\n%d\n%d" % [source_atk, level_one_atk + blade_atk])
+
+
 func _button(node: Node, caption: String) -> Button:
 	for candidate: Button in node.find_children("*", "Button", true, false):
 		if candidate.text == caption:

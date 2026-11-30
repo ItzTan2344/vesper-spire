@@ -84,3 +84,19 @@ func test_preview_has_no_matchup_summary_without_a_team() -> void:
 	var runner := scene_runner("res://scenes/stages/stages.tscn")
 	runner.scene().call("preview", GameState.catalog.stages[0])
 	assert_str(_preview_labels(runner.scene())).not_contains("Matchups:")
+
+
+func test_linked_drop_source_opens_its_chapter_and_respects_unlocks() -> void:
+	var target: StageData = GameState.catalog.chapters[1].stages.back()
+	GameState.pending_stage_preview = target
+	var screen: Node = scene_runner("res://scenes/stages/stages.tscn").scene()
+	var preview: AcceptDialog = screen.get("_preview")
+	assert_bool(preview.visible).is_true()
+	assert_str(preview.title).ends_with(target.display_name)
+	assert_int(screen.get("chapter_index")).is_equal(1)
+	assert_object(GameState.pending_stage_preview).is_null()
+	var start_buttons := preview.find_children("*", "Button", true, false).filter(
+		func(candidate: Button) -> bool: return candidate.text == "Start Fight"
+	)
+	assert_int(start_buttons.size()).is_equal(1)
+	assert_bool(start_buttons[0].disabled).is_true()

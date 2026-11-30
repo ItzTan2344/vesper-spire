@@ -62,7 +62,7 @@ offset_top = 16.0
 offset_right = -24.0
 offset_bottom = 58.0
 grow_horizontal = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="StageLabel" type="Label" parent="TopBar"]
 unique_name_in_owner = true
@@ -105,13 +105,9 @@ tooltip_text = "Let the current animation finish, then hold playback."
 toggle_mode = true
 text = "Pause"
 
-[node name="Gap" type="Control" parent="TopBar"]
-custom_minimum_size = Vector2(8, 0)
-layout_mode = 2
-
 [node name="RetreatButton" type="Button" parent="TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 0)
+custom_minimum_size = Vector2(92, 0)
 layout_mode = 2
 text = "Retreat"
 

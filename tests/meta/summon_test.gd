@@ -126,3 +126,8 @@ func test_next_pull_rates_apply_focus_and_pity() -> void:
 	assert_dict(Summon.next_pull_rates(banner, &"focus", 4)).is_equal(
 		{&"a": 0.0, &"b": 0.0, &"c": 1.0}
 	)
+	banner.rates = {&"common": 0.0, &"legendary": 0.0}
+	assert_str(Summon.roll_rarity(banner, H.rng())).is_equal(&"legendary")
+	assert_dict(Summon.next_pull_rates(banner, &"focus", 0)).is_equal(
+		{&"a": 0.0, &"b": 0.0, &"c": 1.0}
+	)
