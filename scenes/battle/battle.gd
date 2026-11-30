@@ -76,6 +76,7 @@ var _skip_button: Button
 @onready var _arena: Control = %Arena
 @onready var _round_label: Label = %RoundLabel
 @onready var _speed_buttons: Array[Button] = [%Speed1, %Speed2, %Speed3]
+@onready var _pause_button: Button = %PauseButton
 @onready var _retreat_button: Button = %RetreatButton
 @onready var _results: Control = %Results
 @onready var _result_title: Label = %ResultTitle
@@ -97,6 +98,9 @@ func _init() -> void:
 func _ready() -> void:
 	for i in _speed_buttons.size():
 		_speed_buttons[i].pressed.connect(set_speed.bind(PlayerSave.BATTLE_SPEEDS[i]))
+	_pause_button.toggled.connect(
+		func(paused: bool) -> void: _pause_button.text = "Resume" if paused else "Pause"
+	)
 	_retreat_button.pressed.connect(retreat)
 	_again_button.pressed.connect(_on_again)
 	set_speed(PlayerSave.BATTLE_SPEEDS[0])
@@ -174,6 +178,8 @@ func start() -> void:
 	_results.hide()
 	_log_panel.clear()
 	_shown_events = 0
+	_pause_button.button_pressed = false
+	_pause_button.disabled = false
 	_skip_button.disabled = false
 	Screen.clear(_reward_row)
 	_retreat_button.disabled = false
@@ -206,11 +212,13 @@ func start() -> void:
 	_arena.add_child(_marker)
 
 	for event in events:
+		while playback_id == _playback_id and _pause_button.button_pressed:
+			await get_tree().process_frame
+		if playback_id != _playback_id:
+			return
 		var wait := _show(event)
 		if wait > 0.0:
 			await get_tree().create_timer(wait).timeout
-		if playback_id != _playback_id:
-			return
 
 
 ## Jumps to the end: stops playback, logs the remaining events, shows every card's final
@@ -466,7 +474,10 @@ func _knock_direction(actor_id: int, target_id: int) -> Vector2:
 
 func _show_result(winner: int) -> void:
 	var stats := BattleStats.new(sim.units, sim.events)
-	var mvp := _mvp_text(stats) + _report_text(stats)
+	var mvp := _mvp_text(stats)
+	var lines := stats.report(BattleSim.ATTACKER)
+	if not lines.is_empty():
+		mvp += "\n\n" + "\n".join(lines)
 	if winner == BattleSim.ATTACKER:
 		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
@@ -493,12 +504,6 @@ func _mvp_text(stats: BattleStats) -> String:
 	if stats.kos[id]:
 		parts.append("%d KO%s" % [stats.kos[id], "" if stats.kos[id] == 1 else "s"])
 	return "\nMVP: %s (%s)" % [sim.units[id].troop.display_name, ", ".join(parts)]
-
-
-## A blank line, then one line per player troop with what it did, or "" if there are none.
-func _report_text(stats: BattleStats) -> String:
-	var lines := stats.report(BattleSim.ATTACKER)
-	return "" if lines.is_empty() else "\n\n" + "\n".join(lines)
 
 
 func _on_again() -> void:
@@ -625,6 +630,8 @@ func _finish(won: bool, title: String, detail: String) -> void:
 		Screen.clear(_fx_overlay)
 	_set_active(null)
 	_retreat_button.disabled = true
+	_pause_button.button_pressed = false
+	_pause_button.disabled = true
 	_skip_button.disabled = true
 	_result_title.text = title
 	var tint := Palette.GOLD if won else Color("e8a0a0")

@@ -97,6 +97,14 @@ toggle_mode = true
 button_group = SubResource("ButtonGroup_speed")
 text = "3x"
 
+[node name="PauseButton" type="Button" parent="TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+tooltip_text = "Let the current animation finish, then hold playback."
+toggle_mode = true
+text = "Pause"
+
 [node name="Gap" type="Control" parent="TopBar"]
 custom_minimum_size = Vector2(8, 0)
 layout_mode = 2

@@ -344,12 +344,38 @@ func test_combat_log_fills_during_playback_and_toggles() -> void:
 	assert_str(fresh).not_contains("Defeat.")
 
 
+func test_pause_holds_playback_until_resumed() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var pause := _top_bar_button(battle, "Pause")
+	assert_object(pause).is_not_null()
+	if not pause:
+		return
+	battle.set_speed(40.0)
+	pause.button_pressed = true
+	var at_event: int = battle.get("_shown_events")
+	await runner.simulate_frames(30)
+	assert_int(battle.get("_shown_events")).is_equal(at_event)
+	assert_str(pause.text).is_equal("Resume")
+	battle.toggle_log()
+	assert_bool(battle.find_child("LogPanel", true, false).visible).is_true()
+	pause.button_pressed = false
+	await runner.simulate_frames(30)
+	assert_int(battle.get("_shown_events")).is_greater(at_event)
+	battle.retreat()
+	assert_bool(pause.disabled).is_true()
+	battle.start()
+	assert_bool(pause.disabled).is_false()
+	assert_bool(pause.button_pressed).is_false()
+
+
 func test_skip_jumps_to_the_sims_result_once() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()
 	var finished := [0]
 	battle.playback_finished.connect(func() -> void: finished[0] += 1)
 	await runner.simulate_frames(3)
+	_top_bar_button(battle, "Pause").button_pressed = true
 	battle.skip()
 	assert_bool(battle.get_node("%Results").visible).is_true()
 	var won := battle.sim.winner == BattleSim.ATTACKER
