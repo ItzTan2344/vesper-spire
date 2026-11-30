@@ -69,6 +69,9 @@ var _retry_button: Button
 var _troops_button: Button
 var _team_button: Button
 var _log_panel: CombatLogPanel
+## Events of the current battle that playback has reached. Skip shows the rest at once.
+var _shown_events := 0
+var _skip_button: Button
 
 @onready var _arena: Control = %Arena
 @onready var _round_label: Label = %RoundLabel
@@ -170,6 +173,8 @@ func start() -> void:
 	_skill_shake_pending = false
 	_results.hide()
 	_log_panel.clear()
+	_shown_events = 0
+	_skip_button.disabled = false
 	Screen.clear(_reward_row)
 	_retreat_button.disabled = false
 	_arena.add_child(_make_floor())
@@ -208,6 +213,30 @@ func start() -> void:
 			return
 
 
+## Jumps to the end: stops playback, logs the remaining events, shows every card's final
+## state and the results. The outcome is the one the sim already decided.
+func skip() -> void:
+	if _results.visible or sim == null:
+		return
+	_playback_id += 1
+	if _hit_stop_timer:
+		_hit_stop_timer.timeout.disconnect(_end_hit_stop)
+		_end_hit_stop()
+	for event in sim.events.slice(_shown_events):
+		_log_panel.add(sim, event)
+	_shown_events = sim.events.size()
+	_round_label.text = "Round %d / %d" % [sim.round_num, sim.balance.round_cap]
+	for unit in sim.units:
+		var card: TroopCard = _cards[unit.id]
+		card.set_hp(unit.hp)
+		card.clear_statuses()
+		if not unit.is_alive() and not _dead_units.has(unit.id):
+			_dead_units[unit.id] = true
+			card.die()
+			_style_turn_chip(unit.id)
+	_show_result(sim.winner)
+
+
 func retreat() -> void:
 	if _results.visible:
 		return
@@ -224,6 +253,7 @@ func _slot_center(unit: BattleUnit) -> Vector2:
 
 ## Applies one event's visuals and returns how long to wait before the next event.
 func _show(event: BattleEvent) -> float:
+	_shown_events += 1
 	_log_panel.add(sim, event)
 	var wait := 0.0
 	match event.type:
@@ -511,6 +541,11 @@ func _build_log() -> void:
 	log_button.custom_minimum_size.x = 70
 	$TopBar.add_child(log_button)
 	$TopBar.move_child(log_button, $TopBar/Gap.get_index())
+	_skip_button = Screen.button("Skip", skip)
+	_skip_button.custom_minimum_size.x = 70
+	_skip_button.tooltip_text = "Jump to the result. The outcome doesn't change."
+	$TopBar.add_child(_skip_button)
+	$TopBar.move_child(_skip_button, $TopBar/Gap.get_index())
 	_result_btn(_result_actions, "Log", toggle_log, 80).show()
 	_log_panel = CombatLogPanel.new()
 	_log_panel.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
@@ -562,7 +597,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 		)
 		GameState.commit()
 		if won:
-			_populate_rewards(gained)
+			BattleRewards.fill(_reward_row, _reward_extras, gained)
 			show_rewards = true
 	if _rewards_card:
 		_rewards_card.visible = show_rewards
@@ -590,6 +625,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 		Screen.clear(_fx_overlay)
 	_set_active(null)
 	_retreat_button.disabled = true
+	_skip_button.disabled = true
 	_result_title.text = title
 	var tint := Palette.GOLD if won else Color("e8a0a0")
 	_result_title.label_settings = Palette.title_settings(64, tint)
@@ -954,35 +990,3 @@ func _hit_stop() -> float:
 func _end_hit_stop() -> void:
 	_hit_stop_timer = null
 	_arena.process_mode = PROCESS_MODE_INHERIT
-
-
-func _populate_rewards(gained: StageReward) -> void:
-	for key in StageReward.CURRENCIES:
-		if gained.get(key):
-			_reward_row.add_child(Screen.chip_panel(key, "+%d" % gained[key], 18))
-	if not _reward_extras:
-		return
-	if gained.first_clear:
-		_reward_extras.add_child(Screen.chip_panel(&"star", "First clear!", 16, Palette.GOLD))
-	if gained.boss:
-		_reward_extras.add_child(
-			Screen.chip_panel(
-				&"skull",
-				"New troop: %s!" % GameState.catalog.troops[gained.boss].display_name,
-				16,
-				Palette.GOLD
-			)
-		)
-	if gained.troop_shards:
-		_reward_extras.add_child(
-			Screen.chip_panel(&"star", "+%d boss shards" % gained.troop_shards, 16)
-		)
-	for gear_id: StringName in gained.gear:
-		var piece: GearData = GameState.catalog.gear[gear_id]
-		var chip := Screen.chip_panel(
-			Screen.SLOT_ICONS.get(piece.slot, &"def"), "Gear: %s" % piece.display_name, 16
-		)
-		chip.tooltip_text = (
-			"T%d %s · %s" % [piece.tier, String(piece.slot).capitalize(), Screen.gear_stats(piece)]
-		)
-		_reward_extras.add_child(chip)

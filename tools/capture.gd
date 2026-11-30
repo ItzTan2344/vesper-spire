@@ -69,6 +69,12 @@ func _ready() -> void:
 			screen.call("toggle_log")
 			await _wait(0.4)
 			_shot(out, "battle_log")
+			screen.call("toggle_log")
+			screen.call("start")
+			await _wait(1.0)
+			screen.call("skip")
+			await _wait(0.8)
+			_shot(out, "battle_skipped")
 		screen.queue_free()
 		await get_tree().process_frame
 	DirAccess.remove_absolute(SAVE)

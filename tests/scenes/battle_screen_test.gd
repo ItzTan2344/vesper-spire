@@ -342,3 +342,41 @@ func test_combat_log_fills_during_playback_and_toggles() -> void:
 	assert_int(fresh.count("— Round 1 —")).is_less_equal(1)
 	assert_str(fresh).not_contains("Victory.")
 	assert_str(fresh).not_contains("Defeat.")
+
+
+func test_skip_jumps_to_the_sims_result_once() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	var finished := [0]
+	battle.playback_finished.connect(func() -> void: finished[0] += 1)
+	await runner.simulate_frames(3)
+	battle.skip()
+	assert_bool(battle.get_node("%Results").visible).is_true()
+	var won := battle.sim.winner == BattleSim.ATTACKER
+	assert_str(battle.get_node("%RoundLabel").text).starts_with("Round %d /" % battle.sim.round_num)
+	assert_str(battle.get_node("%ResultTitle").text).is_equal("Victory!" if won else "Defeat")
+	for unit in battle.sim.units:
+		assert_int((battle.get("_cards")[unit.id] as TroopCard).hp).is_equal(unit.hp)
+	var log_text := (battle.find_child("LogPanel", true, false) as CombatLogPanel).text()
+	assert_str(log_text).contains("Victory." if won else "Defeat.")
+	# Playback does not carry on underneath the results and finish a second time.
+	battle.set_speed(40.0)
+	await runner.simulate_frames(300)
+	assert_int(finished[0]).is_equal(1)
+	assert_bool(_top_bar_button(battle, "Skip").disabled).is_true()
+
+
+func test_skip_does_nothing_once_results_show() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	await runner.simulate_frames(3)
+	battle.retreat()
+	battle.skip()
+	assert_str(battle.get_node("%ResultTitle").text).is_equal("Retreated")
+
+
+func _top_bar_button(battle: BattleScreen, text: String) -> Button:
+	for child in battle.get_node("TopBar").get_children():
+		if child is Button and child.text == text:
+			return child
+	return null
