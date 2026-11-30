@@ -4,7 +4,9 @@ Ideas the auto-improve loop (`loop.md`) carries from one run to the next. The
 record of each run is its numbered file in `Updates/`.
 
 ## Needs user decision
-- (none open)
+- **Achievements or milestone rewards** (020): the new Records counters could unlock one-time crystal or shard rewards (for example "Win 50 battles"). That adds income, so it is an economy and balance call.
+- **An endless or tower mode** for players who finish Chapter 3 (020): a new system with its own rewards. Medium-to-big scope.
+- **"Suggest best team"** on the Team screen (015, still open): it would now be easy to build on the matchup counts from 020, but it changes how players pick teams.
 
 ## Decided
 - **Greedy bot stall on 3-10** (seed 16, attempt limit; `playtest.py` exits 100 at 79/80): **keep 3-10 as is** (user, 2026-11-29). Expect this one stall; don't retune 3-10 for it.
