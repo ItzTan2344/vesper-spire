@@ -27,3 +27,5 @@ record of each run is its numbered file in `Updates/`.
 - A Repeat summary that says how many fights were lost (015 candidate).
 - Mark which troops are on the active team in the Troops list, and keep the detail scroll position after an upgrade (Game Designer, 015).
 
+- Show the missing crystal amount for an unaffordable summon.
+- Show the summon history retention limit in the History dialog.
