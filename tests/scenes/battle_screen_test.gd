@@ -320,3 +320,25 @@ func test_battle_readability_turn_bar_cooldowns_and_synergy_hud() -> void:
 
 	var enemy_synergy: Label = battle.get_node("EnemySynergyLabel")
 	assert_str(enemy_synergy.text).contains("Crown Academy")
+
+
+func test_combat_log_fills_during_playback_and_toggles() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.set_speed(40.0)
+	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
+	var text: String = (battle.find_child("LogPanel", true, false) as CombatLogPanel).text()
+	assert_str(text).contains("— Round 1 —")
+	assert_str(text).contains("Victory." if battle.sim.winner == BattleSim.ATTACKER else "Defeat.")
+	var panel: Control = battle.find_child("LogPanel", true, false)
+	assert_bool(panel.visible).is_false()
+	battle.toggle_log()
+	assert_bool(panel.visible).is_true()
+	# Above the results overlay, so it can be read after the battle.
+	assert_int(panel.get_index()).is_greater(battle.get_node("%Results").get_index())
+	# Playing again starts a fresh log: nothing from the finished battle is left.
+	battle.start()
+	var fresh := (battle.find_child("LogPanel", true, false) as CombatLogPanel).text()
+	assert_int(fresh.count("— Round 1 —")).is_less_equal(1)
+	assert_str(fresh).not_contains("Victory.")
+	assert_str(fresh).not_contains("Defeat.")

@@ -61,6 +61,9 @@ func _ready() -> void:
 			Engine.time_scale = 1.0
 			await _wait(0.8)
 			_shot(out, "battle_end")
+			screen.call("toggle_log")
+			await _wait(0.4)
+			_shot(out, "battle_log")
 		screen.queue_free()
 		await get_tree().process_frame
 	DirAccess.remove_absolute(SAVE)

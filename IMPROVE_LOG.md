@@ -10,6 +10,7 @@ record of each run is its numbered file in `Updates/`.
 - **Greedy bot stall on 3-10** (seed 16, attempt limit; `playtest.py` exits 100 at 79/80): **keep 3-10 as is** (user, 2026-11-29). Expect this one stall; don't retune 3-10 for it.
 
 ## Ideas for later
+- Combat log: tint enemy lines and add a filter (only my team, only KOs). 020 iteration 2 keeps it plain text.
 - Make the Hub badges clickable straight to the right troop (020 iteration 1 only links the screen).
 - ~~**Stages screen overflows at 1280 px** (from the 014 visual run): each row's third button and the top-right currency bar are cut off at the right edge. Game Designer lane.~~ **Done** in 95b59d0.
 - ~~Full per-troop battle breakdown on the results panel.~~ **Done** in 015 (shown directly under the MVP line).

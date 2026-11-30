@@ -68,6 +68,7 @@ var _next_stage_button: Button
 var _retry_button: Button
 var _troops_button: Button
 var _team_button: Button
+var _log_panel: CombatLogPanel
 
 @onready var _arena: Control = %Arena
 @onready var _round_label: Label = %RoundLabel
@@ -115,6 +116,7 @@ func _ready() -> void:
 	add_child(_turn_bar)
 	move_child(_turn_bar, _results.get_index())
 	_build_readability_hud()
+	_build_log()
 	if GameState.pending_stage:
 		stage = GameState.pending_stage
 		GameState.pending_stage = null
@@ -167,6 +169,7 @@ func start() -> void:
 	_last_cast_element = &""
 	_skill_shake_pending = false
 	_results.hide()
+	_log_panel.clear()
 	Screen.clear(_reward_row)
 	_retreat_button.disabled = false
 	_arena.add_child(_make_floor())
@@ -221,6 +224,7 @@ func _slot_center(unit: BattleUnit) -> Vector2:
 
 ## Applies one event's visuals and returns how long to wait before the next event.
 func _show(event: BattleEvent) -> float:
+	_log_panel.add(sim, event)
 	var wait := 0.0
 	match event.type:
 		BattleEvent.Type.ROUND_START:
@@ -498,6 +502,28 @@ func _on_retry() -> void:
 		attackers = StageFlow.player_team(GameState.save, GameState.catalog)
 		defenders = StageFlow.enemy_team(stage, GameState.catalog.balance)
 	start()
+
+
+## The Log buttons toggle a panel on the right that fills during playback. It sits above
+## the results overlay, so it can be read after the battle too.
+func _build_log() -> void:
+	var log_button := Screen.button("Log", toggle_log)
+	log_button.custom_minimum_size.x = 70
+	$TopBar.add_child(log_button)
+	$TopBar.move_child(log_button, $TopBar/Gap.get_index())
+	_result_btn(_result_actions, "Log", toggle_log, 80).show()
+	_log_panel = CombatLogPanel.new()
+	_log_panel.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
+	_log_panel.offset_left = -400
+	_log_panel.offset_right = -16
+	_log_panel.offset_top = 70
+	_log_panel.offset_bottom = -16
+	_log_panel.hide()
+	add_child(_log_panel)
+
+
+func toggle_log() -> void:
+	_log_panel.visible = not _log_panel.visible
 
 
 func _build_results_layout() -> void:
