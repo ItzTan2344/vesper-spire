@@ -9,6 +9,7 @@ const LINKS := [
 	["Index", "res://scenes/index/index.tscn", &"check"],
 	["Settings", "res://scenes/settings/settings.tscn", &"cog"],
 ]
+const BADGE_TOOLTIP_LINES := 8
 
 
 func _has_back() -> bool:
@@ -54,16 +55,35 @@ func refresh() -> void:
 	menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu.add_theme_constant_override("separation", 12)
 	row.add_child(menu)
+	var notices := Notices.for_save(save, GameState.catalog)
 	for link: Array in LINKS:
 		var tile := button(link[0], GameState.change_screen.bind(link[1]))
 		tile.theme_type_variation = &"TileButton"
 		tile.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tile.custom_minimum_size.y = 68
 		menu.add_child(with_icon(tile, link[2], 30))
+		if notices.has(link[0]):
+			_add_badge(tile, notices[link[0]])
 	var quit := button("Quit", get_tree().quit)
 	quit.custom_minimum_size.y = 44
 	menu.add_child(quit)
 	menu.get_child(0).grab_focus.call_deferred()
+
+
+## A count pill at the tile's right edge. Hovering the tile lists what is ready.
+func _add_badge(tile: Button, notice: Dictionary) -> void:
+	var badge := chip_panel(&"check", str(notice.count), 16, Palette.GOLD)
+	badge.name = "Badge"
+	badge.mouse_filter = MOUSE_FILTER_IGNORE
+	badge.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE, 14)
+	badge.grow_horizontal = GROW_DIRECTION_BEGIN
+	badge.grow_vertical = GROW_DIRECTION_BOTH
+	tile.add_child(badge)
+	var lines: Array = notice.lines
+	var shown := lines.slice(0, BADGE_TOOLTIP_LINES)
+	if lines.size() > shown.size():
+		shown.append("…and %d more" % (lines.size() - shown.size()))
+	tile.tooltip_text = "Ready:\n" + "\n".join(shown)
 
 
 func _next_stage_hint() -> Label:
