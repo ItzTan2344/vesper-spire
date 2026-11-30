@@ -99,3 +99,30 @@ func test_focus_family_boosts_pull_rate() -> void:
 			focused += 1
 	# Uniform across 8 families is ~12.5% (100/800); 2x focus weight is ~22% (~177/800).
 	assert_int(focused).is_greater(140)
+
+
+func test_next_pull_rates_apply_focus_and_pity() -> void:
+	var a := TroopData.new()
+	a.id = &"a"
+	a.rarity = &"common"
+	a.family = &"focus"
+	var b := TroopData.new()
+	b.id = &"b"
+	b.rarity = &"common"
+	var c := TroopData.new()
+	c.id = &"c"
+	c.rarity = &"legendary"
+	var banner := BannerData.new()
+	banner.pool = [a, b, c]
+	banner.rates = {&"common": 3.0, &"legendary": 1.0}
+	banner.pity = 5
+	banner.pity_rarity = &"legendary"
+	assert_dict(Summon.next_pull_rates(banner, &"", 0)).is_equal(
+		{&"a": 0.375, &"b": 0.375, &"c": 0.25}
+	)
+	assert_dict(Summon.next_pull_rates(banner, &"focus", 0)).is_equal(
+		{&"a": 0.5, &"b": 0.25, &"c": 0.25}
+	)
+	assert_dict(Summon.next_pull_rates(banner, &"focus", 4)).is_equal(
+		{&"a": 0.0, &"b": 0.0, &"c": 1.0}
+	)

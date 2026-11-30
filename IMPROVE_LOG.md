@@ -6,6 +6,7 @@ record of each run is its numbered file in `Updates/`.
 ## Update 022
 
 - Gear drop sources in the Index open their stage previews. Browse the source chapter and inspect its requirements before starting a fight. [Run notes](Updates/022-auto-improve-2026-11-30.md)
+- Summon Rate Details lists the next-pull odds for each troop and accounts for family focus and pity.
 
 ## Needs user decision
 - **Achievements or milestone rewards** (020): the new Records counters could unlock one-time crystal or shard rewards (for example "Win 50 battles"). That adds income, so it is an economy and balance call.

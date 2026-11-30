@@ -36,6 +36,18 @@ func _walk() -> void:
 				_press("+10000 Gold")
 				_press("+1000 Crystals")
 			"Summon":
+				_press("Rate Details")
+				var rates: AcceptDialog = current_scene.find_child("SummonRates", true, false)
+				if (
+					failed
+					or not rates
+					or not rates.visible
+					or not rates.find_child("cinder_ghoul", true, false)
+				):
+					if not failed:
+						_fail("Summon odds did not show banner troops")
+					return
+				rates.hide()
 				_press("Summon ×1")
 				_press("Summon ×10")
 				_press("History")

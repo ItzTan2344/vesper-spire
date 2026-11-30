@@ -7,6 +7,7 @@ const PORTRAIT_SHADER := preload("res://assets/shaders/portrait.gdshader")
 
 var _last: Array[Dictionary] = []
 var _history: AcceptDialog
+var _rates: AcceptDialog
 ## True right after a pull, so only that refresh plays the reveal animation.
 var _reveal := false
 
@@ -20,6 +21,12 @@ func _ready() -> void:
 	_history.ok_button_text = "Close"
 	_history.min_size = Vector2i(620, 560)
 	add_child(_history)
+	_rates = AcceptDialog.new()
+	_rates.name = "SummonRates"
+	_rates.title = "Next summon rates"
+	_rates.ok_button_text = "Close"
+	_rates.min_size = Vector2i(500, 500)
+	add_child(_rates)
 	super()
 
 
@@ -137,7 +144,10 @@ func _banner_panel() -> PanelContainer:
 		price.size_flags_horizontal = SIZE_SHRINK_CENTER
 		column.add_child(price)
 		buttons.add_child(column)
-	box.add_child(button("History", show_history))
+	var links := HBoxContainer.new()
+	links.add_child(button("History", show_history))
+	links.add_child(button("Rate Details", show_rates))
+	box.add_child(links)
 	return frame
 
 
@@ -170,6 +180,45 @@ func _focus_picker(banner: BannerData, save: PlayerSave) -> HBoxContainer:
 func set_focus_family(family_id: StringName) -> void:
 	GameState.save.focus_family = family_id
 	GameState.commit()
+
+
+func show_rates() -> void:
+	clear(_rates)
+	var banner := GameState.catalog.banner
+	var save := GameState.save
+	var odds := Summon.next_pull_rates(banner, save.focus_family, save.pity)
+	var box := VBoxContainer.new()
+	_rates.add_child(box)
+	var focus := family_name(save.focus_family) if save.focus_family else "All families"
+	box.add_child(label("Focus · %s" % focus, 17, Palette.MUTED))
+	if save.pity + 1 >= banner.pity:
+		var rarity := String(banner.pity_rarity).capitalize()
+		box.add_child(label("Guaranteed %s" % rarity, 17, Palette.GOLD))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	var troops := banner.pool.duplicate()
+	troops.sort_custom(
+		func(a: TroopData, b: TroopData) -> bool:
+			if a.rarity != b.rarity:
+				return TroopData.RARITIES.find(a.rarity) > TroopData.RARITIES.find(b.rarity)
+			return a.display_name < b.display_name
+	)
+	for troop: TroopData in troops:
+		var row := HBoxContainer.new()
+		row.name = troop.id
+		var name_label := label(troop.display_name, 17, Palette.rarity(troop.rarity))
+		name_label.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(name_label)
+		var percent: float = odds[troop.id] * 100.0
+		var amount := "<0.01%" if percent > 0.0 and percent < 0.005 else "%.2f%%" % percent
+		row.add_child(label(amount, 17, Palette.MUTED if percent == 0.0 else Palette.TEXT))
+		rows.add_child(row)
+	_rates.popup_centered()
 
 
 ## Opens the banner's pull history, newest first.
