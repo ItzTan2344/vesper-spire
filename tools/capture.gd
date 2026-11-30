@@ -51,6 +51,11 @@ func _ready() -> void:
 				screen.call("show_tab", tab)
 				await _wait(0.4)
 				_shot(out, "index_tab_%d" % tab)
+		if entry[0] == "stages":
+			screen.call("preview", stages[4])
+			await _wait(0.4)
+			_shot(out, "stages_preview")
+			screen.get("_preview").hide()
 		if entry[0] == "summon":
 			screen.call("show_history")
 			await _wait(0.4)

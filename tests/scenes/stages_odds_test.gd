@@ -42,3 +42,45 @@ func test_no_win_chance_without_a_team() -> void:
 	GameState.commit()
 	var runner := scene_runner("res://scenes/stages/stages.tscn")
 	assert_int(_odds_chips(runner.scene()).size()).is_equal(0)
+
+
+func _preview_labels(screen: Node) -> String:
+	var texts := PackedStringArray()
+	for found: Label in screen.get("_preview").find_children("*", "Label", true, false):
+		texts.append(found.text)
+	return "\n".join(texts)
+
+
+func test_preview_shows_element_matchups_for_the_team() -> void:
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	var screen: Node = runner.scene()
+	var stage: StageData = GameState.catalog.stages[0]
+	screen.call("preview", stage)
+	var save := GameState.save
+	var team := StageFlow.player_team(save, GameState.catalog)
+	var good := 0
+	var bad := 0
+	var expected: Array[String] = []
+	for enemy in StageFlow.enemy_team(stage, GameState.catalog.balance):
+		if not enemy:
+			continue
+		var versus := StageFlow.matchup(team, enemy, GameState.catalog.balance)
+		good += versus.strong.size()
+		bad += versus.threatened.size()
+		for troop: TroopData in versus.strong:
+			expected.append(troop.display_name)
+	var text := _preview_labels(screen)
+	assert_str(text).contains("Matchups: %d good · %d bad" % [good, bad])
+	for troop_name in expected:
+		assert_str(text).contains(troop_name)
+	if good:
+		assert_str(text).contains("Strong vs it: ")
+
+
+func test_preview_has_no_matchup_summary_without_a_team() -> void:
+	for slot in PlayerSave.TEAM_SIZE:
+		GameState.save.team[slot] = &""
+	GameState.commit()
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	runner.scene().call("preview", GameState.catalog.stages[0])
+	assert_str(_preview_labels(runner.scene())).not_contains("Matchups:")

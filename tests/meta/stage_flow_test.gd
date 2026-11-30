@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
 const H := preload("res://tests/meta/meta_helpers.gd")
+const F := preload("res://tests/battle/troop_factory.gd")
 
 var catalog: Catalog
 var save: PlayerSave
@@ -168,3 +169,19 @@ func test_reward_totals_add_up() -> void:
 	assert_int(totals.gold).is_equal(_stage(1).gold * 2)
 	for key in StageReward.CURRENCIES:
 		assert_bool(key in GameIcon.KINDS).is_true()
+
+
+func test_matchup_sorts_the_team_by_element() -> void:
+	var fire := F.troop(&"fire_one", 100, 100, 1000, &"fire")
+	var water := F.troop(&"water_one", 100, 100, 1000, &"water")
+	var light := F.troop(&"light_one", 100, 100, 1000, &"light")
+	var team: Array[TroopData] = [fire, null, water, light]
+	var enemy := F.troop(&"foe", 100, 100, 1000, &"nature")
+	var result := StageFlow.matchup(team, enemy, catalog.balance)
+	assert_array(result.strong).is_equal([fire])
+	assert_array(result.weak).is_equal([water])
+	assert_array(result.threatened).is_equal([water])
+	var dark := F.troop(&"dark_foe", 100, 100, 1000, &"dark")
+	var versus_dark := StageFlow.matchup(team, dark, catalog.balance)
+	assert_array(versus_dark.strong).is_equal([light])
+	assert_array(versus_dark.threatened).is_equal([light])

@@ -294,6 +294,25 @@ func preview(stage: StageData) -> void:
 		meta.add_child(
 			chip_panel(&"skull", "BOSS  %s" % stage.boss_troop.display_name, 16, Palette.BAD)
 		)
+	var team := StageFlow.player_team(save, catalog)
+	var enemies := StageFlow.enemy_team(stage, balance)
+	var good := 0
+	var bad := 0
+	for enemy in enemies:
+		if enemy:
+			var versus := StageFlow.matchup(team, enemy, balance)
+			good += versus.strong.size()
+			bad += versus.threatened.size()
+	if StageFlow.has_team(save):
+		var tone := Palette.GOOD if good > bad else (Palette.BAD if bad > good else Palette.MUTED)
+		var summary := chip_panel(&"check", "Matchups: %d good · %d bad" % [good, bad], 16, tone)
+		summary.name = "MatchupSummary"
+		summary.tooltip_text = (
+			"Element matchups between your team and these enemies.\n"
+			+ "Good: one of your troops hits an enemy for extra damage.\n"
+			+ "Bad: an enemy hits one of your troops for extra damage."
+		)
+		meta.add_child(summary)
 	if cleared:
 		meta.add_child(chip_panel(&"check", "Cleared", 16, Palette.GOOD))
 	elif not unlocked:
@@ -312,7 +331,6 @@ func preview(stage: StageData) -> void:
 	var formation_box := VBoxContainer.new()
 	formation_box.add_theme_constant_override("separation", 8)
 	formation_box.add_child(heading("Enemy Formation", 20))
-	var enemies := StageFlow.enemy_team(stage, balance)
 	for slot in enemies.size():
 		var enemy := enemies[slot]
 		if not enemy:
@@ -336,6 +354,7 @@ func preview(stage: StageData) -> void:
 			var affix_lbl := label(SkillText.affix(affix), 14, Palette.ELITE.lightened(0.2))
 			affix_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 			card_box.add_child(affix_lbl)
+		_add_matchup_lines(card_box, StageFlow.matchup(team, enemy, balance))
 		for skill_info: Array in [
 			["Skill 1", enemy.skill_1],
 			["Skill 2", enemy.skill_2],
@@ -420,6 +439,24 @@ func preview(stage: StageData) -> void:
 		if btn and btn.text == "Start Fight":
 			btn.disabled = not (unlocked and StageFlow.has_team(save) and not _repeating)
 	_preview.popup_centered()
+
+
+## "Strong vs it", "Weak vs it" and "Hits hard" lines naming the player's troops.
+func _add_matchup_lines(box: VBoxContainer, versus: Dictionary) -> void:
+	for entry: Array in [
+		["Strong vs it: ", versus.strong, Palette.GOOD],
+		["Weak vs it: ", versus.weak, Palette.MUTED],
+		["Hits hard: ", versus.threatened, Palette.BAD],
+	]:
+		if entry[1].is_empty():
+			continue
+		var names := PackedStringArray()
+		for troop: TroopData in entry[1]:
+			names.append(troop.display_name)
+		var line := label(entry[0] + ", ".join(names), 14, entry[2])
+		line.name = "Matchup"
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD
+		box.add_child(line)
 
 
 func _on_preview_action(action: StringName) -> void:

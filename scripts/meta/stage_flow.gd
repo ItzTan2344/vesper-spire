@@ -145,3 +145,22 @@ static func simulate(
 	)
 	sim.run()
 	return sim.winner == BattleSim.ATTACKER
+
+
+## Element matchups between the player's `team` and one `enemy`: {"strong": troops that hit it
+## for extra damage, "weak": troops that hit it for less, "threatened": troops it hits hard}.
+## Empty slots are skipped. Display only; the battle uses BalanceData.element_mult itself.
+static func matchup(team: Array[TroopData], enemy: TroopData, balance: BalanceData) -> Dictionary:
+	var result := {"strong": [] as Array[TroopData], "weak": [] as Array[TroopData]}
+	result["threatened"] = [] as Array[TroopData]
+	for troop in team:
+		if not troop:
+			continue
+		var dealt := balance.element_mult(troop.element, enemy.element)
+		if dealt > 1.0:
+			result.strong.append(troop)
+		elif dealt < 1.0:
+			result.weak.append(troop)
+		if balance.element_mult(enemy.element, troop.element) > 1.0:
+			result.threatened.append(troop)
+	return result
