@@ -41,6 +41,12 @@ func test_round_trip_through_json_keeps_everything() -> void:
 	assert_int(loaded.history["standard"][0].time).is_equal(1_700_000_000)
 
 
+func test_legacy_troop_defaults_to_unfavorited() -> void:
+	var loaded := PlayerSave.from_dict({"troops": {"cinder_ghoul": {}}})
+	assert_bool(loaded.troops[&"cinder_ghoul"].favorite).is_false()
+	assert_object(PlayerSave.from_dict({"troops": {"cinder_ghoul": {"favorite": 1}}})).is_null()
+
+
 func test_new_player_start() -> void:
 	var save := H.new_save(Catalog.load_default())
 	assert_int(save.troops.size()).is_equal(3)

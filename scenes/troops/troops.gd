@@ -12,6 +12,7 @@ var sort_mode: StringName = &"rarity"
 var filter_family: StringName = &""
 var filter_element: StringName = &""
 var filter_role: StringName = &""
+var filter_favorites := false
 
 var _open_info := {}
 var _confirm: ConfirmationDialog
@@ -136,6 +137,7 @@ func clear_filters() -> void:
 	filter_family = &""
 	filter_element = &""
 	filter_role = &""
+	filter_favorites = false
 	refresh()
 
 
@@ -143,6 +145,8 @@ func _filtered_sorted_ids(all_ids: Array, save: PlayerSave, catalog: Catalog) ->
 	var ids: Array = []
 	for id: StringName in all_ids:
 		var troop: TroopData = catalog.troops[id]
+		if filter_favorites and not save.troops[id].favorite:
+			continue
 		if filter_family and troop.family != filter_family:
 			continue
 		if filter_element and troop.element != filter_element:
@@ -200,7 +204,16 @@ func _filter_bar(catalog: Catalog) -> HFlowContainer:
 	var role_text := String(filter_role).capitalize() if filter_role else "All"
 	bar.add_child(_menu_picker("Role: %s" % role_text, role_items, set_role_filter))
 
-	if filter_family or filter_element or filter_role:
+	var favorites := button(
+		"Favorites only",
+		func() -> void:
+			filter_favorites = not filter_favorites
+			refresh()
+	)
+	favorites.toggle_mode = true
+	favorites.button_pressed = filter_favorites
+	bar.add_child(favorites)
+	if filter_family or filter_element or filter_role or filter_favorites:
 		var reset := button("Reset", clear_filters)
 		reset.custom_minimum_size.y = 32
 		bar.add_child(reset)
@@ -249,6 +262,14 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	spacer.custom_minimum_size.x = 12
 	progress.add_child(spacer)
 	progress.add_child(label("Lv %d / %d" % [owned.level, level_cap], 18))
+	var favorite := button(
+		"Remove favorite" if owned.favorite else "Add to favorites",
+		func() -> void:
+			owned.favorite = not owned.favorite
+			GameState.commit()
+	)
+	favorite.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	header.add_child(favorite)
 	box.add_child(panel(header, Palette.rarity(troop.rarity)))
 	box.add_child(_star_progress(owned, balance))
 
