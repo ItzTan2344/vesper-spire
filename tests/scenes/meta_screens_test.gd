@@ -34,7 +34,13 @@ func test_hub_links_every_screen() -> void:
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
 	for text in ["Stages", "Summon", "Troops", "Team", "Index", "Settings", "Quit"]:
 		assert_object(_button(runner.scene(), text)).is_not_null()
-	assert_str(_buttons(runner.scene())[0].text).is_equal("Stages")
+	# Stages leads the menu (open formation slots are buttons too, so skip them).
+	var menu := _buttons(runner.scene()).filter(
+		func(b: Button) -> bool: return b.name != "EmptySlot"
+	)
+	assert_str(menu[0].text).is_equal("Stages")
+	await runner.simulate_frames(1)
+	assert_bool(_button(runner.scene(), "Stages").has_focus()).is_true()
 
 
 func test_summon_x10_shows_10_results() -> void:

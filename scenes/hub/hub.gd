@@ -1,11 +1,12 @@
 extends Screen
 ## Main menu: the game's title, the current team and big links to every screen.
 
+const TEAM := "res://scenes/team/team.tscn"
 const LINKS := [
 	["Stages", "res://scenes/stages/stages.tscn", &"atk"],
 	["Summon", "res://scenes/summon/summon.tscn", &"crystals"],
 	["Troops", "res://scenes/troops/troops.tscn", &"star"],
-	["Team", "res://scenes/team/team.tscn", &"def"],
+	["Team", TEAM, &"def"],
 	["Index", "res://scenes/index/index.tscn", &"check"],
 	["Settings", "res://scenes/settings/settings.tscn", &"cog"],
 ]
@@ -46,7 +47,13 @@ func refresh() -> void:
 		var caption := label(SLOT_NAMES[slot].to_upper(), 13, Palette.MUTED)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		holder.add_child(caption)
-		holder.add_child(owned_card(id) if id else empty_slot("Empty"))
+		holder.add_child(
+			(
+				owned_card(id)
+				if id
+				else empty_slot("Add troop", SLOT_HINTS[slot], GameState.change_screen.bind(TEAM))
+			)
+		)
 		team.add_child(holder)
 	left.add_child(_next_stage_hint())
 
