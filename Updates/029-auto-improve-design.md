@@ -1,7 +1,7 @@
 # 029: Auto-improve design run
 
 - **Date:** 2026-12-01
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-01)
 - **Asked by the user:** Run `loop/loop-v2.md` with focus on the design aspect — how the game looks and presents itself — filling empty or lackluster parts of the UI with creative freedom.
 
 ## Decisions
