@@ -44,7 +44,7 @@ static func _row(unit: BattleUnit, stats: BattleStats, scale: int, is_mvp: bool)
 	style.set_border_width_all(2)
 	style.set_content_margin_all(2)
 	frame.add_theme_stylebox_override("panel", style)
-	frame.add_child(portrait(unit.troop))
+	frame.add_child(Screen.portrait(unit.troop))
 	row.add_child(frame)
 
 	var body := VBoxContainer.new()
@@ -74,40 +74,6 @@ static func _row(unit: BattleUnit, stats: BattleStats, scale: int, is_mvp: bool)
 		row.modulate = Color(1, 1, 1, 0.7)
 		head.add_child(_tag("down", Palette.MUTED))
 	return row
-
-
-## The troop's art cropped to fill, or its initials on an element tint when it has none.
-static func portrait(troop: TroopData) -> Control:
-	var box := Control.new()
-	box.clip_contents = true
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if troop.art:
-		var art := TextureRect.new()
-		art.texture = troop.art
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		_fill(art)
-		box.add_child(art)
-		return box
-	var bg := ColorRect.new()
-	bg.color = Palette.element(troop.element).darkened(0.55)
-	_fill(bg)
-	box.add_child(bg)
-	var initials := ""
-	for word in troop.display_name.split(" ", false).slice(-2):
-		initials += word[0]
-	var text := Screen.label(initials, 16, Palette.TEXT)
-	text.add_theme_font_override("font", Palette.HEAVY_FONT)
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_fill(text)
-	box.add_child(text)
-	return box
-
-
-static func _fill(node: Control) -> void:
-	node.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
 static func _bar(value: int, scale: int, color: Color, unit_name: String) -> HBoxContainer:

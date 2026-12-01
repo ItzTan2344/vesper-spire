@@ -693,7 +693,7 @@ func _turn_chip(unit: BattleUnit) -> PanelContainer:
 	chip.pivot_offset = Vector2(25, 22)
 	chip.mouse_filter = MOUSE_FILTER_PASS
 	chip.tooltip_text = "%s (SPD %d)" % [unit.troop.display_name, roundi(unit.get_spd(false))]
-	var box := BattleReport.portrait(unit.troop)
+	var box := Screen.portrait(unit.troop)
 	chip.add_child(box)
 	var elem := GameIcon.make(unit.troop.element, 14)
 	elem.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)

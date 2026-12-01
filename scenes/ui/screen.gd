@@ -324,6 +324,40 @@ static func _draw_empty_slot(slot: Button) -> void:
 	slot.draw_arc(center, 24, 0, TAU, 40, color, 2.0, true)
 
 
+## The troop's art cropped to fill, or its initials on an element tint when it has none.
+static func portrait(troop: TroopData) -> Control:
+	var box := Control.new()
+	box.clip_contents = true
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	if troop.art:
+		var art := TextureRect.new()
+		art.texture = troop.art
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_fill_ignore(art)
+		box.add_child(art)
+		return box
+	var bg := ColorRect.new()
+	bg.color = Palette.element(troop.element).darkened(0.55)
+	_fill_ignore(bg)
+	box.add_child(bg)
+	var initials := ""
+	for word in troop.display_name.split(" ", false).slice(-2):
+		initials += word[0]
+	var text := label(initials, 16, Palette.TEXT)
+	text.add_theme_font_override("font", Palette.HEAVY_FONT)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_fill_ignore(text)
+	box.add_child(text)
+	return box
+
+
+static func _fill_ignore(node: Control) -> void:
+	node.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	node.mouse_filter = MOUSE_FILTER_IGNORE
+
+
 ## The 8 stats as a 4-column icon grid.
 static func stat_grid(stats: StatBlock) -> GridContainer:
 	var grid := GridContainer.new()
