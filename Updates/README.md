@@ -55,4 +55,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 022 | [Auto-improve feature run](022-auto-improve-2026-11-30.md) | approved (2026-11-30) |
 | 023 | [Auto-improve feature run](023-auto-improve-2026-12-01.md) | approved (2026-12-01) |
 | 024 | [Code review with reproductions](024-code-review.md) | approved (2026-12-01) |
-| 025 | [Auto-improve design run](025-auto-improve-2026-12-01.md) | in progress |
+| 025 | [Auto-improve design run](025-auto-improve-2026-12-01.md) | approved (2026-12-01) |
