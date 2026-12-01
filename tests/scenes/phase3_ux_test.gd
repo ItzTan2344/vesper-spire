@@ -114,6 +114,26 @@ func test_team_presets_ui_save_and_load() -> void:
 	assert_array(GameState.save.team).is_equal(original)
 
 
+func test_team_swaps_two_occupied_slots_and_saves_both_moves() -> void:
+	var screen: Node = scene_runner("res://scenes/team/team.tscn").scene()
+	var picker: OptionButton = screen.find_children("*", "OptionButton", true, false)[3]
+	var original := GameState.save.team.duplicate()
+	var option := -1
+	for index in picker.item_count:
+		if picker.get_item_text(index) == "Swap with Middle A":
+			option = index
+			break
+	assert_int(option).is_greater_equal(0)
+	if option < 0:
+		return
+	picker.select(option)
+	picker.item_selected.emit(option)
+	var expected := [original[1], original[0], original[2], original[3]]
+	assert_array(GameState.save.team).is_equal(expected)
+	assert_bool(GameState.load_game()).is_true()
+	assert_array(GameState.save.team).is_equal(expected)
+
+
 func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
 	for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
 		owned.level = 15
