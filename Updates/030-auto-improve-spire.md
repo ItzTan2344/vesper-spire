@@ -69,7 +69,13 @@
 ## Codex Spire playtest
 
 - Branch `auto-improve-v2-a-codex` (worktree `D:esper_spire-codex`), branched from `auto-improve-v2-a` at 1457e24, before iteration 6. Codex writes a Spire bot under `tools/` and `reports/spire_playtest.md`. It must not change balance data or this file. Nothing is merged or pushed.
-- Results: pending. They will be folded in here when Codex reports.
+- Results (Codex, OpenAI, run through its CLI; report at `D:\vesper_spire-codex\reports\spire_playtest.md`, which is gitignored; tooling `tools/spire_playtest.py` committed on the Codex branch). Tested at 1457e24, so **before** boon rarities and the weekly bonus. 30 campaign-end bot accounts; 0 crashes, errors or warnings; no replay-pay bug (24,540 Tower replays paid zero crystals or shards). Two greedy seeds stalled in the campaign (stages 2-3, 2-4), not in the Spire.
+  - Tower: clear depth median 32 (range 29-44). Floor 33 is a wall (23% pooled win, stopped 16 of 30 accounts; Silent Hymn + Iron Oath + Regrowing). Boss floor 35 is 32%; floors 37-40 and 45 are near 0-10%. Suggest Team added 0.43 floors on average. Bosses 5-25 never stopped anyone.
+  - Economy: Tower first clears average about 1,057 crystals (about 10.6 pulls) per account. A first Ascent run adds about 1,765 crystals (about 17.6 pulls) on top, because Ascent keeps its own best floor and pays first-clear crystals again. Best Tower replay gold is about 80% of the best campaign gold rate; XP potions about 24%.
+  - Ascent: boons add 24 floors on average (median 56 vs 32 without). Ember Heart (+30 win points) and Warlord's Banner (+27.5) dominate; Gale Step (+0.3), Ironwill (+2.9), Hexbreaker and Vampiric Pact (+3.2) barely matter. All 12 boons are collected by floor 36.
+  - Fit with iteration 6: Ember Heart (rare) and Warlord's Banner (epic) are the strongest, so they should both be epic; Vampiric Pact is weak and is wrongly epic. Rarity should follow measured strength.
+- Codex's proposed trials, **not applied** (balance changes need a decision): floor 33 Regrowing to Hasted or level 112; floor 35 level 121; Ascent first-clear crystals 8 normal / 30 boss (cuts about 1,765 to about 684); `boon_every` 3 to 5; Ember Heart +18% ATK, Banner +10% ATK / +12% HP, Vampiric Pact lifesteal 18%, Gale Step +20 SPD; Tower `potions_per_floor_step` 4 to 2 with +25 gold per floor.
+- Caveats from Codex: hourly rates are modelled from turns, accounts do not upgrade from Spire income, a sandbox denied its git index write (I committed its files), and Godot needed a temporary local CA bundle for startup on its run.
 
 ## Not verified
 
