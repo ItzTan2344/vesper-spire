@@ -60,6 +60,8 @@ var ascent_boons: Array[String] = []
 var ascent_offer: Array[String] = []
 var ascent_seed := 0
 var ascent_best := 0
+## The week number (`Ascent.week`) the weekly Ascent bonus was last paid for (0 = never).
+var ascent_week_paid := 0
 ## Daily missions. `daily_day` is the local day number they were rolled for, `daily_base` the
 ## counters (by mission kind name) at that moment, `daily_claimed` the mission ids collected,
 ## `daily_bonus` whether the all-done bonus was collected.
@@ -202,6 +204,7 @@ func to_dict() -> Dictionary:
 		"ascent_offer": ascent_offer,
 		"ascent_seed": ascent_seed,
 		"ascent_best": ascent_best,
+		"ascent_week_paid": ascent_week_paid,
 		"daily_day": daily_day,
 		"daily_base": daily_base,
 		"daily_claimed": daily_claimed,
@@ -308,6 +311,7 @@ func _load_ascent(data: Dictionary) -> bool:
 	ascent_floor = int(data.get("ascent_floor", 0))
 	ascent_seed = int(data.get("ascent_seed", 0))
 	ascent_best = int(data.get("ascent_best", 0))
+	ascent_week_paid = int(data.get("ascent_week_paid", 0))
 	return true
 
 

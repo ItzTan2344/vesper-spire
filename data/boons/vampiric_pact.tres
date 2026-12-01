@@ -13,5 +13,6 @@ value = 0.1
 script = ExtResource("boon")
 id = &"vampiric_pact"
 display_name = "Vampiric Pact"
+rarity = &"epic"
 description = "Heal for 10% of damage dealt."
 bonuses = Array[ExtResource("bonus")]([SubResource("B0")])

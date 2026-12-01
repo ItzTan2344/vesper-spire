@@ -6,4 +6,6 @@ extends Resource
 @export var id: StringName
 @export var display_name: String
 @export var description: String
+## common, rare or epic. Rarer boons are offered less often (see SpireData weights).
+@export var rarity: StringName = &"common"
 @export var bonuses: Array[FamilyBonus] = []

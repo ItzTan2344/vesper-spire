@@ -54,11 +54,22 @@
 - Updated folder guides (`scripts/`, `scenes/`, `data/`, `tests/`) and the README for the Spire, Missions, Ascent and Suggest Team.
 - `tools/capture.gd` also screenshots Missions, the Spire (sealed, boss floor, suggestion, Ascent intro, offer and run) and a Spire arena.
 
+### 6. Ascent extras (follow-up after the user's decisions)
+
+- Boon rarities: `BoonData.rarity` (common, rare, epic). Six boons are common (SPD, crit rate, dodge, DEF, HP, resistance), four rare (ATK, effectiveness, crit damage, Duelist), two epic (Vampiric Pact, Warlord's Banner). Effects are unchanged, so rarity only changes how often a boon is offered: weights 6/3/1 in `data/spire.tres`. The choice screen and the boon chips are tinted by rarity.
+- Weekly bonus: the first Ascent run each week to clear floor 12 pays 100 crystals once (`weekly_floor`, `weekly_crystals`). A week is a block of 7 local days (`Ascent.week_now`); the save stores `ascent_week_paid` (old saves read 0). The Ascent intro shows whether it is collected. `Ascent.resolve` takes the week as a defaulted parameter so tests pass it explicitly.
+- Defaults I picked without asking (small): rarity changes offer odds, not strength; the week starts on the epoch's 7-day grid, not a calendar Monday. Rarity assignments are a first guess; the Codex playtest may show which boons are dominant.
+- Tests: weekly pay once per week, rarer boons offered less often (300 seeded offers).
+
 ## Needs user decision
 
-- Spire rewards (gold, potions, crystals per floor) are a first guess and are not part of the bot playtest economy. The campaign bots do not use the Spire, so `python tools/playtest.py` does not cover it.
-- Missions rewards (10 to 45 crystals each, 40 bonus) add roughly 100 crystals a day at most. Confirm that fits the intended summon pace.
-- Whether the Ascent should also pay a weekly bonus, and whether boons should have rarities, are left open.
+- Resolved by the user: Spire rewards go to Codex for a playtest (below); Missions rewards stay as they are; Ascent extras (weekly bonus, boon rarities) built in iteration 6.
+- Weekly bonus size (100 crystals) and the 6/3/1 offer weights are first guesses.
+
+## Codex Spire playtest
+
+- Branch `auto-improve-v2-a-codex` (worktree `D:esper_spire-codex`), branched from `auto-improve-v2-a` at 1457e24, before iteration 6. Codex writes a Spire bot under `tools/` and `reports/spire_playtest.md`. It must not change balance data or this file. Nothing is merged or pushed.
+- Results: pending. They will be folded in here when Codex reports.
 
 ## Not verified
 

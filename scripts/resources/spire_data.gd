@@ -36,3 +36,10 @@ extends Resource
 ## An Ascent run offers a boon after every Nth floor cleared, from this many choices.
 @export var boon_every: int
 @export var boon_choices: int
+## Relative offer weights of common, rare and epic boons.
+@export var boon_weight_common: int
+@export var boon_weight_rare: int
+@export var boon_weight_epic: int
+## Once per week, the first Ascent run to clear this floor pays this many crystals.
+@export var weekly_floor: int
+@export var weekly_crystals: int

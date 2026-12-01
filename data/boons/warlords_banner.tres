@@ -19,5 +19,6 @@ value = 0.15
 script = ExtResource("boon")
 id = &"warlords_banner"
 display_name = "Warlord's Banner"
+rarity = &"epic"
 description = "+15% ATK and +15% HP."
 bonuses = Array[ExtResource("bonus")]([SubResource("B0"), SubResource("B1")])

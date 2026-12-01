@@ -98,3 +98,38 @@ func test_run_state_round_trips_and_old_saves_load() -> void:
 	for key in ["ascent_floor", "ascent_boons", "ascent_offer", "ascent_seed", "ascent_best"]:
 		old.erase(key)
 	assert_bool(Ascent.is_running(PlayerSave.from_dict(old))).is_false()
+
+
+func test_the_weekly_bonus_pays_once_per_week_at_the_weekly_floor() -> void:
+	var data := catalog.spire
+	save.ascent_floor = data.weekly_floor - 1
+	var before := save.crystals
+	Ascent.resolve(save, Ascent.stage(save, catalog), true, catalog, 5)
+	assert_int(save.crystals - before).is_equal(data.first_clear_crystals)
+	var crystals := save.crystals
+	var at_floor := _win_in_week(data.weekly_floor, 5)
+	assert_int(at_floor.crystals).is_equal(data.first_clear_crystals + data.weekly_crystals)
+	assert_bool(Ascent.weekly_paid(save, 5)).is_true()
+	assert_int(save.crystals).is_equal(crystals + at_floor.crystals)
+	assert_int(_win_in_week(data.weekly_floor + 1, 5).crystals).is_equal(data.first_clear_crystals)
+	assert_int(_win_in_week(data.weekly_floor + 2, 6).crystals).is_equal(
+		data.first_clear_crystals + data.weekly_crystals
+	)
+
+
+func _win_in_week(floor_number: int, week: int) -> StageReward:
+	save.ascent_floor = floor_number
+	return Ascent.resolve(save, Ascent.stage(save, catalog), true, catalog, week)
+
+
+func test_rarer_boons_are_offered_less_often() -> void:
+	var counts := {&"common": 0, &"rare": 0, &"epic": 0}
+	for run_seed in 300:
+		save.ascent_seed = run_seed
+		save.ascent_boons = []
+		_win(catalog.spire.boon_every)
+		for boon in Ascent.offer(save, catalog):
+			counts[boon.rarity] += 1
+	assert_int(counts[&"common"]).is_greater(counts[&"rare"])
+	assert_int(counts[&"rare"]).is_greater(counts[&"epic"])
+	assert_int(counts[&"epic"]).is_greater(0)

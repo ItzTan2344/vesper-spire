@@ -13,5 +13,6 @@ value = 0.4
 script = ExtResource("boon")
 id = &"heavy_blows"
 display_name = "Heavy Blows"
+rarity = &"rare"
 description = "+40% crit damage."
 bonuses = Array[ExtResource("bonus")]([SubResource("B0")])

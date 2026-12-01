@@ -13,5 +13,6 @@ value = 0.25
 script = ExtResource("boon")
 id = &"hexbreaker"
 display_name = "Hexbreaker"
+rarity = &"rare"
 description = "+25% effectiveness."
 bonuses = Array[ExtResource("bonus")]([SubResource("B0")])

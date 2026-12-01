@@ -5,6 +5,15 @@ extends RefCounted
 ## only the save it is handed.
 
 
+## The current week number: whole 7-day blocks of local days (Missions.today).
+static func week_now() -> int:
+	return floori(Missions.today() / 7.0)
+
+
+static func weekly_paid(save: PlayerSave, week := week_now()) -> bool:
+	return save.ascent_week_paid == week
+
+
 static func is_running(save: PlayerSave) -> bool:
 	return save.ascent_floor > 0
 
@@ -72,8 +81,11 @@ static func stage_for(floor_number: int, save: PlayerSave, catalog: Catalog) -> 
 
 ## Applies a battle on an Ascent floor. A win moves to the next floor and, every `boon_every`
 ## floors, sets up a boon offer. A loss ends the run. Crystals pay only for floors beyond the
-## best floor an Ascent has reached.
-static func resolve(save: PlayerSave, stage: StageData, won: bool, catalog: Catalog) -> StageReward:
+## best floor an Ascent has reached, plus the weekly bonus the first time each week the run
+## clears `weekly_floor`.
+static func resolve(
+	save: PlayerSave, stage: StageData, won: bool, catalog: Catalog, week := week_now()
+) -> StageReward:
 	var gained := StageReward.new()
 	gained.won = won
 	if not won:
@@ -90,6 +102,9 @@ static func resolve(save: PlayerSave, stage: StageData, won: bool, catalog: Cata
 		gained.crystals = bonus.crystals
 		gained.universal_shards = bonus.universal_shards
 		save.ascent_best = stage.spire_floor
+	if stage.spire_floor >= data.weekly_floor and not weekly_paid(save, week):
+		save.ascent_week_paid = week
+		gained.crystals += data.weekly_crystals
 	for key in StageReward.CURRENCIES:
 		save.set(key, save.get(key) + gained.get(key))
 	save.ascent_floor = stage.spire_floor + 1
@@ -109,5 +124,24 @@ static func _roll_offer(save: PlayerSave, catalog: Catalog) -> Array[String]:
 	)
 	var result: Array[String] = []
 	while result.size() < catalog.spire.boon_choices and not pool.is_empty():
-		result.append(String(pool.pop_at(rng.randi() % pool.size()).id))
+		result.append(String(pool.pop_at(_weighted_index(pool, rng, catalog.spire)).id))
 	return result
+
+
+static func _weighted_index(
+	pool: Array[BoonData], rng: RandomNumberGenerator, data: SpireData
+) -> int:
+	var weights := {
+		&"common": data.boon_weight_common,
+		&"rare": data.boon_weight_rare,
+		&"epic": data.boon_weight_epic,
+	}
+	var total := 0
+	for boon in pool:
+		total += weights.get(boon.rarity, 1)
+	var roll := rng.randi() % total
+	for i in pool.size():
+		roll -= weights.get(pool[i].rarity, 1)
+		if roll < 0:
+			return i
+	return pool.size() - 1

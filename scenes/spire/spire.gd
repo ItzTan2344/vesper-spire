@@ -272,6 +272,15 @@ func _ascent_intro(save: PlayerSave) -> Control:
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD
 	box.add_child(rules)
 	box.add_child(chip_panel(&"star", "Best Ascent: floor %d" % save.ascent_best, 18, Palette.GOLD))
+	var weekly := (
+		"Weekly bonus: collected"
+		if Ascent.weekly_paid(save)
+		else (
+			"Weekly bonus: clear floor %d for %d crystals"
+			% [GameState.catalog.spire.weekly_floor, GameState.catalog.spire.weekly_crystals]
+		)
+	)
+	box.add_child(chip_panel(&"crystals", weekly, 16, Palette.TEXT))
 	var begin := accent_button("Begin Ascent", begin_ascent, not StageFlow.has_team(save))
 	begin.name = "BeginAscent"
 	begin.custom_minimum_size.y = 56
@@ -293,10 +302,11 @@ func _boon_choice(save: PlayerSave, catalog: Catalog) -> Control:
 	row.add_theme_constant_override("separation", 16)
 	box.add_child(row)
 	for boon in Ascent.offer(save, catalog):
-		var text := "%s\n%s" % [boon.display_name, boon.description]
+		var text := "%s (%s)\n%s" % [boon.display_name, boon.rarity, boon.description]
 		var pick := button(text, pick_boon.bind(boon.id))
 		pick.name = "Boon_%s" % boon.id
 		pick.custom_minimum_size = Vector2(250, 130)
+		pick.add_theme_color_override("font_color", Palette.rarity(boon.rarity))
 		pick.autowrap_mode = TextServer.AUTOWRAP_WORD
 		row.add_child(pick)
 	box.add_child(_boon_list(save, catalog))
@@ -309,7 +319,7 @@ func _boon_list(save: PlayerSave, catalog: Catalog) -> Control:
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_theme_constant_override("v_separation", 6)
 	for boon in Ascent.boons(save, catalog):
-		var chip := chip_panel(&"up", boon.display_name, 14, Palette.GOLD)
+		var chip := chip_panel(&"up", boon.display_name, 14, Palette.rarity(boon.rarity))
 		chip.tooltip_text = boon.description
 		chips.add_child(chip)
 	if chips.get_child_count() == 0:
