@@ -1,0 +1,31 @@
+# 029: Auto-improve design run
+
+- **Date:** 2026-12-01
+- **Status:** in progress
+- **Asked by the user:** Run `loop/loop-v2.md` with focus on the design aspect — how the game looks and presents itself — filling empty or lackluster parts of the UI with creative freedom.
+
+## Decisions
+
+- Work on `auto-improve` from `eca97fa` (`main`). Following Updates 022, 023 and 025, all five iterations go in this one numbered update.
+- Every iteration is a visual/presentation enhancement inside existing screens without changing gameplay rules, balance numbers or save formats, so each is a small-to-contained visual task with defaults recorded here.
+- Baseline: rendered capture of all screens (`tools/capture.tscn`, muted) revealed five clear empty/lackluster spots:
+  1. Troops and Index detail headers are wide empty dark boxes with zero character artwork/showcase.
+  2. The Summon screen before pulling is 68% empty void with only `"Recruits appear here."`.
+  3. The Hub has a huge empty sky above the title, no skyline silhouette, and a plain 1-line "Next battle" footer.
+  4. The Stages screen has no chapter banner card (only plain text tabs), and Stage Preview enemy cards have no enemy portraits.
+  5. Index Status Effects and Records tabs are bare text tables leaving most of the viewport empty.
+
+## Changes
+
+### 1. Hero showcase header on Troops and Index detail panes (bold change #1)
+
+- Before: clicking any troop in Troops or Index opened a wide dark box on the right with only the troop's name, four small chips and buttons — zero character artwork and large empty space on the right.
+- Pitches
+  - Users can now see a framed hero portrait showcase with rarity gems, element/family badges and element-tinted header on the Troops and Index detail panes.
+  - Users can now toggle a full-screen "clean portrait" photo mode for any troop.
+  - Users can now see a troop's combat power rating in the detail header.
+- Picked the framed hero showcase header. Built `Screen.hero_header` shared by both `scenes/troops/troops.gd` and `scenes/index/index.gd`: a `138×146` rarity-bordered showcase portrait (with top-left rarity gems, top-right element badge, bottom-left family emblem) beside the title, wrapping identity chips, an `"In team · <Slot>"` badge when deployed (on Troops), and dimming for unowned troops (on Index). The panel subtly tints toward the troop's element while keeping high contrast.
+- Default (me): reuse `Screen.portrait` and `Palette.RARITY_GEMS` so all troop portraits stay consistent with cards, results and Summon History.
+- Sources: [Gacha character detail UI layout guide](https://sweetprompt.com) and standard portrait-first RPG hero sheets (character art + rarity framing + floating element/role badges).
+- Test: `troops_collection_test.gd > test_hero_showcase_header_on_troops_and_index` verifies `HeroShowcase`, `HeroPortrait` art texture, `HeroGems` count, `"In team · Front"` tag on Troops, and showcase rendering on Index.
+- Kept. Scene suite (57 tests), lint, and format passed; visually verified in rendered captures.

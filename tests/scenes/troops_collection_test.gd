@@ -74,6 +74,29 @@ func test_comparison_shows_both_troops_with_equipped_gear() -> void:
 	assert_str(comparison).contains("ATK\n%d\n%d" % [source_atk, level_one_atk + blade_atk])
 
 
+func test_hero_showcase_header_on_troops_and_index() -> void:
+	var troops_screen: Node = scene_runner(TROOPS_SCENE).scene()
+	troops_screen.select(&"cinder_ghoul")
+	var showcase: Control = troops_screen.find_child("HeroShowcase", true, false)
+	assert_object(showcase).is_not_null()
+	var portrait: Control = showcase.find_child("HeroPortrait", true, false)
+	assert_object(portrait).is_not_null()
+	var tex_rects := portrait.find_children("*", "TextureRect", true, false)
+	assert_int(tex_rects.size()).is_greater(0)
+	var cinder: TroopData = GameState.catalog.troops[&"cinder_ghoul"]
+	assert_object((tex_rects[0] as TextureRect).texture).is_equal(cinder.art)
+	var gems: Node = showcase.find_child("HeroGems", true, false)
+	assert_int(gems.get_child_count()).is_equal(Palette.RARITY_GEMS[cinder.rarity])
+	assert_str(_labels(showcase)).contains("In team · Front")
+
+	var index_screen: Node = scene_runner("res://scenes/index/index.tscn").scene()
+	index_screen.show_troop(&"cinder_ghoul")
+	var index_showcase: Control = index_screen.find_child("HeroShowcase", true, false)
+	assert_object(index_showcase).is_not_null()
+	var index_portrait: Control = index_showcase.find_child("HeroPortrait", true, false)
+	assert_int(index_portrait.find_children("*", "TextureRect", true, false).size()).is_greater(0)
+
+
 func _button(node: Node, caption: String) -> Button:
 	for candidate: Button in node.find_children("*", "Button", true, false):
 		if candidate.text == caption:

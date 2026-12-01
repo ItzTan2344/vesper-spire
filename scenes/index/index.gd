@@ -109,18 +109,6 @@ func select(id: StringName) -> void:
 
 
 func _troop_details(box: VBoxContainer, troop: TroopData, is_owned: bool) -> void:
-	var header := VBoxContainer.new()
-	header.add_theme_constant_override("separation", 6)
-	header.add_child(heading(troop.display_name, 34, Palette.rarity(troop.rarity)))
-	var tags := HBoxContainer.new()
-	tags.add_theme_constant_override("separation", 8)
-	header.add_child(tags)
-	tags.add_child(
-		chip_panel(&"crystals", String(troop.rarity).capitalize(), 15, Palette.rarity(troop.rarity))
-	)
-	tags.add_child(chip_panel(ROLE_ICONS[troop.role], String(troop.role).capitalize(), 15))
-	tags.add_child(chip_panel(troop.element, String(troop.element).capitalize(), 15))
-	tags.add_child(chip_panel(troop.family, family_name(troop.family), 15))
 	var status := chip_panel(
 		&"check" if is_owned else &"lock",
 		"Owned" if is_owned else "Not owned yet",
@@ -128,8 +116,7 @@ func _troop_details(box: VBoxContainer, troop: TroopData, is_owned: bool) -> voi
 		Palette.GOOD if is_owned else Palette.MUTED
 	)
 	status.name = "OwnedChip"
-	tags.add_child(status)
-	box.add_child(panel(header, Palette.rarity(troop.rarity)))
+	box.add_child(hero_header(troop, [status], [], not is_owned))
 	_add_recruitment_sources(box, troop)
 
 	var stats := VBoxContainer.new()

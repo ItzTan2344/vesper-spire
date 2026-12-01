@@ -249,21 +249,14 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var stats := built.base_stats
 	var level_cap := Upgrades.level_cap(owned, balance)
 
-	var header := VBoxContainer.new()
-	header.add_theme_constant_override("separation", 6)
-	header.add_child(heading(troop.display_name, 34, Palette.rarity(troop.rarity)))
-	var tags := HBoxContainer.new()
-	tags.add_theme_constant_override("separation", 8)
-	header.add_child(tags)
-	tags.add_child(
-		chip_panel(&"crystals", String(troop.rarity).capitalize(), 15, Palette.rarity(troop.rarity))
-	)
-	tags.add_child(chip_panel(ROLE_ICONS[troop.role], String(troop.role).capitalize(), 15))
-	tags.add_child(chip_panel(troop.element, String(troop.element).capitalize(), 15))
-	tags.add_child(chip_panel(troop.family, family_name(troop.family), 15))
+	var extra_tags: Array[Control] = []
+	var team_slot := save.team.find(id)
+	if team_slot != -1:
+		extra_tags.append(
+			chip_panel(&"def", "In team · %s" % SLOT_NAMES[team_slot], 15, Palette.GOLD)
+		)
 	var progress := HBoxContainer.new()
 	progress.add_theme_constant_override("separation", 3)
-	header.add_child(progress)
 	GameIcon.add_stars(progress, owned.stars, balance.max_stars, 22)
 	var spacer := Control.new()
 	spacer.custom_minimum_size.x = 12
@@ -281,8 +274,7 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	header_actions.add_child(
 		button("Compare stats", _compare_troops.bind(id), save.troops.size() < 2)
 	)
-	header.add_child(header_actions)
-	box.add_child(panel(header, Palette.rarity(troop.rarity)))
+	box.add_child(hero_header(troop, extra_tags, [progress, header_actions]))
 	box.add_child(_star_progress(owned, balance))
 
 	box.add_child(panel(stat_grid(stats)))
