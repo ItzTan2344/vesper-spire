@@ -137,9 +137,25 @@ func _ready() -> void:
 			_stage_label.text += "   ·   Omen: %s" % stage.omen.display_name
 			_stage_label.tooltip_text = SkillText.omen(stage.omen)
 			_stage_label.mouse_filter = MOUSE_FILTER_PASS
+		var chapter := GameState.catalog.chapter_of(stage)
+		if chapter:
+			apply_arena(chapter)
 		if stage.is_boss:
 			get_child(0).material.set_shader_parameter("glow_color", Color("8c2f3a"))
 	start()
+
+
+## Paints the backdrop with a chapter's sky, floor and skyline.
+func apply_arena(chapter: ChapterData) -> void:
+	var mat: ShaderMaterial = get_child(0).material
+	mat.set_shader_parameter("top_color", chapter.arena_top)
+	mat.set_shader_parameter("bottom_color", chapter.arena_bottom)
+	mat.set_shader_parameter("glow_color", chapter.arena_glow)
+	mat.set_shader_parameter("floor_color", chapter.arena_floor)
+	mat.set_shader_parameter("ridge_color", chapter.arena_ridge)
+	mat.set_shader_parameter("ridge_height", chapter.arena_ridge_height)
+	mat.set_shader_parameter("ridge_sharpness", chapter.arena_ridge_sharpness)
+	mat.set_shader_parameter("ridge_scale", chapter.arena_ridge_scale)
 
 
 func _exit_tree() -> void:

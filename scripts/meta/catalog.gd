@@ -35,6 +35,14 @@ static func load_default() -> Catalog:
 	return result
 
 
+## The chapter holding `stage`, or null for a stage outside the campaign.
+func chapter_of(stage: StageData) -> ChapterData:
+	for chapter in chapters:
+		if stage in chapter.stages:
+			return chapter
+	return null
+
+
 ## The stages that drop gear `id`, in play order.
 func gear_sources(id: StringName) -> Array[StageData]:
 	var result: Array[StageData] = []
