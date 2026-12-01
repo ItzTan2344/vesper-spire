@@ -38,11 +38,13 @@ var content: VBoxContainer
 
 ## Currency id → the Label showing its amount.
 var _currency_labels := {}
+var _backdrop: ColorRect
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(backdrop(_backdrop_glow()))
+	_backdrop = backdrop(_backdrop_glow())
+	add_child(_backdrop)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -123,6 +125,26 @@ static func backdrop(glow: Color, floor_amount := 0.0) -> ColorRect:
 	shader_mat.set_shader_parameter("floor_amount", floor_amount)
 	rect.material = shader_mat
 	return rect
+
+
+## Applies a chapter's sky palette and skyline silhouette to a backdrop ColorRect.
+static func apply_chapter_sky(
+	rect: ColorRect, chapter: ChapterData, horizon := 0.56, glow_center := Vector2(0.35, 0.22)
+) -> void:
+	if not rect or not chapter:
+		return
+	var mat := rect.material as ShaderMaterial
+	if not mat:
+		return
+	mat.set_shader_parameter("top_color", chapter.arena_top)
+	mat.set_shader_parameter("bottom_color", chapter.arena_bottom)
+	mat.set_shader_parameter("glow_color", chapter.arena_glow)
+	mat.set_shader_parameter("glow_center", glow_center)
+	mat.set_shader_parameter("ridge_color", chapter.arena_ridge)
+	mat.set_shader_parameter("ridge_height", chapter.arena_ridge_height)
+	mat.set_shader_parameter("ridge_sharpness", chapter.arena_ridge_sharpness)
+	mat.set_shader_parameter("ridge_scale", chapter.arena_ridge_scale)
+	mat.set_shader_parameter("horizon", horizon)
 
 
 static func label(text: String, font_size := 18, color := Palette.TEXT) -> Label:

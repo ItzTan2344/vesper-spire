@@ -41,6 +41,24 @@ func test_summon_spotlight_shows_featured_and_inspect_dialog() -> void:
 	assert_object(screen.find_child("SummonSpotlight", true, false)).is_not_null()
 
 
+func test_hub_shows_chapter_skyline_and_campaign_card() -> void:
+	var save := GameState.save
+	for i in 4:
+		save.cleared[GameState.catalog.stages[i].id] = true
+	GameState.commit()
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var screen: Node = runner.scene()
+	var backdrop: ColorRect = screen.get("_backdrop")
+	var mat: ShaderMaterial = backdrop.material
+	assert_float(mat.get_shader_parameter("ridge_height")).is_greater(0.0)
+	var card: Control = screen.find_child("CampaignCard", true, false)
+	assert_object(card).is_not_null()
+	assert_str(_labels(card)).contains("NEXT BATTLE")
+	assert_str(_labels(card)).contains(GameState.catalog.stages[4].display_name)
+	var bar: ProgressBar = card.find_child("ChapterProgress", true, false)
+	assert_float(bar.value).is_equal(4.0)
+
+
 func _button(node: Node, caption: String) -> Button:
 	for candidate: Button in node.find_children("*", "Button", true, false):
 		if candidate.text == caption:

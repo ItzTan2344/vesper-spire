@@ -19,27 +19,49 @@ func _has_back() -> bool:
 
 func refresh() -> void:
 	clear(content)
+	var save := GameState.save
+	var next_stage := _next_stage(save)
+	var chapter := _active_chapter(next_stage)
+	apply_chapter_sky(_backdrop, chapter, 0.52, Vector2(0.28, 0.24))
+
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 40)
+	row.add_theme_constant_override("separation", 36)
 	content.add_child(row)
 
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
-	left.add_theme_constant_override("separation", 6)
+	left.add_theme_constant_override("separation", 12)
 	row.add_child(left)
-	left.add_child(heading("Vesper Spire", 88))
-	var tagline := label("Summon. Build your four. Watch them clash.", 22, Palette.MUTED)
-	left.add_child(tagline)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 26
-	left.add_child(gap)
-	left.add_child(heading("Your team", 26, Palette.TEXT))
+
+	var brand := VBoxContainer.new()
+	brand.add_theme_constant_override("separation", 2)
+	brand.add_child(heading("Vesper Spire", 76))
+	brand.add_child(label("Summon. Build your four. Watch them clash.", 20, Palette.MUTED))
+	left.add_child(brand)
+
+	left.add_child(_campaign_card(save, chapter, next_stage))
+
+	var team_bar := HBoxContainer.new()
+	team_bar.add_theme_constant_override("separation", 10)
+	team_bar.add_child(heading("Your team", 24, Palette.TEXT))
+	var deployed := PlayerSave.TEAM_SIZE - save.team.count(&"")
+	team_bar.add_child(
+		chip_panel(
+			&"def",
+			"%d / %d" % [deployed, PlayerSave.TEAM_SIZE],
+			14,
+			Palette.GOOD if deployed == PlayerSave.TEAM_SIZE else Palette.WARN
+		)
+	)
+	for chip in _active_synergy_chips(save):
+		team_bar.add_child(chip)
+	left.add_child(team_bar)
+
 	var team := HBoxContainer.new()
 	team.add_theme_constant_override("separation", 12)
 	left.add_child(team)
-	var save := GameState.save
 	for slot in PlayerSave.TEAM_SIZE:
 		var id: StringName = save.team[slot]
 		var holder := VBoxContainer.new()
@@ -55,7 +77,6 @@ func refresh() -> void:
 			)
 		)
 		team.add_child(holder)
-	left.add_child(_next_stage_hint())
 
 	var menu := VBoxContainer.new()
 	menu.custom_minimum_size.x = 340
@@ -93,13 +114,145 @@ func _add_badge(tile: Button, notice: Dictionary) -> void:
 	tile.tooltip_text = "Ready:\n" + "\n".join(shown)
 
 
-func _next_stage_hint() -> Label:
-	var save := GameState.save
-	var text := "Every chapter cleared. Repeat stages to grow stronger."
+func _next_stage(save: PlayerSave) -> StageData:
 	for stage in GameState.catalog.stages:
 		if not save.cleared.has(stage.id):
-			text = "Next battle:  %s  (Lv %d)" % [stage.display_name, stage.level]
-			break
-	var hint := label(text, 18, Palette.GOLD)
-	hint.add_theme_constant_override("line_spacing", 0)
-	return hint
+			return stage
+	return null
+
+
+func _active_chapter(next_stage: StageData) -> ChapterData:
+	if next_stage:
+		var found := GameState.catalog.chapter_of(next_stage)
+		if found:
+			return found
+	var chapters := GameState.catalog.chapters
+	return chapters[0] if not chapters.is_empty() else null
+
+
+func _active_synergy_chips(save: PlayerSave) -> Array[Control]:
+	var counts := {}
+	for id: StringName in save.team:
+		if id:
+			var fam: StringName = GameState.catalog.troops[id].family
+			counts[fam] = counts.get(fam, 0) + 1
+	var chips: Array[Control] = []
+	for family: FamilyData in GameState.catalog.balance.families:
+		var count: int = counts.get(family.id, 0)
+		var bonuses := family.active_bonuses(count)
+		if not bonuses.is_empty():
+			var chip := chip_panel(family.id, "%s (%d)" % [family.display_name, count], 14)
+			var lines := bonuses.map(
+				func(b: FamilyBonus) -> String: return SkillText.family_bonus(b)
+			)
+			chip.tooltip_text = "%s bonus:\n%s" % [family.display_name, "\n".join(lines)]
+			chips.append(chip)
+	return chips
+
+
+func _campaign_card(
+	save: PlayerSave, chapter: ChapterData, next_stage: StageData
+) -> PanelContainer:
+	var accent := chapter.arena_glow.lightened(0.2) if chapter else Palette.GOLD
+	if next_stage and next_stage.is_boss:
+		accent = Palette.BAD
+	var normal_style := Palette.panel_style(Color(Palette.PANEL, 0.9), accent, 12, accent)
+	normal_style.border_width_top = 3
+	var hover_style := Palette.panel_style(
+		Color(Palette.PANEL_HI, 0.94), Palette.GOLD, 12, Palette.GOLD
+	)
+	hover_style.border_width_top = 3
+	var card := PanelContainer.new()
+	card.name = "CampaignCard"
+	card.add_theme_stylebox_override("panel", normal_style)
+	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.mouse_entered.connect(
+		func() -> void: card.add_theme_stylebox_override("panel", hover_style)
+	)
+	card.mouse_exited.connect(
+		func() -> void: card.add_theme_stylebox_override("panel", normal_style)
+	)
+	card.gui_input.connect(
+		func(event: InputEvent) -> void:
+			if (
+				event is InputEventMouseButton
+				and event.pressed
+				and event.button_index == MOUSE_BUTTON_LEFT
+			):
+				GameState.change_screen(LINKS[0][1])
+	)
+
+	var outer := HBoxContainer.new()
+	outer.add_theme_constant_override("separation", 16)
+	card.add_child(outer)
+
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 6)
+	outer.add_child(left)
+
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 8)
+	var tag_color := Palette.GOLD
+	var tag_text := "CAMPAIGN CLEAR"
+	if next_stage:
+		tag_color = Palette.BAD if next_stage.is_boss else Palette.GOLD
+		tag_text = "BOSS BATTLE" if next_stage.is_boss else "NEXT BATTLE"
+	top_row.add_child(chip_panel(&"atk", tag_text, 13, tag_color))
+	if chapter:
+		var cleared := 0
+		for s in chapter.stages:
+			if save.cleared.has(s.id):
+				cleared += 1
+		top_row.add_child(
+			label(
+				"%s  ·  %d / %d" % [chapter.display_name, cleared, chapter.stages.size()],
+				14,
+				Palette.MUTED
+			)
+		)
+	left.add_child(top_row)
+
+	var main_row := HBoxContainer.new()
+	main_row.add_theme_constant_override("separation", 10)
+	if next_stage:
+		var stage_name := label(next_stage.display_name, 22, Palette.TEXT)
+		stage_name.add_theme_font_override("font", Palette.HEAVY_FONT)
+		main_row.add_child(stage_name)
+		main_row.add_child(label("Lv %d" % next_stage.level, 16, Palette.GOLD))
+		var seen := {}
+		for foe in next_stage.enemies:
+			if foe and not seen.has(foe.element):
+				seen[foe.element] = true
+				main_row.add_child(GameIcon.make(foe.element, 18))
+	else:
+		var done_label := label(
+			"Every chapter cleared — repeat stages to grow stronger.", 18, Palette.GOLD
+		)
+		done_label.add_theme_font_override("font", Palette.BOLD_FONT)
+		main_row.add_child(done_label)
+	left.add_child(main_row)
+
+	if chapter and not chapter.stages.is_empty():
+		var bar := ProgressBar.new()
+		bar.name = "ChapterProgress"
+		bar.custom_minimum_size.y = 7
+		bar.show_percentage = false
+		bar.max_value = chapter.stages.size()
+		var cleared_count := 0
+		for s in chapter.stages:
+			if save.cleared.has(s.id):
+				cleared_count += 1
+		bar.value = cleared_count
+		left.add_child(bar)
+
+	var cta := PanelContainer.new()
+	cta.size_flags_vertical = SIZE_SHRINK_CENTER
+	var cta_style := Palette.panel_style(Color(Palette.GOLD, 0.16), Palette.GOLD, 8)
+	cta_style.set_content_margin_all(10)
+	cta.add_theme_stylebox_override("panel", cta_style)
+	var cta_label := label("Stages ›", 16, Palette.GOLD)
+	cta_label.add_theme_font_override("font", Palette.HEAVY_FONT)
+	cta.add_child(cta_label)
+	outer.add_child(cta)
+	return card

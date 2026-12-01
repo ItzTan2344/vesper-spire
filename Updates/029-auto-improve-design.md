@@ -42,3 +42,16 @@
 - Sources: standard gacha banner showcase patterns (*Genshin Impact*, *Honkai: Star Rail*, *Wuthering Waves*) pairing banner controls with featured character cards and one-click detail inspection before committing currency.
 - Test: `tests/scenes/design_polish_test.gd > test_summon_spotlight_shows_featured_and_inspect_dialog` checks the default Legendary spotlight, switching to Veil Clan focus, clicking a card to open `TroopPreview` with `HeroShowcase`, pulling, and returning via `"Featured troops"`.
 - Kept. Tests, lint, and format passed; visually verified in rendered captures.
+
+### 3. Atmospheric Hub skyline and featured Campaign Card (bold change #2)
+
+- Before: the Hub had a plain dark purple sky with a large empty space above the title, no skyline silhouette, and only a single plain gold text line (`"Next battle: 1-5 Courier's Road (Lv 17)"`) at the bottom.
+- Pitches
+  - Users can now see their active chapter's twilight skyline on the Hub backdrop, a clickable Campaign & Next Battle progress card, and live squad count + active family synergy chips above their team.
+  - Users can now see a live animated idle battle diorama in the Hub background.
+  - Users can now pin a favorite troop as a giant full-height mascot on the Hub.
+- Picked the chapter skyline + Campaign Card + synergy bar. Added `Screen.apply_chapter_sky` so the Hub backdrop renders the active chapter's sky palette and spire/cliff/hill skyline from `ChapterData`. Replaced the 1-line footer with a clickable `CampaignCard` styled in the chapter's arena accent (red for boss stages) showing `"NEXT BATTLE"` / `"BOSS BATTLE"` / `"CAMPAIGN CLEAR"`, chapter progress bar, next stage name, level, and enemy element icons. Added a deployed count (`"3 / 4"`) and active family synergy chips beside `"Your team"`.
+- Default (me): `CampaignCard` is a clickable `PanelContainer` (with hover highlight and pointing-hand cursor) rather than a `Button` so the right-hand `Stages` tile keeps initial keyboard focus and first-button order.
+- Sources: RPG/gacha home hub campaign progress card patterns (chapter landmark backdrop + clickable next-stage progress banner + active squad readiness).
+- Test: `tests/scenes/design_polish_test.gd > test_hub_shows_chapter_skyline_and_campaign_card` verifies the Hub backdrop's `ridge_height > 0`, `CampaignCard` next-battle label and stage name, and `ChapterProgress` bar value.
+- Kept. Tests, lint, and format passed; visually verified in rendered capture.
