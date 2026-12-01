@@ -62,3 +62,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 028 | [Keep loop prompts local](028-local-loop-prompts.md) | approved (2026-12-01) |
 | 029 | [Auto-improve design run](029-auto-improve-design.md) | approved (2026-12-01) |
 | 030 | [Auto-improve feature run (Spire)](030-auto-improve-spire.md) | approved |
+| 031 | [Aspect ratio scaling](031-aspect-ratio-scaling.md) | approved (2026-12-01) |
