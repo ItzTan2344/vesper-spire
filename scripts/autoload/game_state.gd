@@ -12,7 +12,7 @@ var catalog: Catalog
 var rng := RandomNumberGenerator.new()
 ## Set by the Stages screen before it opens the battle screen.
 var pending_stage: StageData
-## Set by the Index before it opens a drop source in Stages.
+## Set by the Index before it opens a source in Stages.
 var pending_stage_preview: StageData
 var save_path := SAVE_PATH
 var _blocked_save_path := ""
