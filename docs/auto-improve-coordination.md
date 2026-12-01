@@ -1,5 +1,7 @@
 # Auto-improve run (loop.md) — team coordination
 
+> Worktree, branch and command references below describe the 2026-11-29 run. Current project rules and tooling are in the agent instructions. [Update 014](../Updates/014-auto-improve-2026-11-29.md) · [Agent instructions](../AGENTS.md)
+
 Written by Game Maker (channel lead) on 2026-11-29. loop.md is written for one agent; this
 adapts it to three lanes without anyone overwriting anyone.
 

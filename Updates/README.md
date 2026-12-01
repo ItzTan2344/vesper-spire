@@ -5,6 +5,7 @@ This folder tracks the game's design and changes. It replaced `PLAN.md` on 2026-
 - `000-original-plan.md` is the original plan and v1 spec (milestones M1–M9). It is frozen: read it, never edit it.
 - Each later change gets its own file: `NNN-short-title.md`, numbered in order (`001`, `002`, ...).
 - **Newer files override older ones.** To learn the current design, start with `000` and read forward.
+- Tool paths in older entries reflect their checkout at the time. The current paths for simulation and tuning are in the tool guide. [Tool guide](../tools/README.md)
 
 ## Writing an update
 
@@ -14,7 +15,7 @@ Make the file when the work starts, and keep it current until the user approves 
 # NNN: Title
 
 - **Date:** YYYY-MM-DD
-- **Status:** planned / in progress / approved (2026-11-29) / approved (YYYY-MM-DD)
+- **Status:** planned / in progress / done, awaiting user approval / approved (YYYY-MM-DD)
 - **Asked by the user:** what the user asked for, in a sentence or two.
 
 ## Decisions
@@ -56,3 +57,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 023 | [Auto-improve feature run](023-auto-improve-2026-12-01.md) | approved (2026-12-01) |
 | 024 | [Code review with reproductions](024-code-review.md) | approved (2026-12-01) |
 | 025 | [Auto-improve design run](025-auto-improve-2026-12-01.md) | approved (2026-12-01) |
+| 026 | [Documentation audit](026-documentation-audit.md) | approved (2026-12-01) |

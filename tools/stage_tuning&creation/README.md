@@ -2,6 +2,7 @@
 
 Headless CLI tools for creating, editing, simulating, and balancing campaign stages and chapters.
 Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a disposable user-data directory (never touches real saves).
+Run `python tools/verify.py --fast` once in a fresh checkout to import the project before using the Godot-based commands.
 **PowerShell / cmd note:** Because the folder name contains `&`, always quote the script path:
 `python "tools/stage_tuning&creation/<tool>.py" ...`
 
@@ -12,8 +13,8 @@ Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a dispos
 | `tune.py` (+ `tune_run.gd`) | Balances stages against **both** difficulty gates: reference band (`audit` / `<stage_id>`) and fresh-account repeat clears (`pacing`). Supports `--json`. | Headless Godot | `0` ok, `100` gate failed, `2` bad input |
 | `sim.py` (+ `sim_run.gd`) | Fast single-stage simulator: reference win rate, custom `--team` / `--ref`, enemy `--swap`, `--search`, and `--json`. | Headless Godot | `0` ok, `2` bad input |
 | `find_ref.py` (+ `find_ref_run.gd`) | Screens non-Legendary single-slot swaps (`0..seeds-1`) to find clean in-band reference teams. Supports `--level`, `--swap`, `--pool`, `--json`. | Headless Godot | `0` ok, `2` bad input |
-| `scaffold_stage.py` | Generates valid `StageData` `.tres` or 10-stage `ChapterData` skeletons following `content_test.gd` rules. | Pure Python (instant) | `0` ok, `1` validation error |
-| `edit_stage.py` | Safely edits an existing stage `.tres` (`--level`, `--swap`, `--enemies`, `--ref`, `--boss`, `--omen`, `--affixes`, rewards) with full resource validation. | Pure Python (instant) | `0` ok, `1` validation error |
+| `scaffold_stage.py` | Generates `StageData` `.tres` files or 10-stage chapter skeletons. | Pure Python (instant) | `0` ok, `1` validation error, `2` CLI syntax error |
+| `edit_stage.py` | Edits an existing stage `.tres` and validates the generated fields and resource references before writing. | Pure Python (instant) | `0` ok, `1` validation error, `2` CLI syntax error |
 
 ---
 
@@ -28,8 +29,9 @@ Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a dispos
    - Every chapter: **3.0–8.0** overall mean repeat clears, **boss mean >= normal mean**, **0 stalls**.
 3. **Content invariants** (`tests/content/content_test.gd`):
    - 10 stages per chapter; bosses on slots 4, 7, 10 with `boss_troop` present in `enemies`.
-   - Strictly ascending levels across all chapters; last stage level matches `FINAL_LEVELS` in `content_test.gd`.
-   - Non-empty `gear_drops`, 4 `enemies`, 4 `reference_team` entries (no Legendaries), valid `res://` refs.
+   - Strictly ascending levels across all chapters. Current finales are Lv30, Lv64 and Lv87, as recorded in `FINAL_LEVELS`.
+   - Non-empty `gear_drops`, four enemy slots and four reference team slots. The first stage uses three starters and one empty slot per side. Reference teams exclude Legendaries.
+   - Omens belong to Chapter 2 and Elite affixes to Chapter 3. Tier 4 gear drops from every Chapter 3 stage and from Chapter 2 bosses.
 
 ---
 
@@ -52,7 +54,7 @@ Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a dispos
    - Use `--sweep` to test candidate levels, then apply with `edit_stage.py`:
    ```powershell
    python "tools/stage_tuning&creation/tune.py" stage_2_08 --sweep 56,58,60
-   python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --level 58
+   python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --level 58 --dry-run
    ```
    - Stages chain through farming (farming stage `N` sets player power entering `N+1`). Tune in order and rerun `tune.py pacing`.
    - `first-try` win % is a fast heuristic (aim **10–25%** normal, **0–15%** boss); `tune.py pacing` is the real gate.
@@ -60,13 +62,13 @@ Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a dispos
    ```powershell
    # Search single-enemy swaps that keep the reference band (closest to first-try aim first):
    python "tools/stage_tuning&creation/tune.py" stage_2_08 --search --pool ash_choir,gale_riders
-   python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --swap verdant_stag=gale_lancer
+   python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --swap verdant_stag=gale_lancer --dry-run
 
-   # Or find an in-band non-Legendary reference team (supports hypothetical --level / --swap / --pool):
+   # Find an in-band non-Legendary reference team and preview one of the returned lineups:
    python "tools/stage_tuning&creation/find_ref.py" stage_3_07 --top 5 --json
-   python "tools/stage_tuning&creation/edit_stage.py" stage_3_07 --ref iron_warden,hexwright_corvin,verdant_mystic,verdant_dryad
+   python "tools/stage_tuning&creation/edit_stage.py" stage_3_07 --ref iron_warden,hexwright_corvin,verdant_acolyte,verdant_dryad --dry-run
    ```
-5. **Final gate:** Run `python tools/verify.py` (or `python tools/verify.py --fast` during iteration).
+5. Remove `--dry-run` to apply a previewed edit. Run `python tools/verify.py` before committing.
 
 ### B. Creating a New Stage or Chapter End-to-End
 
@@ -79,15 +81,15 @@ Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a dispos
      --ref iron_warden,hexwright_corvin,verdant_dryad,prefect_lumen `
      --gear weapon_t4 --dry-run
 
-   # Full 10-stage chapter (optionally pass --bosses b4,b7,b10 for stages 4, 7, 10):
+   # Full 10-stage chapter (optionally pass --bosses b4,b7,b10 to replace the default bosses):
    python "tools/stage_tuning&creation/scaffold_stage.py" chapter `
      --number 4 --name "Chapter 4: The Sunken Crown" `
      --start-level 88 --end-level 106 --dry-run
    ```
    Remove `--dry-run` to write files (pass `--force` to overwrite).
 2. **Register a new chapter** in:
-   - `scripts/meta/catalog.gd` (`CHAPTERS` array)
-   - `tests/content/content_test.gd` (`FINAL_LEVELS` array and any chapter-specific mechanic rules)
+   - The `CHAPTERS` array in the catalog. [catalog.gd](../../scripts/meta/catalog.gd)
+   - `FINAL_LEVELS` and any chapter-specific mechanic rules in the content tests. [content_test.gd](../../tests/content/content_test.gd)
 3. **Import and validate** (`python tools/verify.py --fast`), then run Workflow A (`tune.py audit --chapter N`, `tune.py pacing`, `edit_stage.py`, `find_ref.py`) until both gates pass.
 
 ---

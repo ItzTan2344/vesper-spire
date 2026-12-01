@@ -1,5 +1,7 @@
 # Update 014 UI fixes
 
+> The worktree and patch handoff below record the state during the 2026-11-29 run. The integrated changes are recorded in Update 014. [Update 014](../Updates/014-auto-improve-2026-11-29.md)
+
 - Settings uses one button group for the default battle speed. Choosing a speed clears the previous selection.
 - Stages puts the level, enemy elements, and badges in a wrapping line beneath the title. This gives long rows room for Fight and both Repeat buttons and keeps the currency bar within the 1280 x 720 screen.
 - The scene tests cover speed selection and the horizontal bounds of every stage action and currency chip at 1280 x 720.

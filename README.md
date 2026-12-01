@@ -1,6 +1,6 @@
 # Vesper Spire
 
-A 2D single-player auto-battle collector game made in **Godot 4.7**. You summon troops, level them up, build a team of four and watch them fight through three campaign chapters.
+A 2D single-player auto-battle collector game made in **Godot 4.7.2**. You summon troops, level them up, build a team of four and watch them fight through three campaign chapters.
 
 ![Battle](docs/images/battle.png)
 
@@ -10,10 +10,11 @@ A 2D single-player auto-battle collector game made in **Godot 4.7**. You summon 
 
 - **46 original troops** in **8 families**: Hollowborn, Veil Clan, Crown Academy, Iron Oath, Ash Choir, Verdant Pact, Tide Syndicate and Gale Riders. Fielding 2 or 4 troops from the same family gives a team bonus.
 - **5 elements** (Fire, Nature, Water, Light, Dark) that counter each other, so you have to weigh element matchups against family bonuses.
-- **30 stages over 3 chapters**, with bosses, Stage Omens and Elite affixes.
-- Summon banners with duplicates and universal shards, a 7★ star system, skill upgrades and 12 pieces of gear.
-- Turn-based auto battles at 1×, 2× or 3× speed, with a per-troop breakdown after each fight.
-- An in-game Index of every troop, gear piece, family and status effect.
+- **30 stages over 3 chapters**, with bosses, Stage Omens and Elite affixes. Preview enemy formations, element matchups and rewards, or filter stages by gear drop.
+- The **Standard Banner** offers family focus, individual next-pull odds and Summon History with rarity totals.
+- Raise troops to 7★, upgrade damage and healing skills, and equip 12 gear pieces across four sets. Save three team presets, swap deployed troops, and compare owned troops side by side.
+- Turn-based auto battles at 1×, 2× or 3× speed, with Pause, Skip, a searchable Combat Log and a per-troop results breakdown.
+- An in-game Index with troop recruitment links, gear drop sources, families, status effects and lifetime Records.
 - No real money. Every currency is earned in the game.
 
 | Troops | Results |
@@ -22,7 +23,7 @@ A 2D single-player auto-battle collector game made in **Godot 4.7**. You summon 
 
 ## Running it
 
-1. Install [Godot 4.7.2](https://godotengine.org/download) (standard build, not .NET).
+1. Install the standard build of [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/).
 2. Clone this repo and open `project.godot` in Godot.
 3. Press **F5**.
 
@@ -30,8 +31,8 @@ A 2D single-player auto-battle collector game made in **Godot 4.7**. You summon 
 
 - Battle and meta logic is pure GDScript (`RefCounted`) and runs headless. Scenes only show the state and play back battle event logs.
 - All content (troops, skills, gear, stages, banners and balance numbers) is `.tres` Resources under `data/`.
-- **Tests:** 200+ headless [gdUnit4](https://github.com/MikeSchulze/gdUnit4) tests, plus gdtoolkit lint and format checks.
-- **Bot playtests:** scripted accounts play the whole campaign to check pacing and difficulty (`tools/playtest.py`, `tools/stage_tuning&creation/tune.py`).
+- **Tests:** headless gdUnit4 suites, gdtoolkit lint and format checks. [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4)
+- **Bot playtests:** scripted accounts play the whole campaign to check pacing and difficulty. [Tool guide](tools/README.md)
 
 ```
 python tools/verify.py   # full gate: tests, lint, content checks, smoke playtest
@@ -41,13 +42,14 @@ python tools/verify.py   # full gate: tests, lint, content checks, smoke playtes
 
 | Path | What's in it |
 |---|---|
-| `scripts/` | Battle and meta logic (pure GDScript) |
+| `scripts/` | Battle and meta logic, resource definitions and autoloads |
 | `scenes/` | Hub, battle, summon, team, troops, stages, index and settings screens |
 | `data/` | Troops, families, skills, gear, stages, banners and balance |
 | `assets/` | Card art, fonts, shaders, VFX and SFX |
 | `tests/` | gdUnit4 suites |
 | `tools/` | Verify, playtest, sim and tuning scripts ([tools/README.md](tools/README.md)) |
 | `Updates/` | Design log. Each numbered update overrides the ones before it ([Updates/README.md](Updates/README.md)) |
+| `docs/` | [Game systems](docs/game_maker_notes.md) and [campaign and UI notes](docs/game_designer_notes.md) |
 
 ## Credits
 

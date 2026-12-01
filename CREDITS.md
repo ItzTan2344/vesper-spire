@@ -1,7 +1,7 @@
 # Credits
 
 ## Code and tools
-- [gdUnit4](https://github.com/MikeSchulze/gdUnit4) (MIT), test framework in `addons/gdUnit4`.
+- gdUnit4 (MIT), test framework in `addons/gdUnit4`. [Upstream](https://github.com/godot-gdunit-labs/gdUnit4) · [Licence](addons/gdUnit4/LICENSE)
 
 ## Fonts
 Both under the **SIL Open Font License 1.1**. Licence texts are in `assets/fonts/`.

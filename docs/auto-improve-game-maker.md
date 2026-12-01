@@ -1,5 +1,7 @@
 # Update 014 — Game Maker
 
+> Notes from the 2026-11-29 run. The integrated update and current tool guide are available on the main checkout. [Update 014](../Updates/014-auto-improve-2026-11-29.md) · [Tool guide](../tools/README.md)
+
 Full records are in `Updates/014-auto-improve-2026-11-29.md` on branch `auto-improve-game-maker`
 (worktree `D:\scratch_game_project_wt\game-maker`).
 

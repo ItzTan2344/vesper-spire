@@ -1,6 +1,6 @@
 # Agent instructions
 
-Read `Updates/README.md` before doing anything, then the updates it lists. `Updates/` is the source of truth for design decisions: `000-original-plan.md` is the frozen v1 spec, and each newer numbered file overrides older ones. `PLAN.md` is retired.
+Read the Updates index before doing anything, then the updates it lists. `Updates/` is the source of truth for design decisions. The frozen v1 spec is in Update 000, and each newer numbered file overrides older ones. [Updates index](Updates/README.md)
 
 ## Working rules
 - **Never spawn subagents, delegates or child agents in any form unless the user asks.** If a task seems to need them, explain why and wait for approval first.
@@ -26,12 +26,12 @@ Read `Updates/README.md` before doing anything, then the updates it lists. `Upda
   ```
   Don't add `-d`: with it, a script parse error drops Godot into a debugger break loop that never exits.
   Test files are `tests/**/*_test.gd` and extend `GdUnitTestSuite`. Reports go to `reports/` (git-ignored).
-- **Gate before every commit: `python tools/verify.py`** (~2.5 min). It runs check.py, content validation and the smoke playtest, and exits 0 on pass or 100 on any failure. `--fast` skips the test suite and smoke (~10 s). `tools/README.md` lists every tool with its options and run time.
+- **Gate before every commit: `python tools/verify.py`** (~2.5 min). It runs check.py, content validation and the smoke playtest, and exits 0 on pass or 100 on a check failure. `--fast` skips the test suite and smoke (~10 s). [Tool guide](tools/README.md)
 - One-shot check: `python tools/check.py` runs the import, the full gdUnit4 suite, gdlint and the format check in a disposable user-data directory. It prints only failures (with their reports) and one summary line per step, and exits 0 when everything passes or 100 when anything fails. Prefer it to the raw commands below, whose test output runs to ~100 KB.
 - Lint and format: gdtoolkit 4.5. Its exes aren't on PATH, so call it through Python:
   - `python -m gdtoolkit.linter .` (config in `gdlintrc`, which excludes `addons/` and `.godot/`)
-  - `python -m gdtoolkit.formatter --check scripts tests scenes` (never format `addons/`)
-- MCP: `.mcp.json` runs `@coding-solo/godot-mcp@0.1.1`, pinned, with `GODOT_PATH` set to the console exe.
+  - `python -m gdtoolkit.formatter --check scripts tests scenes tools` (never format `addons/`)
+- MCP: `.mcp.json` declares `@coding-solo/godot-mcp@0.1.1` and sets `GODOT_PATH` to the console executable using forward slashes. The headless Python tools read `GODOT_PATH` from the environment or use the console executable listed above.
 - Skills: the GodotPrompter plugin (`godot-prompter@skillsmith`) is enabled at project scope in `.claude/settings.json`.
 - Style: the official [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html), with static typing everywhere.
 
@@ -42,7 +42,7 @@ Run these commands from the project root after the Godot import above. The launc
 **Prefer headless.** Use `--headless` and the headless tools for everything you can. If you must open a rendered game window (visual playtest, screenshots, anything else), mute it first: launch with `--audio-driver Dummy` (or mute the Master bus). Never play sound out loud on the user's machine.
 
 - `python tools/playtest.py` runs greedy, spread, minimal and seeded random accounts for seeds 0–19. Use `--first-seed 7 --seeds 1` to replay seed 7 across the four policies. Read `reports/playtest.md` for the summary and `reports/playtest.json` for stage attempts, farm battles, teams, income and spending. Exit 100 means a stall or error.
-- **Stage creation & tuning (`tools/stage_tuning&creation/`):** Read `tools/stage_tuning&creation/README.md` before creating, editing, or balancing stages/chapters. It documents the headless workflow and CLI for `tune.py` (`audit`, `pacing`, single-stage `--sweep`/`--search`), `sim.py`, `find_ref.py`, `scaffold_stage.py`, and `edit_stage.py`.
+- **Stage creation and tuning:** Read the stage guide before creating, editing or balancing stages and chapters. It covers the headless workflow and CLI for `tune.py`, `sim.py`, `find_ref.py`, `scaffold_stage.py` and `edit_stage.py`. [Stage guide](tools/stage_tuning%26creation/README.md)
 - `python tools/playtest.py smoke` runs the headless scene suites and walks the real Hub links, battle, results, Back and Quit. The smoke process loads sound assets silently and treats engine errors and warnings as failures.
 - `python tools/playtest.py visual --first-seed 0` replays a spread account in a rendered window and prints the screenshot directory under `reports/`. It requires a working display.
 

@@ -1,5 +1,7 @@
 # Update 014 — Bug Fixer
 
+> Run notes from 2026-11-29. The integrated update includes the Settings fix discussed below. [Update 014](../Updates/014-auto-improve-2026-11-29.md)
+
 ## Iteration 1 — Battle turn bar never advanced
 
 Candidates:

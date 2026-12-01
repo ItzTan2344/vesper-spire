@@ -1,7 +1,7 @@
 # Improvement log
 
-Ideas the auto-improve loop (`loop/loop-v2.md`) carries from one run to the next. The
-record of each run is its numbered file in `Updates/`.
+Ideas the feature loop carries from one run to the next. Each run has a numbered update.
+[Feature loop](loop/loop-v2.md) · [Updates index](Updates/README.md)
 
 ## Update 025
 
@@ -40,7 +40,7 @@ record of each run is its numbered file in `Updates/`.
 - **"Suggest best team"** on the Team screen (015, still open): it would now be easy to build on the matchup counts from 020, but it changes how players pick teams.
 
 ## Decided
-- **Greedy bot stall on 3-10** (seed 16, attempt limit; `playtest.py` exits 100 at 79/80): **keep 3-10 as is** (user, 2026-11-29). Expect this one stall; don't retune 3-10 for it.
+- **Greedy bot stall on 3-10:** the 2026-11-29 run cleared 79 of 80 accounts. Greedy seed 16 reached its attempt limit. The user accepted that result and kept 3-10 as tuned at the time. [Playtest history](Updates/013-chapter-3-and-elites.md#results)
 
 ## Ideas for later
 - Show the matchup counts on the Team screen against the next stage, so team edits show their effect immediately (020 iteration 3 put them only in the stage preview).
@@ -54,9 +54,8 @@ record of each run is its numbered file in `Updates/`.
 - ~~**Settings speed buttons** (Bug Fixer, confirmed): 2x and 3x can both look pressed because they have no shared `ButtonGroup`. The fix is about 2 lines in `scenes/settings/settings.gd`. Waiting for Game Designer's OK.~~ **Done** in 95b59d0.
 - ~~**Stop tracking `tools/__pycache__/`.**~~ **Done** (user OK, 2026-11-29).
 - ~~**Point AGENTS.md at `tools/verify.py`** and `tools/README.md`.~~ **Done** (user OK, 2026-11-29).
-- A "suggest best team" button on the Team screen (015 candidate). It changes how players choose teams, so it may be a gameplay decision.
 - A Repeat summary that says how many fights were lost (015 candidate).
-- Mark which troops are on the active team in the Troops list, and keep the detail scroll position after an upgrade (Game Designer, 015).
+- ~~Mark active-team troops in the Troops list and preserve detail scroll position after upgrades.~~ Done in Update 019. [Troops and Team changes](Updates/019-playthrough-improvements.md#phase-3-my-defaults-for-uxqol-implementation-2026-11-30)
 
 - Show the missing crystal amount for an unaffordable summon.
 - Show the summon history retention limit in the History dialog.
