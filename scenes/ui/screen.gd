@@ -124,7 +124,16 @@ static func backdrop(glow: Color, floor_amount := 0.0) -> ColorRect:
 	shader_mat.set_shader_parameter("glow_color", glow)
 	shader_mat.set_shader_parameter("floor_amount", floor_amount)
 	rect.material = shader_mat
+	rect.resized.connect(_sync_backdrop_aspect.bind(rect))
+	rect.ready.connect(_sync_backdrop_aspect.bind(rect))
 	return rect
+
+
+static func _sync_backdrop_aspect(rect: ColorRect) -> void:
+	var mat := rect.material as ShaderMaterial
+	if not mat or rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return
+	mat.set_shader_parameter("aspect", Vector2(rect.size.x / rect.size.y, 1.0))
 
 
 ## Applies a chapter's sky palette and skyline silhouette to a backdrop ColorRect.

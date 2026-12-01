@@ -8,8 +8,6 @@ signal playback_finished
 const AttackEffect := preload("res://scenes/battle/attack_effect.gd")
 const SkillBanner := preload("res://scenes/battle/skill_banner.gd")
 const CARD_SIZE := TroopCard.SIZE
-## Card centers for the attacker's slots (Front, Mid A, Mid B, Back). The defender mirrors them.
-const SLOT_CENTERS := [Vector2(520, 404), Vector2(330, 274), Vector2(330, 534), Vector2(132, 404)]
 const ALLY_GLOW := Color("4fa8ff")
 const ENEMY_GLOW := Color("ff5a5a")
 const BURN_COLOR := Color("ff7a3d")
@@ -51,6 +49,7 @@ var _shake_tween: Tween
 var _hit_stop_timer: SceneTreeTimer
 var _marker: GameIcon
 var _marker_tween: Tween
+var _floor: Control
 var _fx_overlay: Control
 var _last_cast_active := false
 var _last_cast_element := &""
@@ -125,6 +124,7 @@ func _ready() -> void:
 	move_child(_turn_bar, _results.get_index())
 	_build_readability_hud()
 	_build_log()
+	resized.connect(_on_resized)
 	if GameState.pending_stage:
 		stage = GameState.pending_stage
 		GameState.pending_stage = null
@@ -200,7 +200,8 @@ func start() -> void:
 	_skip_button.disabled = false
 	Screen.clear(_reward_row)
 	_retreat_button.disabled = false
-	_arena.add_child(_make_floor())
+	_floor = ArenaLayout.make_floor(self, ALLY_GLOW, ENEMY_GLOW)
+	_arena.add_child(_floor)
 	_marker = GameIcon.make(&"down", 22, Palette.GOLD)
 	_marker.hide()
 
@@ -270,10 +271,23 @@ func retreat() -> void:
 
 
 func _slot_center(unit: BattleUnit) -> Vector2:
-	var center: Vector2 = SLOT_CENTERS[unit.slot]
-	if unit.side == BattleSim.DEFENDER:
-		center.x = size.x - center.x
-	return center
+	return ArenaLayout.slot_center(size, unit.side, unit.slot)
+
+
+func _on_resized() -> void:
+	if sim != null:
+		for unit in sim.units:
+			var card: TroopCard = _cards.get(unit.id)
+			if not card:
+				continue
+			var new_home := _slot_center(unit) - CARD_SIZE / 2
+			var delta := new_home - card.home_position
+			card.home_position = new_home
+			card.position += delta
+	if is_instance_valid(_active) and is_instance_valid(_marker) and _marker.visible:
+		_position_marker(_active)
+	if is_instance_valid(_floor):
+		_floor.queue_redraw()
 
 
 ## Applies one event's visuals and returns how long to wait before the next event.
@@ -760,30 +774,16 @@ func _build_readability_hud() -> void:
 	_omen_banner.hide()
 	add_child(_omen_banner)
 	move_child(_omen_banner, _results.get_index())
-	_ally_synergy_label = _make_synergy_label(
-		"AllySynergyLabel", Vector2(148, 675), ALLY_GLOW.lightened(0.4), HORIZONTAL_ALIGNMENT_LEFT
+	_ally_synergy_label = ArenaLayout.make_synergy_label(
+		"AllySynergyLabel", false, ALLY_GLOW.lightened(0.4), HORIZONTAL_ALIGNMENT_LEFT
 	)
-	_enemy_synergy_label = _make_synergy_label(
-		"EnemySynergyLabel",
-		Vector2(672, 675),
-		ENEMY_GLOW.lightened(0.4),
-		HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_ally_synergy_label)
+	move_child(_ally_synergy_label, _results.get_index())
+	_enemy_synergy_label = ArenaLayout.make_synergy_label(
+		"EnemySynergyLabel", true, ENEMY_GLOW.lightened(0.4), HORIZONTAL_ALIGNMENT_RIGHT
 	)
-
-
-func _make_synergy_label(
-	node_name: String, pos: Vector2, color: Color, align: HorizontalAlignment
-) -> Label:
-	var lbl := Screen.label("", 13, color)
-	lbl.name = node_name
-	lbl.mouse_filter = MOUSE_FILTER_IGNORE
-	lbl.position = pos
-	lbl.custom_minimum_size = Vector2(460, 24)
-	lbl.horizontal_alignment = align
-	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	add_child(lbl)
-	move_child(lbl, _results.get_index())
-	return lbl
+	add_child(_enemy_synergy_label)
+	move_child(_enemy_synergy_label, _results.get_index())
 
 
 func _refresh_readability_hud() -> void:
@@ -832,12 +832,19 @@ func _set_active(card: TroopCard) -> void:
 	_marker.visible = card != null
 	if card:
 		card.set_active(true)
-		var top := card.position + Vector2(CARD_SIZE.x / 2 - 11, -40)
-		_marker.position = top
-		_marker.move_to_front()
-		_marker_tween = _marker.create_tween().set_loops()
-		_marker_tween.tween_property(_marker, "position:y", top.y + 6, 0.3)
-		_marker_tween.tween_property(_marker, "position:y", top.y, 0.3)
+		_position_marker(card)
+
+
+func _position_marker(card: TroopCard) -> void:
+	if _marker_tween:
+		_marker_tween.kill()
+		_marker_tween = null
+	var top := card.position + Vector2(CARD_SIZE.x / 2 - 11, -40)
+	_marker.position = top
+	_marker.move_to_front()
+	_marker_tween = _marker.create_tween().set_loops()
+	_marker_tween.tween_property(_marker, "position:y", top.y + 6, 0.3)
+	_marker_tween.tween_property(_marker, "position:y", top.y, 0.3)
 
 
 func _float_text(card: TroopCard, text: String, color: Color, font_size: int) -> void:
@@ -909,31 +916,6 @@ func _round_callout(round_num: int) -> void:
 	tween.tween_property(label, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_property(label, "modulate:a", 0.0, 0.25)
 	tween.chain().tween_callback(label.queue_free)
-
-
-## Glowing platforms under every formation slot.
-func _make_floor() -> Control:
-	var floor_node := Control.new()
-	floor_node.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	floor_node.mouse_filter = MOUSE_FILTER_IGNORE
-	floor_node.draw.connect(_draw_floor.bind(floor_node))
-	return floor_node
-
-
-func _draw_floor(canvas: Control) -> void:
-	for side in [BattleSim.ATTACKER, BattleSim.DEFENDER]:
-		var glow: Color = ALLY_GLOW if side == BattleSim.ATTACKER else ENEMY_GLOW
-		for slot_center: Vector2 in SLOT_CENTERS:
-			var center := slot_center + Vector2(0, CARD_SIZE.y / 2 - 4)
-			if side == BattleSim.DEFENDER:
-				center.x = size.x - center.x
-			canvas.draw_set_transform(center, 0.0, Vector2(1.0, 0.26))
-			for ring in 6:
-				canvas.draw_circle(
-					Vector2.ZERO, 100.0 - ring * 13.0, Color(glow, 0.04 + ring * 0.02)
-				)
-			canvas.draw_arc(Vector2.ZERO, 94.0, 0, TAU, 48, Color(glow, 0.6), 2.0, true)
-	canvas.draw_set_transform(Vector2.ZERO)
 
 
 func _style_hud() -> void:

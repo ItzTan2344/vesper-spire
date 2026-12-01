@@ -9,6 +9,7 @@ func _title() -> String:
 
 func refresh() -> void:
 	clear(content)
+	content.add_theme_constant_override("separation", 6)
 	var save := GameState.save
 	content.add_child(
 		label(
@@ -43,7 +44,7 @@ func refresh() -> void:
 func _slot_column(slots: Array) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override("separation", 14)
+	column.add_theme_constant_override("separation", 8)
 	for slot: int in slots:
 		column.add_child(_slot(slot))
 	return column
@@ -54,7 +55,7 @@ func _slot(slot: int) -> VBoxContainer:
 	var ids: Array = save.troops.keys()
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
+	box.add_theme_constant_override("separation", 2)
 	var caption := label(SLOT_NAMES[slot].to_upper(), 13, Palette.GOLD)
 	caption.add_theme_font_override("font", Palette.HEAVY_FONT)
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
