@@ -58,6 +58,11 @@ func test_summon_history_lists_pulls_newest_first() -> void:
 	assert_str(_labels(runner.scene())).contains(
 		"%s guaranteed within %d summons." % [rarity, banner.pity]
 	)
+	_button(runner.scene(), "History").pressed.emit()
+	var history: AcceptDialog = runner.scene().get("_history")
+	assert_str(_labels(history)).contains("%s 1" % rarity)
+	assert_str(_labels(history)).contains("Common 0")
+	history.hide()
 	_button(runner.scene(), "Summon ×10").pressed.emit()
 	_button(runner.scene(), "History").pressed.emit()
 	var rows: VBoxContainer = runner.scene().find_child("HistoryRows", true, false)
@@ -324,6 +329,16 @@ func test_index_shows_every_troop_and_marks_owned() -> void:
 	screen.select(unowned)
 	var chip: PanelContainer = screen.find_child("OwnedChip", true, false)
 	assert_str(chip.get_meta(&"label").text).is_equal("Not owned yet")
+	var catalog := GameState.catalog
+	screen.call("select", catalog.balance.starter_team[0].id)
+	assert_str(_labels(screen)).contains("Starter troop")
+	assert_object(_button(screen, catalog.banner.display_name)).is_not_null()
+
+	var boss_stage: StageData = catalog.chapters[1].stages[3]
+	screen.call("select", boss_stage.boss_troop.id)
+	assert_str(_labels(screen)).contains("First clear")
+	assert_object(_button(screen, boss_stage.display_name)).is_not_null()
+	assert_object(_button(screen, catalog.banner.display_name)).is_null()
 
 
 func test_index_tabs_and_family_links() -> void:

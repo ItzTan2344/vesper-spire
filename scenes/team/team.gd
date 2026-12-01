@@ -14,7 +14,7 @@ func refresh() -> void:
 		label(
 			(
 				"Front is hit first, then the Middles, then Back. Enemies come from the right. "
-				+ "Selecting an assigned troop moves it."
+				+ "Pick a troop to move it or use Swap to exchange two positions."
 			),
 			17,
 			Palette.MUTED
@@ -80,8 +80,18 @@ func _slot(slot: int) -> VBoxContainer:
 		picker.set_item_metadata(picker.item_count - 1, troop_id)
 		if save.team[slot] == troop_id:
 			picker.select(picker.item_count - 1)
+	if id:
+		for other in PlayerSave.TEAM_SIZE:
+			if other != slot and save.team[other]:
+				picker.add_item("Swap with %s" % SLOT_NAMES[other])
+				picker.set_item_metadata(picker.item_count - 1, other)
 	picker.item_selected.connect(
-		func(index: int) -> void: set_slot(slot, picker.get_item_metadata(index))
+		func(index: int) -> void:
+			var pick: Variant = picker.get_item_metadata(index)
+			if pick is int:
+				_swap_slots(slot, pick)
+			else:
+				set_slot(slot, pick)
 	)
 	box.add_child(picker)
 	return box
@@ -146,6 +156,14 @@ func _bonus_panel() -> PanelContainer:
 ## Puts `id` in `slot`. A troop already in another slot moves here.
 func set_slot(slot: int, id: StringName) -> void:
 	GameState.save.set_team_slot(slot, id)
+	GameState.commit()
+
+
+func _swap_slots(slot: int, other: int) -> void:
+	var save := GameState.save
+	var troop := save.team[slot]
+	save.set_team_slot(slot, save.team[other])
+	save.set_team_slot(other, troop)
 	GameState.commit()
 
 

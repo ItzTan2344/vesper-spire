@@ -70,17 +70,7 @@ func _walk() -> void:
 					if toggle.text == "i":
 						toggle.button_pressed = true
 			"Index":
-				for tab in ["Gear", "Families", "Veil Sage Ihara", "Status effects", "Troops"]:
-					_press(tab)
-				_press("Gear")
-				await _navigate("1-1 Ashen Gate", "stages")
-				if failed:
-					return
-				var preview: AcceptDialog = current_scene.get("_preview")
-				if not preview.visible or not preview.title.ends_with("1-1 Ashen Gate"):
-					_fail("Gear source did not open its stage preview")
-					return
-				preview.hide()
+				await _walk_index()
 			"Stages":
 				await _navigate("Fight", "battle")
 				for action in ["1x", "2x", "3x", "Retreat"]:
@@ -97,6 +87,39 @@ func _walk() -> void:
 	await process_frame
 	push_error("Quit did not exit")
 	quit(100)
+
+
+func _walk_index() -> void:
+	for tab in ["Gear", "Families", "Veil Sage Ihara"]:
+		_press(tab)
+	await _navigate("Standard Banner", "summon")
+	if failed:
+		return
+	await _navigate("Back", "hub")
+	await _navigate("Index", "index")
+	var catalog: Catalog = root.get_node("GameState").catalog
+	var boss_stage: StageData = catalog.chapters[1].stages[3]
+	current_scene.call("show_troop", boss_stage.boss_troop.id)
+	await _navigate(boss_stage.display_name, "stages")
+	if failed:
+		return
+	var boss_preview: AcceptDialog = current_scene.get("_preview")
+	if not boss_preview.visible or not boss_preview.title.ends_with(boss_stage.display_name):
+		_fail("Recruitment source did not open its stage preview")
+		return
+	boss_preview.hide()
+	await _navigate("Back", "hub")
+	await _navigate("Index", "index")
+	_press("Status effects")
+	_press("Gear")
+	await _navigate("1-1 Ashen Gate", "stages")
+	if failed:
+		return
+	var preview: AcceptDialog = current_scene.get("_preview")
+	if not preview.visible or not preview.title.ends_with("1-1 Ashen Gate"):
+		_fail("Gear source did not open its stage preview")
+		return
+	preview.hide()
 
 
 func _navigate(label: String, destination: String) -> void:

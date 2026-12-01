@@ -3,6 +3,14 @@
 Ideas the auto-improve loop (`loop/loop-v2.md`) carries from one run to the next. The
 record of each run is its numbered file in `Updates/`.
 
+## Update 023
+
+- Find where to recruit any troop in the Index. Open the Standard Banner or inspect the boss stage that awards it on first clear. [Run notes](Updates/023-auto-improve-2026-12-01.md)
+- See the rarity breakdown for the pulls retained in Summon History.
+- Filter the campaign by a specific gear drop, then preview or farm its stages.
+- Swap two deployed troops directly from the Team slot picker.
+- Search the Combat Log during playback or from the results screen.
+
 ## Update 022
 
 - Gear drop sources in the Index open their stage previews. Browse the source chapter and inspect its requirements before starting a fight. [Run notes](Updates/022-auto-improve-2026-11-30.md)

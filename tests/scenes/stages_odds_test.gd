@@ -44,6 +44,39 @@ func test_no_win_chance_without_a_team() -> void:
 	assert_int(_odds_chips(runner.scene()).size()).is_equal(0)
 
 
+func test_gear_drop_filter_matches_the_catalog_across_chapters() -> void:
+	var screen: Node = scene_runner("res://scenes/stages/stages.tscn").scene()
+	var picker: OptionButton = screen.find_child("GearDropFilter", true, false)
+	assert_object(picker).is_not_null()
+	if not picker:
+		return
+	var catalog := GameState.catalog
+	var gear := catalog.stages[0].gear_drops[0]
+	var sources := catalog.gear_sources(gear.id)
+	for i in picker.item_count:
+		if picker.get_item_metadata(i) == gear:
+			picker.select(i)
+			picker.item_selected.emit(i)
+			break
+	assert_object(picker.get_selected_metadata()).is_same(gear)
+	var list: VBoxContainer = screen.get("_list")
+	for chapter_index in catalog.chapters.size():
+		screen.call("select_chapter", chapter_index)
+		var expected := catalog.chapters[chapter_index].stages.filter(
+			func(stage: StageData) -> bool: return sources.has(stage)
+		)
+		var rows := list.find_children("*", "PanelContainer", false, false)
+		assert_int(rows.size()).is_equal(expected.size())
+		for index in mini(rows.size(), expected.size()):
+			var number: Label = rows[index].find_children("*", "Label", true, false)[0]
+			assert_str(number.text).is_equal(expected[index].display_name.get_slice(" ", 0))
+		if expected.is_empty():
+			assert_object(list.find_child("NoGearSources", false, false)).is_not_null()
+	picker.select(0)
+	picker.item_selected.emit(0)
+	assert_int(list.get_child_count()).is_equal(catalog.chapters.back().stages.size())
+
+
 func _preview_labels(screen: Node) -> String:
 	var texts := PackedStringArray()
 	for found: Label in screen.get("_preview").find_children("*", "Label", true, false):

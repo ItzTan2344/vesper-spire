@@ -130,6 +130,7 @@ func _troop_details(box: VBoxContainer, troop: TroopData, is_owned: bool) -> voi
 	status.name = "OwnedChip"
 	tags.add_child(status)
 	box.add_child(panel(header, Palette.rarity(troop.rarity)))
+	_add_recruitment_sources(box, troop)
 
 	var stats := VBoxContainer.new()
 	stats.add_theme_constant_override("separation", 8)
@@ -148,6 +149,31 @@ func _troop_details(box: VBoxContainer, troop: TroopData, is_owned: bool) -> voi
 		row.add_child(label("Cooldown %d" % list[i].cooldown, 16, Palette.MUTED))
 	_skill_entry(skills, "Passive · %s" % troop.passive.display_name, troop.passive, Palette.GOLD)
 	box.add_child(panel(skills))
+
+
+func _add_recruitment_sources(box: VBoxContainer, troop: TroopData) -> void:
+	var catalog := GameState.catalog
+	var sources := HFlowContainer.new()
+	if catalog.balance.starter_team.has(troop):
+		sources.add_child(label("Starter troop", 16, Palette.MUTED))
+	if catalog.banner.pool.has(troop):
+		sources.add_child(
+			button(
+				catalog.banner.display_name,
+				GameState.change_screen.bind("res://scenes/summon/summon.tscn")
+			)
+		)
+	for stage in catalog.stages:
+		if stage.boss_troop == troop:
+			sources.add_child(label("First clear", 16, Palette.MUTED))
+			sources.add_child(button(stage.display_name, _open_stage_preview.bind(stage)))
+	if sources.get_child_count() == 0:
+		sources.free()
+		return
+	var section := VBoxContainer.new()
+	section.add_child(heading("How to recruit", 22))
+	section.add_child(sources)
+	box.add_child(panel(section))
 
 
 ## A skill name row followed by its description.
@@ -217,14 +243,14 @@ func _gear_tab() -> void:
 		)
 		var stage_links := HFlowContainer.new()
 		for stage in sources:
-			stage_links.add_child(button(stage.display_name, _open_drop_source.bind(stage)))
+			stage_links.add_child(button(stage.display_name, _open_stage_preview.bind(stage)))
 		box.add_child(stage_links)
 		var have: int = copies.get(piece.id, 0)
 		box.add_child(label("Owned: %d" % have, 15, Palette.GOOD if have else Palette.MUTED))
 		grid.add_child(panel(box))
 
 
-func _open_drop_source(stage: StageData) -> void:
+func _open_stage_preview(stage: StageData) -> void:
 	GameState.pending_stage_preview = stage
 	GameState.change_screen("res://scenes/stages/stages.tscn")
 

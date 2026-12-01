@@ -227,9 +227,14 @@ func show_history() -> void:
 	var entries: Array = GameState.save.history.get(String(banner.id), [])
 	_history.title = "%s · last %d summons" % [banner.display_name, entries.size()]
 	clear(_history)
+	var box := VBoxContainer.new()
+	_history.add_child(box)
+	var summary := HFlowContainer.new()
+	box.add_child(summary)
 	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_history.add_child(scroll)
+	box.add_child(scroll)
 	var rows := VBoxContainer.new()
 	rows.name = "HistoryRows"
 	rows.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -237,15 +242,25 @@ func show_history() -> void:
 	scroll.add_child(rows)
 	if entries.is_empty():
 		rows.add_child(label("No summons yet.", 18, Palette.MUTED))
+	var counts := {}
 	var bias := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
 	for i in range(entries.size() - 1, -1, -1):
-		rows.add_child(_history_row(entries[i], bias))
+		var entry: Dictionary = entries[i]
+		var troop: TroopData = GameState.catalog.troops.get(StringName(entry.troop))
+		var rarity := troop.rarity if troop else &"unknown"
+		counts[rarity] = counts.get(rarity, 0) + 1
+		rows.add_child(_history_row(entry, troop, bias))
+	if not entries.is_empty():
+		for rarity: StringName in TroopData.RARITIES:
+			var caption := "%s %d" % [String(rarity).capitalize(), counts.get(rarity, 0)]
+			summary.add_child(chip_panel(&"crystals", caption, 15, Palette.rarity(rarity)))
+		if counts.has(&"unknown"):
+			summary.add_child(label("Unknown %d" % counts[&"unknown"], 15, Palette.MUTED))
 	_history.popup_centered()
 
 
-func _history_row(entry: Dictionary, bias: int) -> Control:
-	var troop: TroopData = GameState.catalog.troops.get(StringName(entry.troop))
-	var rarity: StringName = troop.rarity if troop else &"common"
+func _history_row(entry: Dictionary, troop: TroopData, bias: int) -> Control:
+	var rarity := troop.rarity if troop else &"unknown"
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	var number := label("#%d" % entry.n, 16, Palette.MUTED)
