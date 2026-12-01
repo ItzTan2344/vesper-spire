@@ -12,6 +12,8 @@ extends Resource
 ## Every Nth floor is a boss floor: legendary enemies, extra levels and elites.
 @export var boss_every: int
 @export var boss_level_bonus: int
+## Legendary troops in a boss floor's formation.
+@export var boss_legends: int
 ## Elite affixes on a boss floor, and on other floors from `elite_from_floor` (one elite).
 @export var boss_elites: int
 @export var elite_from_floor: int

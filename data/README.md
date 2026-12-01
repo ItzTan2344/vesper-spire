@@ -14,6 +14,9 @@ these numbers in scripts.
 | `stages/` | `chapter_N.tres` plus 30 stages, 10 per chapter, bosses on 4, 7 and 10 | Chapters listed in `Catalog.CHAPTERS` |
 | `omens/` | Chapter 2 Stage Omens (hit qualifying troops on both sides) | Through stages |
 | `affixes/` | Chapter 3 Elite affixes (enemy only) | Through stages |
+| `spire.tres` | Spire tuning: floor levels, boss floors, omens, elites, rewards, boon cadence | Directly |
+| `boons/` | 12 Ascent boons (team-wide bonuses for one run) | Every file in the folder |
+| `missions/` | 7 daily missions | Every file in the folder |
 | `banners/` | The Standard Banner | Directly |
 | `skills/` | `strike.tres`, the shared basic attack | Through troops |
 

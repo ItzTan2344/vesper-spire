@@ -82,7 +82,7 @@ static func _enemies(rng: RandomNumberGenerator, boss: bool, catalog: Catalog) -
 		var troop: TroopData = catalog.troops[id]
 		(legends if troop.rarity == &"legendary" else common).append(troop)
 	var picked: Array[TroopData] = []
-	for _i in 2 if boss else 0:
+	for _i in catalog.spire.boss_legends if boss else 0:
 		picked.append(_take(rng, legends))
 	while picked.size() < PlayerSave.TEAM_SIZE:
 		picked.append(_take(rng, common))

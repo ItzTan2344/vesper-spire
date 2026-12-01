@@ -36,7 +36,7 @@ func test_floors_climb_and_every_fifth_is_a_boss() -> void:
 		assert_int(
 			boss.enemies.filter(func(t: TroopData) -> bool: return t.rarity == &"legendary").size()
 		)
-		. is_equal(2)
+		. is_equal(data.boss_legends)
 	)
 	(
 		assert_int(boss.affixes.filter(func(a: AffixData) -> bool: return a != null).size())

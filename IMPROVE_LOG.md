@@ -3,6 +3,20 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 030
+
+- The Spire: an endless tower of seeded floors (boss every fifth, omens and elites), unlocked after Stage 1-10. [Run notes](Updates/030-auto-improve-spire.md)
+- Spire Ascent: a roguelike run with a boon pick every three floors; one defeat ends it.
+- Suggest Team simulates every four-troop combination of your strongest eight against a stage or floor.
+- Daily Missions: three goals a day from seven, plus an all-done bonus, with a Hub badge.
+- Boss floors tuned from a hard wall to a smooth curve using simulated teams.
+
+### Ideas from 030
+- Spire floor milestones (gear or shards at floors 10, 20, 30) and a weekly Ascent modifier.
+- Boon rarities and boon synergies with troop families.
+- A bot-playtest strategy that climbs the Spire, so its rewards join the economy report.
+- Mission streaks across days.
+
 ## Update 029
 
 - Troops and Index detail panes now display a framed hero showcase header with character art, rarity gems, element/family badges, and element-tinted framing. [Run notes](Updates/029-auto-improve-design.md)
