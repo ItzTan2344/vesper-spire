@@ -93,6 +93,25 @@ func test_stages_chapter_banner_and_preview_portraits() -> void:
 	preview.hide()
 
 
+func test_index_status_cards_and_records_dashboard() -> void:
+	var runner := scene_runner("res://scenes/index/index.tscn")
+	var screen: Node = runner.scene()
+	screen.show_tab(3)
+	var badges := screen.find_children("StatusBadge", "PanelContainer", true, false)
+	assert_int(badges.size()).is_equal(SkillText.STATUS_INFO.size())
+	assert_str(_labels(screen)).contains("Buffs")
+	assert_str(_labels(screen)).contains("Debuffs & Control")
+
+	screen.show_tab(4)
+	assert_object(screen.find_child("RecordsProgress", true, false)).is_not_null()
+	var grid: GridContainer = screen.find_child("RecordsGrid", true, false)
+	assert_object(grid).is_not_null()
+	assert_int(grid.columns).is_equal(3)
+	assert_int(grid.get_child_count()).is_equal(
+		Records.rows(GameState.save, GameState.catalog).size()
+	)
+
+
 func _button(node: Node, caption: String) -> Button:
 	for candidate: Button in node.find_children("*", "Button", true, false):
 		if candidate.text == caption:

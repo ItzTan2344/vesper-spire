@@ -1,7 +1,7 @@
 # 029: Auto-improve design run
 
 - **Date:** 2026-12-01
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Run `loop/loop-v2.md` with focus on the design aspect — how the game looks and presents itself — filling empty or lackluster parts of the UI with creative freedom.
 
 ## Decisions
@@ -68,3 +68,21 @@
 - Sources: mobile RPG chapter select banner and target-intel enemy portrait patterns (chapter atmosphere banner + progress bar + framed boss/enemy intel portraits).
 - Test: `tests/scenes/design_polish_test.gd > test_stages_chapter_banner_and_preview_portraits` checks `ChapterBanner`, `ChapterBannerProgress`, chapter-2 backdrop re-theming, and one `EnemyPortrait` per enemy in Stage Preview.
 - Kept. Tests, lint, and format passed; visually verified in rendered captures.
+
+### 5. Visual Status Effects codex, Records dashboard, and shared portrait cleanup
+
+- Before: Index's Status Effects tab was a single plain text box with no icons or buff/debuff distinction, and the Records tab was 9 bare text rows squished to the left third of the screen. `skill_banner.gd` also kept its own duplicate portrait builder.
+- Pitches
+  - Users can now browse Status Effects as icon-badged Buff vs Debuff & Control cards and view their Records as a visual KPI dashboard with Collection and Campaign progress bars.
+  - Users can now filter Status Effects by keyword search in the Index.
+  - Users can now export or copy their Records summary as text.
+- Picked the visual Status Effects & Records overhaul (plus unifying `skill_banner.gd` onto `Screen.portrait`). Status Effects now groups statuses into `Buffs` (green accent) and `Debuffs & Control` (red accent) in a 2-column card grid, each with a bordered icon badge from `TroopCard.STATUS_ICONS`, plus an accented rules card below. Records now opens with side-by-side Collection and Campaign progress cards (with per-chapter cleared breakdown) above a 3-column KPI card grid with icons and large bold values. `skill_banner.gd` now calls `Screen.portrait(troop)` directly.
+- Default (me): `RecordsGrid` keeps its name and label/value text order so existing assertions remain intact.
+- Sources: RPG codex & player dossier UI conventions (icon-badged buff/debuff taxonomy + completion progress bars + KPI stat cards).
+- Test: `tests/scenes/design_polish_test.gd > test_index_status_cards_and_records_dashboard` checks one `StatusBadge` per status, Buffs / Debuffs & Control headings, `RecordsProgress`, and the 3-column `RecordsGrid` card count.
+- Kept. Full `python tools/verify.py` (all tests, lint, format, content validation, and smoke) and rendered captures verified.
+
+### Completion
+
+- All five iterations shipped on `auto-improve` and passed full `python tools/verify.py` plus visual verification via `tools/capture.tscn`. Nothing was reverted.
+- Iterations 1 and 3 are the run's two bold visual changes.
