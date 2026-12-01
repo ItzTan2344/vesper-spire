@@ -88,6 +88,7 @@ var _skip_button: Button
 @onready var _result_actions: HBoxContainer = %ResultActions
 @onready var _result_panel: PanelContainer = %Panel
 @onready var _stage_label: Label = %StageLabel
+@onready var _report_rows: VBoxContainer = %ReportRows
 
 
 func _init() -> void:
@@ -136,9 +137,25 @@ func _ready() -> void:
 			_stage_label.text += "   ·   Omen: %s" % stage.omen.display_name
 			_stage_label.tooltip_text = SkillText.omen(stage.omen)
 			_stage_label.mouse_filter = MOUSE_FILTER_PASS
+		var chapter := GameState.catalog.chapter_of(stage)
+		if chapter:
+			apply_arena(chapter)
 		if stage.is_boss:
 			get_child(0).material.set_shader_parameter("glow_color", Color("8c2f3a"))
 	start()
+
+
+## Paints the backdrop with a chapter's sky, floor and skyline.
+func apply_arena(chapter: ChapterData) -> void:
+	var mat: ShaderMaterial = get_child(0).material
+	mat.set_shader_parameter("top_color", chapter.arena_top)
+	mat.set_shader_parameter("bottom_color", chapter.arena_bottom)
+	mat.set_shader_parameter("glow_color", chapter.arena_glow)
+	mat.set_shader_parameter("floor_color", chapter.arena_floor)
+	mat.set_shader_parameter("ridge_color", chapter.arena_ridge)
+	mat.set_shader_parameter("ridge_height", chapter.arena_ridge_height)
+	mat.set_shader_parameter("ridge_sharpness", chapter.arena_ridge_sharpness)
+	mat.set_shader_parameter("ridge_scale", chapter.arena_ridge_scale)
 
 
 func _exit_tree() -> void:
@@ -475,9 +492,8 @@ func _knock_direction(actor_id: int, target_id: int) -> Vector2:
 func _show_result(winner: int) -> void:
 	var stats := BattleStats.new(sim.units, sim.events)
 	var mvp := _mvp_text(stats)
-	var lines := stats.report(BattleSim.ATTACKER)
-	if not lines.is_empty():
-		mvp += "\n\n" + "\n".join(lines)
+	Screen.clear(_report_rows)
+	BattleReport.fill(_report_rows, sim.units, stats, BattleSim.ATTACKER)
 	if winner == BattleSim.ATTACKER:
 		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
@@ -677,42 +693,14 @@ func _turn_chip(unit: BattleUnit) -> PanelContainer:
 	chip.pivot_offset = Vector2(25, 22)
 	chip.mouse_filter = MOUSE_FILTER_PASS
 	chip.tooltip_text = "%s (SPD %d)" % [unit.troop.display_name, roundi(unit.get_spd(false))]
-	var box := Control.new()
-	box.clip_contents = true
-	box.mouse_filter = MOUSE_FILTER_IGNORE
+	var box := Screen.portrait(unit.troop)
 	chip.add_child(box)
-	if unit.troop.art:
-		var art := TextureRect.new()
-		art.texture = unit.troop.art
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		_fill_ignore(art)
-		box.add_child(art)
-	else:
-		var bg := ColorRect.new()
-		bg.color = Palette.element(unit.troop.element).darkened(0.55)
-		_fill_ignore(bg)
-		box.add_child(bg)
-		var initials := ""
-		for word in unit.troop.display_name.split(" ", false).slice(-2):
-			initials += word[0]
-		var text := Screen.label(initials, 16, Palette.TEXT)
-		text.add_theme_font_override("font", Palette.HEAVY_FONT)
-		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_fill_ignore(text)
-		box.add_child(text)
 	var elem := GameIcon.make(unit.troop.element, 14)
 	elem.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
 	elem.position = Vector2(-16, -16)
 	elem.mouse_filter = MOUSE_FILTER_IGNORE
 	box.add_child(elem)
 	return chip
-
-
-static func _fill_ignore(node: Control) -> void:
-	node.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	node.mouse_filter = MOUSE_FILTER_IGNORE
 
 
 func _set_turn_bar_active(unit_id: int) -> void:

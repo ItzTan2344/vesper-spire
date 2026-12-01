@@ -19,10 +19,27 @@ func test_battle_plays_to_the_end() -> void:
 	if mvp != -1:
 		var mvp_name := battle.sim.units[mvp].troop.display_name
 		assert_str(battle.get_node("%ResultDetail").text).contains("MVP: %s (" % mvp_name)
-	# And each player troop's line: what it dealt, healed and took, and whether it fell.
+	# And a visual row per player troop: portrait, damage bar on a shared scale, MVP badge,
+	# with the full stat line as its tooltip.
 	var stats := BattleStats.new(battle.sim.units, battle.sim.events)
-	for line in stats.report(BattleSim.ATTACKER):
-		assert_str(battle.get_node("%ResultDetail").text).contains(line)
+	var rows: Array[Node] = battle.get_node("%ReportRows").get_children()
+	var lines := stats.report(BattleSim.ATTACKER)
+	assert_int(rows.size()).is_equal(lines.size())
+	var best := 1
+	for unit in battle.sim.units:
+		if unit.side == BattleSim.ATTACKER:
+			best = maxi(best, maxi(stats.damage[unit.id], stats.healing[unit.id]))
+	for i in rows.size():
+		var row: Control = rows[i]
+		assert_str(row.tooltip_text).is_equal(lines[i])
+		var id := int(String(row.name).trim_prefix("Report"))
+		var bar: ProgressBar = row.find_child("DmgBar", true, false)
+		assert_int(int(bar.value)).is_equal(stats.damage[id])
+		assert_int(int(bar.max_value)).is_equal(best)
+		var has_mvp := row.find_children("*", "Label", true, false).any(
+			func(l: Label) -> bool: return l.text == "MVP"
+		)
+		assert_bool(has_mvp).is_equal(id == mvp)
 	# Every card's HP matches the sim's final state, so the whole log was played.
 	for unit in battle.sim.units:
 		var card: TroopCard = battle.get("_cards")[unit.id]

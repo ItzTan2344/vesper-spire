@@ -13,6 +13,11 @@ uniform float floor_amount = 0.0;
 uniform float horizon = 0.42;
 uniform vec4 floor_color : source_color = vec4(0.09, 0.08, 0.14, 1.0);
 uniform vec2 aspect = vec2(1.7778, 1.0);
+// Chapter skyline on the horizon: a far and a near silhouette. Height 0 hides it.
+uniform vec4 ridge_color : source_color = vec4(0.05, 0.05, 0.1, 1.0);
+uniform float ridge_height = 0.0;
+uniform float ridge_sharpness = 0.5;
+uniform float ridge_scale = 6.0;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -37,6 +42,13 @@ float fbm(vec2 p) {
 	return value;
 }
 
+// Skyline height at x in [0, 1]: smooth fbm hills blended toward spiky ridged noise.
+float ridge(float x, float seed) {
+	float hills = fbm(vec2(x * ridge_scale, seed));
+	float spikes = 1.0 - abs(2.0 * noise(vec2(x * ridge_scale * 1.7, seed + 5.0)) - 1.0);
+	return mix(hills, pow(spikes, 3.0), ridge_sharpness);
+}
+
 void fragment() {
 	vec2 uv = UV;
 	vec3 col = mix(top_color.rgb, bottom_color.rgb, uv.y);
@@ -54,6 +66,14 @@ void fragment() {
 	float star = step(0.985, hash(cell)) * smoothstep(0.09, 0.0, distance(fract(grid), spot));
 	float twinkle = 0.5 + 0.5 * sin(TIME * 1.5 + hash(cell + 3.0) * 30.0);
 	col += vec3(star * twinkle * star_strength * (1.0 - uv.y) * (1.0 - floor_amount));
+
+	if (ridge_height > 0.0 && uv.y < horizon) {
+		float far_top = horizon - ridge_height * (0.35 + 0.65 * ridge(uv.x + 0.37, 11.0));
+		float near_top = horizon - ridge_height * 0.6 * (0.25 + 0.75 * ridge(uv.x, 3.0));
+		vec3 far_col = mix(ridge_color.rgb, col, 0.45) + glow_color.rgb * 0.04;
+		col = mix(col, far_col, smoothstep(far_top - 0.002, far_top + 0.002, uv.y));
+		col = mix(col, ridge_color.rgb, smoothstep(near_top - 0.002, near_top + 0.002, uv.y));
+	}
 
 	if (floor_amount > 0.0 && uv.y > horizon) {
 		float depth = (uv.y - horizon) / (1.0 - horizon);

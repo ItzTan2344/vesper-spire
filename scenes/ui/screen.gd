@@ -12,6 +12,8 @@ const CURRENCY_NAMES := {
 	&"universal_shards": "Universal shards",
 }
 const SLOT_NAMES := ["Front", "Middle A", "Middle B", "Back"]
+## What each formation slot means in a fight, shown on open slots.
+const SLOT_HINTS := ["Hit first", "Hit after the Front", "Hit after the Front", "Hit last"]
 const SLOTS: Array[StringName] = [&"weapon", &"armor", &"charm"]
 const SLOT_ICONS := {&"weapon": &"atk", &"armor": &"def", &"charm": &"crystals"}
 const ROLE_ICONS := {
@@ -268,18 +270,92 @@ static func owned_card(id: StringName) -> TroopCard:
 	return card
 
 
-## An empty card-sized slot with a caption.
-static func empty_slot(caption: String) -> PanelContainer:
-	var slot := PanelContainer.new()
+## An open card-sized formation slot: dashed outline, a "+" badge, a caption and an optional
+## hint. With `on_pressed` it is a button that lights up on hover; without, it is inert.
+static func empty_slot(caption: String, hint := "", on_pressed := Callable()) -> Button:
+	var slot := Button.new()
+	slot.name = "EmptySlot"
 	slot.custom_minimum_size = TroopCard.SIZE
-	var style := Palette.panel_style(Color(0, 0, 0, 0.25), Color(Palette.LINE, 0.9), 10)
-	style.shadow_size = 0
-	slot.add_theme_stylebox_override("panel", style)
-	var text := label(caption, 16, Palette.MUTED)
+	slot.focus_mode = Control.FOCUS_ALL if on_pressed.is_valid() else Control.FOCUS_NONE
+	slot.disabled = not on_pressed.is_valid()
+	if on_pressed.is_valid():
+		slot.pressed.connect(on_pressed)
+		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := Palette.panel_style(Color(0, 0, 0, 0.25), Color.TRANSPARENT, 10)
+		style.set_border_width_all(0)
+		style.shadow_size = 0
+		if state in ["hover", "focus", "pressed"]:
+			style.bg_color = Color(Palette.GOLD, 0.07)
+		slot.add_theme_stylebox_override(state, style)
+	slot.draw.connect(_draw_empty_slot.bind(slot))
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	slot.add_child(box)
+	var plus := label("+", 34, Palette.GOLD if on_pressed.is_valid() else Palette.MUTED)
+	plus.add_theme_font_override("font", Palette.HEAVY_FONT)
+	plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(plus)
+	var text := label(caption, 16, Palette.TEXT if on_pressed.is_valid() else Palette.MUTED)
+	text.add_theme_font_override("font", Palette.BOLD_FONT)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(text)
+	if hint:
+		var hint_label := label(hint, 13, Palette.MUTED)
+		hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(hint_label)
+	return slot
+
+
+static func _draw_empty_slot(slot: Button) -> void:
+	var lit := slot.is_hovered() or slot.has_focus()
+	var color := Color(Palette.GOLD, 0.8) if lit else Color(Palette.MUTED, 0.45)
+	var r := Rect2(Vector2(3, 3), slot.size - Vector2(6, 6))
+	var corners := [
+		r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)
+	]
+	for i in 4:
+		slot.draw_dashed_line(corners[i], corners[(i + 1) % 4], color, 2.0, 8.0)
+	var center := slot.size / 2 - Vector2(0, 22)
+	slot.draw_arc(center, 24, 0, TAU, 40, color, 2.0, true)
+
+
+## The troop's art cropped to fill, or its initials on an element tint when it has none.
+static func portrait(troop: TroopData) -> Control:
+	var box := Control.new()
+	box.clip_contents = true
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	if troop.art:
+		var art := TextureRect.new()
+		art.texture = troop.art
+		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		_fill_ignore(art)
+		box.add_child(art)
+		return box
+	var bg := ColorRect.new()
+	bg.color = Palette.element(troop.element).darkened(0.55)
+	_fill_ignore(bg)
+	box.add_child(bg)
+	var initials := ""
+	for word in troop.display_name.split(" ", false).slice(-2):
+		initials += word[0]
+	var text := label(initials, 16, Palette.TEXT)
+	text.add_theme_font_override("font", Palette.HEAVY_FONT)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	slot.add_child(text)
-	return slot
+	_fill_ignore(text)
+	box.add_child(text)
+	return box
+
+
+static func _fill_ignore(node: Control) -> void:
+	node.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	node.mouse_filter = MOUSE_FILTER_IGNORE
 
 
 ## The 8 stats as a 4-column icon grid.

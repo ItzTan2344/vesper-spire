@@ -34,7 +34,13 @@ func test_hub_links_every_screen() -> void:
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
 	for text in ["Stages", "Summon", "Troops", "Team", "Index", "Settings", "Quit"]:
 		assert_object(_button(runner.scene(), text)).is_not_null()
-	assert_str(_buttons(runner.scene())[0].text).is_equal("Stages")
+	# Stages leads the menu (open formation slots are buttons too, so skip them).
+	var menu := _buttons(runner.scene()).filter(
+		func(b: Button) -> bool: return b.name != "EmptySlot"
+	)
+	assert_str(menu[0].text).is_equal("Stages")
+	await runner.simulate_frames(1)
+	assert_bool(_button(runner.scene(), "Stages").has_focus()).is_true()
 
 
 func test_summon_x10_shows_10_results() -> void:
@@ -69,6 +75,18 @@ func test_summon_history_lists_pulls_newest_first() -> void:
 	assert_int(rows.get_child_count()).is_equal(11)
 	var first: Label = rows.get_child(0).find_children("*", "Label", true, false)[0]
 	assert_str(first.text).is_equal("#11")
+	# Each pull shows its troop's portrait, one gem per rarity step and its element.
+	var entries: Array = GameState.save.history[String(banner.id)]
+	for i in rows.get_child_count():
+		var entry: Dictionary = entries[entries.size() - 1 - i]
+		var troop: TroopData = GameState.catalog.troops[StringName(entry.troop)]
+		var row: Control = rows.get_child(i)
+		var gems: HBoxContainer = row.find_child("Gems", true, false)
+		assert_int(gems.get_child_count()).is_equal(Palette.RARITY_GEMS[troop.rarity])
+		var art := row.find_children("*", "TextureRect", true, false)
+		assert_bool(art.any(func(t: TextureRect) -> bool: return t.texture == troop.art)).is_true()
+		var icons := row.find_children("*", "GameIcon", true, false)
+		assert_bool(icons.any(func(g: GameIcon) -> bool: return g.kind == troop.element)).is_true()
 
 
 func test_team_moves_a_troop_between_slots() -> void:

@@ -46,6 +46,19 @@ static func line(sim: BattleSim, event: BattleEvent) -> String:
 	return ""
 
 
+## The unit a line is about: the actor for casts, passives and stuns, the target otherwise.
+## -1 for round and battle-end lines.
+static func subject(event: BattleEvent) -> int:
+	match event.type:
+		BattleEvent.Type.ROUND_START, BattleEvent.Type.BATTLE_END:
+			return -1
+		BattleEvent.Type.SKILL_USED, BattleEvent.Type.PASSIVE_TRIGGERED:
+			return event.actor
+		BattleEvent.Type.TURN_SKIPPED, BattleEvent.Type.TURN_START:
+			return event.actor
+	return event.target
+
+
 ## "Name" for the player's units, "Foe Name" for the enemy's.
 static func _name(sim: BattleSim, id: int) -> String:
 	var unit := sim.units[id]

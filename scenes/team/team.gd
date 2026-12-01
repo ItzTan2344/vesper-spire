@@ -60,10 +60,12 @@ func _slot(slot: int) -> VBoxContainer:
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(caption)
 	var id: StringName = save.team[slot]
-	var card: Control = owned_card(id) if id else empty_slot("Empty")
+	var picker := OptionButton.new()
+	var card: Control = (
+		owned_card(id) if id else empty_slot("Add troop", SLOT_HINTS[slot], picker.show_popup)
+	)
 	card.size_flags_horizontal = SIZE_SHRINK_CENTER
 	box.add_child(card)
-	var picker := OptionButton.new()
 	picker.custom_minimum_size.x = 232
 	picker.clip_text = true
 	picker.fit_to_longest_item = false

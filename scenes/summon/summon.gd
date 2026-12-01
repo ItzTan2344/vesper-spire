@@ -259,31 +259,59 @@ func show_history() -> void:
 	_history.popup_centered()
 
 
+## One pull: number, a rarity-framed portrait, rarity gems, name, element, result pill, time.
 func _history_row(entry: Dictionary, troop: TroopData, bias: int) -> Control:
 	var rarity := troop.rarity if troop else &"unknown"
+	var tint := Palette.rarity(rarity) if troop else Palette.MUTED
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	var number := label("#%d" % entry.n, 16, Palette.MUTED)
-	number.custom_minimum_size.x = 56
+	row.name = "HistoryRow"
+	row.add_theme_constant_override("separation", 10)
+	var number := label("#%d" % entry.n, 15, Palette.MUTED)
+	number.custom_minimum_size.x = 48
 	row.add_child(number)
-	var troop_name := label(
-		troop.display_name if troop else entry.troop, 17, Palette.rarity(rarity)
-	)
+	var frame := PanelContainer.new()
+	frame.custom_minimum_size = Vector2(34, 34)
+	frame.size_flags_vertical = SIZE_SHRINK_CENTER
+	var style := Palette.panel_style(Palette.INK, tint, 6)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(1)
+	frame.add_theme_stylebox_override("panel", style)
+	if troop:
+		frame.add_child(portrait(troop))
+	row.add_child(frame)
+	var gems := HBoxContainer.new()
+	gems.name = "Gems"
+	gems.custom_minimum_size.x = 52
+	gems.add_theme_constant_override("separation", 1)
+	for i in Palette.RARITY_GEMS.get(rarity, 0):
+		gems.add_child(GameIcon.make(&"crystals", 12, tint))
+	row.add_child(gems)
+	var troop_name := label(troop.display_name if troop else entry.troop, 17, tint)
 	troop_name.add_theme_font_override("font", Palette.BOLD_FONT)
 	troop_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(troop_name)
-	var tag := label(
-		RESULT_TEXT.get(entry.result, entry.result),
-		15,
-		RESULT_COLORS.get(entry.result, Palette.MUTED)
-	)
-	tag.custom_minimum_size.x = 90
-	row.add_child(tag)
+	if troop:
+		row.add_child(GameIcon.make(troop.element, 16))
+	var result_color: Color = RESULT_COLORS.get(entry.result, Palette.MUTED)
+	var pill := PanelContainer.new()
+	pill.custom_minimum_size.x = 92
+	var pill_style := Palette.panel_style(Color(result_color, 0.14), Color(result_color, 0.6), 8)
+	pill_style.content_margin_top = 1
+	pill_style.content_margin_bottom = 1
+	pill.add_theme_stylebox_override("panel", pill_style)
+	var tag := label(RESULT_TEXT.get(entry.result, entry.result), 14, result_color)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pill.add_child(tag)
+	pill.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(pill)
 	var offset: int = entry.get("offset", bias)
 	var when := Time.get_datetime_string_from_unix_time(entry.time + offset, true)
-	row.add_child(label(when.left(16), 15, Palette.MUTED))
-	if rarity == &"legendary":
-		return panel(row, Palette.rarity(rarity))
+	var time := label(when.left(16), 14, Palette.MUTED)
+	time.custom_minimum_size.x = 124
+	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(time)
+	if rarity in [&"epic", &"legendary"]:
+		return panel(row, tint)
 	return row
 
 

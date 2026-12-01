@@ -56,3 +56,28 @@ func test_every_event_of_a_real_battle_reads() -> void:
 	assert_array(lines).contains(["— Round 1 —", "Victory."])
 	for text: String in lines:
 		assert_bool(text.contains("<null>")).is_false()
+
+
+func test_lines_are_marked_by_side_and_tinted_by_outcome() -> void:
+	var sim := _sim()
+	var used := _event(BattleEvent.Type.SKILL_USED)
+	used.basic = true
+	# A cast is about its caster (ours); a death is about its target (theirs).
+	assert_int(BattleLog.subject(used)).is_equal(0)
+	assert_object(CombatLogPanel.side_color(sim, used)).is_equal(CombatLogPanel.ALLY)
+	var death := _event(BattleEvent.Type.DEATH)
+	assert_object(CombatLogPanel.side_color(sim, death)).is_equal(CombatLogPanel.FOE)
+	assert_object(CombatLogPanel.text_color(death)).is_equal(Palette.BAD)
+	var round_start := _event(BattleEvent.Type.ROUND_START)
+	assert_int(BattleLog.subject(round_start)).is_equal(-1)
+	assert_float(CombatLogPanel.side_color(sim, round_start).a).is_equal(0.0)
+	var hit := _event(BattleEvent.Type.DAMAGE, 1, 0, 50)
+	var plain := CombatLogPanel.text_color(hit)
+	hit.crit = true
+	assert_object(CombatLogPanel.text_color(hit)).is_equal(Palette.GOLD)
+	assert_object(plain).is_not_equal(Palette.GOLD)
+	assert_object(CombatLogPanel.text_color(_event(BattleEvent.Type.HEAL))).is_equal(Palette.GOOD)
+	# The panel's text stays the plain log lines, so search and copy are unchanged.
+	var panel: CombatLogPanel = auto_free(CombatLogPanel.new())
+	panel.add(sim, used)
+	assert_str(panel.text()).contains("Ash uses Slash.")

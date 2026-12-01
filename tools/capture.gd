@@ -77,6 +77,15 @@ func _ready() -> void:
 			_shot(out, "battle_skipped")
 		screen.queue_free()
 		await get_tree().process_frame
+	# One stage battle per chapter, to show each chapter's arena.
+	for chapter in GameState.catalog.chapters:
+		GameState.pending_stage = chapter.stages[1]
+		var arena: Node = load(SCREENS[-1][1]).instantiate()
+		get_tree().root.add_child(arena)
+		await _wait(1.0)
+		_shot(out, "arena_%s" % chapter.id)
+		arena.queue_free()
+		await get_tree().process_frame
 	DirAccess.remove_absolute(SAVE)
 	get_tree().quit()
 

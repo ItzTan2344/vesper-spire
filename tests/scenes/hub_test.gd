@@ -38,3 +38,29 @@ func test_hub_without_crystals_has_no_summon_badge() -> void:
 	GameState.commit()
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
 	assert_object(_tile(runner.scene(), "Summon").find_child("Badge", true, false)).is_null()
+
+
+func test_open_formation_slots_invite_adding_a_troop() -> void:
+	GameState.save.team[2] = &""
+	GameState.commit()
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var slots := runner.scene().find_children("EmptySlot", "Button", true, false)
+	assert_int(slots.size()).is_equal(GameState.save.team.count(&""))
+	var slot: Button = slots[0]
+	assert_bool(slot.disabled).is_false()
+	var texts := slot.find_children("*", "Label", true, false).map(
+		func(l: Label) -> String: return l.text
+	)
+	assert_array(texts).contains(["Add troop", Screen.SLOT_HINTS[2]])
+	# Pressing it heads to the Team screen.
+	var bound: Array = slot.pressed.get_connections()[0].callable.get_bound_arguments()
+	assert_array(bound).is_equal([load("res://scenes/hub/hub.gd").TEAM])
+	# On the Team screen the same slot opens its own troop picker.
+	var team := scene_runner("res://scenes/team/team.tscn")
+	var team_slot: Button = team.scene().find_child("EmptySlot", true, false)
+	team_slot.pressed.emit()
+	var picker: OptionButton = (
+		team_slot.get_parent().find_children("*", "OptionButton", false, false)[0]
+	)
+	assert_bool(picker.get_popup().visible).is_true()
+	picker.get_popup().hide()

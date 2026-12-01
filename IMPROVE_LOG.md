@@ -3,6 +3,21 @@
 Ideas the auto-improve loop (`loop/loop-v2.md`) carries from one run to the next. The
 record of each run is its numbered file in `Updates/`.
 
+## Update 025
+
+- The results screen shows each troop's damage and healing as bars, with portraits and MVP and KO badges. [Run notes](Updates/025-auto-improve-2026-12-01.md)
+- Every chapter has its own battle arena sky and skyline.
+- Combat Log lines are marked by side and tinted by outcome (crits, heals, statuses, KOs).
+- Open formation slots on the Hub and Team are a clickable "Add troop" prompt.
+- Summon History rows show the portrait, rarity gems and element of each pull.
+
+### Ideas from 025
+- Weather particles per chapter arena (sea spray on the Saltglass Coast, drifting leaves in the Windmoor Wilds). This builds on the arena data from 025.
+- A chapter banner card at the top of the Stages screen, in the chapter's arena colors, with its progress.
+- An enemy-side tab on the results statistics.
+- Click a Combat Log line to highlight that troop on the board.
+- Share one portrait helper with `skill_banner.gd`, which still has its own copy with a tinted frame.
+
 ## Update 023
 
 - Find where to recruit any troop in the Index. Open the Standard Banner or inspect the boss stage that awards it on first clear. [Run notes](Updates/023-auto-improve-2026-12-01.md)
