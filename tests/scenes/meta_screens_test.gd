@@ -58,6 +58,11 @@ func test_summon_history_lists_pulls_newest_first() -> void:
 	assert_str(_labels(runner.scene())).contains(
 		"%s guaranteed within %d summons." % [rarity, banner.pity]
 	)
+	_button(runner.scene(), "History").pressed.emit()
+	var history: AcceptDialog = runner.scene().get("_history")
+	assert_str(_labels(history)).contains("%s 1" % rarity)
+	assert_str(_labels(history)).contains("Common 0")
+	history.hide()
 	_button(runner.scene(), "Summon ×10").pressed.emit()
 	_button(runner.scene(), "History").pressed.emit()
 	var rows: VBoxContainer = runner.scene().find_child("HistoryRows", true, false)
