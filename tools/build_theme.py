@@ -1,4 +1,13 @@
-"""Writes scenes/ui/theme.tres. Edit the values here, then run: python tools/build_theme.py"""
+"""Writes scenes/ui/theme.tres. Edit the values here, then run: python tools/build_theme.py
+
+Warning (Update 032): the committed theme.tres has drifted from this script's output, so running
+it drops the later theme edits and the resource UIDs. Diff the result before committing.
+"""
+
+import sys
+
+if len(sys.argv) > 1:  # any argument, e.g. --help, prints this instead of overwriting the theme
+    sys.exit(__doc__)
 
 
 def c(h, a=1.0):

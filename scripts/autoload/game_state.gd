@@ -109,9 +109,16 @@ func save_game() -> bool:
 ## Returns false when there's no readable save, leaving `save` unchanged.
 func load_game() -> bool:
 	_blocked_save_path = ""
-	var source := save_path if FileAccess.file_exists(save_path) else save_path + ".previous"
-	if not FileAccess.file_exists(source):
-		return false
+	for source: String in [save_path, save_path + ".previous"]:
+		if FileAccess.file_exists(source):
+			if _load_save_file(source):
+				return true
+			if _blocked_save_path == save_path:
+				break
+	return false
+
+
+func _load_save_file(source: String) -> bool:
 	var file := FileAccess.open(source, FileAccess.READ)
 	if file == null:
 		_blocked_save_path = save_path
@@ -121,7 +128,7 @@ func load_game() -> bool:
 	file.close()
 	var loaded := PlayerSave.from_dict(data) if data is Dictionary else null
 	if loaded == null or not _has_valid_content(loaded):
-		var backup := save_path + ".bak"
+		var backup := source + ".bak"
 		if DirAccess.rename_absolute(source, backup) == OK:
 			push_error("Save file %s is corrupt. Kept as %s." % [source, backup])
 		else:

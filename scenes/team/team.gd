@@ -62,9 +62,11 @@ func _slot(slot: int) -> VBoxContainer:
 	box.add_child(caption)
 	var id: StringName = save.team[slot]
 	var picker := OptionButton.new()
-	var card: Control = (
-		owned_card(id) if id else empty_slot("Add troop", SLOT_HINTS[slot], picker.show_popup)
-	)
+	var card: Control
+	if id:
+		card = owned_card(id)
+	else:
+		card = empty_slot("Add troop", SLOT_HINTS[slot], picker.show_popup)
 	card.size_flags_horizontal = SIZE_SHRINK_CENTER
 	box.add_child(card)
 	picker.custom_minimum_size.x = 232

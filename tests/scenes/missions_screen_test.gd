@@ -50,3 +50,18 @@ func test_hub_badge_counts_rewards_to_collect() -> void:
 		owned.level += 5
 	var notices := Notices.for_save(save, GameState.catalog)
 	assert_int(notices["Missions"].count).is_equal(GameState.catalog.balance.daily_count)
+
+
+func test_stale_bonus_button_refreshes_the_day_without_paying() -> void:
+	var save := GameState.save
+	Missions.sync(save, Missions.today() - 1)
+	for mission in Missions.for_day(save, GameState.catalog, save.daily_day):
+		save.daily_claimed.append(String(mission.id))
+	var crystals := save.crystals
+	var runner := scene_runner(SCREEN)
+	var bonus: Button = runner.find_child("ClaimBonus", true, false)
+	assert_bool(bonus.disabled).is_false()
+	bonus.pressed.emit()
+	assert_int(save.daily_day).is_equal(Missions.today())
+	assert_int(save.crystals).is_equal(crystals)
+	assert_array(save.daily_claimed).is_empty()

@@ -71,13 +71,12 @@ func refresh() -> void:
 		var caption := label(SLOT_NAMES[slot].to_upper(), 13, Palette.MUTED)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		holder.add_child(caption)
-		holder.add_child(
-			(
-				owned_card(id)
-				if id
-				else empty_slot("Add troop", SLOT_HINTS[slot], GameState.change_screen.bind(TEAM))
-			)
-		)
+		var card: Control
+		if id:
+			card = owned_card(id)
+		else:
+			card = empty_slot("Add troop", SLOT_HINTS[slot], GameState.change_screen.bind(TEAM))
+		holder.add_child(card)
 		team.add_child(holder)
 
 	var menu := VBoxContainer.new()

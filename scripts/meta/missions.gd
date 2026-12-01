@@ -64,8 +64,8 @@ static func can_claim(save: PlayerSave, mission: MissionData) -> bool:
 
 
 ## Pays the mission's reward. Returns false if it isn't finished or was already collected.
-static func claim(save: PlayerSave, mission: MissionData) -> bool:
-	if not can_claim(save, mission):
+static func claim(save: PlayerSave, mission: MissionData, catalog: Catalog) -> bool:
+	if not for_day(save, catalog, save.daily_day).has(mission) or not can_claim(save, mission):
 		return false
 	save.daily_claimed.append(String(mission.id))
 	save.crystals += mission.crystals
@@ -76,7 +76,7 @@ static func claim(save: PlayerSave, mission: MissionData) -> bool:
 
 ## True once every mission of the day is collected and the bonus is not yet.
 static func can_claim_bonus(save: PlayerSave, catalog: Catalog, day: int) -> bool:
-	if save.daily_bonus:
+	if save.daily_bonus or save.daily_day != day:
 		return false
 	var missions := for_day(save, catalog, day)
 	return (

@@ -45,12 +45,26 @@ func test_progress_counts_only_what_happened_today() -> void:
 
 func test_claiming_pays_once() -> void:
 	var summon := _mission(MissionData.Kind.SUMMON)
-	assert_bool(Missions.claim(save, summon)).is_false()
+	for day in range(DAY, DAY + 60):
+		if Missions.for_day(save, catalog, day).has(summon):
+			Missions.sync(save, day)
+			break
+	assert_bool(Missions.claim(save, summon, catalog)).is_false()
 	save.total_pulls += summon.target
 	var crystals := save.crystals
-	assert_bool(Missions.claim(save, summon)).is_true()
+	assert_bool(Missions.claim(save, summon, catalog)).is_true()
 	assert_int(save.crystals).is_equal(crystals + summon.crystals)
-	assert_bool(Missions.claim(save, summon)).is_false()
+	assert_bool(Missions.claim(save, summon, catalog)).is_false()
+
+
+func test_completed_unoffered_mission_cannot_pay() -> void:
+	var locked := _mission(MissionData.Kind.SPIRE_FLOORS)
+	save.spire_best = locked.target
+	var before := save.crystals
+	assert_bool(Missions.is_done(save, locked)).is_true()
+	assert_bool(Missions.claim(save, locked, catalog)).is_false()
+	assert_int(save.crystals).is_equal(before)
+	assert_array(save.daily_claimed).is_empty()
 
 
 func test_new_troops_do_not_count_as_level_ups() -> void:

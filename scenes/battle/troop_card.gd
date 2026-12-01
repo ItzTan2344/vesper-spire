@@ -324,13 +324,15 @@ func set_cooldowns(cd1: int, cd2: int) -> void:
 		if not has_skill:
 			continue
 		var rem: int = maxi(0, values[i])
-		var ready := rem == 0
-		_cooldown_labels[i].text = "S%d READY" % (i + 1) if ready else "S%d CD %d" % [i + 1, rem]
-		_cooldown_labels[i].label_settings.font_color = (
-			Palette.INK if ready else Palette.MUTED.lightened(0.15)
+		var is_ready := rem == 0
+		_cooldown_labels[i].text = (
+			"S%d READY" % (i + 1) if is_ready else "S%d CD %d" % [i + 1, rem]
 		)
-		var bg := Palette.GOLD if ready else Color("1c2238")
-		var border := Palette.GOLD.lightened(0.2) if ready else Color("3a4468")
+		_cooldown_labels[i].label_settings.font_color = (
+			Palette.INK if is_ready else Palette.MUTED.lightened(0.15)
+		)
+		var bg := Palette.GOLD if is_ready else Color("1c2238")
+		var border := Palette.GOLD.lightened(0.2) if is_ready else Color("3a4468")
 		var style := _round_style(bg, border, 1)
 		style.set_corner_radius_all(5)
 		_cooldown_pills[i].add_theme_stylebox_override("panel", style)

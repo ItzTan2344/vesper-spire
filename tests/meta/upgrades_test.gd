@@ -28,6 +28,15 @@ func test_level_up_spends_potions_and_gold() -> void:
 	assert_int(save.gold).is_equal(1000 - balance.level_gold)
 
 
+func test_missing_troop_actions_leave_save_unchanged() -> void:
+	var before := save.to_dict()
+	assert_bool(Upgrades.can_level_up(save, &"missing", balance)).is_false()
+	assert_bool(Upgrades.level_up(save, &"missing", balance)).is_false()
+	assert_bool(Upgrades.star_up(save, &"missing", balance)).is_false()
+	Upgrades.unequip(save, &"missing", &"weapon")
+	assert_dict(save.to_dict()).is_equal(before)
+
+
 func test_level_cost_rises_with_level() -> void:
 	@warning_ignore("integer_division")
 	var expected_potions := balance.level_potions_base + 25 / balance.level_potions_step
@@ -83,10 +92,22 @@ func test_no_star_up_past_max() -> void:
 	assert_bool(Upgrades.star_up(save, ID, balance)).is_false()
 
 
-func test_boss_shards_convert_at_50() -> void:
+func test_boss_shards_convert_at_configured_rate() -> void:
 	Upgrades.add_boss_shards(save, ID, 2 * balance.boss_shards_per_dupe + 20, balance)
 	assert_int(_owned().dupes).is_equal(2)
 	assert_int(_owned().boss_shards).is_equal(20)
+
+
+func test_large_stored_shard_balance_converts_in_one_award() -> void:
+	_owned().stars = balance.max_stars - 1
+	var room := balance.star_costs[_owned().stars]
+	var copies := 1000000000
+	_owned().boss_shards = copies * balance.boss_shards_per_dupe - 1
+	var crystals := save.crystals
+	Upgrades.add_boss_shards(save, ID, 2, balance)
+	assert_int(_owned().boss_shards).is_equal(1)
+	assert_int(_owned().dupes).is_equal(room)
+	assert_int(save.crystals).is_equal(crystals + (copies - room) * balance.spare_dupe_crystals)
 
 
 func test_skill_up_to_max() -> void:

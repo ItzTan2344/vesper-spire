@@ -8,6 +8,8 @@ const DATA_DIR := "res://data/"
 const FAMILIES_DIR := "res://data/families/"
 
 var _problems := 0
+## "kind:id" -> the first file that used it.
+var _seen_ids := {}
 
 
 func _initialize() -> void:
@@ -46,13 +48,17 @@ func _check_content() -> void:
 	_check_troops(catalog, families)
 	_check_stages(catalog)
 	_check_banner(catalog)
+	_check_spire(catalog)
 	for id: StringName in catalog.gear:
 		var piece: GearData = catalog.gear[id]
 		if piece.stats == null:
 			_problem(piece.resource_path, "gear has no stats")
 	print(
 		(
-			"Checked %d data files, %d troops, %d families, %d stages, %d gear, banner pool %d"
+			(
+				"Checked %d data files, %d troops, %d families, %d stages, %d gear, "
+				+ "banner pool %d, %d boons, %d missions"
+			)
 			% [
 				files.size(),
 				catalog.troops.size(),
@@ -60,6 +66,8 @@ func _check_content() -> void:
 				catalog.stages.size(),
 				catalog.gear.size(),
 				catalog.banner.pool.size(),
+				catalog.boons.size(),
+				catalog.missions.size(),
 			]
 		)
 	)
@@ -131,6 +139,45 @@ func _check_banner(catalog: Catalog) -> void:
 			_problem(where, "pool troop '%s' is not in data/troops" % troop.id)
 		elif not banner.rates.has(troop.rarity) and not banner.rates.has(String(troop.rarity)):
 			_problem(where, "pool troop '%s' has a rarity with no rate" % troop.id)
+
+
+## Spire tuning, Ascent boons and daily missions (added after the original validator).
+func _check_spire(catalog: Catalog) -> void:
+	var spire := catalog.spire
+	var where := spire.resource_path
+	if spire.unlock_stage and not catalog.stages.has(spire.unlock_stage):
+		_problem(where, "unlock stage '%s' is not in a chapter" % spire.unlock_stage.id)
+	for field in [
+		"boss_every", "omen_every", "potions_per_floor_step", "shard_every", "boon_every"
+	]:
+		if int(spire.get(field)) < 1:
+			_problem(where, "%s must be at least 1 (it divides floor numbers)" % field)
+	if spire.boon_choices < 1 or spire.boon_choices > catalog.boons.size():
+		_problem(where, "boon_choices must be 1 to the number of boons")
+	var weights := {}
+	for rarity in ["common", "rare", "epic"]:
+		weights[rarity] = int(spire.get("boon_weight_" + rarity))
+	for boon in catalog.boons:
+		_check_unique_id(boon, "boon")
+		if not weights.has(String(boon.rarity)):
+			_problem(boon.resource_path, "unknown rarity '%s'" % boon.rarity)
+		elif weights[String(boon.rarity)] < 1:
+			_problem(boon.resource_path, "its rarity has offer weight 0, so it is never offered")
+		if boon.bonuses.is_empty() or boon.bonuses.has(null):
+			_problem(boon.resource_path, "no bonuses or an empty bonus entry")
+	for mission in catalog.missions:
+		_check_unique_id(mission, "mission")
+		if mission.target < 1:
+			_problem(mission.resource_path, "target must be at least 1")
+		if mission.crystals + mission.gold + mission.xp_potions <= 0:
+			_problem(mission.resource_path, "no reward")
+
+
+func _check_unique_id(item: Resource, kind: String) -> void:
+	var key := "%s:%s" % [kind, item.get("id")]
+	if _seen_ids.has(key):
+		_problem(item.resource_path, "duplicate %s id (also %s)" % [kind, _seen_ids[key]])
+	_seen_ids[key] = item.resource_path
 
 
 ## Reads the file only; never writes, renames or backs it up.

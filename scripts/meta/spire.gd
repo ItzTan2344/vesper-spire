@@ -20,7 +20,6 @@ static func floor_level(floor_number: int, data: SpireData) -> int:
 
 ## The fight for floor `floor_number` (1 or more). Rewards are filled in so previews can show
 ## them; `Spire.resolve` is what pays them out.
-@warning_ignore("integer_division")
 static func stage_for(floor_number: int, catalog: Catalog) -> StageData:
 	var data := catalog.spire
 	var rng := RandomNumberGenerator.new()
@@ -39,6 +38,7 @@ static func stage_for(floor_number: int, catalog: Catalog) -> StageData:
 		var omens := _omens(catalog)
 		stage.omen = omens[rng.randi() % omens.size()]
 	stage.gold = data.gold_base + data.gold_per_floor * floor_number
+	@warning_ignore("integer_division")
 	stage.xp_potions = 1 + floor_number / data.potions_per_floor_step
 	return stage
 

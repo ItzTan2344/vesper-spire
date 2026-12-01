@@ -84,7 +84,7 @@ static func stage_for(floor_number: int, save: PlayerSave, catalog: Catalog) -> 
 ## best floor an Ascent has reached, plus the weekly bonus the first time each week the run
 ## clears `weekly_floor`.
 static func resolve(
-	save: PlayerSave, stage: StageData, won: bool, catalog: Catalog, week := week_now()
+	save: PlayerSave, stage_data: StageData, won: bool, catalog: Catalog, week := week_now()
 ) -> StageReward:
 	var gained := StageReward.new()
 	gained.won = won
@@ -94,21 +94,21 @@ static func resolve(
 		return gained
 	save.battles_won += 1
 	var data := catalog.spire
-	gained.gold = stage.gold
-	gained.xp_potions = stage.xp_potions
-	if stage.spire_floor > save.ascent_best:
+	gained.gold = stage_data.gold
+	gained.xp_potions = stage_data.xp_potions
+	if stage_data.spire_floor > save.ascent_best:
 		gained.first_clear = true
-		var bonus := Spire.first_clear_reward(stage.spire_floor, data)
+		var bonus := Spire.first_clear_reward(stage_data.spire_floor, data)
 		gained.crystals = bonus.crystals
 		gained.universal_shards = bonus.universal_shards
-		save.ascent_best = stage.spire_floor
-	if stage.spire_floor >= data.weekly_floor and not weekly_paid(save, week):
+		save.ascent_best = stage_data.spire_floor
+	if stage_data.spire_floor >= data.weekly_floor and not weekly_paid(save, week):
 		save.ascent_week_paid = week
 		gained.crystals += data.weekly_crystals
 	for key in StageReward.CURRENCIES:
 		save.set(key, save.get(key) + gained.get(key))
-	save.ascent_floor = stage.spire_floor + 1
-	if stage.spire_floor % data.boon_every == 0:
+	save.ascent_floor = stage_data.spire_floor + 1
+	if stage_data.spire_floor % data.boon_every == 0:
 		save.ascent_offer = _roll_offer(save, catalog)
 	return gained
 

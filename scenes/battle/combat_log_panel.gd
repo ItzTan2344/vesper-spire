@@ -55,12 +55,12 @@ func clear() -> void:
 
 
 func add(sim: BattleSim, event: BattleEvent) -> void:
-	var text := BattleLog.line(sim, event)
-	if text.is_empty():
+	var line_text := BattleLog.line(sim, event)
+	if line_text.is_empty():
 		return
 	_sim = sim
 	_events.append(event)
-	_append(text, event, _search.text.strip_edges())
+	_append(line_text, event, _search.text.strip_edges())
 
 
 func _filter(value: String) -> void:
@@ -71,8 +71,8 @@ func _filter(value: String) -> void:
 		_append(BattleLog.line(_sim, event), event, query)
 
 
-func _append(text: String, event: BattleEvent, query: String) -> void:
-	if not query.is_empty() and not text.containsn(query):
+func _append(line_text: String, event: BattleEvent, query: String) -> void:
+	if not query.is_empty() and not line_text.containsn(query):
 		return
 	_no_matches.hide()
 	var side := side_color(_sim, event)
@@ -85,7 +85,7 @@ func _append(text: String, event: BattleEvent, query: String) -> void:
 	if bold:
 		_text.push_font(Palette.HEAVY_FONT)
 	_text.push_color(text_color(event))
-	_text.add_text(text)
+	_text.add_text(line_text)
 	_text.pop()
 	if bold:
 		_text.pop()

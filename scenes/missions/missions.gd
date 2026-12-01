@@ -26,16 +26,27 @@ func refresh() -> void:
 
 
 func claim(mission: MissionData) -> void:
-	if Missions.claim(GameState.save, mission):
+	if _refresh_if_new_day():
+		return
+	if Missions.claim(GameState.save, mission, GameState.catalog):
 		Sfx.play(&"victory")
 		GameState.commit()
 
 
 func claim_bonus() -> void:
+	if _refresh_if_new_day():
+		return
 	var save := GameState.save
 	if Missions.claim_bonus(save, GameState.catalog, save.daily_day):
 		Sfx.play(&"victory")
 		GameState.commit()
+
+
+func _refresh_if_new_day() -> bool:
+	if GameState.save.daily_day == Missions.today():
+		return false
+	GameState.commit()
+	return true
 
 
 func _mission_row(mission: MissionData, save: PlayerSave) -> Control:
@@ -78,9 +89,9 @@ func _bonus_row(save: PlayerSave, catalog: Catalog, day: int) -> Control:
 	info.add_child(label("Collect every mission above.", 15, Palette.MUTED))
 	row.add_child(info)
 	row.add_child(_reward_chips(catalog.balance.daily_bonus_crystals, 0, 0))
-	var ready := Missions.can_claim_bonus(save, catalog, day)
-	var text := "Claimed" if save.daily_bonus else ("Claim" if ready else "Locked")
-	var claim_button := accent_button(text, claim_bonus) if ready else button(text, _noop, true)
+	var is_ready := Missions.can_claim_bonus(save, catalog, day)
+	var text := "Claimed" if save.daily_bonus else ("Claim" if is_ready else "Locked")
+	var claim_button := accent_button(text, claim_bonus) if is_ready else button(text, _noop, true)
 	claim_button.name = "ClaimBonus"
 	claim_button.custom_minimum_size = Vector2(140, 48)
 	row.add_child(claim_button)

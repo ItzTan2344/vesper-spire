@@ -100,8 +100,10 @@ func _apply_family_bonuses() -> void:
 
 func _add_bonus(unit: BattleUnit, bonus: FamilyBonus) -> void:
 	var field := bonus.unit_field()
-	var amount: Variant = bonus.value if bonus.is_percent() else roundi(bonus.value)
-	unit.set(field, unit.get(field) + amount)
+	if bonus.is_percent():
+		unit.set(field, unit.get(field) + bonus.value)
+	else:
+		unit.set(field, unit.get(field) + roundi(bonus.value))
 
 
 func _play_round() -> void:

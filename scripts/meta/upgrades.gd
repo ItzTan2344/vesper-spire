@@ -10,25 +10,43 @@ static func add_troop(save: PlayerSave, id: StringName, balance: BalanceData) ->
 		save.troops[id] = PlayerSave.OwnedTroop.new()
 		return "new"
 	var owned: PlayerSave.OwnedTroop = save.troops[id]
-	var still_needed := 0
-	for i in range(owned.stars, balance.max_stars):
-		still_needed += balance.star_costs[i]
-	if owned.dupes >= still_needed:
+	if owned.dupes >= _remaining_dupes(owned, balance):
 		save.crystals += balance.spare_dupe_crystals
 		return "crystals"
 	owned.dupes += 1
 	return "dupe"
 
 
+static func _remaining_dupes(owned: PlayerSave.OwnedTroop, balance: BalanceData) -> int:
+	var needed := 0
+	for i in range(owned.stars, balance.max_stars):
+		needed += balance.star_costs[i]
+	return needed
+
+
 ## Adds shards of an owned boss troop. Every boss_shards_per_dupe of them becomes a duplicate.
 static func add_boss_shards(
 	save: PlayerSave, id: StringName, amount: int, balance: BalanceData
 ) -> void:
-	var owned: PlayerSave.OwnedTroop = save.troops[id]
-	owned.boss_shards += amount
-	while owned.boss_shards >= balance.boss_shards_per_dupe:
-		owned.boss_shards -= balance.boss_shards_per_dupe
-		add_troop(save, id, balance)
+	var owned: PlayerSave.OwnedTroop = save.troops.get(id)
+	var rate := balance.boss_shards_per_dupe
+	if owned == null or amount < 0 or rate <= 0:
+		return
+	if amount > 9223372036854775807 - owned.boss_shards:
+		return
+	var total := owned.boss_shards + amount
+	@warning_ignore("integer_division")
+	var copies := total / rate
+	var room := maxi(0, _remaining_dupes(owned, balance) - owned.dupes)
+	var kept := mini(copies, room)
+	var surplus := copies - kept
+	var payout := balance.spare_dupe_crystals
+	@warning_ignore("integer_division")
+	if payout > 0 and surplus > (9223372036854775807 - save.crystals) / payout:
+		return
+	owned.boss_shards = total % rate
+	owned.dupes += kept
+	save.crystals += surplus * payout
 
 
 static func level_cap(owned: PlayerSave.OwnedTroop, balance: BalanceData) -> int:
@@ -46,24 +64,11 @@ static func level_cost(level: int, balance: BalanceData) -> Dictionary:
 
 
 static func can_level_up(save: PlayerSave, id: StringName, balance: BalanceData) -> bool:
-	var owned: PlayerSave.OwnedTroop = save.troops[id]
-	var cost := level_cost(owned.level, balance)
-	return (
-		owned.level < level_cap(owned, balance)
-		and save.xp_potions >= cost.potions
-		and save.gold >= cost.gold
-	)
+	return level_up_preview(save, id, 1, balance).levels == 1
 
 
 static func level_up(save: PlayerSave, id: StringName, balance: BalanceData) -> bool:
-	if not can_level_up(save, id, balance):
-		return false
-	var owned: PlayerSave.OwnedTroop = save.troops[id]
-	var cost := level_cost(owned.level, balance)
-	save.xp_potions -= cost.potions
-	save.gold -= cost.gold
-	owned.level += 1
-	return true
+	return level_up_many(save, id, 1, balance) == 1
 
 
 ## {"levels", "potions", "gold"} for up to `max_steps` level-ups (`max_steps < 0` = max to cap).
@@ -117,6 +122,8 @@ static func star_cost(owned: PlayerSave.OwnedTroop, balance: BalanceData) -> Dic
 
 
 static func can_star_up(save: PlayerSave, id: StringName, balance: BalanceData) -> bool:
+	if not save.troops.has(id):
+		return false
 	var cost := star_cost(save.troops[id], balance)
 	return not cost.is_empty() and save.universal_shards >= cost.shards
 
@@ -182,4 +189,5 @@ static func equip(save: PlayerSave, id: StringName, uid: int, catalog: Catalog) 
 
 
 static func unequip(save: PlayerSave, id: StringName, slot: StringName) -> void:
-	save.troops[id].gear.erase(slot)
+	if save.troops.has(id):
+		save.troops[id].gear.erase(slot)
