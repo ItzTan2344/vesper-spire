@@ -7,6 +7,7 @@ record of each run is its numbered file in `Updates/`.
 
 - Find where to recruit any troop in the Index. Open the Standard Banner or inspect the boss stage that awards it on first clear. [Run notes](Updates/023-auto-improve-2026-12-01.md)
 - See the rarity breakdown for the pulls retained in Summon History.
+- Filter the campaign by a specific gear drop, then preview or farm its stages.
 
 ## Update 022
 

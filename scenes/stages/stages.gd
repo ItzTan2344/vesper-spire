@@ -7,6 +7,7 @@ const REPEAT_COUNTS: Array[int] = [5, 10]
 var chapter_index := -1
 
 var _tabs: HBoxContainer
+var _gear_filter: OptionButton
 var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _repeat_label: Label
@@ -64,8 +65,21 @@ func refresh() -> void:
 	if not StageFlow.has_team(save):
 		_list.add_child(label("Set up a team first (Hub → Team).", 18, Palette.WARN))
 	var chapter := catalog.chapters[chapter_index]
+	var chapter_stages := chapter.stages
+	var gear: GearData = _gear_filter.get_selected_metadata()
+	if gear:
+		var sources := catalog.gear_sources(gear.id)
+		chapter_stages = chapter_stages.filter(
+			func(stage: StageData) -> bool: return sources.has(stage)
+		)
+		if chapter_stages.is_empty():
+			var empty := label(
+				"No stages in this chapter drop %s." % gear.display_name, 18, Palette.MUTED
+			)
+			empty.name = "NoGearSources"
+			_list.add_child(empty)
 	var initial_row: Control = null
-	for stage in chapter.stages:
+	for stage in chapter_stages:
 		var i := catalog.stages.find(stage)
 		var unlocked := StageFlow.is_unlocked(save, catalog.stages, i)
 		var cleared := save.cleared.has(stage.id)
@@ -246,10 +260,30 @@ func _state_icon(kind: StringName, color: Color) -> GameIcon:
 
 
 func _build_layout() -> void:
+	var controls := HFlowContainer.new()
+	controls.add_theme_constant_override("h_separation", 12)
+	content.add_child(controls)
 	_tabs = HBoxContainer.new()
 	_tabs.name = "ChapterTabs"
 	_tabs.add_theme_constant_override("separation", 8)
-	content.add_child(_tabs)
+	controls.add_child(_tabs)
+	_gear_filter = OptionButton.new()
+	_gear_filter.name = "GearDropFilter"
+	_gear_filter.add_item("All gear drops")
+	_gear_filter.tooltip_text = "Show stages that drop the selected piece of gear."
+	var pieces := GameState.catalog.gear.values()
+	pieces.sort_custom(
+		func(a: GearData, b: GearData) -> bool: return a.display_name < b.display_name
+	)
+	for piece: GearData in pieces:
+		_gear_filter.add_item(piece.display_name)
+		_gear_filter.set_item_metadata(_gear_filter.item_count - 1, piece)
+	_gear_filter.item_selected.connect(
+		func(_index: int) -> void:
+			_scroll.scroll_vertical = 0
+			refresh()
+	)
+	controls.add_child(_gear_filter)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
