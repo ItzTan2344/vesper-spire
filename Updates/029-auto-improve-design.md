@@ -29,3 +29,16 @@
 - Sources: [Gacha character detail UI layout guide](https://sweetprompt.com) and standard portrait-first RPG hero sheets (character art + rarity framing + floating element/role badges).
 - Test: `troops_collection_test.gd > test_hero_showcase_header_on_troops_and_index` verifies `HeroShowcase`, `HeroPortrait` art texture, `HeroGems` count, `"In team · Front"` tag on Troops, and showcase rendering on Index.
 - Kept. Scene suite (57 tests), lint, and format passed; visually verified in rendered captures.
+
+### 2. Summon Spotlight Stage before pulling
+
+- Before: opening Summon showed the banner on the left and a 68%-wide empty dark void on the right with only the grey caption `"Recruits appear here."`. Switching the Focus family gave no visual preview of who was boosted.
+- Pitches
+  - Users can now browse featured Legendary or Focus-family troop cards on the Summon screen before pulling, and click any card to inspect its stats and skills.
+  - Users can now see a live animated summon portal circle on the right side of the Summon screen.
+  - Users can now test-run a featured Legendary in a one-click trial battle from the banner.
+- Picked the Featured Spotlight stage. When no pull results are active, the right side shows `"Featured Legendaries"` (or `"<Family> Spotlight"` with a `"×N Rate-Up"` badge when a Focus family is chosen), displaying up to 10 clickable `TroopCard`s with `"Owned"` / `"Unowned"` tags. Clicking any card opens a `TroopPreview` modal reusing `Screen.hero_header`, base stats and skills. Switching Focus resets to the new family's spotlight, and after a pull a `"Featured troops"` button returns to the spotlight.
+- Default (me): `tools/capture.gd` now also captures `summon_spotlight.png` before calling `pull(10)`.
+- Sources: standard gacha banner showcase patterns (*Genshin Impact*, *Honkai: Star Rail*, *Wuthering Waves*) pairing banner controls with featured character cards and one-click detail inspection before committing currency.
+- Test: `tests/scenes/design_polish_test.gd > test_summon_spotlight_shows_featured_and_inspect_dialog` checks the default Legendary spotlight, switching to Veil Clan focus, clicking a card to open `TroopPreview` with `HeroShowcase`, pulling, and returning via `"Featured troops"`.
+- Kept. Tests, lint, and format passed; visually verified in rendered captures.
