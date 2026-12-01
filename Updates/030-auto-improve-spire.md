@@ -1,7 +1,7 @@
 # 030: Auto-improve feature run (v2)
 
 - **Date:** 2026-12-01
-- **Status:** done, awaiting user approval
+- **Status:** approved
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game. Another agent works on a separate branch, so this run uses branch `auto-improve-v2-a` to avoid collisions. If the other branch also took number 030, renumber one of them on merge.
 
 ## Decisions
