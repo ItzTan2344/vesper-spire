@@ -1,6 +1,12 @@
 class_name CombatLogPanel
 extends PanelContainer
 ## The battle screen's combat log: one line per logged BattleEvent, newest at the bottom.
+## Each line opens with a marker in its subject's side color (blue = yours, red = foe), and
+## the text is tinted by what happened: crits gold, heals green, statuses violet, KOs red.
+
+const ALLY := Color("4fa8ff")
+const FOE := Color("ff5a5a")
+const MARKER := "▍ "
 
 var _text: RichTextLabel
 var _search: LineEdit
@@ -54,7 +60,7 @@ func add(sim: BattleSim, event: BattleEvent) -> void:
 		return
 	_sim = sim
 	_events.append(event)
-	_append(text, event.type, _search.text.strip_edges())
+	_append(text, event, _search.text.strip_edges())
 
 
 func _filter(value: String) -> void:
@@ -62,20 +68,61 @@ func _filter(value: String) -> void:
 	_text.clear()
 	_no_matches.visible = not query.is_empty()
 	for event in _events:
-		_append(BattleLog.line(_sim, event), event.type, query)
+		_append(BattleLog.line(_sim, event), event, query)
 
 
-func _append(text: String, type: BattleEvent.Type, query: String) -> void:
+func _append(text: String, event: BattleEvent, query: String) -> void:
 	if not query.is_empty() and not text.containsn(query):
 		return
 	_no_matches.hide()
-	if type == BattleEvent.Type.ROUND_START:
-		_text.push_color(Palette.GOLD)
-		_text.add_text(text)
+	var side := side_color(_sim, event)
+	if side.a > 0.0:
+		_text.push_color(side)
+		_text.add_text(MARKER)
 		_text.pop()
-	else:
-		_text.add_text(text)
+	var bold := event.type in [BattleEvent.Type.DEATH, BattleEvent.Type.BATTLE_END]
+	bold = bold or (event.type == BattleEvent.Type.SKILL_USED and not event.basic)
+	if bold:
+		_text.push_font(Palette.HEAVY_FONT)
+	_text.push_color(text_color(event))
+	_text.add_text(text)
+	_text.pop()
+	if bold:
+		_text.pop()
 	_text.newline()
+
+
+## Blue for a line about the player's unit, red for a foe's, clear for round and end lines.
+static func side_color(sim: BattleSim, event: BattleEvent) -> Color:
+	var id := BattleLog.subject(event)
+	if id < 0 or not sim:
+		return Color.TRANSPARENT
+	return ALLY if sim.units[id].side == BattleSim.ATTACKER else FOE
+
+
+static func text_color(event: BattleEvent) -> Color:
+	match event.type:
+		BattleEvent.Type.ROUND_START:
+			return Palette.GOLD
+		BattleEvent.Type.BATTLE_END:
+			return Palette.GOLD if event.winner == BattleSim.ATTACKER else Palette.BAD
+		BattleEvent.Type.DEATH:
+			return Palette.BAD
+		BattleEvent.Type.HEAL:
+			return Palette.GOOD
+		BattleEvent.Type.STATUS_APPLIED, BattleEvent.Type.STATUS_RESISTED:
+			return Palette.OMEN
+		BattleEvent.Type.DAMAGE:
+			if event.status == EffectData.Status.BURN:
+				return Palette.WARN
+			if event.crit:
+				return Palette.GOLD
+		BattleEvent.Type.SKILL_USED:
+			if not event.basic:
+				return Palette.TEXT
+		BattleEvent.Type.TURN_SKIPPED, BattleEvent.Type.DODGE:
+			return Palette.MUTED
+	return Color(Palette.TEXT, 0.78)
 
 
 func text() -> String:
