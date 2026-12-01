@@ -55,3 +55,16 @@
 - Sources: RPG/gacha home hub campaign progress card patterns (chapter landmark backdrop + clickable next-stage progress banner + active squad readiness).
 - Test: `tests/scenes/design_polish_test.gd > test_hub_shows_chapter_skyline_and_campaign_card` verifies the Hub backdrop's `ridge_height > 0`, `CampaignCard` next-battle label and stage name, and `ChapterProgress` bar value.
 - Kept. Tests, lint, and format passed; visually verified in rendered capture.
+
+### 4. Chapter Banner Card on Stages and Enemy Portraits in Stage Preview
+
+- Before: switching chapters on the Stages screen only changed plain text tabs and the list of stage rows; there was no visual chapter header or chapter-themed backdrop, and enemy entries inside Stage Preview were text-only boxes with no troop art.
+- Pitches
+  - Users can now see a chapter-themed banner card (with skyline art, level range, omen/elite counts, boss portraits and progress bar) on Stages, plus framed enemy portraits in Stage Preview.
+  - Users can now view a node-graph world map for each chapter instead of a stage list.
+  - Users can now see a recommended counter-element strip at the top of Stage Preview.
+- Picked the Chapter Banner Card + Enemy Portraits. Added `ChapterBanner` above the stage list using `backdrop.gdshader` + `Screen.apply_chapter_sky` in that chapter's arena palette (and re-themed the full Stages screen backdrop per selected chapter). The banner shows chapter name, level span, omen/elite stage chips, framed boss portraits (dimmed once cleared), and a chapter progress bar. In `preview(stage)`, each enemy formation card now leads with a `68×76` rarity/boss/elite-framed portrait.
+- Default (me): banner height stays compact (~74 px) so the stage list remains immediately visible without scrolling.
+- Sources: mobile RPG chapter select banner and target-intel enemy portrait patterns (chapter atmosphere banner + progress bar + framed boss/enemy intel portraits).
+- Test: `tests/scenes/design_polish_test.gd > test_stages_chapter_banner_and_preview_portraits` checks `ChapterBanner`, `ChapterBannerProgress`, chapter-2 backdrop re-theming, and one `EnemyPortrait` per enemy in Stage Preview.
+- Kept. Tests, lint, and format passed; visually verified in rendered captures.

@@ -59,6 +59,40 @@ func test_hub_shows_chapter_skyline_and_campaign_card() -> void:
 	assert_float(bar.value).is_equal(4.0)
 
 
+func test_stages_chapter_banner_and_preview_portraits() -> void:
+	var save := GameState.save
+	for i in 3:
+		save.cleared[GameState.catalog.stages[i].id] = true
+	GameState.commit()
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	var screen: Node = runner.scene()
+	var banner: Control = screen.find_child("ChapterBanner", true, false)
+	assert_object(banner).is_not_null()
+	assert_str(_labels(banner)).contains(GameState.catalog.chapters[0].display_name)
+	var bar: ProgressBar = banner.find_child("ChapterBannerProgress", true, false)
+	assert_float(bar.value).is_equal(3.0)
+
+	screen.select_chapter(1)
+	banner = screen.find_child("ChapterBanner", true, false)
+	var ch2 := GameState.catalog.chapters[1]
+	assert_str(_labels(banner)).contains(ch2.display_name)
+	var mat: ShaderMaterial = screen.get("_backdrop").material
+	(
+		assert_bool(
+			(mat.get_shader_parameter("glow_color") as Color).is_equal_approx(ch2.arena_glow)
+		)
+		. is_true()
+	)
+
+	var stage := GameState.catalog.stages[4]
+	screen.preview(stage)
+	var preview: AcceptDialog = screen.get("_preview")
+	var portraits := preview.find_children("EnemyPortrait", "PanelContainer", true, false)
+	var expected := stage.enemies.filter(func(e: TroopData) -> bool: return e != null).size()
+	assert_int(portraits.size()).is_equal(expected)
+	preview.hide()
+
+
 func _button(node: Node, caption: String) -> Button:
 	for candidate: Button in node.find_children("*", "Button", true, false):
 		if candidate.text == caption:
