@@ -65,6 +65,19 @@ func test_ko_goes_to_the_last_hit_including_burn() -> void:
 	assert_int(stats.kos[1]).is_equal(1)
 
 
+func test_self_inflicted_fatal_damage_does_not_credit_an_earlier_enemy_hit() -> void:
+	var events := _log(
+		[
+			_event(BattleEvent.Type.DAMAGE, 0, 2, 10),
+			_event(BattleEvent.Type.DAMAGE, 2, 2, 90),
+			_event(BattleEvent.Type.DEATH, -1, 2),
+		]
+	)
+	var stats := BattleStats.new(_units(), events)
+	assert_int(stats.kos[0]).is_equal(0)
+	assert_int(stats.kos[2]).is_equal(0)
+
+
 func test_mvp_is_top_damage_plus_healing_on_a_side() -> void:
 	var events := _log(
 		[

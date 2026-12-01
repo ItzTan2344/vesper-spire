@@ -66,7 +66,7 @@ func test_a_loss_gives_nothing() -> void:
 	assert_bool(save.cleared.is_empty()).is_true()
 
 
-func test_boss_first_clear_gives_the_boss_then_shards() -> void:
+func test_boss_rewards_grant_troop_shards_and_report_crystal_conversion() -> void:
 	var stage := _stage(4)
 	var gained := StageFlow.resolve(save, stage, true, catalog, H.rng())
 	assert_str(gained.boss).is_equal(&"pale_saint")
@@ -75,6 +75,14 @@ func test_boss_first_clear_gives_the_boss_then_shards() -> void:
 	StageFlow.resolve(save, stage, true, catalog, H.rng())
 	assert_int(save.troops[&"pale_saint"].dupes).is_equal(0)
 	assert_int(save.troops[&"pale_saint"].boss_shards).is_equal(stage.troop_shards * 2)
+	var balance := catalog.balance
+	var boss: PlayerSave.OwnedTroop = save.troops[stage.boss_troop.id]
+	boss.stars = balance.max_stars
+	boss.boss_shards = balance.boss_shards_per_dupe - stage.troop_shards
+	var crystals := save.crystals
+	gained = StageFlow.resolve(save, stage, true, catalog, H.rng())
+	assert_int(gained.crystals).is_equal(stage.crystals + balance.spare_dupe_crystals)
+	assert_int(save.crystals - crystals).is_equal(gained.crystals)
 
 
 func test_player_team_applies_level_gear_and_skills() -> void:

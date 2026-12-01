@@ -62,7 +62,7 @@ func _upgrade_team() -> void:
 			pass
 		while Upgrades.level_up(save, id, balance):
 			pass
-		Upgrades.skill_up(save, id, 0, balance)
+		Upgrades.skill_up(save, id, 0, catalog)
 	for uid: int in save.gear:
 		if not save.gear_owner(uid):
 			for id in save.team:

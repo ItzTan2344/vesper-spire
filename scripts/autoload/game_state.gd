@@ -16,6 +16,7 @@ var pending_stage: StageData
 var pending_stage_preview: StageData
 var save_path := SAVE_PATH
 var _blocked_save_path := ""
+var _save_warning: CanvasLayer
 
 
 func _ready() -> void:
@@ -35,8 +36,43 @@ func new_game() -> void:
 
 ## Saves and tells screens to refresh. Call after every change to `save`.
 func commit() -> void:
-	save_game()
+	_save_with_feedback()
 	changed.emit()
+
+
+func _save_with_feedback() -> void:
+	if save_game():
+		if _save_warning:
+			_save_warning.hide()
+		return
+	if not _save_warning:
+		_build_save_warning()
+	_save_warning.show()
+
+
+func _build_save_warning() -> void:
+	_save_warning = CanvasLayer.new()
+	_save_warning.name = "SaveWarning"
+	_save_warning.layer = 10
+	add_child(_save_warning)
+	var panel := PanelContainer.new()
+	_save_warning.add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.offset_top = -16
+	panel.offset_bottom = -16
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	panel.add_child(row)
+	var message := Label.new()
+	message.text = "Save failed. Progress since the last save will be lost if you quit."
+	row.add_child(message)
+	var retry := Button.new()
+	retry.name = "RetrySave"
+	retry.text = "Retry Save"
+	retry.pressed.connect(_save_with_feedback)
+	row.add_child(retry)
 
 
 func save_game() -> bool:

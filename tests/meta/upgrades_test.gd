@@ -92,15 +92,24 @@ func test_boss_shards_convert_at_50() -> void:
 func test_skill_up_to_max() -> void:
 	save.gold = 100000
 	for i in 10:
-		Upgrades.skill_up(save, ID, 1, balance)
+		Upgrades.skill_up(save, ID, 1, catalog)
 	assert_int(_owned().skill_levels[1]).is_equal(5)
 	assert_int(_owned().skill_levels[0]).is_equal(1)
 	assert_int(save.gold).is_equal(100000 - balance.skill_gold * (1 + 2 + 3 + 4))
 
 
+func test_status_only_skill_cannot_spend_gold_on_an_upgrade() -> void:
+	var id := &"hierophant_vael"
+	Upgrades.add_troop(save, id, balance)
+	save.gold = 1000
+	assert_bool(Upgrades.skill_up(save, id, 1, catalog)).is_false()
+	assert_array(save.troops[id].skill_levels).is_equal([1, 1])
+	assert_int(save.gold).is_equal(1000)
+
+
 func test_negative_skill_index_does_not_upgrade_the_last_skill() -> void:
 	save.gold = 1000
-	assert_bool(Upgrades.skill_up(save, ID, -1, balance)).is_false()
+	assert_bool(Upgrades.skill_up(save, ID, -1, catalog)).is_false()
 	assert_array(_owned().skill_levels).is_equal([1, 1])
 	assert_int(save.gold).is_equal(1000)
 

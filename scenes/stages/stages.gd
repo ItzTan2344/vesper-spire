@@ -538,6 +538,7 @@ func repeat(stage: StageData, count: int) -> void:
 		var gained := StageFlow.resolve(save, stage, won, GameState.catalog, GameState.rng)
 		if not won:
 			lost = true
+			GameState.commit()
 			break
 		wins += 1
 		totals.add(gained)

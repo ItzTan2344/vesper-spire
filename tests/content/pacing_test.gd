@@ -118,7 +118,7 @@ static func prepare_team(save: PlayerSave, catalog: Catalog, rng: RandomNumberGe
 				leveling = true
 	for id: StringName in ids:
 		for skill in 2:
-			Upgrades.skill_up(save, id, skill, balance)
+			Upgrades.skill_up(save, id, skill, catalog)
 
 	for uid: int in save.gear:
 		var piece: GearData = catalog.gear[save.gear[uid]]

@@ -238,6 +238,9 @@ func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
 	assert_bool(_chip_texts(screen.get("_results")).is_empty()).is_true()
 	assert_int(GameState.save.gold).is_equal(gold)
 	assert_bool(_button(screen, "Stop").visible).is_false()
+	assert_int(GameState.save.battles_lost).is_equal(1)
+	assert_bool(GameState.load_game()).is_true()
+	assert_int(GameState.save.battles_lost).is_equal(1)
 
 
 func test_settings_speed_buttons_are_mutually_exclusive() -> void:

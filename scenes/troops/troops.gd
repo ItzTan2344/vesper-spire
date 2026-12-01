@@ -368,6 +368,9 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 		name_label.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(name_label)
 		row.add_child(_info_toggle(holder, id, skills[i]))
+		if not Upgrades.skill_scales(skills[i]):
+			row.add_child(label("Cooldown %d" % skills[i].cooldown, 16, Palette.MUTED))
+			continue
 		row.add_child(
 			label(
 				(
@@ -382,8 +385,8 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 			row.add_child(
 				button(
 					"Upgrade (%d Gold)" % Upgrades.skill_cost(skill_level, balance),
-					_do.bind(Upgrades.skill_up.bind(save, id, i, balance)),
-					not Upgrades.can_skill_up(save, id, i, balance)
+					_do.bind(Upgrades.skill_up.bind(save, id, i, catalog)),
+					not Upgrades.can_skill_up(save, id, i, catalog)
 				)
 			)
 		else:

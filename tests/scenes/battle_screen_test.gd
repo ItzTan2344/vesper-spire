@@ -276,15 +276,17 @@ func test_hit_recoil_respects_reduce_effects_and_returns_home() -> void:
 
 	GameState.save.reduce_effects = true
 	card.play_hit_recoil(Vector2.RIGHT, true, Palette.GOLD)
-	await runner.simulate_frames(2, 20)
+	assert_object(card.get("_motion_tween")).is_null()
 	assert_vector(card.position).is_equal(home)
 	assert_float(card.rotation).is_equal(0.0)
 
 	GameState.save.reduce_effects = false
 	card.play_hit_recoil(Vector2.RIGHT, true, Palette.GOLD)
-	await runner.simulate_frames(2, 20)
+	var recoil: Tween = card.get("_motion_tween")
+	recoil.pause()
+	recoil.custom_step(0.04)
 	assert_float(card.position.x).is_greater(home.x)
-	await runner.simulate_frames(20, 20)
+	recoil.custom_step(0.3)
 	assert_float(card.position.distance_to(home)).is_less(1.0)
 	assert_float(absf(card.rotation)).is_less(0.01)
 	GameState.save.reduce_effects = reduce
