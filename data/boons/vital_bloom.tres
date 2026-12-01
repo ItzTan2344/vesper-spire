@@ -13,5 +13,6 @@ value = 0.25
 script = ExtResource("boon")
 id = &"vital_bloom"
 display_name = "Vital Bloom"
+rarity = &"rare"
 description = "+25% HP."
 bonuses = Array[ExtResource("bonus")]([SubResource("B0")])

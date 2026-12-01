@@ -13,5 +13,6 @@ value = 0.15
 script = ExtResource("boon")
 id = &"keen_eye"
 display_name = "Keen Eye"
+rarity = &"rare"
 description = "+15% crit rate."
 bonuses = Array[ExtResource("bonus")]([SubResource("B0")])
