@@ -8,6 +8,7 @@ var chapter_index := -1
 
 var _tabs: HBoxContainer
 var _gear_filter: OptionButton
+var _banner_slot: VBoxContainer
 var _scroll: ScrollContainer
 var _list: VBoxContainer
 var _repeat_label: Label
@@ -65,6 +66,8 @@ func refresh() -> void:
 	if not StageFlow.has_team(save):
 		_list.add_child(label("Set up a team first (Hub → Team).", 18, Palette.WARN))
 	var chapter := catalog.chapters[chapter_index]
+	apply_chapter_sky(_backdrop, chapter, 0.58, Vector2(0.75, 0.25))
+	_refresh_chapter_banner(save, chapter)
 	var chapter_stages := chapter.stages
 	var gear: GearData = _gear_filter.get_selected_metadata()
 	if gear:
@@ -259,6 +262,115 @@ func _state_icon(kind: StringName, color: Color) -> GameIcon:
 	return icon
 
 
+func _refresh_chapter_banner(save: PlayerSave, chapter: ChapterData) -> void:
+	clear(_banner_slot)
+	if not chapter:
+		return
+	var accent := chapter.arena_glow.lightened(0.25)
+	var frame := PanelContainer.new()
+	frame.name = "ChapterBanner"
+	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.9), accent, 12, accent)
+	style.border_width_top = 2
+	style.set_content_margin_all(0)
+	frame.add_theme_stylebox_override("panel", style)
+
+	var bg := backdrop(chapter.arena_glow)
+	apply_chapter_sky(bg, chapter, 0.82, Vector2(0.8, 0.35))
+	frame.add_child(bg)
+
+	var margin := MarginContainer.new()
+	for side in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	for side in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 10)
+	frame.add_child(margin)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	margin.add_child(row)
+
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 4)
+	row.add_child(left)
+	left.add_child(heading(chapter.display_name, 24, Palette.GOLD))
+
+	var cleared_count := 0
+	var min_lv := 999
+	var max_lv := 0
+	var omen_count := 0
+	var elite_count := 0
+	var bosses: Array[StageData] = []
+	for stage in chapter.stages:
+		if save.cleared.has(stage.id):
+			cleared_count += 1
+		min_lv = mini(min_lv, stage.level)
+		max_lv = maxi(max_lv, stage.level)
+		if stage.omen:
+			omen_count += 1
+		if not stage.affixes.is_empty():
+			elite_count += 1
+		if stage.is_boss and stage.boss_troop:
+			bosses.append(stage)
+
+	var meta := HFlowContainer.new()
+	meta.add_theme_constant_override("h_separation", 8)
+	if min_lv <= max_lv:
+		meta.add_child(label("Lv %d–%d" % [min_lv, max_lv], 14, Palette.TEXT))
+	if omen_count > 0:
+		meta.add_child(chip_panel(&"star", "%d Omen stages" % omen_count, 13, Palette.OMEN))
+	if elite_count > 0:
+		meta.add_child(chip_panel(&"atk", "%d Elite stages" % elite_count, 13, Palette.ELITE))
+	left.add_child(meta)
+
+	if not bosses.is_empty():
+		var boss_row := HBoxContainer.new()
+		boss_row.size_flags_vertical = SIZE_SHRINK_CENTER
+		boss_row.add_theme_constant_override("separation", 6)
+		var boss_lbl := label("Bosses", 13, Palette.MUTED)
+		boss_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
+		boss_row.add_child(boss_lbl)
+		for boss_stage in bosses:
+			var pframe := PanelContainer.new()
+			pframe.custom_minimum_size = Vector2(40, 40)
+			pframe.tooltip_text = (
+				"%s · %s" % [boss_stage.display_name, boss_stage.boss_troop.display_name]
+			)
+			var pstyle := Palette.panel_style(Palette.INK, Palette.BAD, 8)
+			pstyle.set_border_width_all(2)
+			pstyle.set_content_margin_all(1)
+			pstyle.shadow_size = 0
+			pframe.add_theme_stylebox_override("panel", pstyle)
+			pframe.add_child(portrait(boss_stage.boss_troop))
+			if save.cleared.has(boss_stage.id):
+				pframe.modulate = Color(1, 1, 1, 0.55)
+			boss_row.add_child(pframe)
+		row.add_child(boss_row)
+
+	var progress_col := VBoxContainer.new()
+	progress_col.custom_minimum_size.x = 180
+	progress_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	progress_col.add_theme_constant_override("separation", 4)
+	row.add_child(progress_col)
+	var pct_label := label(
+		"%d / %d cleared" % [cleared_count, chapter.stages.size()],
+		15,
+		Palette.GOOD if cleared_count == chapter.stages.size() else Palette.TEXT
+	)
+	pct_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pct_label.add_theme_font_override("font", Palette.BOLD_FONT)
+	progress_col.add_child(pct_label)
+	var bar := ProgressBar.new()
+	bar.name = "ChapterBannerProgress"
+	bar.custom_minimum_size.y = 8
+	bar.show_percentage = false
+	bar.max_value = maxi(1, chapter.stages.size())
+	bar.value = cleared_count
+	progress_col.add_child(bar)
+	_banner_slot.add_child(frame)
+
+
 func _build_layout() -> void:
 	var controls := HFlowContainer.new()
 	controls.add_theme_constant_override("h_separation", 12)
@@ -284,6 +396,8 @@ func _build_layout() -> void:
 			refresh()
 	)
 	controls.add_child(_gear_filter)
+	_banner_slot = VBoxContainer.new()
+	content.add_child(_banner_slot)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -377,8 +491,30 @@ func preview(stage: StageData) -> void:
 		if not enemy:
 			continue
 		var affix: AffixData = stage.affixes[slot] if slot < stage.affixes.size() else null
+		var is_stage_boss := stage.is_boss and stage.boss_troop == enemy
+		var border_color := (
+			Palette.ELITE
+			if affix
+			else (Palette.BAD if is_stage_boss else Palette.rarity(enemy.rarity))
+		)
+		var card_row := HBoxContainer.new()
+		card_row.add_theme_constant_override("separation", 12)
+		var pframe := PanelContainer.new()
+		pframe.name = "EnemyPortrait"
+		pframe.custom_minimum_size = Vector2(68, 76)
+		pframe.size_flags_vertical = SIZE_SHRINK_BEGIN
+		var pstyle := Palette.panel_style(Palette.INK, border_color, 8)
+		pstyle.set_border_width_all(2)
+		pstyle.set_content_margin_all(2)
+		pstyle.shadow_size = 0
+		pframe.add_theme_stylebox_override("panel", pstyle)
+		pframe.add_child(portrait(enemy))
+		card_row.add_child(pframe)
+
 		var card_box := VBoxContainer.new()
+		card_box.size_flags_horizontal = SIZE_EXPAND_FILL
 		card_box.add_theme_constant_override("separation", 4)
+		card_row.add_child(card_box)
 		var top := HFlowContainer.new()
 		top.add_theme_constant_override("h_separation", 8)
 		top.add_child(label("[%s]" % SLOT_NAMES[slot], 15, Palette.GOLD))
@@ -412,7 +548,12 @@ func preview(stage: StageData) -> void:
 			)
 			sk_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
 			card_box.add_child(sk_lbl)
-		formation_box.add_child(panel(card_box, Palette.ELITE if affix else Color.TRANSPARENT))
+		formation_box.add_child(
+			panel(
+				card_row,
+				Palette.ELITE if affix else (Palette.BAD if is_stage_boss else Color.TRANSPARENT)
+			)
+		)
 	box.add_child(formation_box)
 
 	var drops_box := VBoxContainer.new()

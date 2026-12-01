@@ -38,11 +38,13 @@ var content: VBoxContainer
 
 ## Currency id → the Label showing its amount.
 var _currency_labels := {}
+var _backdrop: ColorRect
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(backdrop(_backdrop_glow()))
+	_backdrop = backdrop(_backdrop_glow())
+	add_child(_backdrop)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -123,6 +125,26 @@ static func backdrop(glow: Color, floor_amount := 0.0) -> ColorRect:
 	shader_mat.set_shader_parameter("floor_amount", floor_amount)
 	rect.material = shader_mat
 	return rect
+
+
+## Applies a chapter's sky palette and skyline silhouette to a backdrop ColorRect.
+static func apply_chapter_sky(
+	rect: ColorRect, chapter: ChapterData, horizon := 0.56, glow_center := Vector2(0.35, 0.22)
+) -> void:
+	if not rect or not chapter:
+		return
+	var mat := rect.material as ShaderMaterial
+	if not mat:
+		return
+	mat.set_shader_parameter("top_color", chapter.arena_top)
+	mat.set_shader_parameter("bottom_color", chapter.arena_bottom)
+	mat.set_shader_parameter("glow_color", chapter.arena_glow)
+	mat.set_shader_parameter("glow_center", glow_center)
+	mat.set_shader_parameter("ridge_color", chapter.arena_ridge)
+	mat.set_shader_parameter("ridge_height", chapter.arena_ridge_height)
+	mat.set_shader_parameter("ridge_sharpness", chapter.arena_ridge_sharpness)
+	mat.set_shader_parameter("ridge_scale", chapter.arena_ridge_scale)
+	mat.set_shader_parameter("horizon", horizon)
 
 
 static func label(text: String, font_size := 18, color := Palette.TEXT) -> Label:
@@ -351,6 +373,114 @@ static func portrait(troop: TroopData) -> Control:
 	_fill_ignore(text)
 	box.add_child(text)
 	return box
+
+
+## A framed troop detail header with a showcase portrait, rarity gems, identity chips and
+## optional extra tags/rows. Shared by the Troops and Index detail panes.
+static func hero_header(
+	troop: TroopData,
+	extra_tags: Array[Control] = [],
+	extra_rows: Array[Control] = [],
+	dim_portrait := false
+) -> PanelContainer:
+	var rarity_color := Palette.rarity(troop.rarity)
+	var bg := Palette.element(troop.element).lerp(Palette.PANEL, 0.88)
+	var style := Palette.panel_style(Color(bg, 0.94), rarity_color, 12, rarity_color)
+	style.border_width_top = 3
+	style.set_content_margin_all(14)
+	var frame := PanelContainer.new()
+	frame.name = "HeroShowcase"
+	frame.add_theme_stylebox_override("panel", style)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 18)
+	frame.add_child(row)
+
+	var art_frame := PanelContainer.new()
+	art_frame.name = "HeroPortrait"
+	art_frame.custom_minimum_size = Vector2(138, 146)
+	art_frame.size_flags_vertical = SIZE_SHRINK_CENTER
+	var art_style := StyleBoxFlat.new()
+	art_style.bg_color = Color("0f1220")
+	art_style.border_color = rarity_color
+	art_style.set_border_width_all(2)
+	art_style.set_corner_radius_all(10)
+	art_style.set_content_margin_all(2)
+	art_style.shadow_color = Color(rarity_color, 0.25)
+	art_style.shadow_size = 8
+	art_frame.add_theme_stylebox_override("panel", art_style)
+	row.add_child(art_frame)
+
+	var stage := Control.new()
+	stage.clip_contents = true
+	stage.mouse_filter = MOUSE_FILTER_IGNORE
+	art_frame.add_child(stage)
+	var pic := portrait(troop)
+	if dim_portrait:
+		pic.modulate = Color(1, 1, 1, 0.55)
+	_fill_ignore(pic)
+	stage.add_child(pic)
+
+	var gems := HBoxContainer.new()
+	gems.name = "HeroGems"
+	gems.mouse_filter = MOUSE_FILTER_IGNORE
+	gems.add_theme_constant_override("separation", 2)
+	gems.position = Vector2(6, 6)
+	for _i in int(Palette.RARITY_GEMS.get(troop.rarity, 1)):
+		gems.add_child(GameIcon.make(&"crystals", 14, rarity_color))
+	stage.add_child(gems)
+
+	var elem_pill := PanelContainer.new()
+	elem_pill.mouse_filter = MOUSE_FILTER_IGNORE
+	var pill_style := StyleBoxFlat.new()
+	pill_style.bg_color = Color(Palette.INK, 0.78)
+	pill_style.set_corner_radius_all(12)
+	pill_style.set_content_margin_all(4)
+	elem_pill.add_theme_stylebox_override("panel", pill_style)
+	elem_pill.anchor_left = 1.0
+	elem_pill.anchor_right = 1.0
+	elem_pill.offset_left = -30
+	elem_pill.offset_right = -4
+	elem_pill.offset_top = 4
+	elem_pill.offset_bottom = 30
+	elem_pill.add_child(GameIcon.make(troop.element, 18))
+	stage.add_child(elem_pill)
+
+	var fam_pill := PanelContainer.new()
+	fam_pill.mouse_filter = MOUSE_FILTER_IGNORE
+	fam_pill.add_theme_stylebox_override("panel", pill_style)
+	fam_pill.anchor_top = 1.0
+	fam_pill.anchor_bottom = 1.0
+	fam_pill.offset_left = 4
+	fam_pill.offset_right = 30
+	fam_pill.offset_top = -30
+	fam_pill.offset_bottom = -4
+	fam_pill.add_child(GameIcon.make(troop.family, 18))
+	stage.add_child(fam_pill)
+
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
+	info.add_theme_constant_override("separation", 8)
+	row.add_child(info)
+
+	var title := heading(troop.display_name, 32, rarity_color)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(title)
+
+	var tags := HFlowContainer.new()
+	tags.add_theme_constant_override("h_separation", 8)
+	tags.add_theme_constant_override("v_separation", 6)
+	info.add_child(tags)
+	tags.add_child(chip_panel(&"crystals", String(troop.rarity).capitalize(), 15, rarity_color))
+	tags.add_child(chip_panel(ROLE_ICONS[troop.role], String(troop.role).capitalize(), 15))
+	tags.add_child(chip_panel(troop.element, String(troop.element).capitalize(), 15))
+	tags.add_child(chip_panel(troop.family, family_name(troop.family), 15))
+	for extra_tag in extra_tags:
+		tags.add_child(extra_tag)
+	for extra_row in extra_rows:
+		info.add_child(extra_row)
+	return frame
 
 
 static func _fill_ignore(node: Control) -> void:

@@ -3,6 +3,20 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 029
+
+- Troops and Index detail panes now display a framed hero showcase header with character art, rarity gems, element/family badges, and element-tinted framing. [Run notes](Updates/029-auto-improve-design.md)
+- Summon shows a Featured Legendaries / Focus-family Spotlight stage before pulling, with click-to-inspect troop previews.
+- Hub renders the active chapter's twilight skyline, a clickable Campaign & Next Battle progress card, and squad/synergy badges.
+- Stages displays a chapter-themed banner card (skyline art, level span, omen/elite counts, boss portraits, progress bar), re-themes the backdrop per chapter, and shows enemy portraits in Stage Preview.
+- Index Status Effects (icon-badged Buff vs Debuff cards) and Records (Collection/Campaign progress bars + 3-column KPI cards) are now visual dashboards, and `skill_banner.gd` shares `Screen.portrait`.
+
+### Ideas from 029
+- Ambient chapter weather particles in battle arenas (twilight embers, sea spray, drifting autumn leaves) — carried forward from 025.
+- Gear icons/rarity frames and set-bonus badges on the Index Gear tab and Troops gear slots.
+- Interactive team formation preview on the Team screen showing attack order arrows (Front → Middles → Back).
+- Click a Combat Log line to highlight that troop on the board.
+
 ## Update 025
 
 - The results screen shows each troop's damage and healing as bars, with portraits and MVP and KO badges. [Run notes](Updates/025-auto-improve-2026-12-01.md)

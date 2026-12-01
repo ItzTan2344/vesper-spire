@@ -5,6 +5,17 @@ extends Screen
 
 const TABS := ["Troops", "Gear", "Families", "Status effects", "Records"]
 const UNOWNED_FADE := Color(1, 1, 1, 0.45)
+const RECORD_ICONS := {
+	"Battles won": [&"atk", Palette.GOOD],
+	"Battles lost": [&"skull", Palette.BAD],
+	"Win rate": [&"check", Palette.GOLD],
+	"Summons": [&"crystals", Color("7fd8ff")],
+	"Troops collected": [&"star", Palette.GOLD],
+	"Stages cleared": [&"atk", Palette.OMEN],
+	"Stars earned": [&"star", Palette.WARN],
+	"Highest level": [&"up", Palette.GOOD],
+	"Gear owned": [&"def", Palette.TEXT],
+}
 
 var tab := 0
 var selected: StringName
@@ -109,18 +120,6 @@ func select(id: StringName) -> void:
 
 
 func _troop_details(box: VBoxContainer, troop: TroopData, is_owned: bool) -> void:
-	var header := VBoxContainer.new()
-	header.add_theme_constant_override("separation", 6)
-	header.add_child(heading(troop.display_name, 34, Palette.rarity(troop.rarity)))
-	var tags := HBoxContainer.new()
-	tags.add_theme_constant_override("separation", 8)
-	header.add_child(tags)
-	tags.add_child(
-		chip_panel(&"crystals", String(troop.rarity).capitalize(), 15, Palette.rarity(troop.rarity))
-	)
-	tags.add_child(chip_panel(ROLE_ICONS[troop.role], String(troop.role).capitalize(), 15))
-	tags.add_child(chip_panel(troop.element, String(troop.element).capitalize(), 15))
-	tags.add_child(chip_panel(troop.family, family_name(troop.family), 15))
 	var status := chip_panel(
 		&"check" if is_owned else &"lock",
 		"Owned" if is_owned else "Not owned yet",
@@ -128,8 +127,7 @@ func _troop_details(box: VBoxContainer, troop: TroopData, is_owned: bool) -> voi
 		Palette.GOOD if is_owned else Palette.MUTED
 	)
 	status.name = "OwnedChip"
-	tags.add_child(status)
-	box.add_child(panel(header, Palette.rarity(troop.rarity)))
+	box.add_child(hero_header(troop, [status], [], not is_owned))
 	_add_recruitment_sources(box, troop)
 
 	var stats := VBoxContainer.new()
@@ -291,40 +289,221 @@ func _families_tab() -> void:
 
 
 func _status_tab() -> void:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
+	var scroll := _scroll(content)
+	var page := VBoxContainer.new()
+	page.size_flags_horizontal = SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 14)
+	scroll.add_child(page)
+
+	var buffs: Array[EffectData.Status] = []
+	var debuffs: Array[EffectData.Status] = []
 	for status: EffectData.Status in SkillText.STATUS_INFO:
-		var info: Array = SkillText.STATUS_INFO[status]
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		var title := label(info[0], 18, Palette.GOLD)
-		title.add_theme_font_override("font", Palette.BOLD_FONT)
-		title.custom_minimum_size.x = 140
-		row.add_child(title)
-		var text := label(info[1], 17)
-		text.size_flags_horizontal = SIZE_EXPAND_FILL
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD
-		row.add_child(text)
-		box.add_child(row)
-	box.add_child(divider())
-	var rules := label(SkillText.STATUS_RULES, 16, Palette.MUTED)
+		if EffectData.status_sign(status) > 0:
+			buffs.append(status)
+		else:
+			debuffs.append(status)
+
+	page.add_child(_status_section("Buffs", Palette.GOOD, buffs))
+	page.add_child(_status_section("Debuffs & Control", Palette.BAD, debuffs))
+
+	var rules_row := HBoxContainer.new()
+	rules_row.add_theme_constant_override("separation", 12)
+	var rules_icon := GameIcon.make(&"star", 22, Palette.GOLD)
+	rules_icon.size_flags_vertical = SIZE_SHRINK_CENTER
+	rules_row.add_child(rules_icon)
+	var rules := label(SkillText.STATUS_RULES, 15, Palette.MUTED)
+	rules.size_flags_horizontal = SIZE_EXPAND_FILL
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD
-	box.add_child(rules)
-	content.add_child(panel(box))
+	rules_row.add_child(rules)
+	page.add_child(panel(rules_row, Palette.GOLD))
+
+
+func _status_section(
+	title_text: String, accent: Color, statuses: Array[EffectData.Status]
+) -> VBoxContainer:
+	var section := VBoxContainer.new()
+	section.add_theme_constant_override("separation", 8)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	header.add_child(GameIcon.make(&"up" if accent == Palette.GOOD else &"down", 20, accent))
+	header.add_child(heading(title_text, 22, accent))
+	section.add_child(header)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 10)
+	section.add_child(grid)
+	for status in statuses:
+		var info: Array = SkillText.STATUS_INFO[status]
+		var card_row := HBoxContainer.new()
+		card_row.add_theme_constant_override("separation", 12)
+
+		var badge := PanelContainer.new()
+		badge.name = "StatusBadge"
+		badge.custom_minimum_size = Vector2(46, 46)
+		badge.size_flags_vertical = SIZE_SHRINK_CENTER
+		var bstyle := Palette.panel_style(Color(accent, 0.16), Color(accent, 0.75), 10)
+		bstyle.set_border_width_all(2)
+		bstyle.set_content_margin_all(6)
+		bstyle.shadow_size = 0
+		badge.add_theme_stylebox_override("panel", bstyle)
+		var icon_kind: StringName = TroopCard.STATUS_ICONS.get(status, &"star")
+		var icon := GameIcon.make(icon_kind, 26, accent)
+		icon.size_flags_horizontal = SIZE_SHRINK_CENTER
+		icon.size_flags_vertical = SIZE_SHRINK_CENTER
+		badge.add_child(icon)
+		card_row.add_child(badge)
+
+		var text_col := VBoxContainer.new()
+		text_col.size_flags_horizontal = SIZE_EXPAND_FILL
+		text_col.alignment = BoxContainer.ALIGNMENT_CENTER
+		text_col.add_theme_constant_override("separation", 2)
+		var name_lbl := label(info[0], 18, accent.lightened(0.2))
+		name_lbl.add_theme_font_override("font", Palette.BOLD_FONT)
+		text_col.add_child(name_lbl)
+		var desc := label(info[1], 15, Palette.TEXT)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD
+		text_col.add_child(desc)
+		card_row.add_child(text_col)
+
+		var card := panel(card_row, accent)
+		card.size_flags_horizontal = SIZE_EXPAND_FILL
+		grid.add_child(card)
+	return section
 
 
 func _records_tab() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var scroll := _scroll(content)
+	var page := VBoxContainer.new()
+	page.size_flags_horizontal = SIZE_EXPAND_FILL
+	page.add_theme_constant_override("separation", 14)
+	scroll.add_child(page)
+
+	page.add_child(_records_progress_row(save, catalog))
+
 	var grid := GridContainer.new()
 	grid.name = "RecordsGrid"
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 40)
-	grid.add_theme_constant_override("v_separation", 10)
-	for row: Array in Records.rows(GameState.save, GameState.catalog):
-		grid.add_child(label(row[0], 18, Palette.MUTED))
-		var value := label(row[1], 18, Palette.GOLD)
-		value.add_theme_font_override("font", Palette.BOLD_FONT)
-		grid.add_child(value)
-	content.add_child(panel(grid))
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	for row: Array in Records.rows(save, catalog):
+		var meta: Array = RECORD_ICONS.get(row[0], [&"star", Palette.GOLD])
+		var icon_kind: StringName = meta[0]
+		var accent: Color = meta[1]
+		var card_row := HBoxContainer.new()
+		card_row.add_theme_constant_override("separation", 12)
+		var icon_box := PanelContainer.new()
+		icon_box.custom_minimum_size = Vector2(44, 44)
+		icon_box.size_flags_vertical = SIZE_SHRINK_CENTER
+		var istyle := Palette.panel_style(Color(accent, 0.14), Color(accent, 0.5), 10)
+		istyle.set_content_margin_all(8)
+		istyle.shadow_size = 0
+		icon_box.add_theme_stylebox_override("panel", istyle)
+		icon_box.add_child(GameIcon.make(icon_kind, 24, accent))
+		card_row.add_child(icon_box)
+
+		var col := VBoxContainer.new()
+		col.size_flags_horizontal = SIZE_EXPAND_FILL
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 2)
+		col.add_child(label(row[0], 14, Palette.MUTED))
+		var value := label(row[1], 22, Palette.GOLD)
+		value.add_theme_font_override("font", Palette.HEAVY_FONT)
+		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(value)
+		card_row.add_child(col)
+
+		var card := panel(card_row, accent)
+		card.size_flags_horizontal = SIZE_EXPAND_FILL
+		grid.add_child(card)
+	page.add_child(grid)
+
+
+func _records_progress_row(save: PlayerSave, catalog: Catalog) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "RecordsProgress"
+	row.add_theme_constant_override("separation", 12)
+
+	# Collection progress card
+	var coll := VBoxContainer.new()
+	coll.add_theme_constant_override("separation", 6)
+	var owned_count := save.troops.size()
+	var total_troops := maxi(1, catalog.troops.size())
+	var coll_head := HBoxContainer.new()
+	coll_head.add_child(heading("Collection", 20, Palette.GOLD))
+	var coll_spacer := Control.new()
+	coll_spacer.size_flags_horizontal = SIZE_EXPAND_FILL
+	coll_head.add_child(coll_spacer)
+	coll_head.add_child(
+		label(
+			(
+				"%d%% (%d / %d)"
+				% [roundi(100.0 * owned_count / total_troops), owned_count, total_troops]
+			),
+			16,
+			Palette.TEXT
+		)
+	)
+	coll.add_child(coll_head)
+	var coll_bar := ProgressBar.new()
+	coll_bar.custom_minimum_size.y = 10
+	coll_bar.show_percentage = false
+	coll_bar.max_value = total_troops
+	coll_bar.value = owned_count
+	coll.add_child(coll_bar)
+	var coll_panel := panel(coll, Palette.GOLD)
+	coll_panel.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(coll_panel)
+
+	# Campaign progress card
+	var camp := VBoxContainer.new()
+	camp.add_theme_constant_override("separation", 6)
+	var cleared_total := 0
+	for stage in catalog.stages:
+		if save.cleared.has(stage.id):
+			cleared_total += 1
+	var total_stages := maxi(1, catalog.stages.size())
+	var camp_head := HBoxContainer.new()
+	camp_head.add_child(heading("Campaign", 20, Palette.OMEN))
+	var camp_spacer := Control.new()
+	camp_spacer.size_flags_horizontal = SIZE_EXPAND_FILL
+	camp_head.add_child(camp_spacer)
+	camp_head.add_child(
+		label(
+			(
+				"%d%% (%d / %d)"
+				% [roundi(100.0 * cleared_total / total_stages), cleared_total, total_stages]
+			),
+			16,
+			Palette.TEXT
+		)
+	)
+	camp.add_child(camp_head)
+	var camp_bar := ProgressBar.new()
+	camp_bar.custom_minimum_size.y = 10
+	camp_bar.show_percentage = false
+	camp_bar.max_value = total_stages
+	camp_bar.value = cleared_total
+	camp.add_child(camp_bar)
+	var ch_chips := HFlowContainer.new()
+	ch_chips.add_theme_constant_override("h_separation", 8)
+	for i in catalog.chapters.size():
+		var ch := catalog.chapters[i]
+		var ch_done := 0
+		for s in ch.stages:
+			if save.cleared.has(s.id):
+				ch_done += 1
+		ch_chips.add_child(
+			label("Ch %d: %d/%d" % [i + 1, ch_done, ch.stages.size()], 14, Palette.MUTED)
+		)
+	camp.add_child(ch_chips)
+	var camp_panel := panel(camp, Palette.OMEN)
+	camp_panel.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(camp_panel)
+	return row
 
 
 ## A vertical-only ScrollContainer that fills the rest of `parent`.

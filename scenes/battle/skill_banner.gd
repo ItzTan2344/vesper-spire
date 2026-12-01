@@ -98,24 +98,7 @@ func _make_portrait(troop: TroopData) -> PanelContainer:
 	style.set_corner_radius_all(8)
 	style.set_content_margin_all(2)
 	frame.add_theme_stylebox_override("panel", style)
-
-	var clip := Control.new()
-	clip.clip_contents = true
-	clip.mouse_filter = MOUSE_FILTER_IGNORE
-	frame.add_child(clip)
-
-	if troop.art:
-		var tex := TextureRect.new()
-		tex.texture = troop.art
-		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		tex.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-		tex.mouse_filter = MOUSE_FILTER_IGNORE
-		clip.add_child(tex)
-	else:
-		var icon := GameIcon.make(troop.element, 30, _tint.lightened(0.4))
-		icon.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-		clip.add_child(icon)
+	frame.add_child(Screen.portrait(troop))
 	return frame
 
 

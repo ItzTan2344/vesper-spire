@@ -8,6 +8,7 @@ const PORTRAIT_SHADER := preload("res://assets/shaders/portrait.gdshader")
 var _last: Array[Dictionary] = []
 var _history: AcceptDialog
 var _rates: AcceptDialog
+var _preview: AcceptDialog
 ## True right after a pull, so only that refresh plays the reveal animation.
 var _reveal := false
 
@@ -27,6 +28,11 @@ func _ready() -> void:
 	_rates.ok_button_text = "Close"
 	_rates.min_size = Vector2i(500, 500)
 	add_child(_rates)
+	_preview = AcceptDialog.new()
+	_preview.name = "TroopPreview"
+	_preview.ok_button_text = "Close"
+	_preview.min_size = Vector2i(640, 460)
+	add_child(_preview)
 	super()
 
 
@@ -47,18 +53,22 @@ func refresh() -> void:
 	results.add_theme_constant_override("separation", 10)
 	row.add_child(results)
 	if _last.is_empty():
-		var hint := label("Recruits appear here.", 22, Palette.MUTED)
-		hint.size_flags_vertical = SIZE_EXPAND_FILL
-		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		results.add_child(hint)
-	var grid := GridContainer.new()
-	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
-	results.add_child(grid)
-	for i in _last.size():
-		grid.add_child(_result_cell(_last[i], i))
+		results.add_child(_spotlight_panel())
+	else:
+		var bar := HBoxContainer.new()
+		bar.add_theme_constant_override("separation", 10)
+		var res_title := heading("Pull Results", 24, Palette.GOLD)
+		res_title.size_flags_horizontal = SIZE_EXPAND_FILL
+		bar.add_child(res_title)
+		bar.add_child(button("Featured troops", _show_spotlight))
+		results.add_child(bar)
+		var grid := GridContainer.new()
+		grid.columns = 5
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
+		results.add_child(grid)
+		for i in _last.size():
+			grid.add_child(_result_cell(_last[i], i))
 	_reveal = false
 
 
@@ -178,8 +188,125 @@ func _focus_picker(banner: BannerData, save: PlayerSave) -> HBoxContainer:
 
 
 func set_focus_family(family_id: StringName) -> void:
+	_last = []
 	GameState.save.focus_family = family_id
 	GameState.commit()
+
+
+func _show_spotlight() -> void:
+	_last = []
+	refresh()
+
+
+func _spotlight_panel() -> VBoxContainer:
+	var banner := GameState.catalog.banner
+	var save := GameState.save
+	var focus := save.focus_family
+	var box := VBoxContainer.new()
+	box.name = "SummonSpotlight"
+	box.size_flags_vertical = SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 10)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	var accent: Color = (
+		Palette.FAMILIES.get(focus, Palette.GOLD) if focus else Palette.rarity(&"legendary")
+	)
+	if focus:
+		header.add_child(GameIcon.make(focus, 28))
+		header.add_child(heading("%s Spotlight" % family_name(focus), 26, accent))
+		header.add_child(
+			chip_panel(&"up", "×%d Rate-Up" % roundi(banner.focus_weight), 14, Palette.GOLD)
+		)
+	else:
+		header.add_child(GameIcon.make(&"crystals", 26, Palette.rarity(&"legendary")))
+		header.add_child(heading("Featured Legendaries", 26, Palette.rarity(&"legendary")))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
+	header.add_child(spacer)
+	header.add_child(label("Click any card to inspect", 14, Palette.MUTED))
+	box.add_child(header)
+
+	var featured: Array[TroopData] = []
+	for troop: TroopData in banner.pool:
+		if focus:
+			if troop.family == focus:
+				featured.append(troop)
+		elif troop.rarity == &"legendary":
+			featured.append(troop)
+	featured.sort_custom(
+		func(a: TroopData, b: TroopData) -> bool:
+			var ra := TroopData.RARITIES.find(a.rarity)
+			var rb := TroopData.RARITIES.find(b.rarity)
+			return ra > rb or (ra == rb and a.display_name < b.display_name)
+	)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.name = "SpotlightGrid"
+	grid.columns = 5
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	var margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 4)
+	margin.add_child(grid)
+	scroll.add_child(margin)
+	for troop in featured.slice(0, 10):
+		var cell := VBoxContainer.new()
+		cell.add_theme_constant_override("separation", 3)
+		var card := TroopCard.new()
+		card.setup_troop(troop, troop.base_stats, 1, 0, GameState.catalog.balance.max_stars)
+		card.clickable = true
+		card.pressed.connect(inspect_troop.bind(troop))
+		cell.add_child(card)
+		var is_owned := save.troops.has(troop.id)
+		var tag := label(
+			"Owned" if is_owned else "Unowned", 14, Palette.MUTED if is_owned else Palette.GOLD
+		)
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cell.add_child(tag)
+		grid.add_child(cell)
+	return box
+
+
+func inspect_troop(troop: TroopData) -> void:
+	clear(_preview)
+	_preview.title = troop.display_name
+	var is_owned := GameState.save.troops.has(troop.id)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_preview.add_child(box)
+	var status := chip_panel(
+		&"check" if is_owned else &"lock",
+		"Owned" if is_owned else "Not owned yet",
+		15,
+		Palette.GOOD if is_owned else Palette.MUTED
+	)
+	box.add_child(hero_header(troop, [status]))
+	box.add_child(panel(stat_grid(troop.base_stats)))
+	var skills := VBoxContainer.new()
+	skills.add_theme_constant_override("separation", 6)
+	skills.add_child(heading("Skills", 20))
+	for skill: SkillData in [troop.skill_1, troop.skill_2, troop.passive]:
+		var kind := "Passive" if skill == troop.passive else "Cooldown %d" % skill.cooldown
+		var srow := HBoxContainer.new()
+		var sname := label(
+			skill.display_name, 16, Palette.GOLD if skill == troop.passive else Palette.TEXT
+		)
+		sname.add_theme_font_override("font", Palette.BOLD_FONT)
+		sname.size_flags_horizontal = SIZE_EXPAND_FILL
+		srow.add_child(sname)
+		srow.add_child(label(kind, 14, Palette.MUTED))
+		skills.add_child(srow)
+		var desc := label(SkillText.describe(skill), 14, Palette.MUTED)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD
+		skills.add_child(desc)
+	box.add_child(panel(skills))
+	_preview.popup_centered()
 
 
 func show_rates() -> void:

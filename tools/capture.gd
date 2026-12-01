@@ -43,6 +43,8 @@ func _ready() -> void:
 		var screen: Node = load(entry[1]).instantiate()
 		get_tree().root.add_child(screen)
 		if entry[0] == "summon":
+			await _wait(0.4)
+			_shot(out, "summon_spotlight")
 			screen.call("pull", 10)
 		await _wait(2.5 if entry[0] == "battle" else 0.6)
 		_shot(out, entry[0])
