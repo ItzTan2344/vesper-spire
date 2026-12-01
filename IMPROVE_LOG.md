@@ -9,6 +9,7 @@ record of each run is its numbered file in `Updates/`.
 - See the rarity breakdown for the pulls retained in Summon History.
 - Filter the campaign by a specific gear drop, then preview or farm its stages.
 - Swap two deployed troops directly from the Team slot picker.
+- Search the Combat Log during playback or from the results screen.
 
 ## Update 022
 

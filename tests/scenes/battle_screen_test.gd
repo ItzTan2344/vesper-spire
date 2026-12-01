@@ -401,15 +401,28 @@ func test_skip_jumps_to_the_sims_result_once() -> void:
 	battle.playback_finished.connect(func() -> void: finished[0] += 1)
 	await runner.simulate_frames(3)
 	_top_bar_button(battle, "Pause").button_pressed = true
+	battle.toggle_log()
+	var panel: CombatLogPanel = battle.find_child("LogPanel", true, false)
+	var search: LineEdit = panel.find_child("LogSearch", true, false)
+	assert_object(search).is_not_null()
+	if not search:
+		return
+	var won := battle.sim.winner == BattleSim.ATTACKER
+	var result_text := "Victory." if won else "Defeat."
+	search.text = "  %s  " % result_text.to_upper()
+	search.text_changed.emit(search.text)
+	assert_str(panel.text()).is_empty()
 	battle.skip()
 	assert_bool(battle.get_node("%Results").visible).is_true()
-	var won := battle.sim.winner == BattleSim.ATTACKER
+	assert_str(panel.text().strip_edges()).is_equal(result_text)
 	assert_str(battle.get_node("%RoundLabel").text).starts_with("Round %d /" % battle.sim.round_num)
 	assert_str(battle.get_node("%ResultTitle").text).is_equal("Victory!" if won else "Defeat")
 	for unit in battle.sim.units:
 		assert_int((battle.get("_cards")[unit.id] as TroopCard).hp).is_equal(unit.hp)
-	var log_text := (battle.find_child("LogPanel", true, false) as CombatLogPanel).text()
-	assert_str(log_text).contains("Victory." if won else "Defeat.")
+	search.text = ""
+	search.text_changed.emit(search.text)
+	assert_str(panel.text()).contains(result_text)
+	assert_str(panel.text()).contains("— Round 1 —")
 	# Playback does not carry on underneath the results and finish a second time.
 	battle.set_speed(40.0)
 	await runner.simulate_frames(300)
