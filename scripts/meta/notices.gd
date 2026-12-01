@@ -28,6 +28,12 @@ static func for_save(save: PlayerSave, catalog: Catalog) -> Dictionary:
 	if ready:
 		result["Troops"] = _notice(ready.size(), troop_lines)
 
+	var missions := Missions.claimable(save, catalog, save.daily_day)
+	if missions > 0:
+		result["Missions"] = _notice(
+			missions, ["%d reward%s to collect" % [missions, _s(missions)]]
+		)
+
 	var empty := save.team.count(&"")
 	var spare := save.troops.size() - (PlayerSave.TEAM_SIZE - empty)
 	if empty > 0 and spare > 0:

@@ -24,6 +24,8 @@ func _ready() -> void:
 	catalog = Catalog.load_default()
 	if not load_game():
 		new_game()
+	elif Missions.sync(save, Missions.today()):
+		commit()
 	apply_volume()
 
 
@@ -36,6 +38,7 @@ func new_game() -> void:
 
 ## Saves and tells screens to refresh. Call after every change to `save`.
 func commit() -> void:
+	Missions.sync(save, Missions.today())
 	_save_with_feedback()
 	changed.emit()
 

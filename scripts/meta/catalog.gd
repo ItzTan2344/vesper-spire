@@ -11,6 +11,8 @@ const CHAPTERS: Array[String] = [
 var balance: BalanceData
 var banner: BannerData
 var spire: SpireData
+## Every daily mission, by id.
+var missions: Array[MissionData] = []
 ## In play order.
 var chapters: Array[ChapterData] = []
 ## Every chapter's stages in play order. Unlocks run along this list.
@@ -32,6 +34,11 @@ static func load_default() -> Catalog:
 		result.stages.append_array(chapter.stages)
 	for troop: TroopData in _load_dir("res://data/troops/"):
 		result.troops[troop.id] = troop
+	for mission: MissionData in _load_dir("res://data/missions/"):
+		result.missions.append(mission)
+	result.missions.sort_custom(
+		func(a: MissionData, b: MissionData) -> bool: return String(a.id) < String(b.id)
+	)
 	for piece: GearData in _load_dir("res://data/gear/"):
 		result.gear[piece.id] = piece
 	return result

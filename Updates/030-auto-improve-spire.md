@@ -27,3 +27,12 @@
 - `TeamAdvisor.suggest` takes the eight strongest owned troops by built stats (HP + 4·ATK + 3·DEF), simulates all 70 four-troop combinations for six fixed seeds on the stage's enemies, omen and elites, and returns the best by win share, then by surviving HP. Slot order reuses the new `StageFlow.formation` (highest HP in Front), which `place_team` now calls too.
 - UI: a **Suggest Team** button on the Stages preview and on each Spire floor opens a dialog with the team and "Win chance X% (now Y%)". Nothing changes until "Use this team".
 - Tests: `tests/meta/team_advisor_test.gd`, a scene test on the Spire.
+
+### 3. Daily Missions
+
+- Nothing gives a reason to open the game on a given day. Pitches: users can now collect daily missions for crystals, gold and potions; users can now see a replay of their last battle; users can now rename and lock team presets.
+- Picked Daily Missions: it turns every other system (fights, summons, leveling, the Spire) into a daily goal, and it needs no new art.
+- Missions are `MissionData` resources in `data/missions/` (7 of them: win 3/10, fight 5, summon 1/5, level up 3 times, climb 2 Spire floors). Each local day three are drawn, seeded by the day number, so the set is stable within a day. The Spire mission only appears once the Spire is open. Finishing all three gives a bonus (`daily_count` and `daily_bonus_crystals` in `balance.tres`).
+- Progress is derived, not hooked: the save stores the lifetime counters (wins, fights, pulls, summed levels minus one per troop, Spire floor) when a day starts, and progress is the difference. No existing battle, summon or upgrade code changed. `GameState.commit` rolls the day over. Default: days are local days; changing the system clock can skip a day, which is acceptable for a single-player game.
+- Save gains `daily_day`, `daily_base`, `daily_claimed`, `daily_bonus` (older saves load with defaults). The Hub gets a Missions tile with a badge for rewards waiting.
+- Tests: `tests/meta/missions_test.gd`, `tests/scenes/missions_screen_test.gd`.

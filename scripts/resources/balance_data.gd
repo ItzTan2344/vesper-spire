@@ -49,6 +49,11 @@ extends Resource
 ## Slot-indexed starting team. These troops are also the starting collection.
 @export var starter_team: Array[TroopData] = []
 
+@export_group("Daily missions")
+## Missions offered each day, and the crystals for finishing all of them.
+@export var daily_count: int
+@export var daily_bonus_crystals: int
+
 
 ## The family with this id, or null.
 func family(id: StringName) -> FamilyData:

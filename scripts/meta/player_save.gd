@@ -53,6 +53,13 @@ var battles_lost := 0
 var total_pulls := 0
 ## Highest Spire floor cleared (0 = none). Missing in older saves.
 var spire_best := 0
+## Daily missions. `daily_day` is the local day number they were rolled for, `daily_base` the
+## counters (by mission kind name) at that moment, `daily_claimed` the mission ids collected,
+## `daily_bonus` whether the all-done bonus was collected.
+var daily_day := 0
+var daily_base := {}
+var daily_claimed: Array[String] = []
+var daily_bonus := false
 ## Optional family id with rate-up on the summon banner (&"" = no focus).
 var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
@@ -183,6 +190,10 @@ func to_dict() -> Dictionary:
 		"battles_lost": battles_lost,
 		"total_pulls": total_pulls,
 		"spire_best": spire_best,
+		"daily_day": daily_day,
+		"daily_base": daily_base,
+		"daily_claimed": daily_claimed,
+		"daily_bonus": daily_bonus,
 		"focus_family": String(focus_family),
 		"history": history,
 		"volume": volume,
@@ -214,6 +225,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			"battles_lost",
 			"total_pulls",
 			"spire_best",
+			"daily_day",
 		]
 	):
 		return null
@@ -256,6 +268,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.battles_lost = int(data.get("battles_lost", 0))
 	result.total_pulls = int(data.get("total_pulls", 0))
 	result.spire_best = int(data.get("spire_best", 0))
+	if not result._load_daily(data):
+		return null
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
 		return null
@@ -266,6 +280,25 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects
 	return result
+
+
+func _load_daily(data: Dictionary) -> bool:
+	var base: Variant = data.get("daily_base", {})
+	var claimed: Variant = data.get("daily_claimed", [])
+	var bonus: Variant = data.get("daily_bonus", false)
+	if not base is Dictionary or not claimed is Array or not bonus is bool:
+		return false
+	for key: Variant in base:
+		if not _is_id(key) or not _is_count(base[key]):
+			return false
+		daily_base[String(key)] = int(base[key])
+	for id: Variant in claimed:
+		if not _is_id(id):
+			return false
+		daily_claimed.append(String(id))
+	daily_day = int(data.get("daily_day", 0))
+	daily_bonus = bonus
+	return true
 
 
 func _load_team_presets(saved: Variant) -> bool:

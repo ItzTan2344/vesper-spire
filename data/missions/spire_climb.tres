@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/mission_data.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"spire_climb"
+display_name = "Climb 2 new Spire floors"
+kind = 4
+target = 2
+crystals = 45
+gold = 800
+xp_potions = 0

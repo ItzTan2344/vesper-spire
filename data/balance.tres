@@ -58,3 +58,5 @@ start_crystals = 1000
 start_gold = 500
 start_potions = 5
 starter_team = Array[ExtResource("4_troop")]([ExtResource("5_cinder"), ExtResource("5_mist"), null, ExtResource("5_greenbook")])
+daily_count = 3
+daily_bonus_crystals = 40

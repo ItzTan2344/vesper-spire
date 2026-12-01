@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/mission_data.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"win_ten"
+display_name = "Win 10 battles"
+kind = 0
+target = 10
+crystals = 40
+gold = 1000
+xp_potions = 2

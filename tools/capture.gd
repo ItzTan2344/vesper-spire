@@ -10,6 +10,7 @@ const SCREENS := [
 	["troops", "res://scenes/troops/troops.tscn"],
 	["team", "res://scenes/team/team.tscn"],
 	["index", "res://scenes/index/index.tscn"],
+	["missions", "res://scenes/missions/missions.tscn"],
 	["settings", "res://scenes/settings/settings.tscn"],
 	["battle", "res://scenes/battle/battle.tscn"],
 ]

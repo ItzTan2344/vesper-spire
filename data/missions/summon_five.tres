@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MissionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/mission_data.gd" id="1_mission"]
+
+[resource]
+script = ExtResource("1_mission")
+id = &"summon_five"
+display_name = "Summon 5 troops"
+kind = 2
+target = 5
+crystals = 30
+gold = 0
+xp_potions = 0
