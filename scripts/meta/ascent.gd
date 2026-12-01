@@ -1,0 +1,113 @@
+class_name Ascent
+extends RefCounted
+## The Spire's roguelike mode. A run starts at floor 1 with no boons, climbs the same floors as
+## the tower, and offers a choice of boons every few floors. A defeat ends the run. Pure: changes
+## only the save it is handed.
+
+
+static func is_running(save: PlayerSave) -> bool:
+	return save.ascent_floor > 0
+
+
+static func has_offer(save: PlayerSave) -> bool:
+	return not save.ascent_offer.is_empty()
+
+
+## `run_seed` varies the boon offers between runs.
+static func start(save: PlayerSave, run_seed: int) -> void:
+	save.ascent_floor = 1
+	save.ascent_seed = run_seed
+	save.ascent_boons = []
+	save.ascent_offer = []
+
+
+## Gives up the run. Floors already cleared stay on the record.
+static func abandon(save: PlayerSave) -> void:
+	save.ascent_floor = 0
+	save.ascent_boons = []
+	save.ascent_offer = []
+
+
+## The boons chosen so far, in the order picked.
+static func boons(save: PlayerSave, catalog: Catalog) -> Array[BoonData]:
+	var result: Array[BoonData] = []
+	for id in save.ascent_boons:
+		for boon in catalog.boons:
+			if boon.id == StringName(id):
+				result.append(boon)
+	return result
+
+
+## The offered boons, as BoonData.
+static func offer(save: PlayerSave, catalog: Catalog) -> Array[BoonData]:
+	var result: Array[BoonData] = []
+	for id in save.ascent_offer:
+		for boon in catalog.boons:
+			if boon.id == StringName(id):
+				result.append(boon)
+	return result
+
+
+## Takes one offered boon (by id). Returns false if it isn't on offer.
+static func pick(save: PlayerSave, id: StringName) -> bool:
+	if not save.ascent_offer.has(String(id)):
+		return false
+	save.ascent_boons.append(String(id))
+	save.ascent_offer = []
+	return true
+
+
+## The fight for the run's current floor, with the run's boons attached.
+static func stage(save: PlayerSave, catalog: Catalog) -> StageData:
+	return stage_for(save.ascent_floor, save, catalog)
+
+
+static func stage_for(floor_number: int, save: PlayerSave, catalog: Catalog) -> StageData:
+	var result := Spire.stage_for(floor_number, catalog)
+	result.ascent = true
+	for boon in boons(save, catalog):
+		result.boons.append_array(boon.bonuses)
+	return result
+
+
+## Applies a battle on an Ascent floor. A win moves to the next floor and, every `boon_every`
+## floors, sets up a boon offer. A loss ends the run. Crystals pay only for floors beyond the
+## best floor an Ascent has reached.
+static func resolve(save: PlayerSave, stage: StageData, won: bool, catalog: Catalog) -> StageReward:
+	var gained := StageReward.new()
+	gained.won = won
+	if not won:
+		save.battles_lost += 1
+		abandon(save)
+		return gained
+	save.battles_won += 1
+	var data := catalog.spire
+	gained.gold = stage.gold
+	gained.xp_potions = stage.xp_potions
+	if stage.spire_floor > save.ascent_best:
+		gained.first_clear = true
+		var bonus := Spire.first_clear_reward(stage.spire_floor, data)
+		gained.crystals = bonus.crystals
+		gained.universal_shards = bonus.universal_shards
+		save.ascent_best = stage.spire_floor
+	for key in StageReward.CURRENCIES:
+		save.set(key, save.get(key) + gained.get(key))
+	save.ascent_floor = stage.spire_floor + 1
+	if stage.spire_floor % data.boon_every == 0:
+		save.ascent_offer = _roll_offer(save, catalog)
+	return gained
+
+
+static func _roll_offer(save: PlayerSave, catalog: Catalog) -> Array[String]:
+	var pool: Array[BoonData] = []
+	for boon in catalog.boons:
+		if not save.ascent_boons.has(String(boon.id)):
+			pool.append(boon)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(
+		"ascent_%d_%d_%d" % [save.ascent_seed, save.ascent_floor, save.ascent_boons.size()]
+	)
+	var result: Array[String] = []
+	while result.size() < catalog.spire.boon_choices and not pool.is_empty():
+		result.append(String(pool.pop_at(rng.randi() % pool.size()).id))
+	return result

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BoonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/boon_data.gd" id="boon"]
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="bonus"]
+
+[sub_resource type="Resource" id="B0"]
+script = ExtResource("bonus")
+members = 1
+type = 7
+value = 0.1
+
+[sub_resource type="Resource" id="B1"]
+script = ExtResource("bonus")
+members = 1
+type = 8
+value = 0.25
+
+[resource]
+script = ExtResource("boon")
+id = &"duelist"
+display_name = "Duelist"
+description = "+10% crit rate and +25% crit damage."
+bonuses = Array[ExtResource("bonus")]([SubResource("B0"), SubResource("B1")])

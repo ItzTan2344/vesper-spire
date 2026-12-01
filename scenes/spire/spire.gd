@@ -6,6 +6,8 @@ const BATTLE := "res://scenes/battle/battle.tscn"
 
 ## The floor shown. 0 = not chosen yet; it starts on the next uncleared floor.
 var floor_number := 0
+## False shows the tower; true shows the Ascent (a roguelike run with boons).
+var ascent_mode := false
 
 
 func _title() -> String:
@@ -28,10 +30,22 @@ func refresh() -> void:
 	if not Spire.is_unlocked(save, catalog):
 		_show_locked(catalog)
 		return
-	if floor_number == 0:
-		floor_number = save.spire_best + 1
-	floor_number = clampi(floor_number, 1, save.spire_best + 1)
-	var stage := Spire.stage_for(floor_number, catalog)
+	content.add_child(_mode_tabs())
+	if ascent_mode and not Ascent.is_running(save):
+		content.add_child(_ascent_intro(save))
+		return
+	if ascent_mode and Ascent.has_offer(save):
+		content.add_child(_boon_choice(save, catalog))
+		return
+	var stage: StageData
+	if ascent_mode:
+		floor_number = save.ascent_floor
+		stage = Ascent.stage(save, catalog)
+	else:
+		if floor_number == 0:
+			floor_number = save.spire_best + 1
+		floor_number = clampi(floor_number, 1, save.spire_best + 1)
+		stage = Spire.stage_for(floor_number, catalog)
 
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = SIZE_EXPAND_FILL
@@ -39,6 +53,26 @@ func refresh() -> void:
 	content.add_child(row)
 	row.add_child(_floor_card(stage, save, catalog))
 	row.add_child(_enemy_column(stage, catalog))
+
+
+func set_mode(ascent: bool) -> void:
+	ascent_mode = ascent
+	refresh()
+
+
+func begin_ascent() -> void:
+	Ascent.start(GameState.save, GameState.rng.randi())
+	GameState.commit()
+
+
+func pick_boon(id: StringName) -> void:
+	if Ascent.pick(GameState.save, id):
+		GameState.commit()
+
+
+func abandon_ascent() -> void:
+	Ascent.abandon(GameState.save)
+	GameState.commit()
 
 
 func fight(stage: StageData) -> void:
@@ -66,27 +100,30 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 
 	var nav := HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 12)
+	var best := save.ascent_best if ascent_mode else save.spire_best
 	var prev := button("◀", select_floor.bind(floor_number - 1), floor_number <= 1)
 	prev.name = "PrevFloor"
+	prev.visible = not ascent_mode
 	nav.add_child(prev)
 	var title := heading("Floor %d" % floor_number, 52)
 	title.name = "FloorTitle"
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nav.add_child(title)
-	var next := button("▶", select_floor.bind(floor_number + 1), floor_number > save.spire_best)
+	var next := button("▶", select_floor.bind(floor_number + 1), floor_number > best)
 	next.name = "NextFloor"
+	next.visible = not ascent_mode
 	nav.add_child(next)
 	box.add_child(nav)
 
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 8)
 	chips.add_theme_constant_override("v_separation", 6)
-	chips.add_child(chip_panel(&"star", "Best floor: %d" % save.spire_best, 16, Palette.GOLD))
+	chips.add_child(chip_panel(&"star", "Best floor: %d" % best, 16, Palette.GOLD))
 	chips.add_child(chip_panel(&"atk", "Enemy Lv %d" % stage.level, 16))
 	if stage.is_boss:
 		chips.add_child(chip_panel(&"skull", "BOSS FLOOR", 16, Palette.BAD))
-	if floor_number <= save.spire_best:
+	if floor_number <= best and not ascent_mode:
 		chips.add_child(chip_panel(&"check", "Cleared", 16, Palette.GOOD))
 	if StageFlow.has_team(save):
 		chips.add_child(_odds_chip(save, stage, catalog))
@@ -106,7 +143,7 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	rewards.add_theme_constant_override("h_separation", 8)
 	rewards.add_child(chip_panel(&"gold", "+%d" % stage.gold, 16))
 	rewards.add_child(chip_panel(&"xp_potions", "+%d" % stage.xp_potions, 16))
-	if floor_number > save.spire_best:
+	if floor_number > best:
 		var bonus := Spire.first_clear_reward(floor_number, catalog.spire)
 		rewards.add_child(chip_panel(&"crystals", "+%d first clear" % bonus.crystals, 16))
 		if bonus.universal_shards:
@@ -123,7 +160,10 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	var suggest := button("Suggest Team", TeamSuggestion.offer.bind(self, stage))
 	suggest.name = "SuggestTeam"
 	box.add_child(suggest)
-	if floor_number <= save.spire_best:
+	if ascent_mode:
+		box.add_child(_boon_list(save, catalog))
+		box.add_child(button("Abandon Ascent", abandon_ascent))
+	elif floor_number <= save.spire_best:
 		var latest := select_floor.bind(save.spire_best + 1)
 		box.add_child(button("Go to floor %d" % (save.spire_best + 1), latest))
 	return box
@@ -192,3 +232,86 @@ func _enemy_column(stage: StageData, catalog: Catalog) -> Control:
 			info.add_child(text)
 		column.add_child(panel(line, Palette.ELITE if affix else Color.TRANSPARENT))
 	return scroll
+
+
+func _mode_tabs() -> Control:
+	var tabs := HBoxContainer.new()
+	tabs.name = "ModeTabs"
+	tabs.add_theme_constant_override("separation", 8)
+	var tower := button("Tower", set_mode.bind(false))
+	tower.name = "TowerTab"
+	var ascent := button("Ascent", set_mode.bind(true))
+	ascent.name = "AscentTab"
+	(ascent if ascent_mode else tower).theme_type_variation = &"AccentButton"
+	tabs.add_child(tower)
+	tabs.add_child(ascent)
+	return tabs
+
+
+func _ascent_intro(save: PlayerSave) -> Control:
+	var center := CenterContainer.new()
+	center.size_flags_vertical = SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.name = "AscentIntro"
+	box.custom_minimum_size.x = 640
+	box.add_theme_constant_override("separation", 12)
+	center.add_child(box)
+	box.add_child(heading("Spire Ascent", 44))
+	var rules := label(
+		(
+			(
+				"A run from floor 1. Every %d floors you choose a boon that strengthens your whole team "
+				+ "until the run ends. One defeat ends the run, so choose well. Boons never carry "
+				+ "over, but new floors still pay crystals."
+			)
+			% GameState.catalog.spire.boon_every
+		),
+		18,
+		Palette.TEXT
+	)
+	rules.autowrap_mode = TextServer.AUTOWRAP_WORD
+	box.add_child(rules)
+	box.add_child(chip_panel(&"star", "Best Ascent: floor %d" % save.ascent_best, 18, Palette.GOLD))
+	var begin := accent_button("Begin Ascent", begin_ascent, not StageFlow.has_team(save))
+	begin.name = "BeginAscent"
+	begin.custom_minimum_size.y = 56
+	box.add_child(begin)
+	return center
+
+
+func _boon_choice(save: PlayerSave, catalog: Catalog) -> Control:
+	var center := CenterContainer.new()
+	center.size_flags_vertical = SIZE_EXPAND_FILL
+	var box := VBoxContainer.new()
+	box.name = "BoonChoice"
+	box.add_theme_constant_override("separation", 14)
+	center.add_child(box)
+	var title := heading("Floor %d cleared. Choose a boon." % (save.ascent_floor - 1), 34)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	box.add_child(row)
+	for boon in Ascent.offer(save, catalog):
+		var text := "%s\n%s" % [boon.display_name, boon.description]
+		var pick := button(text, pick_boon.bind(boon.id))
+		pick.name = "Boon_%s" % boon.id
+		pick.custom_minimum_size = Vector2(250, 130)
+		pick.autowrap_mode = TextServer.AUTOWRAP_WORD
+		row.add_child(pick)
+	box.add_child(_boon_list(save, catalog))
+	return center
+
+
+func _boon_list(save: PlayerSave, catalog: Catalog) -> Control:
+	var chips := HFlowContainer.new()
+	chips.name = "BoonList"
+	chips.add_theme_constant_override("h_separation", 6)
+	chips.add_theme_constant_override("v_separation", 6)
+	for boon in Ascent.boons(save, catalog):
+		var chip := chip_panel(&"up", boon.display_name, 14, Palette.GOLD)
+		chip.tooltip_text = boon.description
+		chips.add_child(chip)
+	if chips.get_child_count() == 0:
+		chips.add_child(label("No boons yet.", 14, Palette.MUTED))
+	return chips

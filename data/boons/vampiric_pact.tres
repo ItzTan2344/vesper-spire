@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BoonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/boon_data.gd" id="boon"]
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="bonus"]
+
+[sub_resource type="Resource" id="B0"]
+script = ExtResource("bonus")
+members = 1
+type = 1
+value = 0.1
+
+[resource]
+script = ExtResource("boon")
+id = &"vampiric_pact"
+display_name = "Vampiric Pact"
+description = "Heal for 10% of damage dealt."
+bonuses = Array[ExtResource("bonus")]([SubResource("B0")])

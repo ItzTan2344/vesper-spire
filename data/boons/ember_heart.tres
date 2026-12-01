@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BoonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/boon_data.gd" id="boon"]
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="bonus"]
+
+[sub_resource type="Resource" id="B0"]
+script = ExtResource("bonus")
+members = 1
+type = 0
+value = 0.25
+
+[resource]
+script = ExtResource("boon")
+id = &"ember_heart"
+display_name = "Ember Heart"
+description = "+25% ATK."
+bonuses = Array[ExtResource("bonus")]([SubResource("B0")])

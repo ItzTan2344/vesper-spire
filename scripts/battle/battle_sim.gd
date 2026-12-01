@@ -16,6 +16,8 @@ var balance: BalanceData
 var omen: OmenData
 ## Elite affixes by defender slot (null = not elite).
 var affixes: Array[AffixData] = []
+## Bonuses given to every attacker (Spire Ascent boons).
+var boons: Array[FamilyBonus] = []
 
 var _rng := RandomNumberGenerator.new()
 var _damage: DamageCalc
@@ -30,11 +32,13 @@ func _init(
 	battle_seed: int,
 	p_balance: BalanceData = null,
 	p_omen: OmenData = null,
-	p_affixes: Array[AffixData] = []
+	p_affixes: Array[AffixData] = [],
+	p_boons: Array[FamilyBonus] = []
 ) -> void:
 	balance = p_balance if p_balance else load(DEFAULT_BALANCE)
 	omen = p_omen
 	affixes = p_affixes
+	boons = p_boons
 	_rng.seed = battle_seed
 	_damage = DamageCalc.new(balance, _rng)
 	_add_team(attackers, ATTACKER)
@@ -84,6 +88,9 @@ func _apply_family_bonuses() -> void:
 	for unit in units:
 		if unit.affix:
 			for bonus in unit.affix.bonuses:
+				_add_bonus(unit, bonus)
+		if unit.side == ATTACKER:
+			for bonus in boons:
 				_add_bonus(unit, bonus)
 	for unit in units:
 		if unit.hp_pct > 0.0:

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BoonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/boon_data.gd" id="boon"]
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="bonus"]
+
+[sub_resource type="Resource" id="B0"]
+script = ExtResource("bonus")
+members = 1
+type = 0
+value = 0.15
+
+[sub_resource type="Resource" id="B1"]
+script = ExtResource("bonus")
+members = 1
+type = 6
+value = 0.15
+
+[resource]
+script = ExtResource("boon")
+id = &"warlords_banner"
+display_name = "Warlord's Banner"
+description = "+15% ATK and +15% HP."
+bonuses = Array[ExtResource("bonus")]([SubResource("B0"), SubResource("B1")])

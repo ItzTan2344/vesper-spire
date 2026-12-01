@@ -36,3 +36,13 @@
 - Progress is derived, not hooked: the save stores the lifetime counters (wins, fights, pulls, summed levels minus one per troop, Spire floor) when a day starts, and progress is the difference. No existing battle, summon or upgrade code changed. `GameState.commit` rolls the day over. Default: days are local days; changing the system clock can skip a day, which is acceptable for a single-player game.
 - Save gains `daily_day`, `daily_base`, `daily_claimed`, `daily_bonus` (older saves load with defaults). The Hub gets a Missions tile with a badge for rewards waiting.
 - Tests: `tests/meta/missions_test.gd`, `tests/scenes/missions_screen_test.gd`.
+
+### 4. Spire Ascent (roguelike boons)
+
+- The tower is a fixed ladder; once you know it nothing surprises you. Pitches: users can now run a roguelike climb where each run builds a different team buff set; users can now watch a replay of their last battle; users can now trade duplicates for gear.
+- Picked the Ascent. It reuses the tower's floors and the battle screen and adds the one thing a gacha team-builder lacks: choices during a run.
+- A run starts at floor 1 with no boons. After every third floor you pick one of three boons (12 in `data/boons/`: ATK, DEF, HP, SPD, crit rate/damage, lifesteal, dodge, effectiveness, resistance, and two combos). A boon already owned isn't offered again. One defeat ends the run and drops the boons; the best floor reached is kept. Crystals pay only for floors beyond the best Ascent floor, so the tower's `spire_best` can't be skipped. The Ascent offer is seeded by a per-run seed.
+- Boons reuse the family bonus types and attach to the player's side only through a new `BattleSim` argument (`p_boons`), so win-chance and Suggest Team estimates include them. The sim stays deterministic.
+- The Spire screen has Tower and Ascent tabs. The battle screen hides Retry after an Ascent defeat and Next Floor while a boon is waiting.
+- Save gains `ascent_floor`, `ascent_boons`, `ascent_offer`, `ascent_seed`, `ascent_best` (older saves load with defaults). `StageFlow.resolve_fight` and `StageFlow.next_stage` now dispatch campaign, tower and Ascent fights, which also kept `battle.gd` under the lint line cap.
+- Tests: `tests/meta/ascent_test.gd`, Spire scene tests for the intro, offer and battle flow.

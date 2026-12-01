@@ -72,3 +72,40 @@ func test_suggest_team_offers_and_applies_the_best_team() -> void:
 	assert_str(dialog.dialog_text).contains("Win chance")
 	dialog.confirmed.emit()
 	assert_int(GameState.save.team.count(&"")).is_equal(0)
+
+
+func test_ascent_runs_from_intro_through_a_boon_offer() -> void:
+	_open_spire()
+	var save := GameState.save
+	var runner := scene_runner(SCREEN)
+	(runner.find_child("AscentTab", true, false) as Button).pressed.emit()
+	assert_object(runner.find_child("AscentIntro", true, false)).is_not_null()
+	(runner.find_child("BeginAscent", true, false) as Button).pressed.emit()
+	assert_bool(Ascent.is_running(save)).is_true()
+	assert_str((runner.find_child("FloorTitle", true, false) as Label).text).is_equal("Floor 1")
+	save.ascent_floor = 4
+	save.ascent_offer = ["duelist", "keen_eye"]
+	GameState.commit()
+	var choice: Button = runner.find_child("Boon_duelist", true, false)
+	assert_object(choice).is_not_null()
+	choice.pressed.emit()
+	assert_array(save.ascent_boons).is_equal(["duelist"])
+	assert_bool(Ascent.has_offer(save)).is_false()
+	(runner.find_child("Climb", true, false) as Button).pressed.emit()
+	assert_bool(GameState.pending_stage.ascent).is_true()
+	assert_int(GameState.pending_stage.boons.size()).is_equal(2)
+	GameState.pending_stage = null
+
+
+func test_an_ascent_battle_advances_or_ends_the_run() -> void:
+	Ascent.start(GameState.save, 1)
+	GameState.pending_stage = Ascent.stage(GameState.save, GameState.catalog)
+	var runner := scene_runner("res://scenes/battle/battle.tscn")
+	var battle := runner.scene()
+	battle.skip()
+	var won: bool = battle.sim.winner == BattleSim.ATTACKER
+	assert_bool(Ascent.is_running(GameState.save)).is_equal(won)
+	assert_int(GameState.save.spire_best).is_equal(0)
+	for button: Button in battle.find_children("*", "Button", true, false):
+		if button.text == "Retry":
+			assert_bool(button.visible).is_equal(won)

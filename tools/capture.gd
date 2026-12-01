@@ -91,9 +91,24 @@ func _ready() -> void:
 	spire_screen.call("select_floor", 10)
 	await _wait(0.8)
 	_shot(out, "spire_boss_floor")
-	TeamSuggestion.offer(spire_screen, Spire.stage_for(10, GameState.catalog))
+	var suggestion := TeamSuggestion.offer(spire_screen, Spire.stage_for(10, GameState.catalog))
 	await _wait(0.8)
 	_shot(out, "spire_suggest")
+	suggestion.hide()
+	spire_screen.call("set_mode", true)
+	await _wait(0.4)
+	_shot(out, "spire_ascent_intro")
+	spire_screen.call("begin_ascent")
+	save.ascent_floor = 4
+	save.ascent_boons = ["ember_heart"]
+	save.ascent_offer = ["duelist", "keen_eye", "vampiric_pact"]
+	GameState.commit()
+	await _wait(0.6)
+	_shot(out, "spire_ascent_offer")
+	save.ascent_offer = []
+	GameState.commit()
+	await _wait(0.6)
+	_shot(out, "spire_ascent_run")
 	spire_screen.queue_free()
 	await get_tree().process_frame
 	GameState.pending_stage = Spire.stage_for(10, GameState.catalog)

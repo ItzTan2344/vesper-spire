@@ -29,3 +29,8 @@ extends Resource
 @export var boss_first_crystals: int
 ## Every Nth floor cleared for the first time also gives a universal shard.
 @export var shard_every: int
+
+@export_group("Ascent")
+## An Ascent run offers a boon after every Nth floor cleared, from this many choices.
+@export var boon_every: int
+@export var boon_choices: int

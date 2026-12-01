@@ -11,6 +11,8 @@ const CHAPTERS: Array[String] = [
 var balance: BalanceData
 var banner: BannerData
 var spire: SpireData
+## Every Spire Ascent boon, by id.
+var boons: Array[BoonData] = []
 ## Every daily mission, by id.
 var missions: Array[MissionData] = []
 ## In play order.
@@ -34,6 +36,11 @@ static func load_default() -> Catalog:
 		result.stages.append_array(chapter.stages)
 	for troop: TroopData in _load_dir("res://data/troops/"):
 		result.troops[troop.id] = troop
+	for boon: BoonData in _load_dir("res://data/boons/"):
+		result.boons.append(boon)
+	result.boons.sort_custom(
+		func(a: BoonData, b: BoonData) -> bool: return String(a.id) < String(b.id)
+	)
 	for mission: MissionData in _load_dir("res://data/missions/"):
 		result.missions.append(mission)
 	result.missions.sort_custom(

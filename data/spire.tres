@@ -20,3 +20,5 @@ potions_per_floor_step = 4
 first_clear_crystals = 20
 boss_first_crystals = 60
 shard_every = 10
+boon_every = 3
+boon_choices = 3

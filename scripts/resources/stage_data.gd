@@ -32,3 +32,7 @@ extends Resource
 
 ## Floor number for a Spire fight built by `Spire.stage_for`, or 0 for a campaign stage.
 var spire_floor := 0
+## True for a Spire Ascent fight, which carries the run's boons.
+var ascent := false
+## Boon bonuses given to the player's troops in this fight.
+var boons: Array[FamilyBonus] = []

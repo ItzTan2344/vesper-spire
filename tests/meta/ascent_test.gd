@@ -1,0 +1,100 @@
+extends GdUnitTestSuite
+
+const H := preload("res://tests/meta/meta_helpers.gd")
+
+var catalog: Catalog
+var save: PlayerSave
+
+
+func before_test() -> void:
+	catalog = Catalog.load_default()
+	save = H.new_save(catalog)
+	Ascent.start(save, 7)
+
+
+func _win(floor_number: int) -> StageReward:
+	save.ascent_floor = floor_number
+	return Ascent.resolve(save, Ascent.stage(save, catalog), true, catalog)
+
+
+func test_a_win_climbs_and_pays_crystals_only_for_new_best_floors() -> void:
+	var crystals := save.crystals
+	var first := _win(1)
+	assert_int(save.ascent_floor).is_equal(2)
+	assert_int(save.ascent_best).is_equal(1)
+	assert_int(save.crystals).is_equal(crystals + catalog.spire.first_clear_crystals)
+	assert_bool(first.first_clear).is_true()
+	assert_int(save.spire_best).is_equal(0)
+	var again := _win(1)
+	assert_bool(again.first_clear).is_false()
+	assert_int(again.crystals).is_equal(0)
+
+
+func test_every_third_floor_offers_distinct_unowned_boons() -> void:
+	_win(1)
+	assert_bool(Ascent.has_offer(save)).is_false()
+	_win(catalog.spire.boon_every)
+	var offered := Ascent.offer(save, catalog)
+	assert_int(offered.size()).is_equal(catalog.spire.boon_choices)
+	var picked := offered[0].id
+	assert_bool(Ascent.pick(save, picked)).is_true()
+	assert_bool(Ascent.has_offer(save)).is_false()
+	assert_bool(Ascent.pick(save, picked)).is_false()
+	_win(catalog.spire.boon_every * 2)
+	for boon in Ascent.offer(save, catalog):
+		assert_bool(boon.id == picked).is_false()
+
+
+func test_a_defeat_ends_the_run_but_keeps_the_record() -> void:
+	_win(1)
+	save.ascent_floor = 2
+	Ascent.resolve(save, Ascent.stage(save, catalog), false, catalog)
+	assert_bool(Ascent.is_running(save)).is_false()
+	assert_int(save.ascent_best).is_equal(1)
+	assert_array(save.ascent_boons).is_empty()
+
+
+func test_boons_make_the_team_stronger_in_the_sim() -> void:
+	var stage := Spire.stage_for(1, catalog)
+	var plain := BattleSim.new(
+		StageFlow.player_team(save, catalog), StageFlow.enemy_team(stage, catalog.balance), 1
+	)
+	var ember: BoonData
+	for boon in catalog.boons:
+		if boon.id == &"ember_heart":
+			ember = boon
+	var boosted := BattleSim.new(
+		StageFlow.player_team(save, catalog),
+		StageFlow.enemy_team(stage, catalog.balance),
+		1,
+		null,
+		null,
+		[] as Array[AffixData],
+		ember.bonuses
+	)
+	assert_float(boosted.units[0].atk_pct).is_equal(0.25)
+	assert_float(plain.units[0].atk_pct).is_equal(0.0)
+	assert_float(boosted.units[-1].atk_pct).is_equal(0.0)
+
+
+func test_the_ascent_stage_carries_chosen_boons() -> void:
+	save.ascent_boons = ["ember_heart", "warlords_banner"]
+	var stage := Ascent.stage(save, catalog)
+	assert_bool(stage.ascent).is_true()
+	assert_int(stage.boons.size()).is_equal(3)
+
+
+func test_run_state_round_trips_and_old_saves_load() -> void:
+	save.ascent_boons = ["ember_heart"]
+	save.ascent_offer = ["duelist", "keen_eye"]
+	save.ascent_best = 9
+	var loaded := PlayerSave.from_dict(JSON.parse_string(JSON.stringify(save.to_dict())))
+	assert_int(loaded.ascent_floor).is_equal(1)
+	assert_int(loaded.ascent_seed).is_equal(7)
+	assert_int(loaded.ascent_best).is_equal(9)
+	assert_array(loaded.ascent_boons).is_equal(["ember_heart"])
+	assert_array(loaded.ascent_offer).is_equal(["duelist", "keen_eye"])
+	var old := save.to_dict()
+	for key in ["ascent_floor", "ascent_boons", "ascent_offer", "ascent_seed", "ascent_best"]:
+		old.erase(key)
+	assert_bool(Ascent.is_running(PlayerSave.from_dict(old))).is_false()

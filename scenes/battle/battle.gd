@@ -211,7 +211,8 @@ func start() -> void:
 		battle_seed if battle_seed else randi(),
 		null,
 		stage.omen if stage else null,
-		stage.affixes if stage else ([] as Array[AffixData])
+		stage.affixes if stage else ([] as Array[AffixData]),
+		stage.boons if stage else ([] as Array[FamilyBonus])
 	)
 	var events := sim.run()
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
@@ -531,17 +532,7 @@ func _on_again() -> void:
 
 
 func _next_unlocked_stage() -> StageData:
-	if not stage:
-		return null
-	if stage.spire_floor:
-		return Spire.stage_for(stage.spire_floor + 1, GameState.catalog)
-	var stages := GameState.catalog.stages
-	var idx := stages.find(stage)
-	if idx < 0 or idx + 1 >= stages.size():
-		return null
-	if StageFlow.is_unlocked(GameState.save, stages, idx + 1):
-		return stages[idx + 1]
-	return null
+	return StageFlow.next_stage(GameState.save, stage, GameState.catalog) if stage else null
 
 
 func _on_next_stage() -> void:
@@ -616,10 +607,8 @@ func _finish(won: bool, title: String, detail: String) -> void:
 		Screen.clear(_reward_extras)
 	var show_rewards := false
 	if stage:
-		var gained := (
-			Spire.resolve(GameState.save, stage, won, GameState.catalog)
-			if stage.spire_floor
-			else StageFlow.resolve(GameState.save, stage, won, GameState.catalog, GameState.rng)
+		var gained := StageFlow.resolve_fight(
+			GameState.save, stage, won, GameState.catalog, GameState.rng
 		)
 		GameState.commit()
 		if won:
@@ -635,7 +624,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 			_next_stage_button.tooltip_text = next_stage.display_name
 			_next_stage_button.text = "Next Floor" if stage.spire_floor else "Next Stage"
 	if _retry_button:
-		_retry_button.visible = stage != null
+		_retry_button.visible = stage != null and not (stage.ascent and not won)
 		_retry_button.theme_type_variation = &"AccentButton" if (stage and not won) else &""
 	if _troops_button:
 		_troops_button.visible = stage != null

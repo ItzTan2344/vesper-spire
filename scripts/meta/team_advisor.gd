@@ -65,7 +65,8 @@ static func _score(save: PlayerSave, ids: Array, stage: StageData, catalog: Cata
 			battle_seed,
 			catalog.balance,
 			stage.omen,
-			stage.affixes
+			stage.affixes,
+			stage.boons
 		)
 		sim.run()
 		wins += int(sim.winner == BattleSim.ATTACKER)

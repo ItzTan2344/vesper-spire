@@ -53,6 +53,13 @@ var battles_lost := 0
 var total_pulls := 0
 ## Highest Spire floor cleared (0 = none). Missing in older saves.
 var spire_best := 0
+## Spire Ascent run: the floor being climbed (0 = no run), boon ids chosen, boon ids on offer
+## (empty = nothing to choose), the run's random seed, and the best floor any run has cleared.
+var ascent_floor := 0
+var ascent_boons: Array[String] = []
+var ascent_offer: Array[String] = []
+var ascent_seed := 0
+var ascent_best := 0
 ## Daily missions. `daily_day` is the local day number they were rolled for, `daily_base` the
 ## counters (by mission kind name) at that moment, `daily_claimed` the mission ids collected,
 ## `daily_bonus` whether the all-done bonus was collected.
@@ -190,6 +197,11 @@ func to_dict() -> Dictionary:
 		"battles_lost": battles_lost,
 		"total_pulls": total_pulls,
 		"spire_best": spire_best,
+		"ascent_floor": ascent_floor,
+		"ascent_boons": ascent_boons,
+		"ascent_offer": ascent_offer,
+		"ascent_seed": ascent_seed,
+		"ascent_best": ascent_best,
 		"daily_day": daily_day,
 		"daily_base": daily_base,
 		"daily_claimed": daily_claimed,
@@ -226,6 +238,9 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			"total_pulls",
 			"spire_best",
 			"daily_day",
+			"ascent_floor",
+			"ascent_seed",
+			"ascent_best",
 		]
 	):
 		return null
@@ -268,7 +283,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.battles_lost = int(data.get("battles_lost", 0))
 	result.total_pulls = int(data.get("total_pulls", 0))
 	result.spire_best = int(data.get("spire_best", 0))
-	if not result._load_daily(data):
+	if not result._load_ascent(data) or not result._load_daily(data):
 		return null
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
@@ -280,6 +295,20 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects
 	return result
+
+
+func _load_ascent(data: Dictionary) -> bool:
+	for key in ["ascent_boons", "ascent_offer"]:
+		var ids: Variant = data.get(key, [])
+		if not ids is Array or not ids.all(_is_id):
+			return false
+		var target: Array[String] = ascent_boons if key == "ascent_boons" else ascent_offer
+		for id: Variant in ids:
+			target.append(String(id))
+	ascent_floor = int(data.get("ascent_floor", 0))
+	ascent_seed = int(data.get("ascent_seed", 0))
+	ascent_best = int(data.get("ascent_best", 0))
+	return true
 
 
 func _load_daily(data: Dictionary) -> bool:
