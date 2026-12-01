@@ -51,7 +51,7 @@ Each folder has a README with details.
 | [`tests/`](tests/README.md) | gdUnit4 suites |
 | [`tools/`](tools/README.md) | Verify, playtest, sim and tuning scripts |
 | [`Updates/`](Updates/README.md) | Design log. Each numbered update overrides the ones before it |
-| `loop/` | Prompts for the self-improvement loop. Ideas carried between runs are in [IMPROVE_LOG.md](IMPROVE_LOG.md) |
+| [`IMPROVE_LOG.md`](IMPROVE_LOG.md) | Ideas the self-improvement loop carries between runs |
 | `docs/images/` | README screenshots |
 
 ## Credits

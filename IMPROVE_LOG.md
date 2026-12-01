@@ -1,7 +1,7 @@
 # Improvement log
 
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
-[Feature loop](loop/loop-v2.md) · [Updates index](Updates/README.md)
+The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
 ## Update 025
 
