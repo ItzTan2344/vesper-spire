@@ -29,3 +29,6 @@ extends Resource
 @export_group("Balance check")
 ## Slot-indexed like `enemies`, fought at `level`. Must win at least 80% of seeds.
 @export var reference_team: Array[TroopData] = []
+
+## Floor number for a Spire fight built by `Spire.stage_for`, or 0 for a campaign stage.
+var spire_floor := 0

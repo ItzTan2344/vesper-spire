@@ -79,6 +79,26 @@ func _ready() -> void:
 			_shot(out, "battle_skipped")
 		screen.queue_free()
 		await get_tree().process_frame
+	# The Spire: sealed, then open with a boss floor and a battle on it.
+	var spire_screen: Node = load("res://scenes/spire/spire.tscn").instantiate()
+	get_tree().root.add_child(spire_screen)
+	await _wait(0.5)
+	_shot(out, "spire_sealed")
+	save.cleared[GameState.catalog.spire.unlock_stage.id] = true
+	save.spire_best = 9
+	GameState.commit()
+	spire_screen.call("select_floor", 10)
+	await _wait(0.8)
+	_shot(out, "spire_boss_floor")
+	spire_screen.queue_free()
+	await get_tree().process_frame
+	GameState.pending_stage = Spire.stage_for(10, GameState.catalog)
+	var spire_battle: Node = load(SCREENS[-1][1]).instantiate()
+	get_tree().root.add_child(spire_battle)
+	await _wait(1.0)
+	_shot(out, "spire_battle")
+	spire_battle.queue_free()
+	await get_tree().process_frame
 	# One stage battle per chapter, to show each chapter's arena.
 	for chapter in GameState.catalog.chapters:
 		GameState.pending_stage = chapter.stages[1]

@@ -10,6 +10,7 @@ const CHAPTERS: Array[String] = [
 
 var balance: BalanceData
 var banner: BannerData
+var spire: SpireData
 ## In play order.
 var chapters: Array[ChapterData] = []
 ## Every chapter's stages in play order. Unlocks run along this list.
@@ -24,6 +25,7 @@ static func load_default() -> Catalog:
 	var result := Catalog.new()
 	result.balance = load("res://data/balance.tres")
 	result.banner = load("res://data/banners/standard.tres")
+	result.spire = load("res://data/spire.tres")
 	for path in CHAPTERS:
 		var chapter: ChapterData = load(path)
 		result.chapters.append(chapter)
@@ -35,8 +37,12 @@ static func load_default() -> Catalog:
 	return result
 
 
-## The chapter holding `stage`, or null for a stage outside the campaign.
+## The chapter holding `stage`, or null for a stage outside the campaign. Spire floors borrow a
+## chapter's arena, changing every five floors.
+@warning_ignore("integer_division")
 func chapter_of(stage: StageData) -> ChapterData:
+	if stage.spire_floor:
+		return chapters[((stage.spire_floor - 1) / 5) % chapters.size()]
 	for chapter in chapters:
 		if stage in chapter.stages:
 			return chapter

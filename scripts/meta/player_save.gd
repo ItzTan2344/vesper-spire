@@ -51,6 +51,8 @@ var pity := 0
 var battles_won := 0
 var battles_lost := 0
 var total_pulls := 0
+## Highest Spire floor cleared (0 = none). Missing in older saves.
+var spire_best := 0
 ## Optional family id with rate-up on the summon banner (&"" = no focus).
 var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
@@ -180,6 +182,7 @@ func to_dict() -> Dictionary:
 		"battles_won": battles_won,
 		"battles_lost": battles_lost,
 		"total_pulls": total_pulls,
+		"spire_best": spire_best,
 		"focus_family": String(focus_family),
 		"history": history,
 		"volume": volume,
@@ -210,6 +213,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			"battles_won",
 			"battles_lost",
 			"total_pulls",
+			"spire_best",
 		]
 	):
 		return null
@@ -251,6 +255,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.battles_won = int(data.get("battles_won", 0))
 	result.battles_lost = int(data.get("battles_lost", 0))
 	result.total_pulls = int(data.get("total_pulls", 0))
+	result.spire_best = int(data.get("spire_best", 0))
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
 		return null

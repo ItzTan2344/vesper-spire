@@ -64,3 +64,8 @@ func test_open_formation_slots_invite_adding_a_troop() -> void:
 	)
 	assert_bool(picker.get_popup().visible).is_true()
 	picker.get_popup().hide()
+
+
+func test_hub_links_to_the_spire() -> void:
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	assert_object(_tile(runner.scene(), "The Spire")).is_not_null()

@@ -4,6 +4,7 @@ extends Screen
 const TEAM := "res://scenes/team/team.tscn"
 const LINKS := [
 	["Stages", "res://scenes/stages/stages.tscn", &"atk"],
+	["The Spire", "res://scenes/spire/spire.tscn", &"skull"],
 	["Summon", "res://scenes/summon/summon.tscn", &"crystals"],
 	["Troops", "res://scenes/troops/troops.tscn", &"star"],
 	["Team", TEAM, &"def"],
@@ -88,7 +89,7 @@ func refresh() -> void:
 		var tile := button(link[0], GameState.change_screen.bind(link[1]))
 		tile.theme_type_variation = &"TileButton"
 		tile.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		tile.custom_minimum_size.y = 68
+		tile.custom_minimum_size.y = 58
 		menu.add_child(with_icon(tile, link[2], 30))
 		if notices.has(link[0]):
 			_add_badge(tile, notices[link[0]])

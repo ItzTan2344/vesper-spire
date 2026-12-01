@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SpireData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/spire_data.gd" id="spire"]
+[ext_resource type="Resource" path="res://data/stages/stage_10.tres" id="s10"]
+
+[resource]
+script = ExtResource("spire")
+unlock_stage = ExtResource("s10")
+base_level = 20
+level_per_floor = 3
+boss_every = 5
+boss_level_bonus = 4
+boss_elites = 2
+elite_from_floor = 6
+omen_from_floor = 3
+omen_every = 3
+gold_base = 300
+gold_per_floor = 120
+potions_per_floor_step = 4
+first_clear_crystals = 20
+boss_first_crystals = 60
+shard_every = 10

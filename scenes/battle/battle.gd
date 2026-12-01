@@ -19,6 +19,7 @@ const CRIT_COLOR := Color("f4d03f")
 const HEAL_COLOR := Color("58d68d")
 const STATUS_COLOR := Color("af7ac5")
 const STAGES := "res://scenes/stages/stages.tscn"
+const SPIRE := "res://scenes/spire/spire.tscn"
 const BATTLE := "res://scenes/battle/battle.tscn"
 const TROOPS := "res://scenes/troops/troops.tscn"
 const TEAM := "res://scenes/team/team.tscn"
@@ -524,7 +525,7 @@ func _mvp_text(stats: BattleStats) -> String:
 
 func _on_again() -> void:
 	if stage:
-		GameState.change_screen(STAGES)
+		GameState.change_screen(SPIRE if stage.spire_floor else STAGES)
 	else:
 		start()
 
@@ -532,6 +533,8 @@ func _on_again() -> void:
 func _next_unlocked_stage() -> StageData:
 	if not stage:
 		return null
+	if stage.spire_floor:
+		return Spire.stage_for(stage.spire_floor + 1, GameState.catalog)
 	var stages := GameState.catalog.stages
 	var idx := stages.find(stage)
 	if idx < 0 or idx + 1 >= stages.size():
@@ -613,8 +616,10 @@ func _finish(won: bool, title: String, detail: String) -> void:
 		Screen.clear(_reward_extras)
 	var show_rewards := false
 	if stage:
-		var gained := StageFlow.resolve(
-			GameState.save, stage, won, GameState.catalog, GameState.rng
+		var gained := (
+			Spire.resolve(GameState.save, stage, won, GameState.catalog)
+			if stage.spire_floor
+			else StageFlow.resolve(GameState.save, stage, won, GameState.catalog, GameState.rng)
 		)
 		GameState.commit()
 		if won:
@@ -628,6 +633,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 		_next_stage_button.visible = next_stage != null
 		if next_stage:
 			_next_stage_button.tooltip_text = next_stage.display_name
+			_next_stage_button.text = "Next Floor" if stage.spire_floor else "Next Stage"
 	if _retry_button:
 		_retry_button.visible = stage != null
 		_retry_button.theme_type_variation = &"AccentButton" if (stage and not won) else &""

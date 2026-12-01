@@ -61,3 +61,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 027 | [Repo cleanup and folder guides](027-repo-cleanup-and-folder-guides.md) | approved (2026-12-01) |
 | 028 | [Keep loop prompts local](028-local-loop-prompts.md) | approved (2026-12-01) |
 | 029 | [Auto-improve design run](029-auto-improve-design.md) | approved (2026-12-01) |
+| 030 | [Auto-improve feature run (Spire)](030-auto-improve-spire.md) | in progress |

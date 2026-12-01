@@ -1,0 +1,58 @@
+extends GdUnitTestSuite
+## Spire screen tests. GameState is pointed at a test save, never the real one.
+
+const TEST_PATH := "user://test_spire.json"
+const SCREEN := "res://scenes/spire/spire.tscn"
+
+
+func before_test() -> void:
+	GameState.save_path = TEST_PATH
+	GameState.new_game()
+
+
+func after_test() -> void:
+	DirAccess.remove_absolute(TEST_PATH)
+	GameState.save_path = GameState.SAVE_PATH
+	if not GameState.load_game():
+		GameState.save = PlayerSave.new()
+
+
+func _open_spire() -> void:
+	GameState.save.cleared[GameState.catalog.spire.unlock_stage.id] = true
+	GameState.commit()
+
+
+func test_sealed_until_the_unlock_stage_is_cleared() -> void:
+	var runner := scene_runner(SCREEN)
+	assert_object(runner.find_child("Sealed", true, false)).is_not_null()
+	assert_object(runner.find_child("Climb", true, false)).is_null()
+
+
+func test_climb_starts_the_next_floor_and_navigation_stays_in_range() -> void:
+	_open_spire()
+	GameState.save.spire_best = 2
+	var runner := scene_runner(SCREEN)
+	var title: Label = runner.find_child("FloorTitle", true, false)
+	assert_str(title.text).is_equal("Floor 3")
+	assert_bool((runner.find_child("NextFloor", true, false) as Button).disabled).is_true()
+	(runner.find_child("PrevFloor", true, false) as Button).pressed.emit()
+	assert_str((runner.find_child("FloorTitle", true, false) as Label).text).is_equal("Floor 2")
+	assert_object(runner.find_child("Odds", true, false)).is_not_null()
+	(runner.find_child("Climb", true, false) as Button).pressed.emit()
+	assert_int(GameState.pending_stage.spire_floor).is_equal(2)
+	GameState.pending_stage = null
+
+
+func test_a_spire_battle_pays_out_through_the_spire_rules() -> void:
+	GameState.pending_stage = Spire.stage_for(1, GameState.catalog)
+	var runner := scene_runner("res://scenes/battle/battle.tscn")
+	var battle := runner.scene()
+	battle.skip()
+	var won: bool = battle.sim.winner == BattleSim.ATTACKER
+	assert_int(GameState.save.spire_best).is_equal(1 if won else 0)
+	assert_bool(GameState.save.cleared.is_empty()).is_true()
+	var next: Button = battle.find_child("Next Floor", true, false)
+	for button: Button in battle.find_children("*", "Button", true, false):
+		if button.text == "Next Floor":
+			next = button
+	assert_bool(next != null and next.visible).is_equal(won)
