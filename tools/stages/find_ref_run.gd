@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless reference-team finder for tools/stage_tuning&creation/find_ref.py.
+## Headless reference-team finder for tools/stages/find_ref.py.
 ## The only arg after -- is a JSON spec file (see find_ref.py).
 
 const NORMAL_BAND := [0.70, 0.85]

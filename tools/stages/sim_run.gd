@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless battle sim for tools/stage_tuning&creation/sim.py. Args after --:
+## Headless battle sim for tools/stages/sim.py. Args after --:
 ## <stage_id> <team ids "a,b" or "-"> <level or 0> <seeds>
 ## <swaps "a=b,c=d" or "-"> <search 0|1>
 

@@ -1,10 +1,10 @@
-# Stage Tuning & Creation Tools (`tools/stage_tuning&creation/`)
+# Stage tools (`tools/stages/`)
 
 Headless CLI tools for creating, editing, simulating, and balancing campaign stages and chapters.
 Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a disposable user-data directory (never touches real saves).
 Run `python tools/verify.py --fast` once in a fresh checkout to import the project before using the Godot-based commands.
 **PowerShell / cmd note:** Because the folder name contains `&`, always quote the script path:
-`python "tools/stage_tuning&creation/<tool>.py" ...`
+`python "tools/stages/<tool>.py" ...`
 
 ## Tool Overview
 
@@ -41,32 +41,32 @@ Run `python tools/verify.py --fast` once in a fresh checkout to import the proje
 
 1. **Audit all reference bands in one boot (~2 s):**
    ```powershell
-   python "tools/stage_tuning&creation/tune.py" audit
-   python "tools/stage_tuning&creation/tune.py" audit --chapter 2 --json
+   python "tools/stages/tune.py" audit
+   python "tools/stages/tune.py" audit --chapter 2 --json
    ```
 2. **Check pacing (~10–30 s):**
    ```powershell
-   python "tools/stage_tuning&creation/tune.py" pacing
-   python "tools/stage_tuning&creation/tune.py" pacing --through-chapter 2   # faster when tuning Ch 1-2
+   python "tools/stages/tune.py" pacing
+   python "tools/stages/tune.py" pacing --through-chapter 2   # faster when tuning Ch 1-2
    ```
 3. **Tune stage LEVELS first for pacing:**
    - Level shifts player farming without moving the reference band much (since the reference team fights at the stage level too).
    - Use `--sweep` to test candidate levels, then apply with `edit_stage.py`:
    ```powershell
-   python "tools/stage_tuning&creation/tune.py" stage_2_08 --sweep 56,58,60
-   python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --level 58 --dry-run
+   python "tools/stages/tune.py" stage_2_08 --sweep 56,58,60
+   python "tools/stages/edit_stage.py" stage_2_08 --level 58 --dry-run
    ```
    - Stages chain through farming (farming stage `N` sets player power entering `N+1`). Tune in order and rerun `tune.py pacing`.
    - `first-try` win % is a fast heuristic (aim **10–25%** normal, **0–15%** boss); `tune.py pacing` is the real gate.
 4. **Tune ENEMY LINEUPS or REFERENCE TEAMS for the reference band:**
    ```powershell
    # Search single-enemy swaps that keep the reference band (closest to first-try aim first):
-   python "tools/stage_tuning&creation/tune.py" stage_2_08 --search --pool ash_choir,gale_riders
-   python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --swap verdant_stag=gale_lancer --dry-run
+   python "tools/stages/tune.py" stage_2_08 --search --pool ash_choir,gale_riders
+   python "tools/stages/edit_stage.py" stage_2_08 --swap verdant_stag=gale_lancer --dry-run
 
    # Find an in-band non-Legendary reference team and preview one of the returned lineups:
-   python "tools/stage_tuning&creation/find_ref.py" stage_3_07 --top 5 --json
-   python "tools/stage_tuning&creation/edit_stage.py" stage_3_07 --ref iron_warden,hexwright_corvin,verdant_acolyte,verdant_dryad --dry-run
+   python "tools/stages/find_ref.py" stage_3_07 --top 5 --json
+   python "tools/stages/edit_stage.py" stage_3_07 --ref iron_warden,hexwright_corvin,verdant_acolyte,verdant_dryad --dry-run
    ```
 5. Remove `--dry-run` to apply a previewed edit. Run `python tools/verify.py` before committing.
 
@@ -75,14 +75,14 @@ Run `python tools/verify.py --fast` once in a fresh checkout to import the proje
 1. **Preview and scaffold:**
    ```powershell
    # Single stage:
-   python "tools/stage_tuning&creation/scaffold_stage.py" stage `
+   python "tools/stages/scaffold_stage.py" stage `
      --id stage_4_01 --name "4-1 Ashen Crossing" --level 88 `
      --enemies iron_warden,gale_lancer,ash_canticle,tide_corsair `
      --ref iron_warden,hexwright_corvin,verdant_dryad,prefect_lumen `
      --gear weapon_t4 --dry-run
 
    # Full 10-stage chapter (optionally pass --bosses b4,b7,b10 to replace the default bosses):
-   python "tools/stage_tuning&creation/scaffold_stage.py" chapter `
+   python "tools/stages/scaffold_stage.py" chapter `
      --number 4 --name "Chapter 4: The Sunken Crown" `
      --start-level 88 --end-level 106 --dry-run
    ```

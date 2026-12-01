@@ -58,3 +58,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 024 | [Code review with reproductions](024-code-review.md) | approved (2026-12-01) |
 | 025 | [Auto-improve design run](025-auto-improve-2026-12-01.md) | approved (2026-12-01) |
 | 026 | [Documentation audit](026-documentation-audit.md) | approved (2026-12-01) |
+| 027 | [Repo cleanup and folder guides](027-repo-cleanup-and-folder-guides.md) | approved (2026-12-01) |

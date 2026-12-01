@@ -1,9 +1,9 @@
 """Find non-Legendary reference teams that land inside a stage's target win-rate band.
 
 Usage:
-  python "tools/stage_tuning&creation/find_ref.py" stage_3_07
-  python "tools/stage_tuning&creation/find_ref.py" stage_3_07 --top 5 --json
-  python "tools/stage_tuning&creation/find_ref.py" stage_2_10 --level 64 --swap old=new --pool iron_oath,ash_choir
+  python "tools/stages/find_ref.py" stage_3_07
+  python "tools/stages/find_ref.py" stage_3_07 --top 5 --json
+  python "tools/stages/find_ref.py" stage_2_10 --level 64 --swap old=new --pool iron_oath,ash_choir
 """
 
 import argparse
@@ -57,7 +57,7 @@ def main():
         command = godot_command(
             args.godot,
             "-s",
-            "res://tools/stage_tuning&creation/find_ref_run.gd",
+            "res://tools/stages/find_ref_run.gd",
             "--",
             str(spec_path),
         )

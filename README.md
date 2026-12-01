@@ -40,16 +40,19 @@ python tools/verify.py   # full gate: tests, lint, content checks, smoke playtes
 
 ## Project layout
 
+Each folder has a README with details.
+
 | Path | What's in it |
 |---|---|
-| `scripts/` | Battle and meta logic, resource definitions and autoloads |
-| `scenes/` | Hub, battle, summon, team, troops, stages, index and settings screens |
-| `data/` | Troops, families, skills, gear, stages, banners and balance |
-| `assets/` | Card art, fonts, shaders, VFX and SFX |
-| `tests/` | gdUnit4 suites |
-| `tools/` | Verify, playtest, sim and tuning scripts ([tools/README.md](tools/README.md)) |
-| `Updates/` | Design log. Each numbered update overrides the ones before it ([Updates/README.md](Updates/README.md)) |
-| `docs/` | [Game systems](docs/game_maker_notes.md) and [campaign and UI notes](docs/game_designer_notes.md) |
+| [`scripts/`](scripts/README.md) | Battle and meta logic, resource definitions and autoloads |
+| [`scenes/`](scenes/README.md) | Hub, battle, summon, team, troops, stages, index and settings screens |
+| [`data/`](data/README.md) | Troops, families, skills, gear, stages, banners and balance |
+| [`assets/`](assets/README.md) | Card art, fonts, shaders, VFX and SFX |
+| [`tests/`](tests/README.md) | gdUnit4 suites |
+| [`tools/`](tools/README.md) | Verify, playtest, sim and tuning scripts |
+| [`Updates/`](Updates/README.md) | Design log. Each numbered update overrides the ones before it |
+| `loop/` | Prompts for the self-improvement loop. Ideas carried between runs are in [IMPROVE_LOG.md](IMPROVE_LOG.md) |
+| `docs/images/` | README screenshots |
 
 ## Credits
 

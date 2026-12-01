@@ -8,7 +8,7 @@ Set `GODOT_PATH` to override the default Godot 4.7.2 console executable.
 
 The verification and playtest wrappers return 0 on success and 100 on check failure.
 Argument parsing errors return 2. See the stage guide for the individual stage tool exit codes.
-[Stage tuning and creation](stage_tuning%26creation/README.md)
+[Stage tuning and creation](stages/README.md)
 
 | Command | What it does | Time |
 |---|---|---|
@@ -23,15 +23,36 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 | `python tools/playtest.py` | Bot accounts play the whole campaign (4 strategies × 20 seeds). Writes `reports/playtest.md` and `reports/playtest.json`. Use `--first-seed 7 --seeds 1` to replay seed 7 across the four strategies | minutes |
 | `python tools/playtest.py smoke` | Runs the scene test suites and walks the real Hub, battle, results, Back and Quit | ~20 s |
 | `python tools/playtest.py visual --first-seed 0` | Rendered replay with screenshots in `reports/`. Needs a display | minutes |
-| `python "tools/stage_tuning&creation/sim.py" stage_10 [--team a,b,c,d] [--ref ...] [--swap old=new] [--search] [--json]` | Win rates for one stage | seconds |
-| `python "tools/stage_tuning&creation/tune.py" audit\|pacing\|<stage_id> ...` | Audit reference bands, check pacing, or tune one stage ([stage guide](stage_tuning%26creation/README.md)) | ~2 s–30 s+ |
-| `python "tools/stage_tuning&creation/find_ref.py" <stage_id> [--level N] [--swap ...] [--pool ...] [--json]` | Finds in-band non-Legendary reference teams for a stage | seconds |
-| `python "tools/stage_tuning&creation/scaffold_stage.py" stage\|chapter ...` | Generates valid stage `.tres` or 10-stage chapter skeletons | instant |
-| `python "tools/stage_tuning&creation/edit_stage.py" <stage_id> [--level N] [--swap ...] [--ref ...] [--dry-run]` | Safely edits an existing stage `.tres` with resource validation | instant |
+| `python "tools/stages/sim.py" stage_10 [--team a,b,c,d] [--ref ...] [--swap old=new] [--search] [--json]` | Win rates for one stage | seconds |
+| `python "tools/stages/tune.py" audit\|pacing\|<stage_id> ...` | Audit reference bands, check pacing, or tune one stage ([stage guide](stages/README.md)) | ~2 s–30 s+ |
+| `python "tools/stages/find_ref.py" <stage_id> [--level N] [--swap ...] [--pool ...] [--json]` | Finds in-band non-Legendary reference teams for a stage | seconds |
+| `python "tools/stages/scaffold_stage.py" stage\|chapter ...` | Generates valid stage `.tres` or 10-stage chapter skeletons | instant |
+| `python "tools/stages/edit_stage.py" <stage_id> [--level N] [--swap ...] [--ref ...] [--dry-run]` | Safely edits an existing stage `.tres` with resource validation | instant |
 | `python tools/build_theme.py` | Rebuilds `scenes/ui/theme.tres` | instant |
 
 Run Godot `--import` once in a fresh checkout or worktree before validate.py or smoke.
-check.py and verify.py do this for you.
+check.py and verify.py do this for you. Raw test commands are in the tests guide. [tests/](../tests/README.md)
+
+## Lint and format
+
+gdtoolkit's exes aren't on PATH, so call it through Python. check.py runs both.
+
+- `python -m gdtoolkit.linter .` (config in `gdlintrc`, which excludes `addons/` and `.godot/`)
+- `python -m gdtoolkit.formatter --check scripts tests scenes tools` (never format `addons/`)
+
+## Bot playtest
+
+- Prefer headless. If you must open a rendered window, mute it (`--audio-driver Dummy`). Never play sound out loud.
+- `playtest.py` runs greedy, spread, minimal and seeded random accounts. Read `reports/playtest.md`
+  for the summary and `reports/playtest.json` for stage attempts, farm battles, teams, income and
+  spending. Exit 100 means a stall or error.
+- `playtest.py smoke` loads sound silently and treats engine errors and warnings as failures.
+- Before creating, editing or balancing stages, read the stage guide. [Stage guide](stages/README.md)
+
+## MCP
+
+`.mcp.json` declares `@coding-solo/godot-mcp@0.1.1` with `GODOT_PATH` set to the console
+executable, using forward slashes.
 
 The `*_run.gd`, `playtest_*.gd` and `capture.*` files are the Godot halves of these scripts.
 Run them through the Python wrappers, not on their own.

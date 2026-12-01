@@ -4,9 +4,9 @@ Applies level, enemy swaps, reference team, omen, affixes, or reward changes and
 the .tres with clean ext_resource ids validated against res://data/.
 
 Usage:
-  python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --level 59 --dry-run
-  python "tools/stage_tuning&creation/edit_stage.py" stage_2_08 --swap verdant_stag=gale_lancer
-  python "tools/stage_tuning&creation/edit_stage.py" stage_3_07 --ref iron_warden,hexwright_corvin,verdant_mystic,verdant_dryad
+  python "tools/stages/edit_stage.py" stage_2_08 --level 59 --dry-run
+  python "tools/stages/edit_stage.py" stage_2_08 --swap verdant_stag=gale_lancer
+  python "tools/stages/edit_stage.py" stage_3_07 --ref iron_warden,hexwright_corvin,verdant_mystic,verdant_dryad
 """
 
 import argparse

@@ -5,12 +5,12 @@ Two checks gate every stage (see Updates/012 for why both matter):
   * pacing          - tests/content/pacing_test.gd (fresh accounts, repeat clears per stage)
 
 Usage
-  python "tools/stage_tuning&creation/tune.py" audit [--chapter 2]          # all reference bands in one boot (~2 s)
-  python "tools/stage_tuning&creation/tune.py" pacing [--through-chapter 2] # per-stage repeat clears (~30 s)
-  python "tools/stage_tuning&creation/tune.py" stage_2_08                   # current lineup: ref %, caps, first-try %
-  python "tools/stage_tuning&creation/tune.py" stage_2_08 --swap a=b --level 56 --ref w,x,y,z    # try a variant
-  python "tools/stage_tuning&creation/tune.py" stage_2_08 --sweep 54,56,58  # same lineup at other levels
-  python "tools/stage_tuning&creation/tune.py" stage_2_08 --search [--pool ash_choir,gale_lancer]  # every single swap
+  python "tools/stages/tune.py" audit [--chapter 2]          # all reference bands in one boot (~2 s)
+  python "tools/stages/tune.py" pacing [--through-chapter 2] # per-stage repeat clears (~30 s)
+  python "tools/stages/tune.py" stage_2_08                   # current lineup: ref %, caps, first-try %
+  python "tools/stages/tune.py" stage_2_08 --swap a=b --level 56 --ref w,x,y,z    # try a variant
+  python "tools/stages/tune.py" stage_2_08 --sweep 54,56,58  # same lineup at other levels
+  python "tools/stages/tune.py" stage_2_08 --search [--pool ash_choir,gale_lancer]  # every single swap
   add --json for one machine-readable line (prefixed JSON:) instead of the table.
 
 How to use it (lessons from Update 012)
@@ -97,7 +97,7 @@ def main():
         spec_path = Path(tmp) / "spec.json"
         spec_path.write_text(json.dumps(spec), encoding="utf-8")
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
-        command = godot_command(args.godot, "-s", "res://tools/stage_tuning&creation/tune_run.gd", "--", str(spec_path))
+        command = godot_command(args.godot, "-s", "res://tools/stages/tune_run.gd", "--", str(spec_path))
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
     for line in (result.stdout + result.stderr).splitlines():

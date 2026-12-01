@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless stage tuner for tools/stage_tuning&creation/tune.py.
+## Headless stage tuner for tools/stages/tune.py.
 ## The only arg after -- is a JSON spec file (see tune.py).
 ## Modes:
 ##   pacing: replays tests/content/pacing_test.gd's policy and prints mean repeat clears per stage.

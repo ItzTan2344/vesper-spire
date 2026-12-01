@@ -44,7 +44,7 @@ def main():
         parser.error("--seeds must be positive")
     with tempfile.TemporaryDirectory(prefix="godot-sim-") as tmp:
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
-        command = godot_command(args.godot, "-s", "res://tools/stage_tuning&creation/sim_run.gd", "--",
+        command = godot_command(args.godot, "-s", "res://tools/stages/sim_run.gd", "--",
                                 args.stage, args.team or "-", str(args.level), str(args.seeds),
                                 ",".join(args.swap) or "-", "1" if args.search else "0",
                                 args.ref or "-", "1" if args.json else "0")

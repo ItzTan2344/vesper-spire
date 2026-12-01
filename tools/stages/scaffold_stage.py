@@ -6,8 +6,8 @@ Follows the project's content_test.gd conventions:
   - Valid ext_resource paths checked against res://data/
 
 Usage:
-  python "tools/stage_tuning&creation/scaffold_stage.py" stage --id stage_4_01 --name "4-1 Ashen Crossing" --level 88 --enemies iron_warden,gale_lancer,ash_canticle,tide_corsair --ref iron_warden,hexwright_corvin,verdant_dryad,prefect_lumen --gear weapon_t4 --dry-run
-  python "tools/stage_tuning&creation/scaffold_stage.py" chapter --number 4 --name "Chapter 4: The Sunken Crown" --start-level 88 --end-level 106 --dry-run
+  python "tools/stages/scaffold_stage.py" stage --id stage_4_01 --name "4-1 Ashen Crossing" --level 88 --enemies iron_warden,gale_lancer,ash_canticle,tide_corsair --ref iron_warden,hexwright_corvin,verdant_dryad,prefect_lumen --gear weapon_t4 --dry-run
+  python "tools/stages/scaffold_stage.py" chapter --number 4 --name "Chapter 4: The Sunken Crown" --start-level 88 --end-level 106 --dry-run
 """
 
 import argparse
