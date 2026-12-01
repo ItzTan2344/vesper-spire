@@ -1,7 +1,7 @@
 # 028: Keep loop prompts local
 
 - **Date:** 2026-12-01
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-01)
 - **Asked by the user:** Git-ignore `loop/` and never commit it. It holds the user's own prompts for agents.
 
 ## Decisions
