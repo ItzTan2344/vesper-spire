@@ -56,3 +56,19 @@ func test_a_spire_battle_pays_out_through_the_spire_rules() -> void:
 		if button.text == "Next Floor":
 			next = button
 	assert_bool(next != null and next.visible).is_equal(won)
+
+
+func test_suggest_team_offers_and_applies_the_best_team() -> void:
+	_open_spire()
+	for id: StringName in GameState.catalog.troops:
+		if not GameState.save.troops.has(id):
+			Upgrades.add_troop(GameState.save, id, GameState.catalog.balance)
+	GameState.save.team = [&"", &"", &"", &""]
+	GameState.commit()
+	var runner := scene_runner(SCREEN)
+	(runner.find_child("SuggestTeam", true, false) as Button).pressed.emit()
+	var dialog: ConfirmationDialog = runner.find_child("TeamSuggestion", true, false)
+	assert_object(dialog).is_not_null()
+	assert_str(dialog.dialog_text).contains("Win chance")
+	dialog.confirmed.emit()
+	assert_int(GameState.save.team.count(&"")).is_equal(0)

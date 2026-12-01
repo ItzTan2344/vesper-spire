@@ -35,6 +35,7 @@ func _ready() -> void:
 	_preview.title = "Stage preview"
 	_preview.ok_button_text = "Close"
 	_preview.min_size = Vector2i(720, 0)
+	_preview.add_button("Suggest Team", false, "suggest")
 	_preview.add_button("Start Fight", false, "fight")
 	_preview.custom_action.connect(_on_preview_action)
 	add_child(_preview)
@@ -642,6 +643,11 @@ func _add_matchup_lines(box: VBoxContainer, versus: Dictionary) -> void:
 
 
 func _on_preview_action(action: StringName) -> void:
+	if action == &"suggest" and _preview_stage:
+		var target := _preview_stage
+		_preview.hide()
+		TeamSuggestion.offer(self, target, preview.bind(target))
+		return
 	if action == &"fight" and _preview_stage:
 		var target := _preview_stage
 		_preview.hide()

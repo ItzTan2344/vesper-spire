@@ -120,6 +120,9 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	climb.name = "Climb"
 	climb.custom_minimum_size.y = 56
 	box.add_child(climb)
+	var suggest := button("Suggest Team", TeamSuggestion.offer.bind(self, stage))
+	suggest.name = "SuggestTeam"
+	box.add_child(suggest)
 	if floor_number <= save.spire_best:
 		var latest := select_floor.bind(save.spire_best + 1)
 		box.add_child(button("Go to floor %d" % (save.spire_best + 1), latest))

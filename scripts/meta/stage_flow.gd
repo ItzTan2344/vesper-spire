@@ -59,9 +59,8 @@ static func ranked_troops(save: PlayerSave, catalog: Catalog) -> Array[StringNam
 	return ids
 
 
-## Fields the first TEAM_SIZE of `ids`, highest base HP in Front (hit first).
-## Returns the fielded ids in slot order.
-static func place_team(save: PlayerSave, ids: Array, catalog: Catalog) -> Array:
+## The first TEAM_SIZE of `ids` in slot order, highest base HP in Front (hit first).
+static func formation(ids: Array, catalog: Catalog) -> Array:
 	var picked := ids.slice(0, PlayerSave.TEAM_SIZE)
 	picked.sort_custom(
 		func(a: StringName, b: StringName) -> bool:
@@ -69,6 +68,12 @@ static func place_team(save: PlayerSave, ids: Array, catalog: Catalog) -> Array:
 			var hp_b: int = catalog.troops[b].base_stats.hp
 			return hp_a > hp_b if hp_a != hp_b else String(a) < String(b)
 	)
+	return picked
+
+
+## Fields the first TEAM_SIZE of `ids` in `formation` order. Returns the fielded ids.
+static func place_team(save: PlayerSave, ids: Array, catalog: Catalog) -> Array:
+	var picked := formation(ids, catalog)
 	for slot in PlayerSave.TEAM_SIZE:
 		save.team[slot] = picked[slot] if slot < picked.size() else &""
 	return picked

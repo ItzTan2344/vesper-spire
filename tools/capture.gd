@@ -90,6 +90,9 @@ func _ready() -> void:
 	spire_screen.call("select_floor", 10)
 	await _wait(0.8)
 	_shot(out, "spire_boss_floor")
+	TeamSuggestion.offer(spire_screen, Spire.stage_for(10, GameState.catalog))
+	await _wait(0.8)
+	_shot(out, "spire_suggest")
 	spire_screen.queue_free()
 	await get_tree().process_frame
 	GameState.pending_stage = Spire.stage_for(10, GameState.catalog)
