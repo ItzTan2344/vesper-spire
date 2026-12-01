@@ -29,15 +29,15 @@ func _init(units: Array[BattleUnit], events: Array[BattleEvent]) -> void:
 		match event.type:
 			BattleEvent.Type.DAMAGE:
 				taken[event.target] += event.amount
+				last_hit[event.target] = event.actor
 				if _is_enemy(event.actor, event.target):
 					damage[event.actor] += event.amount
-					last_hit[event.target] = event.actor
 			BattleEvent.Type.HEAL:
 				if event.actor in healing:
 					healing[event.actor] += event.amount
 			BattleEvent.Type.DEATH:
 				var killer: int = last_hit.get(event.target, -1)
-				if killer in kos:
+				if _is_enemy(killer, event.target):
 					kos[killer] += 1
 
 

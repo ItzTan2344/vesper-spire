@@ -73,6 +73,28 @@ func test_game_state_saves_and_reloads() -> void:
 	assert_int(state.save.gold).is_equal(4321)
 
 
+func test_failed_autosave_warns_and_can_retry_pending_progress() -> void:
+	var state := _state()
+	state.new_game()
+	var previous := FileAccess.get_file_as_string(TEST_PATH)
+	assert_int(DirAccess.make_dir_absolute(TEST_PATH + ".tmp")).is_equal(OK)
+	state.save.gold = 4321
+	state.commit()
+	var warning := state.get_node_or_null("SaveWarning") as CanvasLayer
+	assert_object(warning).is_not_null()
+	DirAccess.remove_absolute(TEST_PATH + ".tmp")
+	if warning == null:
+		return
+	assert_bool(warning.visible).is_true()
+	assert_int(state.save.gold).is_equal(4321)
+	assert_str(FileAccess.get_file_as_string(TEST_PATH)).is_equal(previous)
+	var retry := warning.find_child("RetrySave", true, false) as Button
+	retry.pressed.emit()
+	assert_bool(warning.visible).is_false()
+	assert_bool(state.load_game()).is_true()
+	assert_int(state.save.gold).is_equal(4321)
+
+
 func test_corrupt_save_is_kept_as_backup() -> void:
 	var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
 	file.store_string("not json {")

@@ -90,6 +90,7 @@ static func resolve(
 		save.battles_lost += 1
 		return gained
 	var balance := catalog.balance
+	var crystals_before := save.crystals
 	var first := not save.cleared.has(stage.id)
 	gained.first_clear = first
 	gained.gold = stage.gold
@@ -110,6 +111,7 @@ static func resolve(
 			Upgrades.add_boss_shards(save, stage.boss_troop.id, stage.troop_shards, balance)
 			gained.troop_shards = stage.troop_shards
 	save.cleared[stage.id] = true
+	gained.crystals = save.crystals - crystals_before
 	return gained
 
 

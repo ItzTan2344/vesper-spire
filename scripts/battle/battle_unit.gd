@@ -14,6 +14,7 @@ class ActiveStatus:
 	## Burn: damage per tick. Stat statuses: the stat change as a fraction.
 	var value: float
 	var source_id: int
+	var from_passive := false
 
 
 var id: int

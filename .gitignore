@@ -1,6 +1,7 @@
 .godot/
 /android/
-reports/
+reports/*
+!reports/.gdignore
 *.tmp
 .remember/
 .claude/settings.local.json

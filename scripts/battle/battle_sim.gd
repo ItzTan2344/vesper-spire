@@ -203,7 +203,7 @@ func _hit(
 			EffectData.Type.HEAL:
 				_heal(actor, target, roundi(actor.get_atk() * mult))
 			EffectData.Type.APPLY_STATUS:
-				_apply_status(actor, target, effect, mult, hostile)
+				_apply_status(actor, target, effect, mult, from_passive)
 
 
 func _deal_damage(actor: BattleUnit, target: BattleUnit, mult: float, from_passive: bool) -> void:
@@ -236,13 +236,13 @@ func _heal(actor: BattleUnit, target: BattleUnit, amount: int) -> void:
 
 
 func _apply_status(
-	actor: BattleUnit, target: BattleUnit, effect: EffectData, mult: float, hostile: bool
+	actor: BattleUnit, target: BattleUnit, effect: EffectData, mult: float, from_passive: bool
 ) -> void:
 	var event := _emit(BattleEvent.Type.STATUS_APPLIED)
 	event.actor = actor.id
 	event.target = target.id
 	event.status = effect.status
-	if hostile:
+	if actor.side != target.side:
 		var chance := clampf(effect.chance + actor.effectiveness - target.resistance, 0.0, 1.0)
 		var lands := chance >= 1.0 or (chance > 0.0 and _rng.randf() < chance)
 		if not lands:
@@ -251,6 +251,7 @@ func _apply_status(
 	var active := BattleUnit.ActiveStatus.new()
 	active.duration = effect.duration
 	active.source_id = actor.id
+	active.from_passive = from_passive
 	active.value = mult
 	if effect.status == EffectData.Status.BURN:
 		active.value = roundf(actor.get_atk() * mult)
@@ -268,7 +269,7 @@ func _burn_tick(unit: BattleUnit) -> void:
 	event.amount = dealt
 	event.status = EffectData.Status.BURN
 	if not unit.is_alive():
-		_on_death(unit, null, false)
+		_on_death(unit, null, burn.from_passive)
 
 
 func _tick_statuses(unit: BattleUnit) -> void:

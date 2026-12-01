@@ -138,21 +138,32 @@ static func skill_cost(skill_level: int, balance: BalanceData) -> int:
 
 
 ## `index` is 0 for Skill 1, 1 for Skill 2.
-static func can_skill_up(
-	save: PlayerSave, id: StringName, index: int, balance: BalanceData
-) -> bool:
+static func can_skill_up(save: PlayerSave, id: StringName, index: int, catalog: Catalog) -> bool:
 	var owned: PlayerSave.OwnedTroop = save.troops.get(id)
 	if owned == null or index < 0 or index >= owned.skill_levels.size():
 		return false
+	var troop: TroopData = catalog.troops.get(id)
+	if not troop or not skill_scales(troop.skill_1 if index == 0 else troop.skill_2):
+		return false
 	var current := owned.skill_levels[index]
+	var balance := catalog.balance
 	return current < balance.skill_max_level and save.gold >= skill_cost(current, balance)
 
 
-static func skill_up(save: PlayerSave, id: StringName, index: int, balance: BalanceData) -> bool:
-	if not can_skill_up(save, id, index, balance):
+static func skill_scales(skill: SkillData) -> bool:
+	if skill == null:
+		return false
+	for effect in skill.effects:
+		if effect.type != EffectData.Type.APPLY_STATUS and effect.multiplier != 0.0:
+			return true
+	return false
+
+
+static func skill_up(save: PlayerSave, id: StringName, index: int, catalog: Catalog) -> bool:
+	if not can_skill_up(save, id, index, catalog):
 		return false
 	var owned: PlayerSave.OwnedTroop = save.troops[id]
-	save.gold -= skill_cost(owned.skill_levels[index], balance)
+	save.gold -= skill_cost(owned.skill_levels[index], catalog.balance)
 	owned.skill_levels[index] += 1
 	return true
 

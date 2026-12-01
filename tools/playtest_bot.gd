@@ -221,7 +221,7 @@ func _prepare(after_loss: bool) -> void:
 				break
 		for id: StringName in ids:
 			for skill in 2:
-				Upgrades.skill_up(save, id, skill, balance)
+				Upgrades.skill_up(save, id, skill, catalog)
 	spent.gold += economy_before[0] - save.gold
 	spent.xp_potions += economy_before[1] - save.xp_potions
 	# JSON object keys can reload in lexical order (e.g. "10" before "2").

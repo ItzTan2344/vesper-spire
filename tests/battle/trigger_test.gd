@@ -71,6 +71,25 @@ func test_ally_death_fires_for_living_allies() -> void:
 	assert_int(fired[0].target).is_equal(1)
 
 
+func test_only_active_skill_burn_death_triggers_ally_death() -> void:
+	for passive: bool in [true, false]:
+		var burn := F.status(EffectData.Status.BURN, 2, 1.0)
+		var caster := F.troop(&"caster", 100, 100, 99999)
+		caster.basic = null
+		if passive:
+			caster.passive = F.passive(
+				&"ignite", T.BATTLE_START, [burn], SkillData.TargetType.ENEMY
+			)
+		else:
+			caster.skill_1 = F.custom_skill(&"ignite", [burn], SkillData.TargetType.ENEMY, 99)
+		var victim := F.troop(&"victim", 50, 1, 10)
+		var mourner := F.troop(&"mourner", 10, 1, 99999)
+		mourner.passive = _self_heal(T.ALLY_DEATH)
+		var events := BattleSim.new(F.team([caster]), F.team([victim, mourner]), 1).run()
+		assert_int(F.of_type(events, E.DEATH).size()).is_equal(1)
+		assert_int(_fired(events, 2).size()).is_equal(0 if passive else 1)
+
+
 func test_family_ally_skill_fires_on_matching_ally_skills_only() -> void:
 	var caster := F.troop(&"caster", 100, 1, 99999)
 	caster.family = &"veil_clan"
