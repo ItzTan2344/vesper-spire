@@ -73,3 +73,31 @@ func test_status_aura_follows_card_statuses_and_reduce_effects() -> void:
 	card.add_status(EffectData.Status.DEF_UP)
 	assert_array(aura.statuses).is_empty()
 	GameState.save.reduce_effects = reduce
+
+
+func test_legendary_skill_2_plays_the_signature_cut_in() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.retreat()
+	var fx_overlay: Control = battle.get_node("FxOverlay")
+	var unit: BattleUnit = battle.sim.units[0]
+	unit.troop = unit.troop.duplicate()
+	unit.troop.rarity = &"legendary"
+	assert_bool(BattleScreen.is_signature(unit, unit.troop.skill_2)).is_true()
+	assert_bool(BattleScreen.is_signature(unit, unit.troop.skill_1)).is_false()
+	var reduce := GameState.save.reduce_effects
+	GameState.save.reduce_effects = false
+	var event := BattleEvent.new(BattleEvent.Type.SKILL_USED, 1)
+	event.actor = unit.id
+	event.skill_id = unit.troop.skill_2.id
+	event.targets.assign([4])
+	var wait: float = battle.call("_show_skill", event)
+	assert_object(fx_overlay.get_child(0)).is_instanceof(SignatureCutIn)
+	var base := BattleScreen.AttackEffect.cast_time(
+		BattleScreen.AttackEffect.delivery_for(unit.troop.skill_2)
+	)
+	assert_float(wait).is_equal_approx(base * BattleScreen.SIGNATURE_STRETCH, 0.001)
+	unit.troop.rarity = &"epic"
+	battle.call("_show_skill", event)
+	assert_object(fx_overlay.get_child(0)).is_not_instanceof(SignatureCutIn)
+	GameState.save.reduce_effects = reduce

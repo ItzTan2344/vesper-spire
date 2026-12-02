@@ -32,6 +32,8 @@ const SHAKE_DEATH := 4.0
 const SHAKE_SKILL := 2.5
 ## Seconds the arena freezes on a crit. Battle speed scales it like everything else.
 const HIT_STOP := 0.06
+## A signature cast (Legendary Skill 2) runs this much longer, so its cut-in can land.
+const SIGNATURE_STRETCH := 1.6
 
 ## Teams by slot: Front, Middle A, Middle B, Back.
 @export var attackers: Array[TroopData] = []
@@ -398,10 +400,26 @@ func _show_skill(event: BattleEvent) -> float:
 		if GameState.save.reduce_effects:
 			_callout(card, skill.display_name, Palette.element(unit.troop.element))
 		else:
-			_show_skill_banner(
-				unit, skill.display_name, AttackEffect.cast_time(AttackEffect.delivery_for(skill))
-			)
+			var cast := AttackEffect.cast_time(AttackEffect.delivery_for(skill))
+			if is_signature(unit, skill):
+				_show_signature(unit, skill.display_name, cast * SIGNATURE_STRETCH)
+			else:
+				_show_skill_banner(unit, skill.display_name, cast)
 	return _animate_cast(event, basic)
+
+
+## Legendary troops' Skill 2 is their signature and gets the full-arena cut-in.
+static func is_signature(unit: BattleUnit, skill: SkillData) -> bool:
+	return unit.troop.rarity == &"legendary" and skill != null and skill == unit.troop.skill_2
+
+
+func _show_signature(unit: BattleUnit, skill_name: String, duration: float) -> void:
+	if not _fx_overlay:
+		return
+	Screen.clear(_fx_overlay)
+	var cut_in := SignatureCutIn.new()
+	_fx_overlay.add_child(cut_in)
+	cut_in.play(unit.troop, skill_name, unit.side == BattleSim.ATTACKER, duration)
 
 
 func _show_skill_banner(unit: BattleUnit, skill_name: String, duration: float) -> void:
@@ -417,13 +435,17 @@ func _animate_cast(event: BattleEvent, basic: bool) -> float:
 	var active_skill := event.type == BattleEvent.Type.SKILL_USED and not basic
 	var caster := sim.units[event.actor]
 	var delivery := AttackEffect.Delivery.STRIKE
+	var signature := false
 	if active_skill:
 		for skill: SkillData in [caster.troop.skill_1, caster.troop.skill_2]:
 			if skill and skill.id == event.skill_id:
 				delivery = AttackEffect.delivery_for(skill)
+				signature = is_signature(caster, skill)
 	var duration := 0.24 if basic else 0.28
 	if active_skill:
 		duration = AttackEffect.cast_time(delivery)
+		if signature and not GameState.save.reduce_effects:
+			duration *= SIGNATURE_STRETCH
 	if GameState.save.reduce_effects or event.targets.is_empty():
 		return duration
 	var card: TroopCard = _cards[event.actor]

@@ -39,3 +39,16 @@
 - Default (mine): a new `StatusAura` layer on battle cards. Burn: flames lick up both side edges with a warm rim and rising embers, leaving the stats and HP bar clear. Stun: three stars orbit over the head. Buffs: rising chevrons on the left edge, tinted by stat (ATK orange, DEF blue, SPD green). Debuffs: sinking chevrons on the right edge. DEF Up adds a pulsing shield rim, and DEF Down adds frame cracks. The badges stay as the exact readout. Reduce Effects keeps the badges only.
 - First try put the flames along the bottom edge. They covered the HP bar, so they moved to the sides.
 - `scenes/battle/status_aura.gd` (new), `scenes/battle/troop_card.gd`. The test is in `tests/scenes/skill_vfx_test.gd`. `tools/vfx_capture.tscn -- <dir> --statuses` renders every status.
+
+### Iteration 3 · Legendary signature casts
+
+- Legendaries are the top gacha pull. On the field, their biggest skill looked like any Common's: the same 456 px ribbon and the same effect size.
+- Source: the [Faction Packed autobattler case study](https://justiceshultz.pages.dev/portfolio-FactionPackedCombatPresentation). Each hero gets a distinct "hero moment" inside the shared combat timing.
+- Pitches
+  - Users can now watch a full-arena signature cut-in when a Legendary troop casts Skill 2.
+  - Users can now see passives fire with their own effect, not a shared gold pulse.
+  - Users can now feel kills land with a finishing blow effect.
+- Picked the signature cut-in, the clearest payoff for pulling a Legendary.
+- Default (mine): a Legendary troop's Skill 2 is its signature. The arena dims, a full-width slanted band in the element's colour sweeps in from the caster's side, and it shows the troop's art at 214 px, "SIGNATURE · name" and the skill name at 54 pt. A white flash and speed lines follow. The band holds for 45% of the cast, then clears as the skill releases. Signature casts run 1.6× their delivery time, so even a 0.54 s cast keeps the cut-in on screen for about 0.4 s. It replaces the normal ribbon for that cast. With Reduce Effects on, the calm callout and the normal cast time stay as before.
+- First pass ran 1.35× with a 42% hold. Ally casts cleared before 0.3 s, so both were raised.
+- `scenes/battle/signature_cut_in.gd` (new), `scenes/battle/battle.gd` (`is_signature`, `SIGNATURE_STRETCH`). The test is in `tests/scenes/skill_vfx_test.gd`.

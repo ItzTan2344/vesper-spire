@@ -7,10 +7,12 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 
 - Active skills take the shape of their targets: execute lock-on, barrage, per-element storms on every enemy, and a column wave for rows. [Run notes](Updates/035-auto-improve-skill-vfx.md)
 - Lasting animated statuses on battle cards: burn flames, stun stars, stat chevrons, shield rim.
+- Legendary Skill 2 signature cut-in: dimmed arena, full-width band with art and title.
 
 ### Ideas from 035
 
-- A signature finisher for Legendary Skill 2.
+- A distinct effect for each passive trigger instead of the shared gold pulse.
+- A finishing-blow effect on kills.
 
 ## Update 033
 
