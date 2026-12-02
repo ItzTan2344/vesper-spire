@@ -3,6 +3,10 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 033
+
+- Search owned troops by name from the Team screen while keeping the current occupants and swaps available. [Run notes](Updates/033-auto-improve-navigation.md)
+
 ## Update 030
 
 - The Spire: an endless tower of seeded floors (boss every fifth, omens and elites), unlocked after Stage 1-10. [Run notes](Updates/030-auto-improve-spire.md)

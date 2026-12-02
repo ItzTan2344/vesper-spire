@@ -2,6 +2,9 @@ extends Screen
 ## Pick up to 4 different troops and place them in Front / Middle A / Middle B / Back.
 ## Laid out like the battle formation, with the active family bonuses beside it.
 
+var _roster_search: LineEdit
+var _roster_query := ""
+
 
 func _title() -> String:
 	return "Team"
@@ -52,8 +55,6 @@ func _slot_column(slots: Array) -> VBoxContainer:
 
 func _slot(slot: int) -> VBoxContainer:
 	var save := GameState.save
-	var ids: Array = save.troops.keys()
-	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
 	var caption := label(SLOT_NAMES[slot].to_upper(), 13, Palette.GOLD)
@@ -72,10 +73,35 @@ func _slot(slot: int) -> VBoxContainer:
 	picker.custom_minimum_size.x = 232
 	picker.clip_text = true
 	picker.fit_to_longest_item = false
+	_fill_slot_picker(_roster_query, picker, slot)
+	_roster_search.text_changed.connect(
+		func(query: String) -> void: _fill_slot_picker(query, picker, slot)
+	)
+	picker.item_selected.connect(
+		func(index: int) -> void:
+			var pick: Variant = picker.get_item_metadata(index)
+			if pick is int:
+				_swap_slots(slot, pick)
+			else:
+				set_slot(slot, pick)
+	)
+	box.add_child(picker)
+	return box
+
+
+func _fill_slot_picker(query: String, picker: OptionButton, slot: int) -> void:
+	var save := GameState.save
+	var id := save.team[slot]
+	var ids: Array = save.troops.keys()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	var needle := query.strip_edges()
+	picker.clear()
 	picker.add_item("(empty)")
 	picker.set_item_metadata(0, &"")
 	for troop_id: StringName in ids:
 		var troop: TroopData = GameState.catalog.troops[troop_id]
+		if troop_id != id and not needle.is_empty() and not troop.display_name.containsn(needle):
+			continue
 		var owned: PlayerSave.OwnedTroop = save.troops[troop_id]
 		var entry := "%s  Lv%d %d★" % [troop.display_name, owned.level, owned.stars]
 		var current_slot := save.team.find(troop_id)
@@ -90,16 +116,6 @@ func _slot(slot: int) -> VBoxContainer:
 			if other != slot and save.team[other]:
 				picker.add_item("Swap with %s" % SLOT_NAMES[other])
 				picker.set_item_metadata(picker.item_count - 1, other)
-	picker.item_selected.connect(
-		func(index: int) -> void:
-			var pick: Variant = picker.get_item_metadata(index)
-			if pick is int:
-				_swap_slots(slot, pick)
-			else:
-				set_slot(slot, pick)
-	)
-	box.add_child(picker)
-	return box
 
 
 ## Family counts in the team and which bonuses they turn on.
@@ -213,4 +229,13 @@ func _presets_bar() -> HBoxContainer:
 		save_btn.tooltip_text = "Save current team into Preset %d" % (i + 1)
 		group.add_child(save_btn)
 		bar.add_child(group)
+	_roster_search = LineEdit.new()
+	_roster_search.name = "RosterSearch"
+	_roster_search.placeholder_text = "Search owned troops"
+	_roster_search.tooltip_text = "Filter the troop choices in all four slots"
+	_roster_search.clear_button_enabled = true
+	_roster_search.size_flags_horizontal = SIZE_EXPAND_FILL
+	_roster_search.text = _roster_query
+	_roster_search.text_changed.connect(func(value: String) -> void: _roster_query = value)
+	bar.add_child(_roster_search)
 	return bar
