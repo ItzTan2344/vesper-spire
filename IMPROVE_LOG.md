@@ -8,6 +8,7 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Search owned troops by name from the Team screen while keeping the current occupants and swaps available. [Run notes](Updates/033-auto-improve-navigation.md)
 - Preview stat and set-bonus changes before equipping, transferring or removing a gear piece.
 - Jump to an unlocked Tower floor by number and keep that selection while visiting the Ascent tab.
+- Filter the Combat Log by any round reached in playback, with text search within that round.
 
 ## Update 030
 

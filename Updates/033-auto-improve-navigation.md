@@ -41,3 +41,13 @@
 - Picked direct floor entry because it works equally well for farming and inspecting old fights. Default: accept floors 1 through the next uncleared floor, preserve the selected Tower floor while inspecting Ascent and keep Ascent tied to its current run floor. [Final Fantasy XIV's unlocked Deep Dungeon entry points](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/deepdungeon/)
 - The scene test submits a locked floor and an oversized input, then jumps to a cleared floor and switches modes. A muted rendered run jumped from Floor 25 to the Floor 15 boss preview. Input checks the range before parsing to avoid Godot's integer overflow diagnostic.
 - Full gate passed with 331 test cases.
+
+### Iteration 4 · Filter the Combat Log by round
+
+- The rendered log starts at the newest events. Searching for a round found its heading but left no way to isolate the actions in it.
+- Users can now inspect the events of one round and search within it.
+- Users can now export visible combat log lines.
+- Users can now read a list of skill casts across the fight.
+- Picked the round filter for investigating when a fight turned. Default: list only rounds playback has reached, show pre-round events under Setup when present, and combine the chosen round with the existing search. A new fight starts on All rounds. [Warcraft Logs' encounter-phase filter](https://tw.warcraftlogs.com/v2-api-docs/warcraft/reportcomponentfilter.doc.html)
+- The battle scene test checks that Round 2 is absent before playback reaches it, available after Skip, filtered together with text and cleared on retry. The muted render showed the Round 2 actions and kept the search and round controls side by side.
+- Full gate passed with 331 test cases.

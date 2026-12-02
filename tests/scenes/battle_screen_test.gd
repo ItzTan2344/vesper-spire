@@ -416,6 +416,8 @@ func test_pause_holds_playback_until_resumed() -> void:
 func test_skip_jumps_to_the_sims_result_once() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()
+	battle.battle_seed = 7
+	battle.start()
 	var finished := [0]
 	battle.playback_finished.connect(func() -> void: finished[0] += 1)
 	await runner.simulate_frames(3)
@@ -423,9 +425,12 @@ func test_skip_jumps_to_the_sims_result_once() -> void:
 	battle.toggle_log()
 	var panel: CombatLogPanel = battle.find_child("LogPanel", true, false)
 	var search: LineEdit = panel.find_child("LogSearch", true, false)
+	var rounds := panel.find_child("LogRound", true, false) as OptionButton
 	assert_object(search).is_not_null()
-	if not search:
+	assert_object(rounds).is_not_null()
+	if not search or not rounds:
 		return
+	assert_int(rounds.get_item_index(3)).is_equal(-1)
 	var won := battle.sim.winner == BattleSim.ATTACKER
 	var result_text := "Victory." if won else "Defeat."
 	search.text = "  %s  " % result_text.to_upper()
@@ -447,6 +452,20 @@ func test_skip_jumps_to_the_sims_result_once() -> void:
 	await runner.simulate_frames(300)
 	assert_int(finished[0]).is_equal(1)
 	assert_bool(_top_bar_button(battle, "Skip").disabled).is_true()
+	var round_two := rounds.get_item_index(3)
+	assert_int(round_two).is_greater_equal(1)
+	if round_two < 1:
+		return
+	rounds.select(round_two)
+	rounds.item_selected.emit(round_two)
+	assert_str(panel.text()).contains("— Round 2 —")
+	assert_str(panel.text()).not_contains("— Round 1 —")
+	search.text = "round"
+	search.text_changed.emit(search.text)
+	assert_str(panel.text().strip_edges()).is_equal("— Round 2 —")
+	battle.start()
+	assert_int(rounds.selected).is_equal(0)
+	assert_int(rounds.get_item_index(3)).is_equal(-1)
 
 
 func test_skip_does_nothing_once_results_show() -> void:
