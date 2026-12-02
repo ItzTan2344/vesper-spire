@@ -83,8 +83,8 @@ func test_legendary_skill_2_plays_the_signature_cut_in() -> void:
 	var unit: BattleUnit = battle.sim.units[0]
 	unit.troop = unit.troop.duplicate()
 	unit.troop.rarity = &"legendary"
-	assert_bool(BattleScreen.is_signature(unit, unit.troop.skill_2)).is_true()
-	assert_bool(BattleScreen.is_signature(unit, unit.troop.skill_1)).is_false()
+	assert_bool(SignatureCutIn.is_signature(unit, unit.troop.skill_2)).is_true()
+	assert_bool(SignatureCutIn.is_signature(unit, unit.troop.skill_1)).is_false()
 	var reduce := GameState.save.reduce_effects
 	GameState.save.reduce_effects = false
 	var event := BattleEvent.new(BattleEvent.Type.SKILL_USED, 1)
@@ -100,4 +100,30 @@ func test_legendary_skill_2_plays_the_signature_cut_in() -> void:
 	unit.troop.rarity = &"epic"
 	battle.call("_show_skill", event)
 	assert_object(fx_overlay.get_child(0)).is_not_instanceof(SignatureCutIn)
+	GameState.save.reduce_effects = reduce
+
+
+func test_passive_trigger_draws_an_echo_from_its_source() -> void:
+	var runner := scene_runner(BATTLE_SCENE)
+	var battle: BattleScreen = runner.scene()
+	battle.retreat()
+	var arena: Control = battle.get_node("%Arena")
+	var reduce := GameState.save.reduce_effects
+	GameState.save.reduce_effects = false
+	var event := BattleEvent.new(BattleEvent.Type.PASSIVE_TRIGGERED, 1)
+	event.actor = 0
+	event.target = 4
+	battle.call("_show_passive_echo", event, SkillData.Trigger.ON_HIT)
+	var echo: PassiveEcho = arena.get_child(-1)
+	assert_int(echo.trigger).is_equal(SkillData.Trigger.ON_HIT)
+	assert_vector(echo.origin).is_equal(battle.call("_slot_center", battle.sim.units[4]))
+	assert_vector(echo.destination).is_equal(battle.call("_slot_center", battle.sim.units[0]))
+	event.target = -1
+	battle.call("_show_passive_echo", event, SkillData.Trigger.BATTLE_START)
+	echo = arena.get_child(-1)
+	assert_vector(echo.origin).is_equal(echo.destination)
+	var before := arena.get_child_count()
+	GameState.save.reduce_effects = true
+	battle.call("_show_passive_echo", event, SkillData.Trigger.ON_KILL)
+	assert_int(arena.get_child_count()).is_equal(before)
 	GameState.save.reduce_effects = reduce

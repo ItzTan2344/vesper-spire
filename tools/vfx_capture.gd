@@ -1,7 +1,8 @@
 extends Node
 ## Dev tool: screenshots each troop's active skills mid-cast, a few frames per skill.
 ## Run: Godot --audio-driver Dummy --path . res://tools/vfx_capture.tscn -- <out dir> [troop_id ...]
-## Or `-- <out dir> --statuses` for every status's lasting card visual.
+## Or `-- <out dir> --statuses` for every status's lasting card visual, or `--passives` for
+## each passive trigger's echo.
 
 const BATTLE := "res://scenes/battle/battle.tscn"
 ## Seconds after the cast starts at which each frame is taken.
@@ -18,8 +19,8 @@ func _ready() -> void:
 	var catalog := GameState.catalog
 	var ids: Array = args.slice(1) if args.size() > 1 else catalog.troops.keys()
 	var all: Array = catalog.troops.values()
-	if args.size() > 1 and args[1] == "--statuses":
-		await _capture_statuses(out, all)
+	if args.size() > 1 and args[1] in ["--statuses", "--passives"]:
+		await _capture_statuses(out, all, args[1] == "--passives")
 		get_tree().quit()
 		return
 	for id: StringName in ids:
@@ -71,7 +72,7 @@ func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
 
 
-func _capture_statuses(out: String, all: Array) -> void:
+func _capture_statuses(out: String, all: Array, passives: bool) -> void:
 	var screen: BattleScreen = load(BATTLE).instantiate()
 	screen.attackers.assign(all.slice(0, 4))
 	screen.defenders.assign(all.slice(4, 8))
@@ -79,6 +80,25 @@ func _capture_statuses(out: String, all: Array) -> void:
 	get_tree().root.add_child(screen)
 	screen.set("_playback_id", screen.get("_playback_id") + 1)
 	await _wait(0.5)
+	if passives:
+		var tr := SkillData.Trigger
+		# [owner, source, trigger]
+		for echo: Array in [
+			[4, 0, tr.ON_HIT],
+			[1, 5, tr.ON_KILL],
+			[2, 1, tr.ALLY_DEATH],
+			[6, 7, tr.FAMILY_ALLY_SKILL],
+			[3, -1, tr.BATTLE_START],
+		]:
+			var event := BattleEvent.new(BattleEvent.Type.PASSIVE_TRIGGERED, 1)
+			event.actor = echo[0]
+			event.target = echo[1]
+			screen.call("_show_passive_echo", event, echo[2])
+		for i in 3:
+			await _wait(0.12)
+			get_viewport().get_texture().get_image().save_png(out.path_join("passives_%d.png" % i))
+		screen.queue_free()
+		return
 	var st := EffectData.Status
 	var plan := {
 		0: [st.BURN],

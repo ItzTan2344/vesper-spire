@@ -31,7 +31,7 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 | `python "tools/stages/scaffold_stage.py" stage\|chapter ...` | Generates valid stage `.tres` or 10-stage chapter skeletons | instant |
 | `python "tools/stages/edit_stage.py" <stage_id> [--level N] [--swap ...] [--ref ...] [--dry-run]` | Safely edits an existing stage `.tres` with resource validation | instant |
 | `python tools/build_theme.py` | Rebuilds `scenes/ui/theme.tres` | instant |
-| `Godot --audio-driver Dummy --path . res://tools/vfx_capture.tscn -- <out dir> [troop_id ...]` | Renders each troop's active skills in the real battle screen, five PNG frames per cast. Opens a window. Default: every troop | ~1.5 s per skill |
+| `Godot --audio-driver Dummy --path . res://tools/vfx_capture.tscn -- <out dir> [troop_id ...]` | Renders each troop's active skills in the real battle screen, five PNG frames per cast. Opens a window. Default: every troop. `--statuses` or `--passives` render those instead | ~1.5 s per skill |
 
 Run Godot `--import` once in a fresh checkout or worktree before validate.py or smoke.
 check.py and verify.py do this for you. Raw test commands are in the tests guide. [tests/](../tests/README.md)

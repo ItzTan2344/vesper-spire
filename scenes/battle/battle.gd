@@ -359,6 +359,7 @@ func _show(event: BattleEvent) -> float:
 			_last_cast_element = sim.units[event.actor].troop.element
 			_skill_shake_pending = false
 			_callout(_cards[event.actor], passive.display_name, Palette.GOLD)
+			_show_passive_echo(event, passive.trigger)
 			wait = _animate_cast(event, false)
 		BattleEvent.Type.DEATH:
 			_cards[event.target].die()
@@ -401,32 +402,30 @@ func _show_skill(event: BattleEvent) -> float:
 			_callout(card, skill.display_name, Palette.element(unit.troop.element))
 		else:
 			var cast := AttackEffect.cast_time(AttackEffect.delivery_for(skill))
-			if is_signature(unit, skill):
-				_show_signature(unit, skill.display_name, cast * SIGNATURE_STRETCH)
-			else:
-				_show_skill_banner(unit, skill.display_name, cast)
+			var signature := SignatureCutIn.is_signature(unit, skill)
+			if signature:
+				cast *= SIGNATURE_STRETCH
+			_show_skill_banner(unit, skill.display_name, cast, signature)
 	return _animate_cast(event, basic)
 
 
-## Legendary troops' Skill 2 is their signature and gets the full-arena cut-in.
-static func is_signature(unit: BattleUnit, skill: SkillData) -> bool:
-	return unit.troop.rarity == &"legendary" and skill != null and skill == unit.troop.skill_2
+## Links a passive to whatever set it off, with a glyph for its trigger.
+func _show_passive_echo(event: BattleEvent, trigger: SkillData.Trigger) -> void:
+	if not GameState.save.reduce_effects:
+		var owner := sim.units[event.actor]
+		var source := sim.units[event.target] if event.target >= 0 else owner
+		var echo := PassiveEcho.make(trigger, owner.troop.element, _slot_center(source))
+		echo.destination = _slot_center(owner)
+		_arena.add_child(echo)
 
 
-func _show_signature(unit: BattleUnit, skill_name: String, duration: float) -> void:
+func _show_skill_banner(
+	unit: BattleUnit, skill_name: String, duration: float, signature := false
+) -> void:
 	if not _fx_overlay:
 		return
 	Screen.clear(_fx_overlay)
-	var cut_in := SignatureCutIn.new()
-	_fx_overlay.add_child(cut_in)
-	cut_in.play(unit.troop, skill_name, unit.side == BattleSim.ATTACKER, duration)
-
-
-func _show_skill_banner(unit: BattleUnit, skill_name: String, duration: float) -> void:
-	if not _fx_overlay:
-		return
-	Screen.clear(_fx_overlay)
-	var banner := SkillBanner.new()
+	var banner: Control = SignatureCutIn.new() if signature else SkillBanner.new()
 	_fx_overlay.add_child(banner)
 	banner.play(unit.troop, skill_name, unit.side == BattleSim.ATTACKER, duration)
 
@@ -440,7 +439,7 @@ func _animate_cast(event: BattleEvent, basic: bool) -> float:
 		for skill: SkillData in [caster.troop.skill_1, caster.troop.skill_2]:
 			if skill and skill.id == event.skill_id:
 				delivery = AttackEffect.delivery_for(skill)
-				signature = is_signature(caster, skill)
+				signature = SignatureCutIn.is_signature(caster, skill)
 	var duration := 0.24 if basic else 0.28
 	if active_skill:
 		duration = AttackEffect.cast_time(delivery)

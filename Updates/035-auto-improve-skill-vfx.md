@@ -52,3 +52,17 @@
 - Default (mine): a Legendary troop's Skill 2 is its signature. The arena dims, a full-width slanted band in the element's colour sweeps in from the caster's side, and it shows the troop's art at 214 px, "SIGNATURE · name" and the skill name at 54 pt. A white flash and speed lines follow. The band holds for 45% of the cast, then clears as the skill releases. Signature casts run 1.6× their delivery time, so even a 0.54 s cast keeps the cut-in on screen for about 0.4 s. It replaces the normal ribbon for that cast. With Reduce Effects on, the calm callout and the normal cast time stay as before.
 - First pass ran 1.35× with a 42% hold. Ally casts cleared before 0.3 s, so both were raised.
 - `scenes/battle/signature_cut_in.gd` (new), `scenes/battle/battle.gd` (`is_signature`, `SIGNATURE_STRETCH`). The test is in `tests/scenes/skill_vfx_test.gd`.
+
+### Iteration 4 · Passives show why they fired
+
+- Every passive fired the same gold pulse plus its name. When a counter, a kill reward or a family echo went off mid-chain, nothing on screen showed what set it off.
+- Source: [Clarity in League](https://www.leagueoflegends.com/en-gb/news/dev/clarity-in-league/) on cause and effect. A reaction should visibly connect to its trigger.
+- Pitches
+  - Users can now see what set off a passive and which kind of trigger it was.
+  - Users can now feel kills land with a finishing-blow effect.
+  - Users can now preview a skill's effect from its tooltip in the Index.
+- Picked passive echoes. Passives fire often and drive the chains players try to build with families.
+- Default (mine): a `PassiveEcho` joins the trigger source and the owner with a flowing beaded arc, then draws a glyph at the owner for each trigger. On Hit is a ring of counter spikes. On Kill is wisps spiralling from the fallen unit into the owner. Ally Death is a rising flare with rings. Family Ally Skill is echo rings at both ends. Battle and turn start get a rune circle under the owner. The echo lasts 0.7 s, alongside the existing gold pulse and name, and doesn't change battle timing. Reduce Effects skips it. Omen and elite-affix passives keep their quick tag.
+- First pass lasted 0.5 s with 2 px lines and was gone before it registered. It's now longer and bolder.
+- `scenes/battle/battle.gd` was at the 1000-line lint cap. The signature spawn merged into `_show_skill_banner`, and `is_signature` moved to `SignatureCutIn`.
+- `scenes/battle/passive_echo.gd` (new), `scenes/battle/battle.gd`. The test is in `tests/scenes/skill_vfx_test.gd`. `tools/vfx_capture.tscn -- <dir> --passives` renders all five.

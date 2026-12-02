@@ -14,6 +14,11 @@ var _t := 0.0
 var _art: Control
 
 
+## Legendary troops' Skill 2 is their signature.
+static func is_signature(unit: BattleUnit, skill: SkillData) -> bool:
+	return unit.troop.rarity == &"legendary" and skill != null and skill == unit.troop.skill_2
+
+
 func play(troop: TroopData, skill_name: String, from_left: bool, duration: float) -> void:
 	_tint = Palette.element(troop.element)
 	_from_left = from_left
