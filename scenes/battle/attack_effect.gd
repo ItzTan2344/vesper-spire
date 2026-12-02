@@ -2,8 +2,14 @@ extends Node2D
 ## One transient attack slash, elemental strike, or support ward in arena coordinates.
 
 enum Shape { SLASH, BOLT, WARD }
+## How an offensive active skill travels, from its target type (Update 035).
+enum Delivery { STRIKE, EXECUTE, BARRAGE, STORM, COLUMN }
 
 const WINDUP_END := 0.34
+## Fraction of the cast each later target of a storm or barrage waits, so hits ripple.
+const STAGGER := 0.06
+## Highest arena y that sky effects start from, below the top HUD rows.
+const SKY_TOP := 96.0
 
 var active_skill := false
 var show_cast_seal := false
@@ -16,6 +22,9 @@ var destination: Vector2
 var tint: Color
 var progress := 0.0
 var emblem: GameIcon
+var delivery := Delivery.STRIKE
+## This target's place among the cast's targets.
+var target_index := 0
 
 var _raw := 0.0
 
@@ -27,6 +36,7 @@ func play(element: StringName, duration: float) -> void:
 	if (
 		shape != Shape.SLASH
 		and not (active_skill and shape == Shape.BOLT and element in [&"light", &"dark"])
+		and not (active_skill and shape == Shape.BOLT and delivery != Delivery.STRIKE)
 	):
 		var px := 26.0 if active_skill else 22.0
 		emblem = GameIcon.make(element, px, tint.lightened(0.6))
@@ -217,7 +227,38 @@ func _draw_cast_seal() -> void:
 		draw_arc(origin, shock_r, 0.0, TAU, 44, Color(bright, 0.7 * fade), 3.5 * fade, true)
 
 
+## Seconds an active cast takes. Wide deliveries get longer so every target's hit reads.
+static func cast_time(p_delivery: Delivery) -> float:
+	return [0.54, 0.62, 0.7, 0.78, 0.66][p_delivery]
+
+
+static func delivery_for(skill: SkillData) -> Delivery:
+	if skill == null:
+		return Delivery.STRIKE
+	match skill.target_type:
+		SkillData.TargetType.ALL_ENEMIES:
+			return Delivery.STORM
+		SkillData.TargetType.RANDOM_ENEMIES:
+			return Delivery.BARRAGE
+		SkillData.TargetType.LOWEST_HP_ENEMY:
+			return Delivery.EXECUTE
+		SkillData.TargetType.ROW:
+			return Delivery.COLUMN
+	return Delivery.STRIKE
+
+
 func _draw_bolt() -> void:
+	if active_skill and delivery != Delivery.STRIKE:
+		match delivery:
+			Delivery.EXECUTE:
+				_draw_execute()
+			Delivery.BARRAGE:
+				_draw_barrage()
+			Delivery.STORM:
+				_draw_storm()
+			Delivery.COLUMN:
+				_draw_column()
+		return
 	if active_skill and _raw < WINDUP_END:
 		return
 	if not active_skill:
@@ -648,3 +689,276 @@ static func _inset_ribbon(
 		a.append(mid.lerp(left_edge[i], keep))
 		b.append(mid.lerp(right_edge[i], keep))
 	return _ribbon(a, b)
+
+
+func _ground() -> Vector2:
+	return destination + Vector2(0.0, TroopCard.SIZE.y * 0.5 - 4.0)
+
+
+func _side() -> float:
+	var side := signf(destination.x - origin.x)
+	return side if not is_zero_approx(side) else 1.0
+
+
+## Ground ring under a target during the windup, so area skills show what they will hit.
+func _draw_area_mark(alpha: float) -> void:
+	if alpha <= 0.0:
+		return
+	var charge_t := clampf(_raw / WINDUP_END, 0.0, 1.0)
+	var radius := lerpf(96.0, 70.0, ease(charge_t, 0.5))
+	draw_set_transform(_ground(), 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, radius, Color(tint, 0.12 * alpha), true, -1, true)
+	for i in 6:
+		var a := i * TAU / 6.0 + _raw * 3.0
+		draw_arc(Vector2.ZERO, radius, a, a + 0.7, 10, Color(tint.lightened(0.4), alpha), 3.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Release progress for this target over `span`, shifted by its stagger. 0 before it starts.
+func _release(span: float) -> float:
+	return clampf((_raw - WINDUP_END - target_index * STAGGER) / span, 0.0, 1.0)
+
+
+## A tapered elemental comet: soft trail, bright core and a hot head.
+func _draw_comet(head: Vector2, dir: Vector2, length: float, width: float) -> void:
+	var perp := dir.orthogonal()
+	draw_colored_polygon(
+		PackedVector2Array([head + perp * width, head - dir * length, head - perp * width]),
+		Color(tint, 0.45)
+	)
+	draw_colored_polygon(
+		PackedVector2Array(
+			[head + perp * width * 0.45, head - dir * length * 0.7, head - perp * width * 0.45]
+		),
+		Color(tint.lightened(0.55), 0.9)
+	)
+	draw_circle(head, width * 1.1, Color(tint, 0.5), true, -1, true)
+	draw_circle(head, width * 0.6, Color.WHITE, true, -1, true)
+
+
+## Lowest-HP hunters: a reticle locks on during the windup, then one piercing line.
+func _draw_execute() -> void:
+	var charge_t := clampf(_raw / WINDUP_END, 0.0, 1.0)
+	var r := smoothstep(WINDUP_END, 0.62, _raw)
+	var bright := tint.lightened(0.6)
+	var lock_alpha := smoothstep(0.0, 0.4, charge_t) * (1.0 - smoothstep(0.5, 0.75, _raw))
+	if lock_alpha > 0.0:
+		var radius := lerpf(92.0, 34.0, ease(charge_t, 0.4)) - r * 14.0
+		var spin := (1.0 - charge_t) * 2.2
+		for i in 4:
+			var a := i * PI * 0.5 + PI * 0.25 + spin
+			draw_arc(
+				destination, radius, a - 0.42, a + 0.42, 10, Color(bright, lock_alpha), 3.0, true
+			)
+			var ray := Vector2.from_angle(i * PI * 0.5 + spin)
+			draw_line(
+				destination + ray * (radius + 14.0),
+				destination + ray * (radius - 10.0),
+				Color(Palette.BAD, lock_alpha),
+				2.5,
+				true
+			)
+		draw_circle(destination, 4.0, Color(Palette.BAD, lock_alpha), true, -1, true)
+	if r <= 0.0:
+		return
+	var dir := origin.direction_to(destination)
+	var reach := origin.distance_to(destination) + 140.0
+	var fade := 1.0 - smoothstep(0.7, 1.0, _raw)
+	var tip := origin + dir * reach * ease(r, 0.3)
+	draw_line(origin, tip, Color(tint, 0.35 * fade), 16.0 * fade + 2.0, true)
+	draw_line(origin, tip, Color(bright, fade), 4.0, true)
+	draw_line(origin, tip, Color(Color.WHITE, fade), 1.6, true)
+	if r > 0.6:
+		var cut := smoothstep(0.6, 1.0, r) * 56.0
+		var perp := dir.orthogonal()
+		for d: Vector2 in [dir + perp, dir - perp]:
+			var n := d.normalized()
+			draw_line(
+				destination - n * cut, destination + n * cut, Color(tint, 0.5 * fade), 10.0, true
+			)
+			draw_line(
+				destination - n * cut, destination + n * cut, Color(Color.WHITE, fade), 4.0, true
+			)
+
+
+func _barrage_point(aim: Vector2, lift: float, t: float) -> Vector2:
+	return origin.lerp(aim, t) + Vector2.UP * sin(t * PI) * lift
+
+
+## Random-target skills: three quick shots per target, each on its own arc.
+func _draw_barrage() -> void:
+	_draw_area_mark(0.55 * sin(clampf(_raw / WINDUP_END, 0.0, 1.0) * PI))
+	var lifts := [74.0, -46.0, 18.0]
+	var offsets := [-18.0, 22.0, 0.0]
+	for k in 3:
+		var start := WINDUP_END + k * 0.09 + target_index * STAGGER
+		var t := clampf((_raw - start) / 0.3, 0.0, 1.0)
+		if t <= 0.0:
+			continue
+		var lift: float = lifts[k]
+		var aim := destination + Vector2(0.0, offsets[k])
+		if t < 1.0:
+			var head := _barrage_point(aim, lift, t)
+			var dir := (head - _barrage_point(aim, lift, maxf(0.0, t - 0.05))).normalized()
+			if dir == Vector2.ZERO:
+				dir = origin.direction_to(aim)
+			_draw_comet(head, dir, 46.0, 7.0)
+			continue
+		var age := clampf((_raw - start - 0.3) / 0.14, 0.0, 1.0)
+		if age < 1.0:
+			var ring := Color(tint.lightened(0.5), 1.0 - age)
+			draw_arc(aim, lerpf(8.0, 34.0, age), 0.0, TAU, 24, ring, 3.0, true)
+			_draw_star_flare(aim, lerpf(24.0, 8.0, age), 3.0, Color(Color.WHITE, 1.0 - age))
+
+
+## All-enemy skills: the blow falls on every target from the sky or ground, not from the caster.
+func _draw_storm() -> void:
+	_draw_area_mark(smoothstep(0.0, 0.5, _raw / WINDUP_END) * (1.0 - _release(0.3)))
+	var r := _release(0.42)
+	if r <= 0.0:
+		return
+	match element_id:
+		&"fire":
+			_draw_meteor(r)
+		&"water":
+			_draw_geyser(r)
+		&"nature":
+			_draw_cyclone(r)
+		&"light":
+			_draw_sky_pillar(r)
+		_:
+			_draw_rift(r)
+
+
+func _draw_meteor(r: float) -> void:
+	var start := Vector2(destination.x - _side() * 190.0, SKY_TOP)
+	if r < 0.6:
+		var head := start.lerp(destination, ease(r / 0.6, 2.2))
+		_draw_comet(
+			head, start.direction_to(destination), minf(150.0, start.distance_to(head)), 16.0
+		)
+		return
+	var burst := (r - 0.6) / 0.4
+	var fade := 1.0 - burst
+	var ground := _ground()
+	draw_circle(destination, lerpf(20.0, 70.0, burst), Color(tint, 0.35 * fade), true, -1, true)
+	for i in 7:
+		var tip := ground + Vector2.from_angle(-PI + i * PI / 6.0) * lerpf(20.0, 96.0, burst)
+		draw_line(ground, tip, Color(tint.lightened(0.6), fade), 5.0 * fade + 1.0, true)
+
+
+func _draw_geyser(r: float) -> void:
+	var ground := _ground()
+	var fade := 1.0 - smoothstep(0.75, 1.0, r)
+	var bright := tint.lightened(0.6)
+	var top := ground + Vector2(0.0, -sin(r * PI) * 200.0)
+	var w := lerpf(30.0, 46.0, r)
+	draw_colored_polygon(
+		PackedVector2Array(
+			[
+				ground + Vector2(-w, 0),
+				top + Vector2(-w * 0.4, 0),
+				top + Vector2(w * 0.4, 0),
+				ground + Vector2(w, 0),
+			]
+		),
+		Color(tint, 0.42 * fade)
+	)
+	draw_line(ground, top, Color(Color.WHITE, 0.8 * fade), 5.0, true)
+	for i in 6:
+		var a := -PI * 0.5 + (i - 2.5) * 0.45
+		var drop := top + Vector2.from_angle(a) * 46.0 * r + Vector2(0.0, 120.0 * r * r)
+		draw_circle(drop, 5.0, Color(bright, fade), true, -1, true)
+	draw_set_transform(ground, 0.0, Vector2(1.0, 0.3))
+	draw_arc(Vector2.ZERO, lerpf(30.0, 96.0, r), 0.0, TAU, 40, Color(bright, fade), 3.0, true)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_cyclone(r: float) -> void:
+	var ground := _ground()
+	var fade := 1.0 - smoothstep(0.75, 1.0, r)
+	var bright := tint.lightened(0.6)
+	for i in 7:
+		var y := ground.y - i * 30.0 * ease(r, 0.5)
+		var spin := r * 9.0 + i * 0.8
+		draw_set_transform(Vector2(destination.x + sin(spin) * 6.0, y), 0.0, Vector2(1.0, 0.32))
+		var radius := 16.0 + i * 9.0
+		draw_arc(Vector2.ZERO, radius, spin, spin + 3.6, 18, Color(bright, 0.8 * fade), 3.0, true)
+		draw_arc(Vector2.ZERO, radius, spin + PI, spin + PI + 2.0, 12, Color(tint, 0.5 * fade), 5.0)
+	for i in 5:
+		var a := r * 8.0 + i * TAU / 5.0
+		var leaf := Vector2(
+			destination.x + cos(a) * (40.0 + i * 8.0), ground.y - 30.0 - i * 30.0 * r
+		)
+		draw_set_transform(leaf, a, Vector2.ONE * fade)
+		_draw_facet(Vector2(12, 0), Vector2(1, 5), Vector2(-9, 0), Vector2(1, -5))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_sky_pillar(r: float) -> void:
+	var ground := _ground()
+	var fade := 1.0 - smoothstep(0.75, 1.0, r)
+	var w := sin(r * PI) * 40.0
+	var band_h := (ground.y - SKY_TOP) / 5.0
+	# Bands fade toward the sky so the beam has no hard top edge.
+	for band in 5:
+		var a := (band + 1) / 5.0
+		var y := SKY_TOP + band * band_h
+		draw_rect(Rect2(destination.x - w, y, w * 2.0, band_h), Color(tint, 0.3 * a))
+		draw_rect(
+			Rect2(destination.x - w * 0.35, y, w * 0.7, band_h), Color(Color.WHITE, 0.8 * fade * a)
+		)
+	draw_set_transform(ground, 0.0, Vector2(1.0, 0.3))
+	draw_arc(
+		Vector2.ZERO, lerpf(24.0, 110.0, r), 0.0, TAU, 40, Color(tint.lightened(0.6), fade), 4.0
+	)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_rift(r: float) -> void:
+	var ground := _ground()
+	var fade := 1.0 - smoothstep(0.75, 1.0, r)
+	var open := ease(minf(r * 1.6, 1.0), 0.4)
+	draw_set_transform(ground, 0.0, Vector2(1.0, 0.32))
+	draw_circle(Vector2.ZERO, 84.0 * open, Color(0.04, 0.01, 0.1, 0.85 * fade), true, -1, true)
+	draw_arc(Vector2.ZERO, 84.0 * open, 0.0, TAU, 40, Color(tint.lightened(0.6), fade), 3.0, true)
+	draw_set_transform(Vector2.ZERO)
+	for i in 6:
+		var h := sin(r * PI) * (90.0 + (i % 3) * 34.0)
+		var base := Vector2(
+			destination.x + (i - 2.5) * 26.0, ground.y + (absf(i - 2.5) - 2.5) * 4.0
+		)
+		draw_colored_polygon(
+			PackedVector2Array(
+				[base + Vector2(-8, 0), base + Vector2(0, -h), base + Vector2(8, 0)]
+			),
+			Color(0.08, 0.02, 0.16, 0.9 * fade)
+		)
+		draw_line(base, base + Vector2(0, -h), Color(tint.lightened(0.4), fade), 2.0, true)
+
+
+## Row skills: a tall crescent wave rolls out of the caster and crashes through the column.
+func _draw_column() -> void:
+	_draw_area_mark(smoothstep(0.0, 0.5, _raw / WINDUP_END) * (1.0 - smoothstep(0.6, 0.8, _raw)))
+	var r := smoothstep(WINDUP_END, 0.92, _raw)
+	if r <= 0.0:
+		return
+	var side := _side()
+	var fade := 1.0 - smoothstep(0.8, 1.0, r)
+	var end_x := destination.x + side * 70.0
+	for ghost in 4:
+		var x := lerpf(origin.x + side * 40.0, end_x, ease(maxf(0.0, r - ghost * 0.07), 0.6))
+		var a := (1.0 - ghost * 0.24) * fade
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		for i in 13:
+			var f := i / 12.0
+			var y := destination.y + lerpf(-112.0, 112.0, f)
+			var bulge := sin(f * PI) * 34.0 * side
+			outer.append(Vector2(x + bulge, y))
+			inner.append(Vector2(x + bulge - side * sin(f * PI) * 16.0, y))
+		var poly := outer.duplicate()
+		inner.reverse()
+		poly.append_array(inner)
+		draw_colored_polygon(poly, Color(tint, 0.5 * a))
+		draw_polyline(outer, Color(tint.lightened(0.7), a), 3.0 if ghost == 0 else 1.5, true)

@@ -398,7 +398,9 @@ func _show_skill(event: BattleEvent) -> float:
 		if GameState.save.reduce_effects:
 			_callout(card, skill.display_name, Palette.element(unit.troop.element))
 		else:
-			_show_skill_banner(unit, skill.display_name, 0.54)
+			_show_skill_banner(
+				unit, skill.display_name, AttackEffect.cast_time(AttackEffect.delivery_for(skill))
+			)
 	return _animate_cast(event, basic)
 
 
@@ -413,12 +415,17 @@ func _show_skill_banner(unit: BattleUnit, skill_name: String, duration: float) -
 
 func _animate_cast(event: BattleEvent, basic: bool) -> float:
 	var active_skill := event.type == BattleEvent.Type.SKILL_USED and not basic
+	var caster := sim.units[event.actor]
+	var delivery := AttackEffect.Delivery.STRIKE
+	if active_skill:
+		for skill: SkillData in [caster.troop.skill_1, caster.troop.skill_2]:
+			if skill and skill.id == event.skill_id:
+				delivery = AttackEffect.delivery_for(skill)
 	var duration := 0.24 if basic else 0.28
 	if active_skill:
-		duration = 0.54
+		duration = AttackEffect.cast_time(delivery)
 	if GameState.save.reduce_effects or event.targets.is_empty():
 		return duration
-	var caster := sim.units[event.actor]
 	var card: TroopCard = _cards[event.actor]
 	var home := _slot_center(caster) - CARD_SIZE / 2
 	var multi := event.targets.size() > 1
@@ -428,6 +435,8 @@ func _animate_cast(event: BattleEvent, basic: bool) -> float:
 		effect.active_skill = active_skill
 		effect.show_cast_seal = active_skill and id == event.targets[0]
 		effect.multi_target = multi
+		effect.delivery = delivery
+		effect.target_index = event.targets.find(id)
 		effect.origin = home + CARD_SIZE / 2
 		effect.destination = _slot_center(target)
 		if target.side == caster.side:
