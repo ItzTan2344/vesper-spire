@@ -6,6 +6,7 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 ## Update 033
 
 - Search owned troops by name from the Team screen while keeping the current occupants and swaps available. [Run notes](Updates/033-auto-improve-navigation.md)
+- Preview stat and set-bonus changes before equipping, transferring or removing a gear piece.
 
 ## Update 030
 

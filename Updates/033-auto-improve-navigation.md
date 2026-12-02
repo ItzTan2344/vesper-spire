@@ -21,3 +21,13 @@
 - Picked name search because it gets players directly to a known troop. Default: one case-insensitive search for all slots, with the current occupant, empty choice and swap actions still available. [Fire Emblem Heroes' Team search help](https://faq.fire-emblem-heroes.com/hc/en-us/articles/9586216217369-I-can-t-find-a-Hero-I-obtained-What-should-I-do)
 - The headless scene test enters a spaced, mixed-case name and moves the match to Front. The muted rendered capture loaded the Team screen with the full roster and confirmed the search fits above the formation.
 - Full gate passed with 330 test cases.
+
+### Iteration 2 · Gear fitting preview
+
+- Selecting a piece on Troops immediately moved it, and its individual bonuses did not show the effect of forming or breaking a set.
+- Users can now see their actual stat changes and confirm before moving or removing gear.
+- Users can now filter equipment by set.
+- Users can now inspect which troops are wearing copies of a piece from the Gear Index.
+- Picked the fitting preview because it answers the question at the point of equip. Default: compare the recipient's current and proposed stats, including set bonuses, and identify the previous wearer when gear would transfer. [RAID's Fitting Room](https://raid-support.plarium.com/hc/en-us/articles/14525012605852-Guide-Gear-Presets)
+- Extended the gear scene test to cover a set bonus, cancel, transfer and removal. A muted rendered run opened the preview, showed the HP, ATK and DEF changes and confirmed the transfer.
+- Full gate passed with 330 test cases.

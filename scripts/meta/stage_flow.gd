@@ -25,10 +25,17 @@ static func player_team(save: PlayerSave, catalog: Catalog) -> Array[TroopData]:
 	return result
 
 
-static func owned_troop(save: PlayerSave, id: StringName, catalog: Catalog) -> TroopData:
+## Supplying a slot previews replacing its gear, with zero representing an empty slot.
+static func owned_troop(
+	save: PlayerSave, id: StringName, catalog: Catalog, slot: StringName = &"", uid := 0
+) -> TroopData:
 	var owned: PlayerSave.OwnedTroop = save.troops[id]
 	var gear: Array[GearData] = []
-	for uid: int in owned.gear.values():
+	for worn_slot: StringName in owned.gear:
+		if worn_slot != slot:
+			var worn_uid: int = owned.gear[worn_slot]
+			gear.append(catalog.gear[save.gear[worn_uid]])
+	if uid:
 		gear.append(catalog.gear[save.gear[uid]])
 	return Leveling.build(
 		catalog.troops[id], owned.level, owned.skill_levels, gear, catalog.balance
