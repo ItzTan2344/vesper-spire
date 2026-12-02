@@ -3,6 +3,15 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 035
+
+- Active skills take the shape of their targets: execute lock-on, barrage, per-element storms on every enemy, and a column wave for rows. [Run notes](Updates/035-auto-improve-skill-vfx.md)
+- Lasting animated statuses on battle cards: burn flames, stun stars, stat chevrons, shield rim.
+
+### Ideas from 035
+
+- A signature finisher for Legendary Skill 2.
+
 ## Update 033
 
 - Search owned troops by name from the Team screen while keeping the current occupants and swaps available. [Run notes](Updates/033-auto-improve-navigation.md)
