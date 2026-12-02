@@ -1,42 +1,41 @@
 # Vesper Spire
 
-A 2D single-player auto-battle collector game made in **Godot 4.7.2**. You summon troops, level them up, build a team of four and watch them fight through three campaign chapters.
+A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgrade troops, then build a squad of four around family bonuses, element matchups and gear sets. Your formation fights automatically, so the choices you make before battle determine how it plays out.
 
-![Battle](docs/images/battle.png)
+![Two four-troop formations in battle, with the round order and playback controls above the arena](docs/images/battle.png)
 
-**Grind → summon and upgrade → build a team of 4 → watch the auto battle → grind more.**
+## What you can play
 
-## Features
+- **Campaign.** Fight through 30 stages across three chapters, with bosses, Stage Omens and Elite affixes. Preview enemy formations and element matchups, find stages by gear drop, and repeat cleared stages for rewards.
+- **The Spire.** Clear stage **1-10** to unlock two modes. **Tower** is an endless climb with a boss every five floors and direct access to unlocked floors. In **Ascent**, start at floor one and choose a boon after every third floor. A defeat ends the run.
+- **Daily Missions.** Earn crystals, gold and XP potions by completing daily objectives.
 
-- **46 original troops** in **8 families**: Hollowborn, Veil Clan, Crown Academy, Iron Oath, Ash Choir, Verdant Pact, Tide Syndicate and Gale Riders. Fielding 2 or 4 troops from the same family gives a team bonus.
-- **5 elements** (Fire, Nature, Water, Light, Dark) that counter each other, so you have to weigh element matchups against family bonuses.
-- **30 stages over 3 chapters**, with bosses, Stage Omens and Elite affixes. Preview enemy formations, element matchups and rewards, or filter stages by gear drop.
-- **The Spire** is an endless tower of ever-stronger floors. Jump to an unlocked floor by number, or try **Ascent**, where you pick boons and one defeat ends the run. **Suggest Team** simulates your best four for any stage or floor. **Daily Missions** reward a few goals each day.
-- The **Standard Banner** offers family focus, individual next-pull odds and Summon History with rarity totals.
-- Raise troops to 7★, upgrade damage and healing skills, and equip 12 gear pieces across four sets. Preview how equipment and set bonuses will change a troop's stats before confirming. Search owned troops while building a team, save three presets, swap deployed troops, and compare troops side by side.
-- Turn-based auto battles at 1×, 2× or 3× speed, with Pause, Skip, a Combat Log you can filter by round and text, and a per-troop results breakdown.
-- An in-game Index with troop recruitment links, gear drop sources, families, status effects and lifetime Records.
-- No real money. Every currency is earned in the game.
+## Building and testing a squad
 
-| Troops | Results |
+- **Collect and upgrade.** The roster has 46 original troops across eight families and five elements. The Standard Banner offers family focus, individual pull odds and summon history. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
+- **Plan your formation.** Field two or four troops from a family to gain its bonuses. Search your roster, compare troops side by side, and save three team presets. **Suggest Team** simulates lineups against the selected stage or floor. The Index shows troop recruitment sources, gear drops, status effects, and lifetime records.
+- **Review the fight.** Pause, skip, or play battles at 1×, 2× or 3× speed. Filter the Combat Log by round and text, then check individual troop contributions in the results screen.
+
+| Troops | Spire Tower |
 |---|---|
-| ![Troops](docs/images/troops.png) | ![Victory](docs/images/victory.png) |
+| ![Ash Choir Seraph's portrait, stats and upgrades on the Troops screen](docs/images/troops.png) | ![Tower floor 10 showing its boss formation, rewards and floor jump control](docs/images/spire-tower.png) |
 
-## Running it
+## Run from source on Windows
 
 1. Install the standard build of [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/).
 2. Clone this repo and open `project.godot` in Godot.
 3. Press **F5**.
 
-## How it's built
+## Development
 
 - Battle and meta logic is pure GDScript (`RefCounted`) and runs headless. Scenes only show the state and play back battle event logs.
-- All content (troops, skills, gear, stages, banners and balance numbers) is `.tres` Resources under `data/`.
-- **Tests:** headless gdUnit4 suites, gdtoolkit lint and format checks. [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4)
-- **Bot playtests:** scripted accounts play the whole campaign to check pacing and difficulty. [Tool guide](tools/README.md)
+- Troops, skills, gear, stages, banners and balance values live in Godot `.tres` resources under `data/`.
+- Headless gdUnit4 tests cover combat, progression and screen flows. Bot playtests check campaign pacing and Spire progression.
 
-```
-python tools/verify.py   # full gate: tests, lint, content checks, smoke playtest
+Install Python 3 and `gdtoolkit==4.5.0`, then set `GODOT_PATH` to the Godot console executable if your installation differs from the project's default path. [Tool guide](tools/README.md)
+
+```sh
+python tools/verify.py
 ```
 
 ## Project layout
@@ -46,7 +45,7 @@ Each folder has a README with details.
 | Path | What's in it |
 |---|---|
 | [`scripts/`](scripts/README.md) | Battle and meta logic, resource definitions and autoloads |
-| [`scenes/`](scenes/README.md) | Hub, battle, summon, team, troops, stages, index and settings screens |
+| [`scenes/`](scenes/README.md) | Game screens and shared UI |
 | [`data/`](data/README.md) | Troops, families, skills, gear, stages, banners and balance |
 | [`assets/`](assets/README.md) | Card art, fonts, shaders, VFX and SFX |
 | [`tests/`](tests/README.md) | gdUnit4 suites |
