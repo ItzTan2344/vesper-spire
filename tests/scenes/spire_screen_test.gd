@@ -58,6 +58,36 @@ func test_a_spire_battle_pays_out_through_the_spire_rules() -> void:
 	assert_bool(next != null and next.visible).is_equal(won)
 
 
+func test_jump_to_unlocked_tower_floors_and_keep_selection_across_modes() -> void:
+	_open_spire()
+	GameState.save.spire_best = 24
+	Ascent.start(GameState.save, 7)
+	var runner := scene_runner(SCREEN)
+	var input := runner.find_child("FloorSearch", true, false) as LineEdit
+	assert_object(input).is_not_null()
+	if not input:
+		return
+	var go := runner.find_child("GoToFloor", true, false) as Button
+	input.text = "99999999999999999999999"
+	input.text_changed.emit(input.text)
+	assert_bool(go.disabled).is_true()
+	input.text = "26"
+	input.text_changed.emit(input.text)
+	assert_bool(go.disabled).is_true()
+	input.text_submitted.emit(input.text)
+	assert_str((runner.find_child("FloorTitle", true, false) as Label).text).is_equal("Floor 25")
+	input.text = " 5 "
+	input.text_changed.emit(input.text)
+	assert_bool(go.disabled).is_false()
+	go.pressed.emit()
+	assert_str((runner.find_child("FloorTitle", true, false) as Label).text).is_equal("Floor 5")
+	(runner.find_child("AscentTab", true, false) as Button).pressed.emit()
+	assert_object(runner.find_child("FloorSearch", true, false)).is_null()
+	assert_str((runner.find_child("FloorTitle", true, false) as Label).text).is_equal("Floor 1")
+	(runner.find_child("TowerTab", true, false) as Button).pressed.emit()
+	assert_str((runner.find_child("FloorTitle", true, false) as Label).text).is_equal("Floor 5")
+
+
 func test_suggest_team_offers_and_applies_the_best_team() -> void:
 	_open_spire()
 	for id: StringName in GameState.catalog.troops:

@@ -11,10 +11,10 @@ A 2D single-player auto-battle collector game made in **Godot 4.7.2**. You summo
 - **46 original troops** in **8 families**: Hollowborn, Veil Clan, Crown Academy, Iron Oath, Ash Choir, Verdant Pact, Tide Syndicate and Gale Riders. Fielding 2 or 4 troops from the same family gives a team bonus.
 - **5 elements** (Fire, Nature, Water, Light, Dark) that counter each other, so you have to weigh element matchups against family bonuses.
 - **30 stages over 3 chapters**, with bosses, Stage Omens and Elite affixes. Preview enemy formations, element matchups and rewards, or filter stages by gear drop.
-- **The Spire**: an endless tower of ever-stronger floors, plus **Ascent**, a roguelike run where you pick a boon every few floors and one defeat ends it. **Suggest Team** simulates your best four for any stage or floor. **Daily Missions** reward a few goals each day.
+- **The Spire** is an endless tower of ever-stronger floors. Jump to an unlocked floor by number, or try **Ascent**, where you pick boons and one defeat ends the run. **Suggest Team** simulates your best four for any stage or floor. **Daily Missions** reward a few goals each day.
 - The **Standard Banner** offers family focus, individual next-pull odds and Summon History with rarity totals.
-- Raise troops to 7★, upgrade damage and healing skills, and equip 12 gear pieces across four sets. Save three team presets, swap deployed troops, and compare owned troops side by side.
-- Turn-based auto battles at 1×, 2× or 3× speed, with Pause, Skip, a searchable Combat Log and a per-troop results breakdown.
+- Raise troops to 7★, upgrade damage and healing skills, and equip 12 gear pieces across four sets. Preview how equipment and set bonuses will change a troop's stats before confirming. Search owned troops while building a team, save three presets, swap deployed troops, and compare troops side by side.
+- Turn-based auto battles at 1×, 2× or 3× speed, with Pause, Skip, a Combat Log you can filter by round and text, and a per-troop results breakdown.
 - An in-game Index with troop recruitment links, gear drop sources, families, status effects and lifetime Records.
 - No real money. Every currency is earned in the game.
 

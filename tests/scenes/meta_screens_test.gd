@@ -128,16 +128,41 @@ func test_troops_level_up_button() -> void:
 		assert_bool(max_button.disabled).is_true()
 
 
-func test_troops_equip_gear() -> void:
-	var uid := GameState.save.add_gear(&"weapon_t1")
+func test_troops_preview_and_confirm_gear_changes() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var id := &"mist_initiate"
+	var donor := &"cinder_ghoul"
+	var uid := save.add_gear(&"weapon_t1")
+	var armor := save.add_gear(&"armor_t1")
+	Upgrades.equip(save, donor, uid, catalog)
+	Upgrades.equip(save, id, armor, catalog)
+	var before := StageFlow.owned_troop(save, id, catalog).base_stats.hp
+	var piece: GearData = catalog.gear[&"weapon_t1"]
+	var after := before + piece.gear_set.bonus_2.hp
 	var runner := scene_runner("res://scenes/troops/troops.tscn")
-	runner.scene().select(&"mist_initiate")
+	runner.scene().select(id)
+	var preview := runner.find_child("GearPreview", true, false) as ConfirmationDialog
+	assert_object(preview).is_not_null()
+	if not preview:
+		return
 	var pickers := runner.scene().find_children("*", "OptionButton", true, false)
 	_choose_option(pickers[0], uid)
-	assert_str(GameState.save.gear_owner(uid)).is_equal(&"mist_initiate")
+	assert_bool(preview.visible).is_true()
+	assert_str(preview.dialog_text).contains("HP   %d → %d" % [before, after])
+	assert_str(preview.dialog_text).contains(catalog.troops[donor].display_name)
+	assert_str(save.gear_owner(uid)).is_equal(donor)
+	preview.get_cancel_button().pressed.emit()
+	assert_str(save.gear_owner(uid)).is_equal(donor)
+	_choose_option(pickers[0], uid)
+	preview.get_ok_button().pressed.emit()
+	assert_str(save.gear_owner(uid)).is_equal(id)
+	assert_int(StageFlow.owned_troop(save, id, catalog).base_stats.hp).is_equal(after)
 	pickers = runner.scene().find_children("*", "OptionButton", true, false)
 	_choose_option(pickers[0], 0)
-	assert_str(GameState.save.gear_owner(uid)).is_equal(&"")
+	assert_str(preview.dialog_text).contains("HP   %d → %d" % [after, before])
+	preview.get_ok_button().pressed.emit()
+	assert_str(save.gear_owner(uid)).is_empty()
 
 
 func _choose_option(picker: OptionButton, value: Variant) -> void:

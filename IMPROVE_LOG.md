@@ -3,6 +3,19 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 033
+
+- Search owned troops by name from the Team screen while keeping the current occupants and swaps available. [Run notes](Updates/033-auto-improve-navigation.md)
+- Preview stat and set-bonus changes before equipping, transferring or removing a gear piece.
+- Jump to an unlocked Tower floor by number and keep that selection while visiting the Ascent tab.
+- Filter the Combat Log by any round reached in playback, with text search within that round.
+- Keep battle effects behind the open Combat Log.
+
+### Ideas from 033
+
+- Show the stat changes for both troops when previewing a gear transfer.
+- Copy the current round and text selection from the Combat Log.
+
 ## Update 030
 
 - The Spire: an endless tower of seeded floors (boss every fifth, omens and elites), unlocked after Stage 1-10. [Run notes](Updates/030-auto-improve-spire.md)

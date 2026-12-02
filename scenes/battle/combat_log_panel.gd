@@ -10,6 +10,7 @@ const MARKER := "▍ "
 
 var _text: RichTextLabel
 var _search: LineEdit
+var _rounds: OptionButton
 var _no_matches: Label
 var _sim: BattleSim
 var _events: Array[BattleEvent] = []
@@ -28,29 +29,40 @@ func _init() -> void:
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	header.add_child(title)
 	header.add_child(Screen.button("Close", hide))
+	var filters := HBoxContainer.new()
+	box.add_child(filters)
 	_search = LineEdit.new()
 	_search.name = "LogSearch"
 	_search.placeholder_text = "Search combat log"
 	_search.clear_button_enabled = true
-	_search.text_changed.connect(_filter)
-	box.add_child(_search)
+	_search.size_flags_horizontal = SIZE_EXPAND_FILL
+	_search.text_changed.connect(_filter.unbind(1))
+	filters.add_child(_search)
+	_rounds = OptionButton.new()
+	_rounds.name = "LogRound"
+	_rounds.tooltip_text = "Show events from one round"
+	_rounds.item_selected.connect(_filter.unbind(1))
+	filters.add_child(_rounds)
 	_no_matches = Screen.label("No matching events.", 15, Palette.MUTED)
-	_no_matches.hide()
 	box.add_child(_no_matches)
 	_text = RichTextLabel.new()
 	_text.name = "LogText"
 	_text.size_flags_vertical = SIZE_EXPAND_FILL
-	_text.scroll_following = true
 	_text.selection_enabled = true
 	_text.add_theme_font_size_override("normal_font_size", 15)
 	box.add_child(_text)
+	clear()
 
 
 func clear() -> void:
 	_events.clear()
 	_sim = null
 	_search.text = ""
+	_rounds.clear()
+	_rounds.add_item("All rounds", 0)
+	_rounds.select(0)
 	_no_matches.hide()
+	_text.scroll_following = true
 	_text.clear()
 
 
@@ -60,18 +72,27 @@ func add(sim: BattleSim, event: BattleEvent) -> void:
 		return
 	_sim = sim
 	_events.append(event)
+	var round_id := event.round_num + 1
+	if _rounds.get_item_index(round_id) == -1:
+		var caption := "Round %d" % event.round_num if event.round_num else "Setup"
+		_rounds.add_item(caption, round_id)
 	_append(line_text, event, _search.text.strip_edges())
 
 
-func _filter(value: String) -> void:
-	var query := value.strip_edges()
+func _filter() -> void:
+	var query := _search.text.strip_edges()
 	_text.clear()
-	_no_matches.visible = not query.is_empty()
+	_text.scroll_following = _rounds.selected == 0
+	_no_matches.visible = not query.is_empty() or _rounds.selected > 0
 	for event in _events:
 		_append(BattleLog.line(_sim, event), event, query)
+	if _rounds.selected > 0:
+		_text.scroll_to_line(0)
 
 
 func _append(line_text: String, event: BattleEvent, query: String) -> void:
+	if _rounds.selected > 0 and _rounds.get_selected_id() != event.round_num + 1:
+		return
 	if not query.is_empty() and not line_text.containsn(query):
 		return
 	_no_matches.hide()

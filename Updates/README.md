@@ -64,3 +64,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 030 | [Auto-improve feature run (Spire)](030-auto-improve-spire.md) | approved |
 | 031 | [Aspect ratio scaling](031-aspect-ratio-scaling.md) | approved (2026-12-01) |
 | 032 | [Save recovery, mission rewards, troop upgrades and agent tooling](032-save-recovery.md) | approved (2026-12-01) |
+| 033 | [Roster, gear and battle navigation](033-auto-improve-navigation.md) | approved (2026-12-02) |

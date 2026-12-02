@@ -16,6 +16,7 @@ var filter_favorites := false
 
 var _open_info := {}
 var _confirm: ConfirmationDialog
+var _gear_preview: ConfirmationDialog
 var _comparison: AcceptDialog
 var _list_scroll: ScrollContainer
 var _details_scroll: ScrollContainer
@@ -30,6 +31,9 @@ func _ready() -> void:
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Star up"
 	add_child(_confirm)
+	_gear_preview = ConfirmationDialog.new()
+	_gear_preview.name = "GearPreview"
+	add_child(_gear_preview)
 	_comparison = AcceptDialog.new()
 	_comparison.name = "TroopComparison"
 	_comparison.title = "Troop comparison"
@@ -589,11 +593,43 @@ func _gear_row(id: StringName, slot: StringName) -> HBoxContainer:
 		picker.set_item_metadata(picker.item_count - 1, uid)
 		if save.troops[id].gear.get(slot, 0) == uid:
 			picker.select(picker.item_count - 1)
+	var equipped := picker.selected
 	picker.item_selected.connect(
-		func(index: int) -> void: set_gear(id, slot, picker.get_item_metadata(index))
+		func(index: int) -> void:
+			picker.select(equipped)
+			if index != equipped:
+				_preview_gear(id, slot, picker.get_item_metadata(index))
 	)
 	row.add_child(picker)
 	return row
+
+
+func _preview_gear(id: StringName, slot: StringName, uid: int) -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var current := StageFlow.owned_troop(save, id, catalog)
+	var proposed := StageFlow.owned_troop(save, id, catalog, slot, uid)
+	var before := stat_values(current.base_stats)
+	var after := stat_values(proposed.base_stats)
+	var lines := PackedStringArray()
+	for i in STAT_ROWS.size():
+		if before[i] != after[i]:
+			lines.append("%s   %s → %s" % [STAT_ROWS[i][1], before[i], after[i]])
+	var wearer := save.gear_owner(uid) if uid else &""
+	var change := "Unequip %s" % String(slot).capitalize()
+	if uid:
+		change = "Equip %s" % catalog.gear[save.gear[uid]].display_name
+	var detail := "\n".join(lines) if not lines.is_empty() else "Stats stay the same."
+	if wearer and wearer != id:
+		detail += "\n\nMoves gear from %s." % catalog.troops[wearer].display_name
+	_gear_preview.title = change
+	_gear_preview.ok_button_text = "Equip" if uid else "Unequip"
+	_gear_preview.dialog_text = "%s\n\n%s" % [current.display_name, detail]
+	for connection in _gear_preview.confirmed.get_connections():
+		_gear_preview.confirmed.disconnect(connection.callable)
+	_gear_preview.confirmed.connect(set_gear.bind(id, slot, uid), CONNECT_ONE_SHOT)
+	_gear_preview.reset_size()
+	_gear_preview.popup_centered()
 
 
 ## `uid` 0 takes the slot's gear off.

@@ -134,6 +134,24 @@ func test_team_swaps_two_occupied_slots_and_saves_both_moves() -> void:
 	assert_array(GameState.save.team).is_equal(expected)
 
 
+func test_team_search_keeps_occupant_and_swaps_and_can_assign_a_match() -> void:
+	var screen: Node = scene_runner("res://scenes/team/team.tscn").scene()
+	var search := screen.find_child("RosterSearch", true, false) as LineEdit
+	assert_object(search).is_not_null()
+	if not search:
+		return
+	var front: OptionButton = screen.find_children("*", "OptionButton", true, false)[3]
+	var original := GameState.save.team.duplicate()
+	search.text = "  mIsT "
+	search.text_changed.emit(search.text)
+	assert_str(front.get_item_metadata(front.selected)).is_equal(original[0])
+	assert_str(front.get_item_text(3)).is_equal("Swap with Middle A")
+	assert_int(front.item_count).is_equal(5)
+	front.item_selected.emit(2)
+	assert_str(GameState.save.team[0]).is_equal(original[1])
+	assert_str(GameState.save.team[1]).is_empty()
+
+
 func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
 	for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
 		owned.level = 15

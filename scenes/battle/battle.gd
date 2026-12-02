@@ -577,6 +577,7 @@ func _build_log() -> void:
 	$TopBar.move_child(_skip_button, _retreat_button.get_index())
 	_result_btn(_result_actions, "Log", toggle_log, 80).show()
 	_log_panel = CombatLogPanel.new()
+	_log_panel.z_index = _fx_overlay.z_index + 1
 	_log_panel.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
 	_log_panel.offset_left = -400
 	_log_panel.offset_right = -16
