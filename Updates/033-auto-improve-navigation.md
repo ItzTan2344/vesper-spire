@@ -31,3 +31,13 @@
 - Picked the fitting preview because it answers the question at the point of equip. Default: compare the recipient's current and proposed stats, including set bonuses, and identify the previous wearer when gear would transfer. [RAID's Fitting Room](https://raid-support.plarium.com/hc/en-us/articles/14525012605852-Guide-Gear-Presets)
 - Extended the gear scene test to cover a set bonus, cancel, transfer and removal. A muted rendered run opened the preview, showed the HP, ATK and DEF changes and confirmed the transfer.
 - Full gate passed with 330 test cases.
+
+### Iteration 3 · Jump to a Tower floor
+
+- The Tower capture showed only adjacent arrows and a return to the frontier. Inspecting floor 5 from floor 25 takes 20 steps.
+- Users can now jump directly to an unlocked Tower floor.
+- Users can now browse Tower boss floors by milestone.
+- Users can now preview two Tower floors side by side.
+- Picked direct floor entry because it works equally well for farming and inspecting old fights. Default: accept floors 1 through the next uncleared floor, preserve the selected Tower floor while inspecting Ascent and keep Ascent tied to its current run floor. [Final Fantasy XIV's unlocked Deep Dungeon entry points](https://na.finalfantasyxiv.com/lodestone/playguide/contentsguide/deepdungeon/)
+- The scene test submits a locked floor and an oversized input, then jumps to a cleared floor and switches modes. A muted rendered run jumped from Floor 25 to the Floor 15 boss preview. Input checks the range before parsing to avoid Godot's integer overflow diagnostic.
+- Full gate passed with 331 test cases.

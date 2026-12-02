@@ -4,7 +4,7 @@ extends Screen
 
 const BATTLE := "res://scenes/battle/battle.tscn"
 
-## The floor shown. 0 = not chosen yet; it starts on the next uncleared floor.
+## The Tower floor shown. 0 starts on the next uncleared floor.
 var floor_number := 0
 ## False shows the tower; true shows the Ascent (a roguelike run with boons).
 var ascent_mode := false
@@ -39,7 +39,6 @@ func refresh() -> void:
 		return
 	var stage: StageData
 	if ascent_mode:
-		floor_number = save.ascent_floor
 		stage = Ascent.stage(save, catalog)
 	else:
 		if floor_number == 0:
@@ -100,21 +99,24 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 
 	var nav := HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 12)
+	var floor := stage.spire_floor
 	var best := save.ascent_best if ascent_mode else save.spire_best
-	var prev := button("◀", select_floor.bind(floor_number - 1), floor_number <= 1)
+	var prev := button("◀", select_floor.bind(floor - 1), floor <= 1)
 	prev.name = "PrevFloor"
 	prev.visible = not ascent_mode
 	nav.add_child(prev)
-	var title := heading("Floor %d" % floor_number, 52)
+	var title := heading("Floor %d" % floor, 52)
 	title.name = "FloorTitle"
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nav.add_child(title)
-	var next := button("▶", select_floor.bind(floor_number + 1), floor_number > best)
+	var next := button("▶", select_floor.bind(floor + 1), floor > best)
 	next.name = "NextFloor"
 	next.visible = not ascent_mode
 	nav.add_child(next)
 	box.add_child(nav)
+	if not ascent_mode and best > 0:
+		box.add_child(_floor_jump(best + 1))
 
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 8)
@@ -123,7 +125,7 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	chips.add_child(chip_panel(&"atk", "Enemy Lv %d" % stage.level, 16))
 	if stage.is_boss:
 		chips.add_child(chip_panel(&"skull", "BOSS FLOOR", 16, Palette.BAD))
-	if floor_number <= best and not ascent_mode:
+	if floor <= best and not ascent_mode:
 		chips.add_child(chip_panel(&"check", "Cleared", 16, Palette.GOOD))
 	if StageFlow.has_team(save):
 		chips.add_child(_odds_chip(save, stage, catalog))
@@ -143,8 +145,8 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	rewards.add_theme_constant_override("h_separation", 8)
 	rewards.add_child(chip_panel(&"gold", "+%d" % stage.gold, 16))
 	rewards.add_child(chip_panel(&"xp_potions", "+%d" % stage.xp_potions, 16))
-	if floor_number > best:
-		var bonus := Spire.first_clear_reward(floor_number, catalog.spire)
+	if floor > best:
+		var bonus := Spire.first_clear_reward(floor, catalog.spire)
 		rewards.add_child(chip_panel(&"crystals", "+%d first clear" % bonus.crystals, 16))
 		if bonus.universal_shards:
 			rewards.add_child(chip_panel(&"universal_shards", "+%d" % bonus.universal_shards, 16))
@@ -163,10 +165,42 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	if ascent_mode:
 		box.add_child(_boon_list(save, catalog))
 		box.add_child(button("Abandon Ascent", abandon_ascent))
-	elif floor_number <= save.spire_best:
+	elif floor <= best:
 		var latest := select_floor.bind(save.spire_best + 1)
 		box.add_child(button("Go to floor %d" % (save.spire_best + 1), latest))
 	return box
+
+
+func _floor_jump(highest: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	var input := LineEdit.new()
+	input.name = "FloorSearch"
+	input.placeholder_text = "Go to floor (1–%d)" % highest
+	input.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(input)
+	var navigate := func() -> void:
+		var floor := _available_floor(input.text, highest)
+		if floor:
+			select_floor(floor)
+	var go := button("Go", navigate, true)
+	go.name = "GoToFloor"
+	input.text_submitted.connect(navigate.unbind(1))
+	input.text_changed.connect(
+		func(value: String) -> void: go.disabled = _available_floor(value, highest) == 0
+	)
+	row.add_child(go)
+	return row
+
+
+func _available_floor(value: String, highest: int) -> int:
+	var number := value.strip_edges()
+	if not number.is_valid_int() or number.begins_with("-"):
+		return 0
+	number = number.trim_prefix("+").lstrip("0")
+	var limit := str(highest)
+	if number.length() > limit.length() or (number.length() == limit.length() and number > limit):
+		return 0
+	return number.to_int()
 
 
 func _odds_chip(save: PlayerSave, stage: StageData, catalog: Catalog) -> Control:
