@@ -9,6 +9,7 @@ const MENU_SCENES := [
 	"res://scenes/summon/summon.tscn",
 	"res://scenes/team/team.tscn",
 	"res://scenes/troops/troops.tscn",
+	"res://scenes/spire/spire.tscn",
 	"res://scenes/index/index.tscn",
 	"res://scenes/settings/settings.tscn",
 ]
@@ -68,12 +69,18 @@ func test_battle_arena_and_hud_adapt_to_ultrawide_and_tall_viewports() -> void:
 	var enemy_synergy: Label = battle.get("_enemy_synergy_label")
 	var round_banner: Control = battle.get_node("RoundBanner")
 	var top_bar: Control = battle.get_node("TopBar")
+	var log: CombatLogPanel = battle.find_child("LogPanel", true, false)
+	var rounds: OptionButton = log.find_child("LogRound", true, false)
+	battle.toggle_log()
+	assert_bool(log.z_index > battle.get_node("FxOverlay").z_index).is_true()
 
 	for target_size: Vector2i in [
 		Vector2i(1280, 720), Vector2i(1706, 720), Vector2i(1280, 800), Vector2i(1280, 960)
 	]:
 		await _resize_viewport(target_size)
 		var view := Vector2(target_size)
+		assert_bool(Rect2(Vector2.ZERO, view).encloses(log.get_global_rect())).is_true()
+		assert_bool(log.get_global_rect().encloses(rounds.get_global_rect())).is_true()
 
 		# Formation stays centered horizontally with fixed 240px front-to-front clash distance.
 		var ally_center := ally_front.home_position + BattleScreen.CARD_SIZE * 0.5
@@ -105,6 +112,8 @@ func test_battle_arena_and_hud_adapt_to_ultrawide_and_tall_viewports() -> void:
 
 
 func test_all_menu_screens_fill_viewport_across_aspect_ratios() -> void:
+	GameState.save.cleared[GameState.catalog.spire.unlock_stage.id] = true
+	GameState.save.spire_best = 14
 	for scene_path: String in MENU_SCENES:
 		var runner := scene_runner(scene_path)
 		var screen: Screen = runner.scene()

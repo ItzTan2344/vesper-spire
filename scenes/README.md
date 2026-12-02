@@ -8,12 +8,12 @@ belong here. [scripts/](../scripts/README.md)
 |---|---|
 | `hub/` | Entry point. Links to Stages, The Spire, Missions, Summon, Troops, Team, Index and Settings, with "ready to do" badges from `Notices` |
 | `stages/` | Chapter tabs, gear drop filter, stage previews (enemies, chapter rules, element matchups, rewards) |
-| `battle/` | Plays back a `BattleLog`: `troop_card`, `attack_effect`, `skill_banner`, `combat_log_panel`, then `battle_rewards` and `battle_report` (per-troop results) |
+| `battle/` | Plays back a `BattleLog` using `troop_card`, `attack_effect` and `skill_banner`. The `combat_log_panel` filters by round and text. Results use `battle_rewards` and `battle_report` |
 | `summon/` | Standard Banner, family focus, odds and Summon History |
-| `team/` | Four slots (Front, Middle A, Middle B, Back), three presets, slot swaps |
-| `troops/` | Collection, upgrades, gear, favorites and side-by-side compare |
+| `team/` | Four formation slots, roster name search, three presets and slot swaps |
+| `troops/` | Collection, upgrades, gear fitting preview, favorites and side-by-side compare |
 | `index/` | Troops, Gear, Families, Status and Records tabs |
-| `spire/` | The Spire: Tower and Ascent tabs, floor card, enemy formation, boon choice, Suggest Team |
+| `spire/` | Tower floor selection, enemy formation, Ascent boon choices and Suggest Team |
 | `missions/` | Daily Missions with claim buttons and the all-done bonus |
 | `settings/` | Volume, default battle speed, Reduce Effects, reset save |
 | `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, top bar, `content`), `Palette`, `GameIcon`, and `theme.tres` |

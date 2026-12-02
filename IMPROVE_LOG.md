@@ -9,6 +9,12 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Preview stat and set-bonus changes before equipping, transferring or removing a gear piece.
 - Jump to an unlocked Tower floor by number and keep that selection while visiting the Ascent tab.
 - Filter the Combat Log by any round reached in playback, with text search within that round.
+- Keep battle effects behind the open Combat Log.
+
+### Ideas from 033
+
+- Show the stat changes for both troops when previewing a gear transfer.
+- Copy the current round and text selection from the Combat Log.
 
 ## Update 030
 
