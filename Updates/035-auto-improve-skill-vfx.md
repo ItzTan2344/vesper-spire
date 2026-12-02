@@ -1,7 +1,7 @@
 # 035: Skill effects overhaul
 
 - **Date:** 2026-12-02
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game. Troop ability effects (VFX) look lackluster and stale, so focus the loop on them.
 
 ## Decisions
@@ -66,3 +66,11 @@
 - First pass lasted 0.5 s with 2 px lines and was gone before it registered. It's now longer and bolder.
 - `scenes/battle/battle.gd` was at the 1000-line lint cap. The signature spawn merged into `_show_skill_banner`, and `is_signature` moved to `SignatureCutIn`.
 - `scenes/battle/passive_echo.gd` (new), `scenes/battle/battle.gd`. The test is in `tests/scenes/skill_vfx_test.gd`. `tools/vfx_capture.tscn -- <dir> --passives` renders all five.
+
+### Iteration 5 · Polish and stability check
+
+- The first four iterations landed as planned, so per the loop rule this one went to stability over a new feature.
+- Watched a full Legendary-vs-Legendary battle at 1x through a new `--battle` capture mode (a frame every 0.4 s). Storms, the enemy-side signature, executes, passive echoes, stun stars, burn edges and DEF Up rims all appeared together. Nothing covered the HP bars and nothing was left behind after deaths or the round change.
+- Frame time, measured with a throwaway uncommitted harness as in Update 016: 15 s of that battle at each of 1x and 3x on the RTX 4050 at 1280×720 ran at 144 FPS (vsync cap). p99 was 7.2–7.3 ms, the longest frame was 9.8 ms, and no frame went over the 16.7 ms budget.
+- Reviewed the run's diff for leftovers. None found.
+- Not changed: an Index skill tooltip that names each skill's delivery ("Storm", "Barrage"). It's logged as an idea.

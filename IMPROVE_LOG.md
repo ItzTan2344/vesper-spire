@@ -12,8 +12,8 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 
 ### Ideas from 035
 
-- Skill effect previews in the Index skill tooltips.
-- A finishing-blow effect on kills.
+- Skill effect previews in the Index skill tooltips, naming each delivery (Storm, Barrage, Execute).
+- A finishing-blow effect on KOs (card shatter or slash).
 
 ## Update 033
 
