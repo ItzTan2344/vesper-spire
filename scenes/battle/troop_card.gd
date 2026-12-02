@@ -57,6 +57,7 @@ var _element_icon: GameIcon
 var _family_icon: GameIcon
 var _corner_label: Label
 var _statuses: HBoxContainer
+var _aura: StatusAura
 var _skull: GameIcon
 var _tag_label: Label
 var _name_label: Label
@@ -181,6 +182,8 @@ func _build() -> void:
 	_statuses.offset_right = -4
 	_statuses.mouse_filter = MOUSE_FILTER_IGNORE
 	portrait.add_child(_statuses)
+	_aura = StatusAura.new()
+	add_child(_aura)
 	_skull = GameIcon.make(&"skull", 0, Color(0.85, 0.85, 0.9, 0.9))
 	_fill(_skull)
 	_skull.offset_top = 22
@@ -583,11 +586,14 @@ func add_status(status: int) -> void:
 	if arrow:
 		row.add_child(GameIcon.make(arrow, 9, tint))
 	_statuses.add_child(badge)
+	if not GameState.save.reduce_effects:
+		_aura.add(status)
 	badge.scale = Vector2(1.6, 1.6)
 	badge.create_tween().tween_property(badge, "scale", Vector2.ONE, 0.2)
 
 
 func remove_status(status: int) -> void:
+	_aura.remove(status)
 	var badge := _statuses.get_node_or_null("Status%d" % status)
 	if badge:
 		_statuses.remove_child(badge)
@@ -596,6 +602,7 @@ func remove_status(status: int) -> void:
 
 func clear_statuses() -> void:
 	Screen.clear(_statuses)
+	_aura.clear()
 
 
 func _gui_input(event: InputEvent) -> void:

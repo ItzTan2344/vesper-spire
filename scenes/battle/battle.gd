@@ -32,6 +32,8 @@ const SHAKE_DEATH := 4.0
 const SHAKE_SKILL := 2.5
 ## Seconds the arena freezes on a crit. Battle speed scales it like everything else.
 const HIT_STOP := 0.06
+## A signature cast (Legendary Skill 2) runs this much longer, so its cut-in can land.
+const SIGNATURE_STRETCH := 1.6
 
 ## Teams by slot: Front, Middle A, Middle B, Back.
 @export var attackers: Array[TroopData] = []
@@ -357,6 +359,7 @@ func _show(event: BattleEvent) -> float:
 			_last_cast_element = sim.units[event.actor].troop.element
 			_skill_shake_pending = false
 			_callout(_cards[event.actor], passive.display_name, Palette.GOLD)
+			_show_passive_echo(event, passive.trigger)
 			wait = _animate_cast(event, false)
 		BattleEvent.Type.DEATH:
 			_cards[event.target].die()
@@ -398,27 +401,52 @@ func _show_skill(event: BattleEvent) -> float:
 		if GameState.save.reduce_effects:
 			_callout(card, skill.display_name, Palette.element(unit.troop.element))
 		else:
-			_show_skill_banner(unit, skill.display_name, 0.54)
+			var cast := AttackEffect.cast_time(AttackEffect.delivery_for(skill))
+			var signature := SignatureCutIn.is_signature(unit, skill)
+			if signature:
+				cast *= SIGNATURE_STRETCH
+			_show_skill_banner(unit, skill.display_name, cast, signature)
 	return _animate_cast(event, basic)
 
 
-func _show_skill_banner(unit: BattleUnit, skill_name: String, duration: float) -> void:
+## Links a passive to whatever set it off, with a glyph for its trigger.
+func _show_passive_echo(event: BattleEvent, trigger: SkillData.Trigger) -> void:
+	if not GameState.save.reduce_effects:
+		var owner := sim.units[event.actor]
+		var source := sim.units[event.target] if event.target >= 0 else owner
+		var echo := PassiveEcho.make(trigger, owner.troop.element, _slot_center(source))
+		echo.destination = _slot_center(owner)
+		_arena.add_child(echo)
+
+
+func _show_skill_banner(
+	unit: BattleUnit, skill_name: String, duration: float, signature := false
+) -> void:
 	if not _fx_overlay:
 		return
 	Screen.clear(_fx_overlay)
-	var banner := SkillBanner.new()
+	var banner: Control = SignatureCutIn.new() if signature else SkillBanner.new()
 	_fx_overlay.add_child(banner)
 	banner.play(unit.troop, skill_name, unit.side == BattleSim.ATTACKER, duration)
 
 
 func _animate_cast(event: BattleEvent, basic: bool) -> float:
 	var active_skill := event.type == BattleEvent.Type.SKILL_USED and not basic
+	var caster := sim.units[event.actor]
+	var delivery := AttackEffect.Delivery.STRIKE
+	var signature := false
+	if active_skill:
+		for skill: SkillData in [caster.troop.skill_1, caster.troop.skill_2]:
+			if skill and skill.id == event.skill_id:
+				delivery = AttackEffect.delivery_for(skill)
+				signature = SignatureCutIn.is_signature(caster, skill)
 	var duration := 0.24 if basic else 0.28
 	if active_skill:
-		duration = 0.54
+		duration = AttackEffect.cast_time(delivery)
+		if signature and not GameState.save.reduce_effects:
+			duration *= SIGNATURE_STRETCH
 	if GameState.save.reduce_effects or event.targets.is_empty():
 		return duration
-	var caster := sim.units[event.actor]
 	var card: TroopCard = _cards[event.actor]
 	var home := _slot_center(caster) - CARD_SIZE / 2
 	var multi := event.targets.size() > 1
@@ -428,6 +456,8 @@ func _animate_cast(event: BattleEvent, basic: bool) -> float:
 		effect.active_skill = active_skill
 		effect.show_cast_seal = active_skill and id == event.targets[0]
 		effect.multi_target = multi
+		effect.delivery = delivery
+		effect.target_index = event.targets.find(id)
 		effect.origin = home + CARD_SIZE / 2
 		effect.destination = _slot_center(target)
 		if target.side == caster.side:
