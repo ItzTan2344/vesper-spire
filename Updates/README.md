@@ -66,4 +66,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 032 | [Save recovery, mission rewards, troop upgrades and agent tooling](032-save-recovery.md) | approved (2026-12-01) |
 | 033 | [Roster, gear and battle navigation](033-auto-improve-navigation.md) | approved (2026-12-02) |
 | 034 | [GitHub project overview](034-github-project-overview.md) | done, awaiting user approval |
-| 035 | [Skill effects overhaul](035-auto-improve-skill-vfx.md) | done, awaiting user approval |
+| 035 | [Skill effects overhaul](035-auto-improve-skill-vfx.md) | approved (2026-12-02) |

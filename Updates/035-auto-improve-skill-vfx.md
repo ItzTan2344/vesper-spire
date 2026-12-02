@@ -1,7 +1,7 @@
 # 035: Skill effects overhaul
 
 - **Date:** 2026-12-02
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-02)
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game. Troop ability effects (VFX) look lackluster and stale, so focus the loop on them.
 
 ## Decisions
