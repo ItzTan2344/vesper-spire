@@ -30,3 +30,17 @@
 - Default (mine): in Tower mode a click on any open floor selects it (the arrows and the number field stay). In an Ascent the tower follows the run and can't be clicked, and every boon floor carries a violet gem. The sealed screen shows the same tower dark with a lock.
 - The floor card narrowed from 400 to 360 px to make room.
 - Tests: `spire_screen_test.gd` checks the floor window, `floor_at`, open floors, that a pick changes the floor, the tooltip, and the sealed tower.
+
+### Iteration 2: illustrated boon cards and an Ascent route
+
+- Before: a boon offer was three grey buttons of colored text ("Duelist (rare)") in an empty screen, and the Ascent intro was a paragraph of rules. The run's main decision looked like a settings dialog.
+- Sources: a [Slay the Spire visual design analysis](https://halabaojia.pages.dev/collection/20260112-slay-the-spire-visual-design-analysis) (cost top, illustration center, effect at the bottom, rarity in the border, so a card reads in seconds) and a [fan breakdown of Hades boons](https://saschb2b.github.io/game-mechanics/games/hades/boons-and-gods) (rarity is told by color first: white common, blue rare, purple epic).
+- Pitches
+  - Users can now pick Ascent boons from tall rarity-framed cards with a stat medallion.
+  - Users can now see a daily mission board with icons and a reward track.
+  - Users can now tell Hub destinations apart by their own icons.
+- Picked the boon cards: the Ascent is the game's roguelike mode and its one recurring choice had no presentation at all.
+- Default (mine): `BoonCard` (`scenes/spire/boon_card.gd`) is a 232×268 button: a rarity ribbon, a rayed medallion with the icon of the boon's first bonus (ATK sword, HP heart, crit star, DEF shield, speed bolt, cooldown cog), the name in the display font and the description. The border, glow and tint use the existing rarity colors, and epic cards glow stronger. The icon mapping is display only and lives in the card. The held-boon chips under the cards and in a running Ascent use the same icons.
+- Default (mine): the Ascent intro shows the tower from floor 1 with the player's best Ascent lit and a violet gem on every boon floor, so "a boon every 3 floors" is visible before reading it. The running Ascent's tower follows the current floor and can't be clicked.
+- The tower's peak became a pitched roof with a gold edge, a beacon at the tip and a flat cloud band (the first version's round clouds read as bubbles).
+- Test: `spire_screen_test.gd > test_boon_offer_shows_rarity_cards_and_the_ascent_tower` checks the ribbon text, the medallion icon, the icon mapping, that pressing a card adds the boon, and the Ascent tower's floor and boon gems.

@@ -166,3 +166,27 @@ func test_sealed_spire_draws_a_locked_tower() -> void:
 	var tower := runner.find_child("Tower", true, false) as SpireTower
 	assert_bool(tower.sealed).is_true()
 	assert_bool(tower.is_open(1)).is_false()
+
+
+func test_boon_offer_shows_rarity_cards_and_the_ascent_tower() -> void:
+	_open_spire()
+	var save := GameState.save
+	Ascent.start(save, 7)
+	save.ascent_floor = 4
+	save.ascent_boons = ["ember_heart"]
+	save.ascent_offer = ["duelist", "vampiric_pact"]
+	GameState.commit()
+	var runner := scene_runner(SCREEN)
+	(runner.find_child("AscentTab", true, false) as Button).pressed.emit()
+	var card := runner.find_child("Boon_duelist", true, false) as BoonCard
+	assert_object(card).is_not_null()
+	assert_str((card.find_child("Ribbon", true, false) as Label).text).is_equal("RARE")
+	assert_str(String((card.find_child("BoonIcon", true, false) as GameIcon).kind)).is_equal("star")
+	var pact := runner.find_child("Boon_vampiric_pact", true, false) as BoonCard
+	assert_str(String(BoonCard.icon_for(pact.boon))).is_equal("hp")
+	pact.pressed.emit()
+	assert_array(save.ascent_boons).is_equal(["ember_heart", "vampiric_pact"])
+	var tower := runner.find_child("Tower", true, false) as SpireTower
+	assert_int(tower.selected).is_equal(4)
+	assert_int(tower.boon_every).is_equal(GameState.catalog.spire.boon_every)
+	assert_bool(tower.pickable).is_false()

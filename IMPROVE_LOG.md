@@ -6,6 +6,7 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 ## Update 037
 
 - The Spire is a drawn tower: stacked floors, boss banners, mist above the next climb, click a floor to pick it. [Run notes](Updates/037-auto-improve-design-spire.md)
+- Ascent boons are rarity-framed cards with a stat medallion; the Ascent intro shows the route with boon floors marked.
 
 ## Update 036
 

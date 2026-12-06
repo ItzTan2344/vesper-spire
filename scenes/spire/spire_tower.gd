@@ -222,17 +222,25 @@ func _draw_gem(center: Vector2) -> void:
 
 func _draw_cap(cx: float, top_band: float) -> void:
 	# The spire's peak, lost in cloud: there is always another floor.
-	var w := _half_width(1.0)
-	var peak := Vector2(cx, top_band - CAP_HEIGHT + 8)
+	var w := _half_width(1.0) + 6
+	var peak := Vector2(cx, top_band - CAP_HEIGHT + 14)
+	var eave_l := Vector2(cx - w, top_band + 2)
+	var eave_r := Vector2(cx + w, top_band + 2)
+	draw_colored_polygon(PackedVector2Array([eave_l, eave_r, peak]), MIST.lerp(Palette.OMEN, 0.2))
 	draw_colored_polygon(
-		PackedVector2Array([Vector2(cx - w, top_band + 2), Vector2(cx + w, top_band + 2), peak]),
-		MIST.lerp(Palette.OMEN, 0.15)
+		PackedVector2Array([Vector2(cx, top_band + 2), eave_r, peak]), MIST.lerp(Palette.INK, 0.4)
 	)
+	draw_polyline(PackedVector2Array([eave_l, peak, eave_r]), Palette.GOLD_DEEP, 2.0, true)
+	# A beacon at the tip, then a soft cloud band across the roof.
 	for i in 3:
-		var y := top_band - 10 - i * 16
-		var cloud := Color(Palette.OMEN.r, Palette.OMEN.g, Palette.OMEN.b, 0.10 + i * 0.04)
-		draw_circle(Vector2(cx - 24 + i * 22, y), 18 - i * 3, cloud)
-		draw_circle(Vector2(cx + 20 - i * 18, y - 6), 14, cloud)
+		draw_circle(peak, 9.0 - i * 3, Color(Palette.OMEN.lightened(0.3), 0.2 + i * 0.3))
+	draw_line(peak, peak + Vector2(0, -12), Palette.GOLD, 2.0)
+	for i in 2:
+		var band_y := top_band - 16 - i * 20
+		var cloud := Color(Palette.OMEN, 0.12 - i * 0.04)
+		draw_set_transform(Vector2(cx + (i * 2 - 1) * 12, band_y), 0.0, Vector2(3.2, 0.7))
+		draw_circle(Vector2.ZERO, 22, cloud)
+		draw_set_transform(Vector2.ZERO)
 
 
 func _draw_base(cx: float, bottom: float) -> void:
