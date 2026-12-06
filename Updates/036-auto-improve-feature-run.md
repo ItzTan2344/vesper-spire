@@ -1,7 +1,7 @@
 # 036: Auto-improve feature run
 
 - **Date:** 2026-12-06
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-06)
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game in the ways I find best. Five iterations, each a headline feature.
 
 ## Decisions
