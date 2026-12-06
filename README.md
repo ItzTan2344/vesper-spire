@@ -8,11 +8,15 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 
 - **Campaign.** Fight through 30 stages across three chapters, with bosses, Stage Omens and Elite affixes. Preview enemy formations and element matchups, find stages by gear drop, and repeat cleared stages for rewards.
 - **The Spire.** Clear stage **1-10** to unlock two modes. **Tower** is an endless climb with a boss every five floors and direct access to unlocked floors. In **Ascent**, start at floor one and choose a boon after every third floor. A defeat ends the run.
+- **Rival Duels.** Five rival teams a day, each stronger, for crystals, gold and a rating that sets your rank. Five attempts a day.
+- **Idle cache.** Gold and XP potions pile up while you are away (up to 8 hours) and wait on the Hub.
 - **Daily Missions.** Earn crystals, gold and XP potions by completing daily objectives.
 
 ## Building and testing a squad
 
 - **Collect and upgrade.** The roster has 46 original troops across eight families and five elements. The Standard Banner offers family focus, individual pull odds and summon history. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
+- **Battle Tactics.** Pick Vanguard, Execute (weakest first, at a damage cost) or Raid (back row first) on the Team screen. Odds and Suggest Team follow the choice.
+- **Gear Forge.** Spend Gold to enhance worn gear up to +5 from the Troops screen.
 - **Plan your formation.** Field two or four troops from a family to gain its bonuses. Search your roster, compare troops side by side, and save three team presets. **Suggest Team** simulates lineups against the selected stage or floor. The Index shows troop recruitment sources, gear drops, status effects, and lifetime records.
 - **Review the fight.** Pause, skip, or play battles at 1×, 2× or 3× speed. Filter the Combat Log by round and text, then check individual troop contributions in the results screen.
 

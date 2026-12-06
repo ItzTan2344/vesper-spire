@@ -3,6 +3,14 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 036
+
+- Shipped: Idle cache, Rival Duels, Gear Forge (+5 enhancement), Battle Tactics. [Run notes](Updates/036-auto-improve-feature-run.md)
+- Spire milestone rewards (needs an economy call).
+- Rewatchable battle history.
+- Show the chosen tactic on the battle screen and in Odds previews.
+- Duel rewards were only checked with naive teams; re-check against well-built ones.
+
 ## Update 035
 
 - Active skills take the shape of their targets: execute lock-on, barrage, per-element storms on every enemy, and a column wave for rows. [Run notes](Updates/035-auto-improve-skill-vfx.md)

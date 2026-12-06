@@ -14,6 +14,7 @@ belong here. [scripts/](../scripts/README.md)
 | `troops/` | Collection, upgrades, gear fitting preview, favorites and side-by-side compare |
 | `index/` | Troops, Gear, Families, Status and Records tabs |
 | `spire/` | Tower floor selection, enemy formation, Ascent boon choices and Suggest Team |
+| `duel/` | Rival Duels: five daily rivals, rank and attempts |
 | `missions/` | Daily Missions with claim buttons and the all-done bonus |
 | `settings/` | Volume, default battle speed, Reduce Effects, reset save |
 | `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, top bar, `content`), `Palette`, `GameIcon`, and `theme.tres` |

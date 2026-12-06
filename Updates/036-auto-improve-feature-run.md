@@ -1,7 +1,7 @@
 # 036: Auto-improve feature run
 
 - **Date:** 2026-12-06
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game in the ways I find best. Five iterations, each a headline feature.
 
 ## Decisions
@@ -64,3 +64,8 @@
 - Measured, not guessed: each stage's reference team fought its stage 40 times per tactic. First try had Execute with no cost: it beat Vanguard in 21 of 30 stages and lost in 2, a +16 point average. That is the "mandatory" problem. Execute now deals 82% damage on single-target hits. Result: Vanguard 70% average, Execute 69% (better in 11 stages, worse in 12), Raid 59% (better in 9, worse in 12). Every tactic has stages where it wins and where it loses. Raid costs no damage, since hitting the back row first already leaves the front standing. Values are in `balance.tres`.
 - `Tactics`, `Targeting.pick(... tactic)` with `Targeting.rearmost`, `BattleSim.tactic` (set by the player-facing sims: the battle screen, win chance and Suggest Team, so Odds reflect the choice), `PlayerSave.tactic` (unknown ids fall back to Vanguard), a Tactic bar on the Team screen. `StageData.can_retry` replaces a longer condition in `battle.gd`, which was at the 1,000-line lint cap. `tests/battle/tactics_test.gd`, one Team scene test.
 - Not done: the tactic isn't shown on the battle screen itself, and the Spire and Stages previews don't say which tactic the Odds assume.
+
+## Iteration 5: docs and polish
+- Default (mine): README, folder guides, IMPROVE_LOG and the Updates index now cover iterations 1-4. No new features. The Team screen's tactic buttons sit in the presets row (a separate row overflowed the aspect-ratio test).
+- Needs a decision: economy numbers (Idle ~950 Gold/h at 30 stages, duels up to 73 crystals/day, Gold sink for gear) are my defaults. Achievements are still open.
+- Not verified: Troops gear section below the fold (not rendered), duel balance with strong teams, bot playtests (they don't use the new features).
