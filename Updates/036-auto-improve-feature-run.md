@@ -37,3 +37,16 @@
 - Default (mine): each local day gives five rivals, weakest first, the same all day (seeded by day). Each is built around one family (2 to 4 members), tankiest in front, and the fifth fields a Legendary. Levels are the average of the player's four highest troops plus -4, -2, 0, +2, +5, so the ladder follows the player. A naive mixed 4-troop team without gear wins about 93%, 50%, 9%, 31% and 0% of fights against rivals 1-5. Real teams with synergy and gear do better. Numbers are in `balance.tres`.
 - Default (mine): 5 attempts a day. Starting a duel spends an attempt immediately, so leaving or retreating can't dodge a defeat. No Retry in the results screen, for the same reason. A win pays that rival once a day (Gold 300 to 2000, crystals 5 to 30, 73 a day at most) and adds rating (10 to 45). A defeat costs 10 rating, never below 0. Six ranks, one per 100 rating. Rating never resets.
 - `scripts/meta/duel.gd`, `StageData.duel_slot`, `PlayerSave.duel_*` (older saves read as zero), `StageFlow.resolve_fight`/`next_stage` branches, `scenes/duel/`, a Hub tile and badge. `tests/meta/duel_test.gd`, `tests/scenes/duel_screen_test.gd`, a Notices test. The Hub menu tiles shrank from 52 to 46 px to fit the ninth tile.
+
+### Iteration 3: Gear Forge
+
+- Gear dropped from stages was fixed: a Tier 1 charm stayed a Tier 1 charm forever, and Gold had only troop levels and skills to buy. With the idle cache and duels paying more Gold, it needed another place to go that changes battles.
+- Source: [Archero's progression breakdown](https://gamedeveloper.com/design/finding-the-fun-archero-part-2---progression) (equipment grows by levelling it with a flat resource and gold), and a [practitioner note on enhancement loops](https://pl.linkedin.com/in/vovun) that treats random failure as something to soften with safeguards. Enhancing here has no failure at all.
+- Pitches
+  - Users can now enhance worn gear with Gold.
+  - Users can now earn Spire milestone rewards at floors 10, 20 and 30.
+  - Users can now save and rewatch their last battles.
+- Picked the Forge. It gives every gear piece a growth path and a reason to keep a piece after a better tier drops.
+- Default (mine): each piece copy has an enhancement level 0 to 5. Each level adds 15% of the piece's own HP, ATK and DEF (+75% at +5); SPD, crit and resist rolls don't change, and set bonuses are untouched. Enhancing from level L costs 300 × tier × (L + 1) Gold, so one Tier 1 piece to +5 costs 4,500 and a Tier 4 piece 18,000. It always succeeds. Values are in `balance.tres`.
+- Default (mine): the level belongs to the gear copy, so it moves with the piece when it changes wearer.
+- `PlayerSave.gear_levels` (older saves read as empty, an unknown copy id makes a save invalid), `Upgrades.gear_cost/enhance_gear/gear_piece`, used by `StageFlow.owned_troop`. The Troops gear row shows "+N" in the picker and an **Enhance** button for the worn piece. `tests/meta/gear_forge_test.gd`, one Troops scene test. Not checked visually: the gear section sits below the first screen of the Troops detail pane.

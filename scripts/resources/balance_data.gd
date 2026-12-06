@@ -64,6 +64,14 @@ extends Resource
 ## The cache stops filling after this many hours away.
 @export var idle_cap_hours: int
 
+@export_group("Gear forge")
+## A gear piece can be enhanced up to this level. Each level adds gear_bonus_per_level of the
+## piece's HP, ATK and DEF (0.15 = +15% of the base piece per level).
+@export var gear_max_level: int
+@export var gear_bonus_per_level: float
+## Enhancing from level L costs gear_enhance_gold × tier × (L + 1) Gold.
+@export var gear_enhance_gold: int
+
 @export_group("Rival duels")
 ## Cleared stages needed before the Duels open.
 @export var duel_unlock_cleared: int

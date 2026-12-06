@@ -34,9 +34,9 @@ static func owned_troop(
 	for worn_slot: StringName in owned.gear:
 		if worn_slot != slot:
 			var worn_uid: int = owned.gear[worn_slot]
-			gear.append(catalog.gear[save.gear[worn_uid]])
+			gear.append(Upgrades.gear_piece(save, worn_uid, catalog))
 	if uid:
-		gear.append(catalog.gear[save.gear[uid]])
+		gear.append(Upgrades.gear_piece(save, uid, catalog))
 	return Leveling.build(
 		catalog.troops[id], owned.level, owned.skill_levels, gear, catalog.balance
 	)

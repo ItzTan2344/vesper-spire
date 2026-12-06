@@ -35,6 +35,8 @@ var troops := {}
 ## Gear copy uid -> gear id. Each copy is worn by at most one troop.
 var gear := {}
 var next_gear_uid := 1
+## Gear copy uid -> enhancement level (copies at level 0 are left out).
+var gear_levels := {}
 ## Troop ids by slot (Front, Middle A, Middle B, Back). &"" = empty slot.
 var team: Array[StringName] = [&"", &"", &"", &""]
 ## Saved team presets (PRESET_COUNT slots, each an Array[StringName] of TEAM_SIZE).
@@ -200,6 +202,7 @@ func to_dict() -> Dictionary:
 		"troops": troop_dicts,
 		"gear": gear_dict,
 		"next_gear_uid": next_gear_uid,
+		"gear_levels": _gear_levels_dict(),
 		"team": team.map(func(id: StringName) -> String: return String(id)),
 		"team_presets": preset_dicts,
 		"cleared": cleared.keys().map(func(id: StringName) -> String: return String(id)),
@@ -286,6 +289,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.next_gear_uid = int(data.get("next_gear_uid", 1))
 	if not result._load_inventory(inventory) or not result._load_troops(troop_entries):
 		return null
+	if not result._load_gear_levels(data.get("gear_levels", {})):
+		return null
 
 	# Keep the first valid occurrence in its original slot.
 	for slot in mini(team_ids.size(), TEAM_SIZE):
@@ -319,6 +324,25 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects
 	return result
+
+
+func _gear_levels_dict() -> Dictionary:
+	var result := {}
+	for uid: int in gear_levels:
+		result[str(uid)] = gear_levels[uid]
+	return result
+
+
+func _load_gear_levels(saved: Variant) -> bool:
+	if not saved is Dictionary:
+		return false
+	for key: Variant in saved:
+		var uid := String(key).to_int() if _is_id(key) else 0
+		if not gear.has(uid) or not _is_count(saved[key]):
+			return false
+		if int(saved[key]) > 0:
+			gear_levels[uid] = int(saved[key])
+	return true
 
 
 func _load_ascent(data: Dictionary) -> bool:

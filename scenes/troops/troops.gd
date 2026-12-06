@@ -408,7 +408,7 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 		gear_box.add_child(_gear_row(id, slot))
 	var worn_gear: Array[GearData] = []
 	for uid: int in owned.gear.values():
-		worn_gear.append(catalog.gear[save.gear[uid]])
+		worn_gear.append(Upgrades.gear_piece(save, uid, catalog))
 	for entry in Leveling.active_gear_sets(worn_gear):
 		var gear_set: GearSetData = entry.set
 		var count: int = entry.count
@@ -579,7 +579,7 @@ func _gear_row(id: StringName, slot: StringName) -> HBoxContainer:
 	var uids: Array = save.gear.keys()
 	uids.sort()
 	for uid: int in uids:
-		var piece: GearData = catalog.gear[save.gear[uid]]
+		var piece: GearData = Upgrades.gear_piece(save, uid, catalog)
 		if piece.slot != slot:
 			continue
 		var wearer := save.gear_owner(uid)
@@ -587,8 +587,14 @@ func _gear_row(id: StringName, slot: StringName) -> HBoxContainer:
 		if wearer and wearer != id:
 			suffix = "  (on %s)" % catalog.troops[wearer].display_name
 		var set_tag := " [%s]" % piece.gear_set.display_name if piece.gear_set else ""
+		var plus := (
+			" +%d" % Upgrades.gear_level(save, uid) if Upgrades.gear_level(save, uid) else ""
+		)
 		picker.add_item(
-			"%s%s  T%d  %s%s" % [piece.display_name, set_tag, piece.tier, gear_stats(piece), suffix]
+			(
+				"%s%s%s  T%d  %s%s"
+				% [piece.display_name, plus, set_tag, piece.tier, gear_stats(piece), suffix]
+			)
 		)
 		picker.set_item_metadata(picker.item_count - 1, uid)
 		if save.troops[id].gear.get(slot, 0) == uid:
@@ -601,7 +607,27 @@ func _gear_row(id: StringName, slot: StringName) -> HBoxContainer:
 				_preview_gear(id, slot, picker.get_item_metadata(index))
 	)
 	row.add_child(picker)
+	var worn_uid: int = save.troops[id].gear.get(slot, 0)
+	if worn_uid:
+		row.add_child(_enhance_button(worn_uid))
 	return row
+
+
+## "Enhance" for the worn copy `uid`: shows the next level's cost and spends the Gold on a press.
+func _enhance_button(uid: int) -> Button:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var cost := Upgrades.gear_cost(save, uid, catalog)
+	var level := Upgrades.gear_level(save, uid)
+	var text := "Max +%d" % level if cost < 0 else "Enhance +%d (%d Gold)" % [level + 1, cost]
+	var enhance := button(text, _do.bind(Upgrades.enhance_gear.bind(save, uid, catalog)))
+	enhance.name = "EnhanceGear"
+	enhance.disabled = not Upgrades.can_enhance_gear(save, uid, catalog)
+	enhance.tooltip_text = (
+		"+%d%% of the piece's HP, ATK and DEF per level, up to +%d."
+		% [roundi(catalog.balance.gear_bonus_per_level * 100), catalog.balance.gear_max_level]
+	)
+	return enhance
 
 
 func _preview_gear(id: StringName, slot: StringName, uid: int) -> void:
