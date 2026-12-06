@@ -1,6 +1,7 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scenes/battle/result_banner.gd" id="5_banner"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="2_troop"]
 [ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="3_a0"]
 [ext_resource type="Resource" path="res://data/troops/rotroot_stalker.tres" id="3_a1"]
@@ -182,6 +183,18 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Victory!"
 horizontal_alignment = 1
+
+[node name="ResultBanner" type="Control" parent="Results/Center/Panel/VBox/ResultTitle"]
+unique_name_in_owner = true
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_banner")
 
 [node name="ResultBody" type="HBoxContainer" parent="Results/Center/Panel/VBox"]
 layout_mode = 2

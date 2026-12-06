@@ -441,6 +441,10 @@ func test_skip_jumps_to_the_sims_result_once() -> void:
 	assert_str(panel.text().strip_edges()).is_equal(result_text)
 	assert_str(battle.get_node("%RoundLabel").text).starts_with("Round %d /" % battle.sim.round_num)
 	assert_str(battle.get_node("%ResultTitle").text).is_equal("Victory!" if won else "Defeat")
+	# The banner behind the title follows the outcome; only a victory animates its rays.
+	var banner := battle.get_node("%ResultBanner") as ResultBanner
+	assert_bool(banner.won).is_equal(won)
+	assert_bool(banner.is_processing()).is_equal(won and not GameState.save.reduce_effects)
 	for unit in battle.sim.units:
 		assert_int((battle.get("_cards")[unit.id] as TroopCard).hp).is_equal(unit.hp)
 	search.text = ""

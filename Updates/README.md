@@ -65,6 +65,7 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 031 | [Aspect ratio scaling](031-aspect-ratio-scaling.md) | approved (2026-12-01) |
 | 032 | [Save recovery, mission rewards, troop upgrades and agent tooling](032-save-recovery.md) | approved (2026-12-01) |
 | 033 | [Roster, gear and battle navigation](033-auto-improve-navigation.md) | approved (2026-12-02) |
-| 034 | [GitHub project overview](034-github-project-overview.md) | done, awaiting user approval |
+| 034 | [GitHub project overview](034-github-project-overview.md) | approved (2026-12-06) |
 | 035 | [Skill effects overhaul](035-auto-improve-skill-vfx.md) | approved (2026-12-02) |
 | 036 | [Auto-improve feature run](036-auto-improve-feature-run.md) | approved (2026-12-06) |
+| 037 | [Auto-improve design run (Spire, boons, missions)](037-auto-improve-design-spire.md) | approved (2026-12-06) |

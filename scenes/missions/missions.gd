@@ -1,5 +1,15 @@
 extends Screen
 ## Daily missions: a few goals that reset at local midnight, with rewards to collect.
+## A track along the top fills one node per claimed mission and ends in the bonus chest.
+
+## The medallion icon for each mission kind. Display only.
+const KIND_ICONS := {
+	MissionData.Kind.WIN_BATTLES: &"swords",
+	MissionData.Kind.FIGHT_BATTLES: &"atk",
+	MissionData.Kind.SUMMON: &"crystals",
+	MissionData.Kind.LEVEL_UP: &"xp_potions",
+	MissionData.Kind.SPIRE_FLOORS: &"tower",
+}
 
 
 func _title() -> String:
@@ -18,9 +28,9 @@ func refresh() -> void:
 	column.custom_minimum_size.x = 820
 	column.add_theme_constant_override("separation", 12)
 	center.add_child(column)
-	var hours := ceili(Missions.seconds_left() / 3600.0)
-	column.add_child(label("New missions in about %d h." % hours, 16, Palette.MUTED))
-	for mission in Missions.for_day(save, catalog, day):
+	var missions := Missions.for_day(save, catalog, day)
+	column.add_child(_track(missions, save, catalog, day))
+	for mission in missions:
 		column.add_child(_mission_row(mission, save))
 	column.add_child(_bonus_row(save, catalog, day))
 
@@ -55,6 +65,12 @@ func _mission_row(mission: MissionData, save: PlayerSave) -> Control:
 	var row := HBoxContainer.new()
 	row.name = "Mission_%s" % mission.id
 	row.add_theme_constant_override("separation", 16)
+	var claimable := Missions.can_claim(save, mission)
+	row.add_child(
+		_medallion(
+			KIND_ICONS.get(mission.kind, &"star"), Palette.GOLD if claimable else Palette.LINE
+		)
+	)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 6)
@@ -65,6 +81,9 @@ func _mission_row(mission: MissionData, save: PlayerSave) -> Control:
 	bar.value = shown
 	bar.show_percentage = false
 	bar.custom_minimum_size = Vector2(0, 14)
+	if shown >= mission.target:
+		var fill := Palette.panel_style(Palette.GOOD.darkened(0.15), Palette.GOOD, 7)
+		bar.add_theme_stylebox_override("fill", fill)
 	info.add_child(bar)
 	info.add_child(label("%d / %d" % [shown, mission.target], 15, Palette.MUTED))
 	row.add_child(_reward_chips(mission.crystals, mission.gold, mission.xp_potions))
@@ -76,20 +95,25 @@ func _mission_row(mission: MissionData, save: PlayerSave) -> Control:
 	claim_button.name = "Claim"
 	claim_button.custom_minimum_size = Vector2(140, 48)
 	row.add_child(claim_button)
-	return panel(row, Palette.GOLD if action else Color.TRANSPARENT)
+	var result := panel(row, Palette.GOLD if action else Color.TRANSPARENT)
+	if claimed:
+		result.modulate = Color(1, 1, 1, 0.55)
+	return result
 
 
 func _bonus_row(save: PlayerSave, catalog: Catalog, day: int) -> Control:
 	var row := HBoxContainer.new()
 	row.name = "Bonus"
 	row.add_theme_constant_override("separation", 16)
+	var is_ready := Missions.can_claim_bonus(save, catalog, day)
+	row.add_child(_medallion(&"chest", Palette.GOLD if is_ready else Palette.GOLD_DEEP))
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = SIZE_EXPAND_FILL
+	info.alignment = BoxContainer.ALIGNMENT_CENTER
 	info.add_child(heading("All done bonus", 22, Palette.GOLD))
 	info.add_child(label("Collect every mission above.", 15, Palette.MUTED))
 	row.add_child(info)
 	row.add_child(_reward_chips(catalog.balance.daily_bonus_crystals, 0, 0))
-	var is_ready := Missions.can_claim_bonus(save, catalog, day)
 	var text := "Claimed" if save.daily_bonus else ("Claim" if is_ready else "Locked")
 	var claim_button := accent_button(text, claim_bonus) if is_ready else button(text, _noop, true)
 	claim_button.name = "ClaimBonus"
@@ -106,6 +130,51 @@ func _reward_chips(crystals: int, gold: int, potions: int) -> Control:
 		if entry[1] > 0:
 			chips.add_child(chip_panel(entry[0], "+%d" % entry[1], 15))
 	return chips
+
+
+## The header: reset time, then one node per mission (lit when claimed) leading to the chest.
+func _track(missions: Array[MissionData], save: PlayerSave, catalog: Catalog, day: int) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "MissionTrack"
+	row.add_theme_constant_override("separation", 18)
+	var hours := ceili(Missions.seconds_left() / 3600.0)
+	var reset := chip_panel(&"hourglass", "New missions in about %d h" % hours, 15)
+	reset.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(reset)
+	var track := MissionTrack.new()
+	track.size_flags_horizontal = SIZE_EXPAND_FILL
+	for mission in missions:
+		var state := MissionTrack.TODO
+		if Missions.is_claimed(save, mission):
+			state = MissionTrack.CLAIMED
+		elif Missions.can_claim(save, mission):
+			state = MissionTrack.READY
+		track.states.append(state)
+	row.add_child(track)
+	var chest := GameIcon.make(&"chest", 44)
+	chest.name = "TrackChest"
+	if save.daily_bonus:
+		chest.modulate = Color(1, 1, 1, 0.45)
+	elif not Missions.can_claim_bonus(save, catalog, day):
+		chest.color = Palette.GOLD_DEEP.darkened(0.2)
+	chest.tooltip_text = "All done bonus: +%d crystals" % catalog.balance.daily_bonus_crystals
+	chest.mouse_filter = MOUSE_FILTER_PASS
+	row.add_child(chest)
+	return panel(row)
+
+
+static func _medallion(kind: StringName, ring: Color) -> Control:
+	var frame := PanelContainer.new()
+	frame.name = "Medallion"
+	var style := Palette.panel_style(Palette.INK, ring, 30)
+	style.set_border_width_all(2)
+	style.set_content_margin_all(10)
+	frame.add_theme_stylebox_override("panel", style)
+	frame.size_flags_vertical = SIZE_SHRINK_CENTER
+	var icon := GameIcon.make(kind, 34)
+	icon.name = "MissionIcon"
+	frame.add_child(icon)
+	return frame
 
 
 func _noop() -> void:

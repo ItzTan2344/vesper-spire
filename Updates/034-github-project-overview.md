@@ -1,7 +1,7 @@
 # 034: GitHub project overview
 
 - **Date:** 2026-12-02
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-06)
 - **Asked by the user:** Bring the GitHub repository information up to date with the game.
 
 ## Decisions

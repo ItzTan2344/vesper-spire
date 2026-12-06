@@ -50,6 +50,7 @@ func refresh() -> void:
 	row.size_flags_vertical = SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 24)
 	content.add_child(row)
+	row.add_child(_tower(stage.spire_floor, save, catalog))
 	row.add_child(_floor_card(stage, save, catalog))
 	row.add_child(_enemy_column(stage, catalog))
 
@@ -79,14 +80,35 @@ func fight(stage: StageData) -> void:
 	GameState.change_screen(BATTLE)
 
 
+func _tower(floor: int, save: PlayerSave, catalog: Catalog) -> SpireTower:
+	var tower := SpireTower.new()
+	tower.name = "Tower"
+	if ascent_mode:
+		tower.pickable = false
+		tower.setup(floor, floor - 1, catalog.spire.boss_every, catalog.spire.boon_every)
+	else:
+		tower.setup(floor, save.spire_best, catalog.spire.boss_every)
+		tower.floor_picked.connect(select_floor)
+	return tower
+
+
 func _show_locked(catalog: Catalog) -> void:
 	var center := CenterContainer.new()
 	center.size_flags_vertical = SIZE_EXPAND_FILL
 	content.add_child(center)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	center.add_child(row)
+	var tower := SpireTower.new()
+	tower.name = "Tower"
+	tower.sealed = true
+	tower.custom_minimum_size.y = 460
+	row.add_child(tower.setup(1, 0, catalog.spire.boss_every))
 	var box := VBoxContainer.new()
 	box.name = "Sealed"
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 10)
-	center.add_child(box)
+	row.add_child(box)
 	box.add_child(heading("The Spire is sealed", 40))
 	var need := catalog.spire.unlock_stage.display_name
 	box.add_child(label("Clear %s to open an endless tower of ever-stronger foes." % need, 20))
@@ -94,7 +116,7 @@ func _show_locked(catalog: Catalog) -> void:
 
 func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Control:
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 400
+	box.custom_minimum_size.x = 360
 	box.add_theme_constant_override("separation", 12)
 
 	var nav := HBoxContainer.new()
@@ -285,11 +307,21 @@ func _mode_tabs() -> Control:
 func _ascent_intro(save: PlayerSave) -> Control:
 	var center := CenterContainer.new()
 	center.size_flags_vertical = SIZE_EXPAND_FILL
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	center.add_child(row)
+	var spire := GameState.catalog.spire
+	var tower := SpireTower.new()
+	tower.name = "Tower"
+	tower.pickable = false
+	tower.custom_minimum_size.y = 460
+	row.add_child(tower.setup(1, save.ascent_best, spire.boss_every, spire.boon_every))
 	var box := VBoxContainer.new()
 	box.name = "AscentIntro"
-	box.custom_minimum_size.x = 640
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.custom_minimum_size.x = 600
 	box.add_theme_constant_override("separation", 12)
-	center.add_child(box)
+	row.add_child(box)
 	box.add_child(heading("Spire Ascent", 44))
 	var rules := label(
 		(
@@ -335,14 +367,12 @@ func _boon_choice(save: PlayerSave, catalog: Catalog) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	box.add_child(row)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	for boon in Ascent.offer(save, catalog):
-		var text := "%s (%s)\n%s" % [boon.display_name, boon.rarity, boon.description]
-		var pick := button(text, pick_boon.bind(boon.id))
-		pick.name = "Boon_%s" % boon.id
-		pick.custom_minimum_size = Vector2(250, 130)
-		pick.add_theme_color_override("font_color", Palette.rarity(boon.rarity))
-		pick.autowrap_mode = TextServer.AUTOWRAP_WORD
-		row.add_child(pick)
+		row.add_child(BoonCard.make(boon, pick_boon.bind(boon.id)))
+	var held := label("Your boons", 16, Palette.MUTED)
+	held.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(held)
 	box.add_child(_boon_list(save, catalog))
 	return center
 
@@ -350,10 +380,12 @@ func _boon_choice(save: PlayerSave, catalog: Catalog) -> Control:
 func _boon_list(save: PlayerSave, catalog: Catalog) -> Control:
 	var chips := HFlowContainer.new()
 	chips.name = "BoonList"
+	chips.alignment = FlowContainer.ALIGNMENT_CENTER if Ascent.has_offer(save) else 0
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_theme_constant_override("v_separation", 6)
 	for boon in Ascent.boons(save, catalog):
-		var chip := chip_panel(&"up", boon.display_name, 14, Palette.rarity(boon.rarity))
+		var icon := BoonCard.icon_for(boon)
+		var chip := chip_panel(icon, boon.display_name, 14, Palette.rarity(boon.rarity))
 		chip.tooltip_text = boon.description
 		chips.add_child(chip)
 	if chips.get_child_count() == 0:

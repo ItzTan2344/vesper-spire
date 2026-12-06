@@ -33,6 +33,12 @@ const KINDS: Array[StringName] = [
 	&"up",
 	&"down",
 	&"cog",
+	&"chest",
+	&"tower",
+	&"swords",
+	&"scroll",
+	&"book",
+	&"hourglass",
 ]
 ## Star slots in a row. Stars past this start a new tier that recolors slots from the left.
 const STAR_SLOTS := 6
@@ -46,6 +52,12 @@ const DEFAULT_COLORS := {
 	&"atk": Color("ff9a5c"),
 	&"def": Color("7fb2ff"),
 	&"spd": Color("8ff0a4"),
+	&"chest": Color("d9a441"),
+	&"tower": Color("a98bf0"),
+	&"swords": Color("ff9a5c"),
+	&"scroll": Color("e9d8a6"),
+	&"book": Color("7fb2ff"),
+	&"hourglass": Color("c9b37e"),
 }
 
 @export var kind: StringName = &"star":
@@ -384,7 +396,56 @@ func _draw() -> void:
 			_poly(_circle(_v(0.5, 0.45), 0.36), c)
 			draw_circle(_v(0.37, 0.46), 0.09, darker)
 			draw_circle(_v(0.63, 0.46), 0.09, darker)
+		&"chest", &"tower", &"swords", &"scroll", &"book", &"hourglass":
+			_draw_place(c, lighter, darker)
 	draw_set_transform(Vector2.ZERO)
+
+
+## Icons for places and goals (Hub tiles, missions).
+func _draw_place(c: Color, lighter: Color, darker: Color) -> void:
+	match kind:
+		&"chest":
+			_poly(_rect(0.1, 0.44, 0.8, 0.44), c)
+			var lid := PackedVector2Array([_v(0.1, 0.44), _v(0.9, 0.44)])
+			for i in 9:
+				lid.append(_v(0.5, 0.44) + Vector2.from_angle(-PI * i / 8.0) * Vector2(0.4, 0.28))
+			_poly(lid, lighter)
+			_poly(_rect(0.22, 0.2, 0.08, 0.68), darker)
+			_poly(_rect(0.7, 0.2, 0.08, 0.68), darker)
+			_poly(_rect(0.42, 0.38, 0.16, 0.18), Palette.GOLD)
+			draw_circle(_v(0.5, 0.48), 0.03, darker)
+		&"tower":
+			_poly([_v(0.3, 0.94), _v(0.7, 0.94), _v(0.62, 0.36), _v(0.38, 0.36)], c)
+			_poly([_v(0.3, 0.38), _v(0.7, 0.38), _v(0.5, 0.04)], lighter)
+			_poly(_rect(0.45, 0.5, 0.1, 0.16), darker)
+			_poly(_rect(0.42, 0.76, 0.16, 0.18), darker)
+		&"swords":
+			for flip in [1.0, -1.0]:
+				var a := _v(0.5 - 0.36 * flip, 0.12)
+				var b := _v(0.5 + 0.3 * flip, 0.78)
+				draw_line(a, b, lighter, 0.09)
+				var guard := (b - a).normalized().orthogonal() * 0.13
+				var hilt := a.lerp(b, 0.8)
+				draw_line(hilt - guard, hilt + guard, c, 0.08)
+				draw_line(hilt, b + (b - a).normalized() * 0.08, darker, 0.08)
+		&"scroll":
+			_poly(_rect(0.24, 0.2, 0.52, 0.6), lighter)
+			_poly(_rect(0.16, 0.12, 0.68, 0.12), c)
+			_poly(_rect(0.16, 0.76, 0.68, 0.12), c)
+			for i in 3:
+				_poly(_rect(0.32, 0.34 + i * 0.13, 0.36 - i * 0.08, 0.05), darker)
+		&"book":
+			_poly([_v(0.06, 0.2), _v(0.48, 0.28), _v(0.48, 0.88), _v(0.06, 0.8)], c)
+			_poly([_v(0.94, 0.2), _v(0.52, 0.28), _v(0.52, 0.88), _v(0.94, 0.8)], lighter)
+			for i in 3:
+				var y := 0.42 + i * 0.12
+				draw_line(_v(0.62, y), _v(0.84, y - 0.04), c, 0.04)
+		&"hourglass":
+			_poly(_rect(0.2, 0.06, 0.6, 0.1), c)
+			_poly(_rect(0.2, 0.84, 0.6, 0.1), c)
+			_poly([_v(0.28, 0.16), _v(0.72, 0.16), _v(0.5, 0.5)], lighter)
+			_poly([_v(0.5, 0.5), _v(0.72, 0.84), _v(0.28, 0.84)], lighter)
+			_poly([_v(0.38, 0.84), _v(0.62, 0.84), _v(0.5, 0.64)], darker)
 
 
 static func _v(x: float, y: float) -> Vector2:
