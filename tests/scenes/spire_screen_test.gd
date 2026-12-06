@@ -139,3 +139,30 @@ func test_an_ascent_battle_advances_or_ends_the_run() -> void:
 	for button: Button in battle.find_children("*", "Button", true, false):
 		if button.text == "Retry":
 			assert_bool(button.visible).is_equal(won)
+
+
+func test_tower_shows_the_floor_window_and_picks_open_floors() -> void:
+	_open_spire()
+	GameState.save.spire_best = 9
+	var runner := scene_runner(SCREEN)
+	var tower := runner.find_child("Tower", true, false) as SpireTower
+	assert_int(tower.selected).is_equal(10)
+	assert_array(tower.visible_floors()).contains([8, 10, 15])
+	assert_bool(tower.is_open(10)).is_true()
+	assert_bool(tower.is_open(11)).is_false()
+	# Floor 9's band is two rows above the bottom one, which holds floor 8.
+	var row_h := tower._row_height()
+	var y9 := tower._bands_bottom() - row_h * 1.5
+	assert_int(tower.floor_at(y9)).is_equal(9)
+	assert_int(tower.floor_at(tower._bands_bottom() - row_h * 3.5)).is_equal(11)
+	tower.floor_picked.emit(tower.floor_at(y9))
+	var title := runner.find_child("FloorTitle", true, false) as Label
+	assert_str(title.text).is_equal("Floor 9")
+	assert_str(tower._get_tooltip(Vector2(0, y9))).is_equal("Floor 9 · Cleared")
+
+
+func test_sealed_spire_draws_a_locked_tower() -> void:
+	var runner := scene_runner(SCREEN)
+	var tower := runner.find_child("Tower", true, false) as SpireTower
+	assert_bool(tower.sealed).is_true()
+	assert_bool(tower.is_open(1)).is_false()

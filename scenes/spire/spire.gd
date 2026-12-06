@@ -50,6 +50,7 @@ func refresh() -> void:
 	row.size_flags_vertical = SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 24)
 	content.add_child(row)
+	row.add_child(_tower(stage.spire_floor, save, catalog))
 	row.add_child(_floor_card(stage, save, catalog))
 	row.add_child(_enemy_column(stage, catalog))
 
@@ -79,14 +80,35 @@ func fight(stage: StageData) -> void:
 	GameState.change_screen(BATTLE)
 
 
+func _tower(floor: int, save: PlayerSave, catalog: Catalog) -> SpireTower:
+	var tower := SpireTower.new()
+	tower.name = "Tower"
+	if ascent_mode:
+		tower.pickable = false
+		tower.setup(floor, floor - 1, catalog.spire.boss_every, catalog.spire.boon_every)
+	else:
+		tower.setup(floor, save.spire_best, catalog.spire.boss_every)
+		tower.floor_picked.connect(select_floor)
+	return tower
+
+
 func _show_locked(catalog: Catalog) -> void:
 	var center := CenterContainer.new()
 	center.size_flags_vertical = SIZE_EXPAND_FILL
 	content.add_child(center)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 40)
+	center.add_child(row)
+	var tower := SpireTower.new()
+	tower.name = "Tower"
+	tower.sealed = true
+	tower.custom_minimum_size.y = 460
+	row.add_child(tower.setup(1, 0, catalog.spire.boss_every))
 	var box := VBoxContainer.new()
 	box.name = "Sealed"
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 10)
-	center.add_child(box)
+	row.add_child(box)
 	box.add_child(heading("The Spire is sealed", 40))
 	var need := catalog.spire.unlock_stage.display_name
 	box.add_child(label("Clear %s to open an endless tower of ever-stronger foes." % need, 20))
@@ -94,7 +116,7 @@ func _show_locked(catalog: Catalog) -> void:
 
 func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Control:
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 400
+	box.custom_minimum_size.x = 360
 	box.add_theme_constant_override("separation", 12)
 
 	var nav := HBoxContainer.new()

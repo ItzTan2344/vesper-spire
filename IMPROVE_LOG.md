@@ -3,6 +3,10 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 037
+
+- The Spire is a drawn tower: stacked floors, boss banners, mist above the next climb, click a floor to pick it. [Run notes](Updates/037-auto-improve-design-spire.md)
+
 ## Update 036
 
 - Shipped: Idle cache, Rival Duels, Gear Forge (+5 enhancement), Battle Tactics. [Run notes](Updates/036-auto-improve-feature-run.md)
