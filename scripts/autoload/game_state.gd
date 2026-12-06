@@ -24,7 +24,11 @@ func _ready() -> void:
 	catalog = Catalog.load_default()
 	if not load_game():
 		new_game()
-	elif Missions.sync(save, Missions.today()) or Idle.sync(save, now()):
+	elif (
+		Missions.sync(save, Missions.today())
+		or Idle.sync(save, now())
+		or Duel.sync(save, Missions.today())
+	):
 		commit()
 	apply_volume()
 
@@ -45,6 +49,7 @@ func new_game() -> void:
 func commit() -> void:
 	Missions.sync(save, Missions.today())
 	Idle.sync(save, now())
+	Duel.sync(save, Missions.today())
 	_save_with_feedback()
 	changed.emit()
 

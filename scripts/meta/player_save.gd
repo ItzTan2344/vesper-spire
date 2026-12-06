@@ -71,6 +71,13 @@ var daily_claimed: Array[String] = []
 var daily_bonus := false
 ## Unix seconds the idle cache started filling (0 = not started; see `Idle`).
 var idle_since := 0
+## Rival duels. `duel_day` is the local day the attempts belong to, `duel_used` the attempts
+## started that day, `duel_beaten` the rival slots (1-5) won that day, `duel_rating` the lifetime
+## rating that sets the rank.
+var duel_day := 0
+var duel_used := 0
+var duel_beaten: Array[int] = []
+var duel_rating := 0
 ## Optional family id with rate-up on the summon banner (&"" = no focus).
 var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
@@ -212,6 +219,10 @@ func to_dict() -> Dictionary:
 		"daily_claimed": daily_claimed,
 		"daily_bonus": daily_bonus,
 		"idle_since": idle_since,
+		"duel_day": duel_day,
+		"duel_used": duel_used,
+		"duel_beaten": duel_beaten,
+		"duel_rating": duel_rating,
 		"focus_family": String(focus_family),
 		"history": history,
 		"volume": volume,
@@ -248,6 +259,9 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			"ascent_seed",
 			"ascent_best",
 			"idle_since",
+			"duel_day",
+			"duel_used",
+			"duel_rating",
 		]
 	):
 		return null
@@ -293,6 +307,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	if not result._load_ascent(data) or not result._load_daily(data):
 		return null
 	result.idle_since = int(data.get("idle_since", 0))
+	if not result._load_duels(data):
+		return null
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
 		return null
@@ -317,6 +333,18 @@ func _load_ascent(data: Dictionary) -> bool:
 	ascent_seed = int(data.get("ascent_seed", 0))
 	ascent_best = int(data.get("ascent_best", 0))
 	ascent_week_paid = int(data.get("ascent_week_paid", 0))
+	return true
+
+
+func _load_duels(data: Dictionary) -> bool:
+	var beaten: Variant = data.get("duel_beaten", [])
+	if not beaten is Array or not beaten.all(func(slot: Variant) -> bool: return _is_count(slot)):
+		return false
+	for slot: Variant in beaten:
+		duel_beaten.append(int(slot))
+	duel_day = int(data.get("duel_day", 0))
+	duel_used = int(data.get("duel_used", 0))
+	duel_rating = int(data.get("duel_rating", 0))
 	return true
 
 

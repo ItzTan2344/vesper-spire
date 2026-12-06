@@ -64,6 +64,21 @@ extends Resource
 ## The cache stops filling after this many hours away.
 @export var idle_cap_hours: int
 
+@export_group("Rival duels")
+## Cleared stages needed before the Duels open.
+@export var duel_unlock_cleared: int
+## Fights allowed each day. Starting one uses an attempt, even if the player leaves it.
+@export var duel_attempts: int
+## Per rival, weakest first: its level compared with the player's top four troops, the Gold and
+## crystals for the first win of the day, and the rating gained for it.
+@export var duel_level_offsets: Array[int] = []
+@export var duel_gold: Array[int] = []
+@export var duel_crystals: Array[int] = []
+@export var duel_rating_win: Array[int] = []
+## Rating lost on a defeat (never below 0), and the rating that makes one rank.
+@export var duel_rating_loss: int
+@export var duel_rating_per_rank: int
+
 
 ## The family with this id, or null.
 func family(id: StringName) -> FamilyData:
