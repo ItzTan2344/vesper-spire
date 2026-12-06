@@ -147,8 +147,8 @@ static func resolve(
 		save.set(key, save.get(key) + gained.get(key))
 	if stage.boss_troop:
 		if first:
-			Upgrades.add_troop(save, stage.boss_troop.id, balance)
-			gained.boss = stage.boss_troop.id
+			if Upgrades.add_troop(save, stage.boss_troop.id, balance) == "new":
+				gained.boss = stage.boss_troop.id
 		if save.troops.has(stage.boss_troop.id):
 			Upgrades.add_boss_shards(save, stage.boss_troop.id, stage.troop_shards, balance)
 			gained.troop_shards = stage.troop_shards

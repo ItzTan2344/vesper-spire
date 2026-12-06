@@ -40,6 +40,6 @@ var ascent := false
 var boons: Array[FamilyBonus] = []
 
 
-## Whether the results screen offers Retry. A lost Ascent ends the run; a duel spent its attempt.
-func can_retry(won: bool) -> bool:
-	return duel_slot == 0 and not (ascent and not won)
+## Whether the results screen offers Retry. Ascent fights move the run on; a duel spent its attempt.
+func can_retry(_won: bool) -> bool:
+	return duel_slot == 0 and not ascent

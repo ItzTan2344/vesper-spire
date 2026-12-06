@@ -158,6 +158,9 @@ func _has_valid_content(loaded: PlayerSave) -> bool:
 	for gear_id: StringName in loaded.gear.values():
 		if not catalog.gear.has(gear_id):
 			return false
+	for level: int in loaded.gear_levels.values():
+		if level > catalog.balance.gear_max_level:
+			return false
 	return loaded.troops.keys().all(
 		func(id: StringName) -> bool: return _is_valid_troop(loaded, id)
 	)
