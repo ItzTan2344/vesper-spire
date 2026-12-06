@@ -57,3 +57,16 @@
 - Default (mine): a header panel holds the reset time (hourglass chip), a `MissionTrack` with one node per mission (dark while in progress, gold ring when ready, filled with a check once claimed; the gold line fills up to the last claimed node), and a chest icon that dims until the bonus is ready and fades after it is collected. Each row starts with a medallion icon for its kind: crossed swords for wins, a sword for fights, a crystal for summons, a potion for level-ups, a tower for Spire floors. A finished bar turns green. Claimed rows fade to 55%. No mission rules or rewards change.
 - Default (mine): `GameIcon` gained six drawn icons for places and goals: `chest`, `tower`, `swords`, `scroll`, `book` and `hourglass`. Like the rest, they are vector shapes in code, so no art files or licences are added.
 - Test: `missions_screen_test.gd > test_track_and_medallions_follow_mission_state` checks one node per mission, ready and claimed states, and that each row's icon matches its kind.
+
+### Iteration 4: a victory ribbon on the results panel
+
+- Before: the end of every battle, the most repeated moment in the game, was the word "Victory!" or "Defeat" on a plain panel. Only the text color changed.
+- Sources: [Outlook Respawn on game UI and feedback](https://respawn.outlookindia.com/amp/story/gaming/gaming-guides/ui-and-ux-in-games-building-menus-huds-and-feedback-systems) (the result sits on a stark banner at the top, juice goes on once the layout is stable, and motion needs a reduced option) and the [8bit Victory Screen component](https://21st.dev/@theorcdev/components/8bit-victory-screen) (a banner title above the stat panels).
+- Pitches
+  - Users can now see a victory ribbon with turning light rays and sparkles, and a darker cracked ribbon on defeat.
+  - Users can now tell Hub destinations apart by their own icons.
+  - Users can now see a reward chest burst open on the results screen.
+- Picked the ribbon: every battle ends on it.
+- Default (mine): `ResultBanner` (`scenes/battle/result_banner.gd`) is a child of the results title, drawn behind the text. A victory gets a dark gold ribbon with folded tails and gold edges, fourteen soft rays that turn slowly, and four twinkling sparkles. A defeat (and a retreat) gets a crimson ribbon whose tails droop, with a crack across each tail and no rays. With Reduce Effects on, the rays and sparkles stay still.
+- `battle.gd` is at the 1,000-line lint cap, so the title is now set through `ResultBanner.show_result(title, won)` in place of the old line. No line was added there.
+- Test: `battle_screen_test.gd` checks that the banner follows the outcome and only a victory animates.

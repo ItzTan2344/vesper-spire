@@ -693,7 +693,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 	_pause_button.button_pressed = false
 	_pause_button.disabled = true
 	_skip_button.disabled = true
-	_result_title.text = title
+	(%ResultBanner as ResultBanner).show_result(title, won)
 	var tint := Palette.GOLD if won else Color("e8a0a0")
 	_result_title.label_settings = Palette.title_settings(64, tint)
 	_result_panel.add_theme_stylebox_override(
