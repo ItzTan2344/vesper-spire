@@ -1,7 +1,7 @@
 # 037: Auto-improve design run
 
 - **Date:** 2026-12-06
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-06)
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game. Focus on design: find where the game looks lacking or weak and paint it with creativity.
 
 ## Decisions
