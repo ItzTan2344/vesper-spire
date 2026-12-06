@@ -34,6 +34,11 @@ static func for_save(save: PlayerSave, catalog: Catalog) -> Dictionary:
 			missions, ["%d reward%s to collect" % [missions, _s(missions)]]
 		)
 
+	if Duel.is_unlocked(save, balance) and StageFlow.has_team(save):
+		var open := mini(Duel.attempts_left(save, balance), Duel.SLOTS - save.duel_beaten.size())
+		if open > 0:
+			result["Rival Duels"] = _notice(open, ["%d rival%s to duel today" % [open, _s(open)]])
+
 	var empty := save.team.count(&"")
 	var spare := save.troops.size() - (PlayerSave.TEAM_SIZE - empty)
 	if empty > 0 and spare > 0:

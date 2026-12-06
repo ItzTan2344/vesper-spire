@@ -32,7 +32,14 @@ extends Resource
 
 ## Floor number for a Spire fight built by `Spire.stage_for`, or 0 for a campaign stage.
 var spire_floor := 0
+## 1-5 for a rival duel built by `Duel.rival`, or 0.
+var duel_slot := 0
 ## True for a Spire Ascent fight, which carries the run's boons.
 var ascent := false
 ## Boon bonuses given to the player's troops in this fight.
 var boons: Array[FamilyBonus] = []
+
+
+## Whether the results screen offers Retry. A lost Ascent ends the run; a duel spent its attempt.
+func can_retry(won: bool) -> bool:
+	return duel_slot == 0 and not (ascent and not won)

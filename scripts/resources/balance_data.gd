@@ -54,6 +54,45 @@ extends Resource
 @export var daily_count: int
 @export var daily_bonus_crystals: int
 
+@export_group("Idle cache")
+## The cache fills with this much Gold an hour, plus idle_gold_per_stage for each cleared stage.
+@export var idle_gold_base: int
+@export var idle_gold_per_stage: int
+## XP potions an hour: idle_potions_base, plus one more for every idle_stages_per_potion cleared.
+@export var idle_potions_base: int
+@export var idle_stages_per_potion: int
+## The cache stops filling after this many hours away.
+@export var idle_cap_hours: int
+
+@export_group("Battle tactics")
+## Damage multipliers on single-target attacks while a tactic is set. Choosing a target costs
+## power, so each tactic is a trade-off and not an upgrade over Vanguard.
+@export var tactic_execute_mult: float
+@export var tactic_raid_mult: float
+
+@export_group("Gear forge")
+## A gear piece can be enhanced up to this level. Each level adds gear_bonus_per_level of the
+## piece's HP, ATK and DEF (0.15 = +15% of the base piece per level).
+@export var gear_max_level: int
+@export var gear_bonus_per_level: float
+## Enhancing from level L costs gear_enhance_gold × tier × (L + 1) Gold.
+@export var gear_enhance_gold: int
+
+@export_group("Rival duels")
+## Cleared stages needed before the Duels open.
+@export var duel_unlock_cleared: int
+## Fights allowed each day. Starting one uses an attempt, even if the player leaves it.
+@export var duel_attempts: int
+## Per rival, weakest first: its level compared with the player's top four troops, the Gold and
+## crystals for the first win of the day, and the rating gained for it.
+@export var duel_level_offsets: Array[int] = []
+@export var duel_gold: Array[int] = []
+@export var duel_crystals: Array[int] = []
+@export var duel_rating_win: Array[int] = []
+## Rating lost on a defeat (never below 0), and the rating that makes one rank.
+@export var duel_rating_loss: int
+@export var duel_rating_per_rank: int
+
 
 ## The family with this id, or null.
 func family(id: StringName) -> FamilyData:

@@ -109,3 +109,22 @@ func _labels(node: Node) -> String:
 	for found: Label in node.find_children("*", "Label", true, false):
 		texts.append(found.text)
 	return "\n".join(texts)
+
+
+func test_worn_gear_offers_an_enhance_button_that_spends_gold() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var blade := save.add_gear(&"weapon_t1")
+	Upgrades.equip(save, &"cinder_ghoul", blade, catalog)
+	save.gold = 5000
+	var runner := scene_runner(TROOPS_SCENE)
+	var screen: Node = runner.scene()
+	screen.select(&"cinder_ghoul")
+	await runner.simulate_frames(2)
+	var enhance: Button = screen.find_child("EnhanceGear", true, false)
+	assert_object(enhance).is_not_null()
+	assert_bool(enhance.disabled).is_false()
+	enhance.pressed.emit()
+	await runner.simulate_frames(2)
+	assert_int(Upgrades.gear_level(save, blade)).is_equal(1)
+	assert_int(save.gold).is_less(5000)

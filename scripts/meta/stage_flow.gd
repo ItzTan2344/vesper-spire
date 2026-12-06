@@ -34,9 +34,9 @@ static func owned_troop(
 	for worn_slot: StringName in owned.gear:
 		if worn_slot != slot:
 			var worn_uid: int = owned.gear[worn_slot]
-			gear.append(catalog.gear[save.gear[worn_uid]])
+			gear.append(Upgrades.gear_piece(save, worn_uid, catalog))
 	if uid:
-		gear.append(catalog.gear[save.gear[uid]])
+		gear.append(Upgrades.gear_piece(save, uid, catalog))
 	return Leveling.build(
 		catalog.troops[id], owned.level, owned.skill_levels, gear, catalog.balance
 	)
@@ -97,6 +97,8 @@ static func next_stage(save: PlayerSave, stage: StageData, catalog: Catalog) -> 
 		if Ascent.is_running(save) and not Ascent.has_offer(save):
 			return Ascent.stage(save, catalog)
 		return null
+	if stage.duel_slot:
+		return null
 	if stage.spire_floor:
 		return Spire.stage_for(stage.spire_floor + 1, catalog)
 	var idx := catalog.stages.find(stage)
@@ -111,6 +113,8 @@ static func resolve_fight(
 ) -> StageReward:
 	if stage.ascent:
 		return Ascent.resolve(save, stage, won, catalog)
+	if stage.duel_slot:
+		return Duel.resolve(save, stage, won, catalog)
 	if stage.spire_floor:
 		return Spire.resolve(save, stage, won, catalog)
 	return resolve(save, stage, won, catalog, rng)
@@ -187,6 +191,7 @@ static func simulate(
 		stage.affixes,
 		stage.boons
 	)
+	sim.tactic = save.tactic
 	sim.run()
 	return sim.winner == BattleSim.ATTACKER
 

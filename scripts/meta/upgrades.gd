@@ -191,3 +191,44 @@ static func equip(save: PlayerSave, id: StringName, uid: int, catalog: Catalog) 
 static func unequip(save: PlayerSave, id: StringName, slot: StringName) -> void:
 	if save.troops.has(id):
 		save.troops[id].gear.erase(slot)
+
+
+static func gear_level(save: PlayerSave, uid: int) -> int:
+	return save.gear_levels.get(uid, 0)
+
+
+## Gold to enhance copy `uid` one more level, or -1 when it is missing or at the top level.
+static func gear_cost(save: PlayerSave, uid: int, catalog: Catalog) -> int:
+	if not save.gear.has(uid) or gear_level(save, uid) >= catalog.balance.gear_max_level:
+		return -1
+	var piece: GearData = catalog.gear[save.gear[uid]]
+	return catalog.balance.gear_enhance_gold * piece.tier * (gear_level(save, uid) + 1)
+
+
+static func can_enhance_gear(save: PlayerSave, uid: int, catalog: Catalog) -> bool:
+	var cost := gear_cost(save, uid, catalog)
+	return cost >= 0 and save.gold >= cost
+
+
+static func enhance_gear(save: PlayerSave, uid: int, catalog: Catalog) -> bool:
+	if not can_enhance_gear(save, uid, catalog):
+		return false
+	save.gold -= gear_cost(save, uid, catalog)
+	save.gear_levels[uid] = gear_level(save, uid) + 1
+	return true
+
+
+## Gear copy `uid` as worn: the catalog piece with its enhancement added to HP, ATK and DEF.
+## Level 0 returns the catalog piece itself.
+static func gear_piece(save: PlayerSave, uid: int, catalog: Catalog) -> GearData:
+	var piece: GearData = catalog.gear[save.gear[uid]]
+	var level := gear_level(save, uid)
+	if level == 0:
+		return piece
+	var mult := 1.0 + catalog.balance.gear_bonus_per_level * level
+	var result: GearData = piece.duplicate()
+	result.stats = piece.stats.duplicate()
+	result.stats.hp = roundi(piece.stats.hp * mult)
+	result.stats.atk = roundi(piece.stats.atk * mult)
+	result.stats.def = roundi(piece.stats.def * mult)
+	return result

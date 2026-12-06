@@ -51,3 +51,13 @@ func test_team_flags_empty_slots_only_with_spare_troops() -> void:
 		if not save.team.has(owned):
 			save.troops.erase(owned)
 	assert_bool(Notices.for_save(save, catalog).has("Team")).is_false()
+
+
+func test_rival_duels_badge_counts_open_rivals() -> void:
+	for stage in catalog.stages.slice(0, catalog.balance.duel_unlock_cleared):
+		save.cleared[stage.id] = true
+	Duel.sync(save, 1)
+	var notice: Dictionary = Notices.for_save(save, catalog)["Rival Duels"]
+	assert_int(notice.count).is_equal(mini(catalog.balance.duel_attempts, Duel.SLOTS))
+	save.duel_used = catalog.balance.duel_attempts
+	assert_bool(Notices.for_save(save, catalog).has("Rival Duels")).is_false()

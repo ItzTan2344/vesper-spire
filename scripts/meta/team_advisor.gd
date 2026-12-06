@@ -68,6 +68,7 @@ static func _score(save: PlayerSave, ids: Array, stage: StageData, catalog: Cata
 			stage.affixes,
 			stage.boons
 		)
+		sim.tactic = save.tactic
 		sim.run()
 		wins += int(sim.winner == BattleSim.ATTACKER)
 		hp += BattleStats.hp_left(sim.units, BattleSim.ATTACKER)

@@ -18,6 +18,7 @@ const HEAL_COLOR := Color("58d68d")
 const STATUS_COLOR := Color("af7ac5")
 const STAGES := "res://scenes/stages/stages.tscn"
 const SPIRE := "res://scenes/spire/spire.tscn"
+const DUEL := "res://scenes/duel/duel.tscn"
 const BATTLE := "res://scenes/battle/battle.tscn"
 const TROOPS := "res://scenes/troops/troops.tscn"
 const TEAM := "res://scenes/team/team.tscn"
@@ -217,6 +218,7 @@ func start() -> void:
 		stage.affixes if stage else ([] as Array[AffixData]),
 		stage.boons if stage else ([] as Array[FamilyBonus])
 	)
+	sim.tactic = GameState.save.tactic
 	var events := sim.run()
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
 	Screen.clear(_turn_bar)
@@ -570,7 +572,9 @@ func _mvp_text(stats: BattleStats) -> String:
 
 func _on_again() -> void:
 	if stage:
-		GameState.change_screen(SPIRE if stage.spire_floor else STAGES)
+		GameState.change_screen(
+			DUEL if stage.duel_slot else (SPIRE if stage.spire_floor else STAGES)
+		)
 	else:
 		start()
 
@@ -669,7 +673,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 			_next_stage_button.tooltip_text = next_stage.display_name
 			_next_stage_button.text = "Next Floor" if stage.spire_floor else "Next Stage"
 	if _retry_button:
-		_retry_button.visible = stage != null and not (stage.ascent and not won)
+		_retry_button.visible = stage != null and stage.can_retry(won)
 		_retry_button.theme_type_variation = &"AccentButton" if (stage and not won) else &""
 	if _troops_button:
 		_troops_button.visible = stage != null

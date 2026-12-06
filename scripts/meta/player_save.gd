@@ -35,6 +35,8 @@ var troops := {}
 ## Gear copy uid -> gear id. Each copy is worn by at most one troop.
 var gear := {}
 var next_gear_uid := 1
+## Gear copy uid -> enhancement level (copies at level 0 are left out).
+var gear_levels := {}
 ## Troop ids by slot (Front, Middle A, Middle B, Back). &"" = empty slot.
 var team: Array[StringName] = [&"", &"", &"", &""]
 ## Saved team presets (PRESET_COUNT slots, each an Array[StringName] of TEAM_SIZE).
@@ -69,12 +71,23 @@ var daily_day := 0
 var daily_base := {}
 var daily_claimed: Array[String] = []
 var daily_bonus := false
+## Unix seconds the idle cache started filling (0 = not started; see `Idle`).
+var idle_since := 0
+## Rival duels. `duel_day` is the local day the attempts belong to, `duel_used` the attempts
+## started that day, `duel_beaten` the rival slots (1-5) won that day, `duel_rating` the lifetime
+## rating that sets the rank.
+var duel_day := 0
+var duel_used := 0
+var duel_beaten: Array[int] = []
+var duel_rating := 0
 ## Optional family id with rate-up on the summon banner (&"" = no focus).
 var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
 ## "offset": local UTC offset in seconds at pull time (missing in older saves)},
 ## oldest first, at most HISTORY_SIZE. Stored JSON-ready.
 var history := {}
+## The battle tactic id (see `Tactics`). &"" is the default Vanguard.
+var tactic: StringName = &""
 var volume := 1.0
 var battle_speed := 1.0
 ## Turns off screen shake and hit-stop. Particles stay on.
@@ -191,6 +204,7 @@ func to_dict() -> Dictionary:
 		"troops": troop_dicts,
 		"gear": gear_dict,
 		"next_gear_uid": next_gear_uid,
+		"gear_levels": _gear_levels_dict(),
 		"team": team.map(func(id: StringName) -> String: return String(id)),
 		"team_presets": preset_dicts,
 		"cleared": cleared.keys().map(func(id: StringName) -> String: return String(id)),
@@ -209,8 +223,14 @@ func to_dict() -> Dictionary:
 		"daily_base": daily_base,
 		"daily_claimed": daily_claimed,
 		"daily_bonus": daily_bonus,
+		"idle_since": idle_since,
+		"duel_day": duel_day,
+		"duel_used": duel_used,
+		"duel_beaten": duel_beaten,
+		"duel_rating": duel_rating,
 		"focus_family": String(focus_family),
 		"history": history,
+		"tactic": String(tactic),
 		"volume": volume,
 		"battle_speed": battle_speed,
 		"reduce_effects": reduce_effects,
@@ -244,6 +264,10 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			"ascent_floor",
 			"ascent_seed",
 			"ascent_best",
+			"idle_since",
+			"duel_day",
+			"duel_used",
+			"duel_rating",
 		]
 	):
 		return null
@@ -268,6 +292,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.next_gear_uid = int(data.get("next_gear_uid", 1))
 	if not result._load_inventory(inventory) or not result._load_troops(troop_entries):
 		return null
+	if not result._load_gear_levels(data.get("gear_levels", {})):
+		return null
 
 	# Keep the first valid occurrence in its original slot.
 	for slot in mini(team_ids.size(), TEAM_SIZE):
@@ -288,16 +314,41 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.spire_best = int(data.get("spire_best", 0))
 	if not result._load_ascent(data) or not result._load_daily(data):
 		return null
+	result.idle_since = int(data.get("idle_since", 0))
+	if not result._load_duels(data):
+		return null
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
 		return null
 	result.focus_family = StringName(saved_focus)
 	if not result._load_history(data.get("history", {})):
 		return null
+	var saved_tactic: Variant = data.get("tactic", "")
+	if _is_id(saved_tactic) and Tactics.IDS.has(StringName(saved_tactic)):
+		result.tactic = StringName(saved_tactic)
 	result.volume = float(saved_volume)
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects
 	return result
+
+
+func _gear_levels_dict() -> Dictionary:
+	var result := {}
+	for uid: int in gear_levels:
+		result[str(uid)] = gear_levels[uid]
+	return result
+
+
+func _load_gear_levels(saved: Variant) -> bool:
+	if not saved is Dictionary:
+		return false
+	for key: Variant in saved:
+		var uid := String(key).to_int() if _is_id(key) else 0
+		if not gear.has(uid) or not _is_count(saved[key]):
+			return false
+		if int(saved[key]) > 0:
+			gear_levels[uid] = int(saved[key])
+	return true
 
 
 func _load_ascent(data: Dictionary) -> bool:
@@ -312,6 +363,18 @@ func _load_ascent(data: Dictionary) -> bool:
 	ascent_seed = int(data.get("ascent_seed", 0))
 	ascent_best = int(data.get("ascent_best", 0))
 	ascent_week_paid = int(data.get("ascent_week_paid", 0))
+	return true
+
+
+func _load_duels(data: Dictionary) -> bool:
+	var beaten: Variant = data.get("duel_beaten", [])
+	if not beaten is Array or not beaten.all(func(slot: Variant) -> bool: return _is_count(slot)):
+		return false
+	for slot: Variant in beaten:
+		duel_beaten.append(int(slot))
+	duel_day = int(data.get("duel_day", 0))
+	duel_used = int(data.get("duel_used", 0))
+	duel_rating = int(data.get("duel_rating", 0))
 	return true
 
 

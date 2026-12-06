@@ -24,9 +24,18 @@ func _ready() -> void:
 	catalog = Catalog.load_default()
 	if not load_game():
 		new_game()
-	elif Missions.sync(save, Missions.today()):
+	elif (
+		Missions.sync(save, Missions.today())
+		or Idle.sync(save, now())
+		or Duel.sync(save, Missions.today())
+	):
 		commit()
 	apply_volume()
+
+
+## Unix seconds, for the idle cache.
+func now() -> int:
+	return int(Time.get_unix_time_from_system())
 
 
 ## A fresh save: starter troops and team, starting currencies.
@@ -39,6 +48,8 @@ func new_game() -> void:
 ## Saves and tells screens to refresh. Call after every change to `save`.
 func commit() -> void:
 	Missions.sync(save, Missions.today())
+	Idle.sync(save, now())
+	Duel.sync(save, Missions.today())
 	_save_with_feedback()
 	changed.emit()
 
