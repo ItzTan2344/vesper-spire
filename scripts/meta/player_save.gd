@@ -69,6 +69,8 @@ var daily_day := 0
 var daily_base := {}
 var daily_claimed: Array[String] = []
 var daily_bonus := false
+## Unix seconds the idle cache started filling (0 = not started; see `Idle`).
+var idle_since := 0
 ## Optional family id with rate-up on the summon banner (&"" = no focus).
 var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
@@ -209,6 +211,7 @@ func to_dict() -> Dictionary:
 		"daily_base": daily_base,
 		"daily_claimed": daily_claimed,
 		"daily_bonus": daily_bonus,
+		"idle_since": idle_since,
 		"focus_family": String(focus_family),
 		"history": history,
 		"volume": volume,
@@ -244,6 +247,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			"ascent_floor",
 			"ascent_seed",
 			"ascent_best",
+			"idle_since",
 		]
 	):
 		return null
@@ -288,6 +292,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.spire_best = int(data.get("spire_best", 0))
 	if not result._load_ascent(data) or not result._load_daily(data):
 		return null
+	result.idle_since = int(data.get("idle_since", 0))
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
 		return null

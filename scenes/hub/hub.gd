@@ -44,6 +44,7 @@ func refresh() -> void:
 	left.add_child(brand)
 
 	left.add_child(_campaign_card(save, chapter, next_stage))
+	left.add_child(_idle_card(save))
 
 	var team_bar := HBoxContainer.new()
 	team_bar.add_theme_constant_override("separation", 10)
@@ -257,3 +258,46 @@ func _campaign_card(
 	cta.add_child(cta_label)
 	outer.add_child(cta)
 	return card
+
+
+## The idle cache: what has piled up while away, with a Collect button. One compact row.
+func _idle_card(save: PlayerSave) -> PanelContainer:
+	var balance := GameState.catalog.balance
+	var now := GameState.now()
+	var reward := Idle.pending(save, balance, now)
+	var full := Idle.is_full(save, balance, now)
+	var card := PanelContainer.new()
+	card.name = "IdleCard"
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.9), Palette.LINE, 12, Palette.GOOD)
+	style.set_content_margin_all(8)
+	card.add_theme_stylebox_override("panel", style)
+	var potions := Idle.potions_per_hour(save, balance)
+	card.tooltip_text = (
+		"Fills while you are away: %d Gold and %d potion%s an hour, up to %d hours."
+		% [
+			Idle.gold_per_hour(save, balance),
+			potions,
+			"" if potions == 1 else "s",
+			balance.idle_cap_hours
+		]
+	)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	card.add_child(row)
+	var title := (
+		"IDLE CACHE FULL" if full else "IDLE CACHE  %s" % Idle.format_duration(reward.seconds)
+	)
+	var caption := label(title, 13, Palette.WARN if full else Palette.MUTED)
+	caption.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(caption)
+	row.add_child(chip_panel(&"gold", str(reward.gold), 15))
+	row.add_child(chip_panel(&"xp_potions", str(reward.xp_potions), 15))
+	var collect := button("Collect", _collect_idle, not Idle.can_claim(save, balance, now))
+	collect.name = "CollectIdle"
+	row.add_child(collect)
+	return card
+
+
+func _collect_idle() -> void:
+	if not Idle.claim(GameState.save, GameState.catalog.balance, GameState.now()).is_empty():
+		GameState.commit()

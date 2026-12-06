@@ -69,3 +69,26 @@ func test_open_formation_slots_invite_adding_a_troop() -> void:
 func test_hub_links_to_the_spire() -> void:
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
 	assert_object(_tile(runner.scene(), "The Spire")).is_not_null()
+
+
+func test_idle_cache_collects_and_refills_from_zero() -> void:
+	GameState.save.idle_since = GameState.now() - 3 * 3600
+	var gold := GameState.save.gold
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var collect: Button = runner.scene().find_child("CollectIdle", true, false)
+	assert_bool(collect.disabled).is_false()
+	collect.pressed.emit()
+	assert_int(GameState.save.gold).is_greater(gold)
+	assert_int(GameState.now() - GameState.save.idle_since).is_less(5)
+	(
+		assert_bool((runner.scene().find_child("CollectIdle", true, false) as Button).disabled)
+		. is_true()
+	)
+
+
+func test_idle_card_stays_one_compact_row() -> void:
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	await runner.simulate_frames(3)
+	var card: Control = runner.scene().find_child("IdleCard", true, false)
+	# The Hub's left column has no spare height at 1280x720.
+	assert_float(card.size.y).is_less(60.0)

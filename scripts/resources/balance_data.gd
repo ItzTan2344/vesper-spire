@@ -54,6 +54,16 @@ extends Resource
 @export var daily_count: int
 @export var daily_bonus_crystals: int
 
+@export_group("Idle cache")
+## The cache fills with this much Gold an hour, plus idle_gold_per_stage for each cleared stage.
+@export var idle_gold_base: int
+@export var idle_gold_per_stage: int
+## XP potions an hour: idle_potions_base, plus one more for every idle_stages_per_potion cleared.
+@export var idle_potions_base: int
+@export var idle_stages_per_potion: int
+## The cache stops filling after this many hours away.
+@export var idle_cap_hours: int
+
 
 ## The family with this id, or null.
 func family(id: StringName) -> FamilyData:
