@@ -31,6 +31,9 @@ func refresh() -> void:
 
 func fight(stage: StageData) -> void:
 	var save := GameState.save
+	if Duel.sync(save, Missions.today()):
+		GameState.commit()  # midnight passed: today's rivals differ, so show them first
+		return
 	if not Duel.begin(save, stage.duel_slot, GameState.catalog.balance):
 		return
 	GameState.commit()

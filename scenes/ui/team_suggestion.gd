@@ -15,7 +15,7 @@ static func offer(parent: Node, stage: StageData, on_done := Callable()) -> Conf
 	dialog.title = "Suggested team"
 	dialog.min_size = Vector2i(520, 0)
 	var fielded: Array = save.team.filter(func(id: StringName) -> bool: return id != &"")
-	var same := ids.size() == fielded.size() and ids.all(fielded.has)
+	var same := ids == fielded
 	var names := PackedStringArray()
 	for id: StringName in ids:
 		names.append(catalog.troops[id].display_name)

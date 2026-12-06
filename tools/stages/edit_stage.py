@@ -105,6 +105,8 @@ def main():
     if args.name:
         data["display_name"] = args.name
     if args.level is not None:
+        if args.level < 1:
+            raise SystemExit("--level must be positive")
         data["level"] = args.level
     if args.enemies:
         data["enemies"] = [x.strip() for x in args.enemies.split(",") if x.strip()]

@@ -34,15 +34,16 @@ static func sync(save: PlayerSave, day: int) -> bool:
 
 ## The missions of `day`, in a fixed order. Ones the player can't do yet (Spire) are skipped.
 static func for_day(save: PlayerSave, catalog: Catalog, day: int) -> Array[MissionData]:
-	var pool: Array[MissionData] = []
-	for mission in catalog.missions:
-		if mission.kind != MissionData.Kind.SPIRE_FLOORS or Spire.is_unlocked(save, catalog):
-			pool.append(mission)
+	var pool: Array[MissionData] = catalog.missions.duplicate()
+	var spire_open := Spire.is_unlocked(save, catalog)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("missions_%d" % day)
 	var result: Array[MissionData] = []
 	while result.size() < catalog.balance.daily_count and not pool.is_empty():
-		result.append(pool.pop_at(rng.randi() % pool.size()))
+		# Draw from the full pool so unlocking the Spire mid-day only swaps a mission in.
+		var mission: MissionData = pool.pop_at(rng.randi() % pool.size())
+		if mission.kind != MissionData.Kind.SPIRE_FLOORS or spire_open:
+			result.append(mission)
 	return result
 
 

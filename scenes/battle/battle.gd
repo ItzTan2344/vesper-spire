@@ -349,6 +349,8 @@ func _show(event: BattleEvent) -> float:
 			wait = 0.3
 		BattleEvent.Type.PASSIVE_TRIGGERED:
 			var passive := sim.units[event.actor].troop.passive
+			_last_cast_active = false  # omen/affix hits must not reuse the last cast's recoil
+			_last_cast_element = &""
 			if sim.omen and sim.omen.passive and event.skill_id == sim.omen.passive.id:
 				# Omen passives can fire every turn, so they get a quick tag, not a cast.
 				_float_text(_cards[event.actor], sim.omen.display_name, Palette.OMEN, 16)
@@ -357,7 +359,6 @@ func _show(event: BattleEvent) -> float:
 			if affix and affix.passive and event.skill_id == affix.passive.id:
 				_float_text(_cards[event.actor], affix.display_name, Palette.ELITE, 16)
 				return 0.12
-			_last_cast_active = false
 			_last_cast_element = sim.units[event.actor].troop.element
 			_skill_shake_pending = false
 			_callout(_cards[event.actor], passive.display_name, Palette.GOLD)

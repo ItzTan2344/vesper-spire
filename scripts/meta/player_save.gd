@@ -344,7 +344,7 @@ func _load_gear_levels(saved: Variant) -> bool:
 		return false
 	for key: Variant in saved:
 		var uid := String(key).to_int() if _is_id(key) else 0
-		if not gear.has(uid) or not _is_count(saved[key]):
+		if not gear.has(uid) or str(uid) != String(key) or not _is_count(saved[key]):
 			return false
 		if int(saved[key]) > 0:
 			gear_levels[uid] = int(saved[key])

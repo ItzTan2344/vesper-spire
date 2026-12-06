@@ -138,7 +138,7 @@ func test_an_ascent_battle_advances_or_ends_the_run() -> void:
 	assert_int(GameState.save.spire_best).is_equal(0)
 	for button: Button in battle.find_children("*", "Button", true, false):
 		if button.text == "Retry":
-			assert_bool(button.visible).is_equal(won)
+			assert_bool(button.visible).is_false()
 
 
 func test_tower_shows_the_floor_window_and_picks_open_floors() -> void:

@@ -98,7 +98,7 @@ func _apply_family_bonuses() -> void:
 			for bonus in boons:
 				_add_bonus(unit, bonus)
 	for unit in units:
-		if unit.hp_pct > 0.0:
+		if unit.hp_pct != 0.0:
 			unit.max_hp = roundi(unit.max_hp * (1.0 + unit.hp_pct))
 			unit.hp = unit.max_hp
 
@@ -255,9 +255,11 @@ func _deal_damage(actor: BattleUnit, target: BattleUnit, mult: float, from_passi
 
 
 func _heal(actor: BattleUnit, target: BattleUnit, amount: int) -> void:
-	if not target.is_alive() or amount <= 0:
+	if not target.is_alive():
 		return
 	var healed := mini(amount, target.max_hp - target.hp)
+	if healed <= 0:
+		return
 	target.hp += healed
 	var event := _emit(BattleEvent.Type.HEAL)
 	event.actor = actor.id
@@ -351,6 +353,9 @@ func _queue(owner: BattleUnit, trigger: SkillData.Trigger, source: BattleUnit) -
 func _finish_action() -> void:
 	var pending := _pending.duplicate()
 	_pending.clear()
+	_check_end()  # a wiped side ends the fight before any queued passive fires
+	if winner != -1:
+		return
 	for entry in pending:
 		var owner: BattleUnit = entry[0]
 		if owner.is_alive():
