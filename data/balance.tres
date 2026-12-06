@@ -76,3 +76,5 @@ duel_rating_per_rank = 100
 gear_max_level = 5
 gear_bonus_per_level = 0.15
 gear_enhance_gold = 300
+tactic_execute_mult = 0.82
+tactic_raid_mult = 1.0

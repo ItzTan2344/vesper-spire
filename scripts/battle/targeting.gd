@@ -10,6 +10,7 @@ static func pick(
 	units: Array[BattleUnit],
 	rng: RandomNumberGenerator,
 	source: BattleUnit = null,
+	tactic: StringName = &"",
 ) -> Array[BattleUnit]:
 	var foes: Array[BattleUnit] = []
 	var allies: Array[BattleUnit] = []
@@ -23,7 +24,13 @@ static func pick(
 	var result: Array[BattleUnit] = []
 	match skill.target_type:
 		SkillData.TargetType.ENEMY:
-			result = frontmost(foes, rng)
+			match tactic:
+				&"execute":
+					result = _lowest_hp(foes)
+				&"raid":
+					result = rearmost(foes, rng)
+				_:
+					result = frontmost(foes, rng)
 		SkillData.TargetType.ALL_ENEMIES:
 			result = foes
 		SkillData.TargetType.RANDOM_ENEMIES:
@@ -54,6 +61,19 @@ static func frontmost(foes: Array[BattleUnit], rng: RandomNumberGenerator) -> Ar
 	var candidates: Array[BattleUnit] = []
 	for unit in foes:
 		if candidates.is_empty() or unit.row() < candidates[0].row():
+			candidates = [unit]
+		elif unit.row() == candidates[0].row():
+			candidates.append(unit)
+	if candidates.size() > 1:
+		candidates = [candidates[rng.randi_range(0, candidates.size() - 1)]]
+	return candidates
+
+
+## The Raid tactic: a random living unit from the rearmost occupied row.
+static func rearmost(foes: Array[BattleUnit], rng: RandomNumberGenerator) -> Array[BattleUnit]:
+	var candidates: Array[BattleUnit] = []
+	for unit in foes:
+		if candidates.is_empty() or unit.row() > candidates[0].row():
 			candidates = [unit]
 		elif unit.row() == candidates[0].row():
 			candidates.append(unit)

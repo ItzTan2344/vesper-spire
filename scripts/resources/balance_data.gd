@@ -64,6 +64,12 @@ extends Resource
 ## The cache stops filling after this many hours away.
 @export var idle_cap_hours: int
 
+@export_group("Battle tactics")
+## Damage multipliers on single-target attacks while a tactic is set. Choosing a target costs
+## power, so each tactic is a trade-off and not an upgrade over Vanguard.
+@export var tactic_execute_mult: float
+@export var tactic_raid_mult: float
+
 @export_group("Gear forge")
 ## A gear piece can be enhanced up to this level. Each level adds gear_bonus_per_level of the
 ## piece's HP, ATK and DEF (0.15 = +15% of the base piece per level).

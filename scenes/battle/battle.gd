@@ -218,6 +218,7 @@ func start() -> void:
 		stage.affixes if stage else ([] as Array[AffixData]),
 		stage.boons if stage else ([] as Array[FamilyBonus])
 	)
+	sim.tactic = GameState.save.tactic
 	var events := sim.run()
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
 	Screen.clear(_turn_bar)
@@ -672,9 +673,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 			_next_stage_button.tooltip_text = next_stage.display_name
 			_next_stage_button.text = "Next Floor" if stage.spire_floor else "Next Stage"
 	if _retry_button:
-		_retry_button.visible = (
-			stage != null and not (stage.ascent and not won) and not stage.duel_slot
-		)
+		_retry_button.visible = stage != null and stage.can_retry(won)
 		_retry_button.theme_type_variation = &"AccentButton" if (stage and not won) else &""
 	if _troops_button:
 		_troops_button.visible = stage != null

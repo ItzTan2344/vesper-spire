@@ -191,6 +191,7 @@ static func simulate(
 		stage.affixes,
 		stage.boons
 	)
+	sim.tactic = save.tactic
 	sim.run()
 	return sim.winner == BattleSim.ATTACKER
 

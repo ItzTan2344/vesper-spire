@@ -50,3 +50,17 @@
 - Default (mine): each piece copy has an enhancement level 0 to 5. Each level adds 15% of the piece's own HP, ATK and DEF (+75% at +5); SPD, crit and resist rolls don't change, and set bonuses are untouched. Enhancing from level L costs 300 × tier × (L + 1) Gold, so one Tier 1 piece to +5 costs 4,500 and a Tier 4 piece 18,000. It always succeeds. Values are in `balance.tres`.
 - Default (mine): the level belongs to the gear copy, so it moves with the piece when it changes wearer.
 - `PlayerSave.gear_levels` (older saves read as empty, an unknown copy id makes a save invalid), `Upgrades.gear_cost/enhance_gear/gear_piece`, used by `StageFlow.owned_troop`. The Troops gear row shows "+N" in the picker and an **Enhance** button for the worn piece. `tests/meta/gear_forge_test.gd`, one Troops scene test. Not checked visually: the gear section sits below the first screen of the Troops detail pane.
+
+### Iteration 4: Battle Tactics
+
+- The only choices in a fight were made before it: who stands where. In battle, single-target hits always went to a random troop in the front row, so a team that wanted to kill the enemy healer, or finish a wounded troop, had no way to say so.
+- Sources: [Jurassic World Alive's ability targeting rules](https://jamcity.helpshift.com/hc/en/61-jurassic-world-alive/faq/6564-what-is-ability-targeting) (basic strikes default to the lowest-HP target, so finishing kills is a known default) and an [itch.io auto-battler thread](https://itch.io/post/16181281) noting that being able to skip the front line usually ends up mandatory. That warning drove the cost below.
+- Pitches
+  - Users can now pick how their team chooses targets in battle.
+  - Users can now earn Spire milestone rewards.
+  - Users can now save and rewatch their last battles.
+- Picked tactics. It adds a real decision to the Team screen, changes how every stage plays, and the pure battle code can be measured.
+- Default (mine): three tactics on the Team screen, saved in the save. **Vanguard** is today's rule and stays the default, so no stage changes unless the player chooses. **Execute** sends every single-target hit at the enemy with the lowest HP percentage. **Raid** sends them at the rearmost living row. Skills that hit everyone, a row, random targets or an ally are not affected. The enemy always uses Vanguard.
+- Measured, not guessed: each stage's reference team fought its stage 40 times per tactic. First try had Execute with no cost: it beat Vanguard in 21 of 30 stages and lost in 2, a +16 point average. That is the "mandatory" problem. Execute now deals 82% damage on single-target hits. Result: Vanguard 70% average, Execute 69% (better in 11 stages, worse in 12), Raid 59% (better in 9, worse in 12). Every tactic has stages where it wins and where it loses. Raid costs no damage, since hitting the back row first already leaves the front standing. Values are in `balance.tres`.
+- `Tactics`, `Targeting.pick(... tactic)` with `Targeting.rearmost`, `BattleSim.tactic` (set by the player-facing sims: the battle screen, win chance and Suggest Team, so Odds reflect the choice), `PlayerSave.tactic` (unknown ids fall back to Vanguard), a Tactic bar on the Team screen. `StageData.can_retry` replaces a longer condition in `battle.gd`, which was at the 1,000-line lint cap. `tests/battle/tactics_test.gd`, one Team scene test.
+- Not done: the tactic isn't shown on the battle screen itself, and the Spire and Stages previews don't say which tactic the Odds assume.

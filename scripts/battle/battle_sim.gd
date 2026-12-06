@@ -18,11 +18,16 @@ var omen: OmenData
 var affixes: Array[AffixData] = []
 ## Bonuses given to every attacker (Spire Ascent boons).
 var boons: Array[FamilyBonus] = []
+## The attacker's targeting tactic (see `Tactics`). Set it before `run()`. The defender always
+## uses the default rule.
+var tactic: StringName = &""
 
 var _rng := RandomNumberGenerator.new()
 var _damage: DamageCalc
 ## Passives waiting for the current action to finish, as [owner, source, passive].
 var _pending: Array[Array] = []
+## Damage multiplier for the single-target action being played (see `_tactic_mult_for`).
+var _action_mult := 1.0
 
 
 ## Teams are indexed by slot: 0 Front, 1 Middle A, 2 Middle B, 3 Back. null = empty slot.
@@ -155,15 +160,19 @@ func _take_turn(unit: BattleUnit) -> void:
 
 	var skill := _choose_skill(unit)
 	if skill != null:
-		var targets := Targeting.pick(skill, unit, units, _rng)
+		var targets := Targeting.pick(
+			skill, unit, units, _rng, null, tactic if unit.side == ATTACKER else &""
+		)
 		var used := _emit(BattleEvent.Type.SKILL_USED)
 		used.actor = unit.id
 		used.skill_id = skill.id
 		used.basic = skill == unit.troop.basic
 		for target in targets:
 			used.targets.append(target.id)
+		_action_mult = _tactic_mult_for(unit, skill)
 		for target in targets:
 			_hit(unit, skill, target, null, false)
+		_action_mult = 1.0
 		if not used.basic:
 			for ally in units:
 				if ally != unit and ally.side == unit.side:
@@ -173,6 +182,18 @@ func _take_turn(unit: BattleUnit) -> void:
 		unit.cooldowns[i] = maxi(0, unit.cooldowns[i] - 1)
 	_tick_statuses(unit)
 	_finish_action()
+
+
+## `tactic_action_mult` when a tactic sent a single-target attack past the front row, else 1.
+func _tactic_mult_for(unit: BattleUnit, skill: SkillData) -> float:
+	if unit.side != ATTACKER or skill.target_type != SkillData.TargetType.ENEMY:
+		return 1.0
+	match tactic:
+		&"execute":
+			return balance.tactic_execute_mult
+		&"raid":
+			return balance.tactic_raid_mult
+	return 1.0
 
 
 ## Skill 1 if ready, else Skill 2 if ready, else the basic attack.
@@ -216,7 +237,7 @@ func _hit(
 
 
 func _deal_damage(actor: BattleUnit, target: BattleUnit, mult: float, from_passive: bool) -> void:
-	var hit := _damage.compute(actor, target, mult)
+	var hit := _damage.compute(actor, target, mult * _action_mult)
 	var dealt := mini(hit.amount, target.hp)
 	target.hp -= dealt
 	var event := _emit(BattleEvent.Type.DAMAGE)

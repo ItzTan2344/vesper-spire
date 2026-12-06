@@ -53,3 +53,28 @@ func test_a_beaten_rival_is_closed_for_the_day() -> void:
 	var button: Button = runner.scene().find_child("Fight1", true, false)
 	assert_bool(button.disabled).is_true()
 	assert_str(button.text).is_equal("Defeated")
+
+
+func test_a_duel_in_the_battle_screen_pays_rating_and_offers_no_retry() -> void:
+	_unlock()
+	var stage := Duel.rival(GameState.save, GameState.catalog, GameState.save.duel_day, 1)
+	stage.level = 1
+	GameState.pending_stage = stage
+	var runner := scene_runner("res://scenes/battle/battle.tscn")
+	var battle: BattleScreen = runner.scene()
+	battle.battle_seed = 7
+	battle.start()
+	await runner.simulate_frames(3)
+	battle.skip()
+	var won := battle.sim.winner == BattleSim.ATTACKER
+	assert_int(GameState.save.duel_beaten.size()).is_equal(1 if won else 0)
+	assert_bool(GameState.save.duel_rating > 0).is_equal(won)
+	assert_bool(_visible_button(battle, "Retry")).is_false()
+	await runner.simulate_frames(3)
+
+
+func _visible_button(node: Node, text: String) -> bool:
+	for candidate: Button in node.find_children("*", "Button", true, false):
+		if candidate.text == text and candidate.is_visible_in_tree():
+			return true
+	return false

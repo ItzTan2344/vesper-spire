@@ -165,3 +165,19 @@ func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
 	assert_bool(_button(battle, "Retry").visible).is_true()
 	assert_bool(_button(battle, "Troops").visible).is_true()
 	assert_bool(_button(battle, "Team").visible).is_true()
+
+
+func test_team_screen_switches_the_battle_tactic() -> void:
+	var runner := scene_runner("res://scenes/team/team.tscn")
+	await runner.simulate_frames(2)
+	var raid: Button = runner.scene().find_child("Tactic_raid", true, false)
+	assert_object(raid).is_not_null()
+	raid.pressed.emit()
+	await runner.simulate_frames(2)
+	assert_str(GameState.save.tactic).is_equal(&"raid")
+	(
+		assert_str(
+			(runner.scene().find_child("Tactic_raid", true, false) as Button).theme_type_variation
+		)
+		. is_equal(&"AccentButton")
+	)

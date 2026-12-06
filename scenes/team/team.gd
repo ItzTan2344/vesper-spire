@@ -229,6 +229,7 @@ func _presets_bar() -> HBoxContainer:
 		save_btn.tooltip_text = "Save current team into Preset %d" % (i + 1)
 		group.add_child(save_btn)
 		bar.add_child(group)
+	bar.add_child(_tactic_bar())
 	_roster_search = LineEdit.new()
 	_roster_search.name = "RosterSearch"
 	_roster_search.placeholder_text = "Search owned troops"
@@ -239,3 +240,29 @@ func _presets_bar() -> HBoxContainer:
 	_roster_search.text_changed.connect(func(value: String) -> void: _roster_query = value)
 	bar.add_child(_roster_search)
 	return bar
+
+
+## How the team picks single targets. It also changes the Odds shown on Stages and the Spire.
+func _tactic_bar() -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	bar.name = "TacticBar"
+	bar.tooltip_text = Tactics.summary(GameState.save.tactic)
+	bar.add_theme_constant_override("separation", 8)
+	var caption := label("Tactic:", 16, Palette.GOLD)
+	caption.size_flags_vertical = SIZE_SHRINK_CENTER
+	bar.add_child(caption)
+	for id in Tactics.IDS:
+		var choice := button(Tactics.display_name(id), set_tactic.bind(id))
+		choice.name = "Tactic_%s" % (id if id else &"vanguard")
+		choice.custom_minimum_size = Vector2(98, 34)
+		choice.tooltip_text = Tactics.summary(id)
+		if id == GameState.save.tactic:
+			choice.theme_type_variation = &"AccentButton"
+		bar.add_child(choice)
+	return bar
+
+
+func set_tactic(id: StringName) -> void:
+	if Tactics.IDS.has(id) and GameState.save.tactic != id:
+		GameState.save.tactic = id
+		GameState.commit()

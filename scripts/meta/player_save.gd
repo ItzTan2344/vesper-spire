@@ -86,6 +86,8 @@ var focus_family: StringName = &""
 ## "offset": local UTC offset in seconds at pull time (missing in older saves)},
 ## oldest first, at most HISTORY_SIZE. Stored JSON-ready.
 var history := {}
+## The battle tactic id (see `Tactics`). &"" is the default Vanguard.
+var tactic: StringName = &""
 var volume := 1.0
 var battle_speed := 1.0
 ## Turns off screen shake and hit-stop. Particles stay on.
@@ -228,6 +230,7 @@ func to_dict() -> Dictionary:
 		"duel_rating": duel_rating,
 		"focus_family": String(focus_family),
 		"history": history,
+		"tactic": String(tactic),
 		"volume": volume,
 		"battle_speed": battle_speed,
 		"reduce_effects": reduce_effects,
@@ -320,6 +323,9 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	result.focus_family = StringName(saved_focus)
 	if not result._load_history(data.get("history", {})):
 		return null
+	var saved_tactic: Variant = data.get("tactic", "")
+	if _is_id(saved_tactic) and Tactics.IDS.has(StringName(saved_tactic)):
+		result.tactic = StringName(saved_tactic)
 	result.volume = float(saved_volume)
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects
