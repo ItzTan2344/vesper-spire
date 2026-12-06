@@ -4,13 +4,13 @@ extends Screen
 const TEAM := "res://scenes/team/team.tscn"
 const LINKS := [
 	["Stages", "res://scenes/stages/stages.tscn", &"atk"],
-	["The Spire", "res://scenes/spire/spire.tscn", &"skull"],
-	["Rival Duels", "res://scenes/duel/duel.tscn", &"atk"],
-	["Missions", "res://scenes/missions/missions.tscn", &"check"],
+	["The Spire", "res://scenes/spire/spire.tscn", &"tower"],
+	["Rival Duels", "res://scenes/duel/duel.tscn", &"swords"],
+	["Missions", "res://scenes/missions/missions.tscn", &"scroll"],
 	["Summon", "res://scenes/summon/summon.tscn", &"crystals"],
 	["Troops", "res://scenes/troops/troops.tscn", &"star"],
 	["Team", TEAM, &"def"],
-	["Index", "res://scenes/index/index.tscn", &"check"],
+	["Index", "res://scenes/index/index.tscn", &"book"],
 	["Settings", "res://scenes/settings/settings.tscn", &"cog"],
 ]
 const BADGE_TOOLTIP_LINES := 8

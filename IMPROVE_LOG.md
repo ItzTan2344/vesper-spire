@@ -9,6 +9,7 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Ascent boons are rarity-framed cards with a stat medallion; the Ascent intro shows the route with boon floors marked.
 - Daily Missions has a progress track ending in the bonus chest, and an icon per mission kind.
 - Battle results open on a ribbon banner: turning gold rays for a victory, a cracked crimson ribbon for a defeat.
+- Every Hub tile has its own drawn icon (tower, crossed swords, scroll, book).
 
 ## Update 036
 

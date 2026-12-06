@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Hub screen tests. GameState is pointed at a test save, never the real one.
 
 const TEST_PATH := "user://test_hub.json"
+const HUB_SCRIPT := preload("res://scenes/hub/hub.gd")
 
 
 func before_test() -> void:
@@ -54,7 +55,7 @@ func test_open_formation_slots_invite_adding_a_troop() -> void:
 	assert_array(texts).contains(["Add troop", Screen.SLOT_HINTS[2]])
 	# Pressing it heads to the Team screen.
 	var bound: Array = slot.pressed.get_connections()[0].callable.get_bound_arguments()
-	assert_array(bound).is_equal([load("res://scenes/hub/hub.gd").TEAM])
+	assert_array(bound).is_equal([HUB_SCRIPT.TEAM])
 	# On the Team screen the same slot opens its own troop picker.
 	var team := scene_runner("res://scenes/team/team.tscn")
 	var team_slot: Button = team.scene().find_child("EmptySlot", true, false)
@@ -95,3 +96,11 @@ func test_idle_cache_collects_and_refills_from_zero() -> void:
 		assert_bool((runner.scene().find_child("CollectIdle", true, false) as Button).disabled)
 		. is_true()
 	)
+
+
+func test_every_hub_destination_has_its_own_drawn_icon() -> void:
+	var seen := {}
+	for link: Array in HUB_SCRIPT.LINKS:
+		assert_bool(GameIcon.KINDS.has(link[2])).is_true()
+		assert_bool(seen.has(link[2])).override_failure_message("%s repeats" % link[2]).is_false()
+		seen[link[2]] = true

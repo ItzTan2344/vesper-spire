@@ -1,7 +1,7 @@
 # 037: Auto-improve design run
 
 - **Date:** 2026-12-06
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game. Focus on design: find where the game looks lacking or weak and paint it with creativity.
 
 ## Decisions
@@ -70,3 +70,17 @@
 - Default (mine): `ResultBanner` (`scenes/battle/result_banner.gd`) is a child of the results title, drawn behind the text. A victory gets a dark gold ribbon with folded tails and gold edges, fourteen soft rays that turn slowly, and four twinkling sparkles. A defeat (and a retreat) gets a crimson ribbon whose tails droop, with a crack across each tail and no rays. With Reduce Effects on, the rays and sparkles stay still.
 - `battle.gd` is at the 1,000-line lint cap, so the title is now set through `ResultBanner.show_result(title, won)` in place of the old line. No line was added there.
 - Test: `battle_screen_test.gd` checks that the banner follows the outcome and only a victory animates.
+
+### Iteration 5: Hub icons, docs and checks
+
+- Before: four Hub tiles shared icons (two swords, two check marks) and The Spire used a grey skull.
+- Default (mine): the Hub uses the new drawn icons. The Spire is a tower, Rival Duels crossed swords, Missions a scroll and Index an open book. Stages keeps its sword. Every tile now has its own icon. `hub_test.gd > test_every_hub_destination_has_its_own_drawn_icon` checks that no icon repeats.
+- `scenes/README.md`, `IMPROVE_LOG.md` and the Updates index cover the run.
+- Not verified: the 4:3 and 21:9 layouts of the new Spire tower row were checked only by the existing aspect test, not by eye. The cards and tower have not been tried with a gamepad or keyboard focus beyond the boon cards being Buttons.
+
+## Ideas for next time
+
+- The Spire's enemy rows still leave most of their width empty; they could show the enemy's level and main stats.
+- A short climb animation when a Tower floor is cleared (the selected floor's marker rising one band).
+- The results chest: open a chest icon with the gained rewards on a first clear.
+- The Rival Duels screen was not in the capture tool; add it and give its ladder the same treatment.
