@@ -44,3 +44,16 @@
 - Default (mine): the Ascent intro shows the tower from floor 1 with the player's best Ascent lit and a violet gem on every boon floor, so "a boon every 3 floors" is visible before reading it. The running Ascent's tower follows the current floor and can't be clicked.
 - The tower's peak became a pitched roof with a gold edge, a beacon at the tip and a flat cloud band (the first version's round clouds read as bubbles).
 - Test: `spire_screen_test.gd > test_boon_offer_shows_rarity_cards_and_the_ascent_tower` checks the ribbon text, the medallion icon, the icon mapping, that pressing a card adds the boon, and the Ascent tower's floor and boon gems.
+
+### Iteration 3: a daily mission board
+
+- Before: Daily Missions was three text rows and a bonus row under a grey "New missions in about 7 h." line, with an empty band above. Nothing showed how far through the day the player was, and the bonus was a plain line of text.
+- Sources: the [Idle Angels quest guide](https://www.appgamer.com/idle-angels/quests-guide) (an activity track at the top of the list fills as tasks are done and ends in bonus chests) and the [Scrabble GO daily point chest](https://scopely.helpshift.com/hc/en/28-scrabble-go/faq/8206-daily-point-chest/) (a chest the player can see filling and then claims).
+- Pitches
+  - Users can now see the day's progress on a track that ends in the bonus chest, with an icon per mission.
+  - Users can now tell Hub destinations apart by their own icons.
+  - Users can now see a victory banner with rays on the results screen.
+- Picked the mission board: it is visited every day and was the plainest screen left.
+- Default (mine): a header panel holds the reset time (hourglass chip), a `MissionTrack` with one node per mission (dark while in progress, gold ring when ready, filled with a check once claimed; the gold line fills up to the last claimed node), and a chest icon that dims until the bonus is ready and fades after it is collected. Each row starts with a medallion icon for its kind: crossed swords for wins, a sword for fights, a crystal for summons, a potion for level-ups, a tower for Spire floors. A finished bar turns green. Claimed rows fade to 55%. No mission rules or rewards change.
+- Default (mine): `GameIcon` gained six drawn icons for places and goals: `chest`, `tower`, `swords`, `scroll`, `book` and `hourglass`. Like the rest, they are vector shapes in code, so no art files or licences are added.
+- Test: `missions_screen_test.gd > test_track_and_medallions_follow_mission_state` checks one node per mission, ready and claimed states, and that each row's icon matches its kind.
