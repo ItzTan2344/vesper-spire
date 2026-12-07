@@ -10,6 +10,7 @@
 [ext_resource type="Resource" path="res://data/families/gale_riders.tres" id="3_gale_riders"]
 [ext_resource type="Resource" path="res://data/families/tide_syndicate.tres" id="3_tide_syndicate"]
 [ext_resource type="Resource" path="res://data/families/verdant_pact.tres" id="3_verdant_pact"]
+[ext_resource type="Resource" path="res://data/families/astral_conclave.tres" id="3_astral_conclave"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="4_troop"]
 [ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="5_cinder"]
 [ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="5_mist"]
@@ -41,7 +42,7 @@ element_chart = {
 &"nature": 0.8
 }
 }
-families = Array[ExtResource("2_family")]([ExtResource("3_hollowborn"), ExtResource("3_veil_clan"), ExtResource("3_crown_academy"), ExtResource("3_iron_oath"), ExtResource("3_ash_choir"), ExtResource("3_gale_riders"), ExtResource("3_tide_syndicate"), ExtResource("3_verdant_pact")])
+families = Array[ExtResource("2_family")]([ExtResource("3_hollowborn"), ExtResource("3_veil_clan"), ExtResource("3_crown_academy"), ExtResource("3_iron_oath"), ExtResource("3_ash_choir"), ExtResource("3_gale_riders"), ExtResource("3_tide_syndicate"), ExtResource("3_verdant_pact"), ExtResource("3_astral_conclave")])
 max_stars = 7
 star_costs = Array[int]([1, 1, 1, 2, 2, 3, 3])
 levels_per_star = 10

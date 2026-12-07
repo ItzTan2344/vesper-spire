@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="BannerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/banner_data.gd" id="1_banner"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="2_troop"]
+[ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="3_1"]
+[ext_resource type="Resource" path="res://data/troops/rotroot_stalker.tres" id="3_2"]
+[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="3_3"]
+[ext_resource type="Resource" path="res://data/troops/matron_vesk.tres" id="3_4"]
+[ext_resource type="Resource" path="res://data/troops/mist_initiate.tres" id="3_5"]
+[ext_resource type="Resource" path="res://data/troops/shade_courier.tres" id="3_6"]
+[ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="3_7"]
+[ext_resource type="Resource" path="res://data/troops/ihara.tres" id="3_8"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="3_9"]
+[ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="3_10"]
+[ext_resource type="Resource" path="res://data/troops/hexwright_corvin.tres" id="3_11"]
+[ext_resource type="Resource" path="res://data/troops/solenne.tres" id="3_12"]
+[ext_resource type="Resource" path="res://data/troops/iron_squire.tres" id="3_13"]
+[ext_resource type="Resource" path="res://data/troops/iron_halberdier.tres" id="3_14"]
+[ext_resource type="Resource" path="res://data/troops/iron_banneret.tres" id="3_15"]
+[ext_resource type="Resource" path="res://data/troops/iron_warden.tres" id="3_16"]
+[ext_resource type="Resource" path="res://data/troops/iron_justicar.tres" id="3_17"]
+[ext_resource type="Resource" path="res://data/troops/ash_cantor.tres" id="3_18"]
+[ext_resource type="Resource" path="res://data/troops/ash_bellringer.tres" id="3_19"]
+[ext_resource type="Resource" path="res://data/troops/ash_chanter.tres" id="3_20"]
+[ext_resource type="Resource" path="res://data/troops/ash_canticle.tres" id="3_21"]
+[ext_resource type="Resource" path="res://data/troops/ash_seraph.tres" id="3_22"]
+[ext_resource type="Resource" path="res://data/troops/gale_scout.tres" id="3_23"]
+[ext_resource type="Resource" path="res://data/troops/gale_lancer.tres" id="3_24"]
+[ext_resource type="Resource" path="res://data/troops/gale_herald.tres" id="3_25"]
+[ext_resource type="Resource" path="res://data/troops/gale_reaver.tres" id="3_26"]
+[ext_resource type="Resource" path="res://data/troops/gale_tempest.tres" id="3_27"]
+[ext_resource type="Resource" path="res://data/troops/tide_deckhand.tres" id="3_28"]
+[ext_resource type="Resource" path="res://data/troops/tide_broker.tres" id="3_29"]
+[ext_resource type="Resource" path="res://data/troops/tide_beacon.tres" id="3_30"]
+[ext_resource type="Resource" path="res://data/troops/tide_corsair.tres" id="3_31"]
+[ext_resource type="Resource" path="res://data/troops/tide_admiral.tres" id="3_32"]
+[ext_resource type="Resource" path="res://data/troops/verdant_acolyte.tres" id="3_33"]
+[ext_resource type="Resource" path="res://data/troops/verdant_mystic.tres" id="3_34"]
+[ext_resource type="Resource" path="res://data/troops/verdant_stag.tres" id="3_35"]
+[ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="3_36"]
+[ext_resource type="Resource" path="res://data/troops/verdant_archdruid.tres" id="3_37"]
+[ext_resource type="Resource" path="res://data/troops/astral_stargazer.tres" id="3_38"]
+[ext_resource type="Resource" path="res://data/troops/astral_seer.tres" id="3_39"]
+[ext_resource type="Resource" path="res://data/troops/astral_orrerist.tres" id="3_40"]
+[ext_resource type="Resource" path="res://data/troops/astral_augur.tres" id="3_41"]
+[ext_resource type="Resource" path="res://data/troops/astral_hierarch.tres" id="3_42"]
+
+[resource]
+script = ExtResource("1_banner")
+id = &"astral_conclave"
+display_name = "Astral Conclave Banner"
+cost = 100
+rates = {
+&"common": 0.6,
+&"rare": 0.3,
+&"epic": 0.09,
+&"legendary": 0.01
+}
+pity = 50
+pity_rarity = &"legendary"
+focus_weight = 8.0
+featured_family = &"astral_conclave"
+pool = Array[ExtResource("2_troop")]([ExtResource("3_1"), ExtResource("3_2"), ExtResource("3_3"), ExtResource("3_4"), ExtResource("3_5"), ExtResource("3_6"), ExtResource("3_7"), ExtResource("3_8"), ExtResource("3_9"), ExtResource("3_10"), ExtResource("3_11"), ExtResource("3_12"), ExtResource("3_13"), ExtResource("3_14"), ExtResource("3_15"), ExtResource("3_16"), ExtResource("3_17"), ExtResource("3_18"), ExtResource("3_19"), ExtResource("3_20"), ExtResource("3_21"), ExtResource("3_22"), ExtResource("3_23"), ExtResource("3_24"), ExtResource("3_25"), ExtResource("3_26"), ExtResource("3_27"), ExtResource("3_28"), ExtResource("3_29"), ExtResource("3_30"), ExtResource("3_31"), ExtResource("3_32"), ExtResource("3_33"), ExtResource("3_34"), ExtResource("3_35"), ExtResource("3_36"), ExtResource("3_37"), ExtResource("3_38"), ExtResource("3_39"), ExtResource("3_40"), ExtResource("3_41"), ExtResource("3_42")])

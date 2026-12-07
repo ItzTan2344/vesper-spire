@@ -56,7 +56,7 @@ func test_summon_x10_shows_10_results() -> void:
 func test_summon_history_lists_pulls_newest_first() -> void:
 	GameState.save.crystals += GameState.catalog.banner.cost
 	var banner := GameState.catalog.banner
-	GameState.save.pity = banner.pity - 1
+	GameState.save.pity.standard = banner.pity - 1
 	var runner := scene_runner("res://scenes/summon/summon.tscn")
 	var rarity := String(banner.pity_rarity).capitalize()
 	assert_str(_labels(runner.scene())).contains("Next summon: guaranteed %s." % rarity)

@@ -154,13 +154,14 @@ func _add_recruitment_sources(box: VBoxContainer, troop: TroopData) -> void:
 	var sources := HFlowContainer.new()
 	if catalog.balance.starter_team.has(troop):
 		sources.add_child(label("Starter troop", 16, Palette.MUTED))
-	if catalog.banner.pool.has(troop):
-		sources.add_child(
-			button(
-				catalog.banner.display_name,
-				GameState.change_screen.bind("res://scenes/summon/summon.tscn")
+	for banner in catalog.banners:
+		if banner.pool.has(troop):
+			sources.add_child(
+				button(
+					banner.display_name,
+					GameState.change_screen.bind("res://scenes/summon/summon.tscn")
+				)
 			)
-		)
 	for stage in catalog.stages:
 		if stage.boss_troop == troop:
 			sources.add_child(label("First clear", 16, Palette.MUTED))

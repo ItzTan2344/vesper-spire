@@ -9,7 +9,10 @@ const CHAPTERS: Array[String] = [
 ]
 
 var balance: BalanceData
+## The Standard Banner.
 var banner: BannerData
+## Every banner, Standard first, then the rest by id.
+var banners: Array[BannerData] = []
 var spire: SpireData
 ## Every Spire Ascent boon, by id.
 var boons: Array[BoonData] = []
@@ -30,6 +33,15 @@ static func load_default() -> Catalog:
 	result.balance = load("res://data/balance.tres")
 	result.banner = load("res://data/banners/standard.tres")
 	result.spire = load("res://data/spire.tres")
+	result.banners.append(result.banner)
+	var others: Array[BannerData] = []
+	for other: BannerData in _load_dir("res://data/banners/"):
+		if other.id != result.banner.id:
+			others.append(other)
+	others.sort_custom(
+		func(a: BannerData, b: BannerData) -> bool: return String(a.id) < String(b.id)
+	)
+	result.banners.append_array(others)
 	for path in CHAPTERS:
 		var chapter: ChapterData = load(path)
 		result.chapters.append(chapter)

@@ -47,7 +47,7 @@ func _check_content() -> void:
 			families[family.id] = family
 	_check_troops(catalog, families)
 	_check_stages(catalog)
-	_check_banner(catalog)
+	_check_banner(catalog, families)
 	_check_spire(catalog)
 	for id: StringName in catalog.gear:
 		var piece: GearData = catalog.gear[id]
@@ -57,7 +57,7 @@ func _check_content() -> void:
 		(
 			(
 				"Checked %d data files, %d troops, %d families, %d stages, %d gear, "
-				+ "banner pool %d, %d boons, %d missions"
+				+ "%d banners, %d boons, %d missions"
 			)
 			% [
 				files.size(),
@@ -65,7 +65,7 @@ func _check_content() -> void:
 				families.size(),
 				catalog.stages.size(),
 				catalog.gear.size(),
-				catalog.banner.pool.size(),
+				catalog.banners.size(),
 				catalog.boons.size(),
 				catalog.missions.size(),
 			]
@@ -124,9 +124,15 @@ func _check_stages(catalog: Catalog) -> void:
 			_problem(where, "level must be at least 1")
 
 
-func _check_banner(catalog: Catalog) -> void:
-	var banner := catalog.banner
+func _check_banner(catalog: Catalog, families: Dictionary) -> void:
+	for banner in catalog.banners:
+		_check_one_banner(banner, catalog, families)
+
+
+func _check_one_banner(banner: BannerData, catalog: Catalog, families: Dictionary) -> void:
 	var where := banner.resource_path
+	if banner.featured_family and not families.has(banner.featured_family):
+		_problem(where, "unknown featured family '%s'" % banner.featured_family)
 	for rarity: StringName in banner.rates:
 		if StringName(rarity) not in TroopData.RARITIES:
 			_problem(where, "rate for unknown rarity '%s'" % rarity)

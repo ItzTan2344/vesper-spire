@@ -6,6 +6,8 @@ const RESULT_COLORS := {"new": Palette.GOLD, "dupe": Palette.MUTED, "crystals": 
 const PORTRAIT_SHADER := preload("res://assets/shaders/portrait.gdshader")
 
 var _last: Array[Dictionary] = []
+## The banner on show, by its index in `Catalog.banners`.
+var _banner_index := 0
 var _history: AcceptDialog
 var _rates: AcceptDialog
 var _preview: AcceptDialog
@@ -40,8 +42,29 @@ func _backdrop_glow() -> Color:
 	return Color("6a3a8c")
 
 
+func current_banner() -> BannerData:
+	return GameState.catalog.banners[_banner_index]
+
+
+func select_banner(index: int) -> void:
+	_banner_index = index
+	_last = []
+	refresh()
+
+
 func refresh() -> void:
 	clear(content)
+	var banners := GameState.catalog.banners
+	if banners.size() > 1:
+		var tabs := HBoxContainer.new()
+		tabs.name = "BannerTabs"
+		tabs.add_theme_constant_override("separation", 10)
+		for i in banners.size():
+			var tab := button(banners[i].display_name, select_banner.bind(i))
+			tab.toggle_mode = true
+			tab.button_pressed = i == _banner_index
+			tabs.add_child(tab)
+		content.add_child(tabs)
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 22)
@@ -73,7 +96,7 @@ func refresh() -> void:
 
 
 func _banner_panel() -> PanelContainer:
-	var banner := GameState.catalog.banner
+	var banner := current_banner()
 	var save := GameState.save
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 392
@@ -99,6 +122,10 @@ func _banner_panel() -> PanelContainer:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	art_column.add_child(name_label)
 	var families := GameState.catalog.balance.families
+	if banner.featured_family:
+		families = families.filter(
+			func(family: FamilyData) -> bool: return family.id == banner.featured_family
+		)
 	var sigils := VBoxContainer.new()
 	sigils.add_theme_constant_override("separation", 8)
 	var icon_px := 32.0 if families.size() > 4 else 40.0
@@ -110,7 +137,13 @@ func _banner_panel() -> PanelContainer:
 			sigil_row.add_child(GameIcon.make(families[i].id, icon_px))
 		sigils.add_child(sigil_row)
 	art_column.add_child(sigils)
-	var featured := label("All %d archetypes recruit here" % families.size(), 16, Palette.TEXT)
+	var tagline := "All %d archetypes recruit here" % families.size()
+	if banner.featured_family:
+		tagline = (
+			"%s ×%d rate-up · exclusive troops"
+			% [family_name(banner.featured_family), roundi(banner.focus_weight)]
+		)
+	var featured := label(tagline, 16, Palette.TEXT)
 	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	art_column.add_child(featured)
 
@@ -121,7 +154,8 @@ func _banner_panel() -> PanelContainer:
 		var text := "%s %d%%" % [String(rarity).capitalize(), roundi(banner.rates[rarity] * 100)]
 		rates.add_child(chip_panel(&"crystals", text, 15, Palette.rarity(rarity)))
 
-	var left := banner.pity - save.pity
+	var pity_count: int = save.pity.get(String(banner.id), 0)
+	var left := banner.pity - pity_count
 	var rarity_name := String(banner.pity_rarity).capitalize()
 	var guarantee := "%s guaranteed within %d summons." % [rarity_name, left]
 	if left <= 1:
@@ -131,10 +165,11 @@ func _banner_panel() -> PanelContainer:
 	pity.custom_minimum_size.y = 10
 	pity.show_percentage = false
 	pity.max_value = banner.pity
-	pity.value = save.pity
+	pity.value = pity_count
 	box.add_child(pity)
 
-	box.add_child(_focus_picker(banner, save))
+	if not banner.featured_family:
+		box.add_child(_focus_picker(banner, save))
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
@@ -199,9 +234,9 @@ func _show_spotlight() -> void:
 
 
 func _spotlight_panel() -> VBoxContainer:
-	var banner := GameState.catalog.banner
+	var banner := current_banner()
 	var save := GameState.save
-	var focus := save.focus_family
+	var focus := Summon.focus_of(banner, save)
 	var box := VBoxContainer.new()
 	box.name = "SummonSpotlight"
 	box.size_flags_vertical = SIZE_EXPAND_FILL
@@ -311,14 +346,16 @@ func inspect_troop(troop: TroopData) -> void:
 
 func show_rates() -> void:
 	clear(_rates)
-	var banner := GameState.catalog.banner
+	var banner := current_banner()
 	var save := GameState.save
-	var odds := Summon.next_pull_rates(banner, save.focus_family, save.pity)
+	var focus_family := Summon.focus_of(banner, save)
+	var pity: int = save.pity.get(String(banner.id), 0)
+	var odds := Summon.next_pull_rates(banner, focus_family, pity)
 	var box := VBoxContainer.new()
 	_rates.add_child(box)
-	var focus := family_name(save.focus_family) if save.focus_family else "All families"
+	var focus := family_name(focus_family) if focus_family else "All families"
 	box.add_child(label("Focus · %s" % focus, 17, Palette.MUTED))
-	if save.pity + 1 >= banner.pity:
+	if pity + 1 >= banner.pity:
 		var rarity := String(banner.pity_rarity).capitalize()
 		box.add_child(label("Guaranteed %s" % rarity, 17, Palette.GOLD))
 	var scroll := ScrollContainer.new()
@@ -350,7 +387,7 @@ func show_rates() -> void:
 
 ## Opens the banner's pull history, newest first.
 func show_history() -> void:
-	var banner := GameState.catalog.banner
+	var banner := current_banner()
 	var entries: Array = GameState.save.history.get(String(banner.id), [])
 	_history.title = "%s · last %d summons" % [banner.display_name, entries.size()]
 	clear(_history)
@@ -471,7 +508,7 @@ func _result_cell(result: Dictionary, index: int) -> VBoxContainer:
 
 
 func pull(count: int) -> void:
-	_last = Summon.pull(GameState.save, GameState.catalog, count, GameState.rng)
+	_last = Summon.pull(GameState.save, GameState.catalog, count, GameState.rng, current_banner())
 	var legendary := _last.any(
 		func(result: Dictionary) -> bool: return result.troop.rarity == &"legendary"
 	)

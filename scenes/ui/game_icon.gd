@@ -17,6 +17,7 @@ const KINDS: Array[StringName] = [
 	&"gale_riders",
 	&"tide_syndicate",
 	&"verdant_pact",
+	&"astral_conclave",
 	&"crystals",
 	&"gold",
 	&"xp_potions",
@@ -307,6 +308,11 @@ func _draw() -> void:
 			draw_line(_v(0.8, 0.46), _v(0.64, 0.34), c, 0.06, true)
 			_poly([_v(0.5, 0.22), _v(0.66, 0.44), _v(0.5, 0.7), _v(0.34, 0.44)], lighter)
 			draw_line(_v(0.5, 0.28), _v(0.5, 0.66), darker, 0.045, true)
+		&"astral_conclave":
+			draw_arc(_v(0.5, 0.5), 0.38, 0.0, TAU, 40, darker, 0.05, true)
+			_star_shape(_v(0.5, 0.5), 0.3, 0.12, c)
+			draw_circle(_v(0.5, 0.5), 0.06, lighter)
+			draw_circle(_v(0.84, 0.3), 0.06, lighter)
 		&"crystals":
 			var gem := [_v(0.5, 0.06), _v(0.85, 0.36), _v(0.5, 0.94), _v(0.15, 0.36)]
 			_poly(gem, c)
