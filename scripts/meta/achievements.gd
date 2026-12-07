@@ -39,6 +39,8 @@ static func value(save: PlayerSave, catalog: Catalog, stat: AchievementData.Stat
 			return save.duel_rating
 		AchievementData.Stat.FAMILIES_COMPLETE:
 			return _families_complete(save, catalog)
+		AchievementData.Stat.TRIAL_RECORD:
+			return save.trial_record
 		AchievementData.Stat.LEGENDARIES_OWNED:
 			return (
 				save

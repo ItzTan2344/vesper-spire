@@ -34,6 +34,10 @@ extends Resource
 var spire_floor := 0
 ## 1-5 for a rival duel built by `Duel.rival`, or 0.
 var duel_slot := 0
+## The week number of a Colossus Trial fight built by `Trial.stage_for`, or 0.
+var trial_week := 0
+## Every enemy's HP is multiplied by this (the Trial's oversized boss).
+var hp_mult := 1.0
 ## True for a Spire Ascent fight, which carries the run's boons.
 var ascent := false
 ## Boon bonuses given to the player's troops in this fight.

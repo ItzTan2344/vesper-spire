@@ -28,6 +28,24 @@
 - `validate.py content` checks achievement ids and goals.
 - Tests: `tests/meta/achievements_test.gd` (6) and `tests/scenes/achievements_screen_test.gd` (2).
 
+### Iteration 2: the weekly Colossus Trial (bold change #1)
+
+- Before: after the campaign, the Tower and the Ascent were the only endgame, and both are "win or lose". Nothing asked how *strong* a team is, and there was no weekly target.
+- Sources: the [Idle Moon Rabbit world boss guide](https://www.appgamer.com/idle-moon-rabbit-afk-rpg/world-boss-guide) (an immortal boss in a timed fight, scored by damage dealt) and [Prydwen on Counter:Side's Danger Close](https://www.prydwen.gg/counter-side/guides/danger-close) (a rotating boss with a seasonal twist). A [critique of rotating score bosses](https://criticalvideogamestudies.com/?p=5226) warns against nerfing the player to make a boss harder, so the Trial keeps the player's team as it is.
+- Pitches
+  - Users can now fight a new giant boss every week and chase a damage record.
+  - Users can now rewatch their recent battles.
+  - Users can now see a finishing-blow effect on knockouts.
+- Picked the Trial: a new mode with a weekly reason to come back, built from existing parts.
+- Default (mine): the **Colossus Trial** is a third tab on The Spire (Tower, Ascent, Trial), so it opens with the Spire. Each week (the Ascent's 7-day week) one Legendary, in id order, fights alone in the Front slot at level 40 with ×15 HP (`trial_level`, `trial_hp_mult` in `data/spire.tres`). The score is the HP it lost before round 20. Calibration: level-60 Legendary teams deal 42-86% of its HP, so felling it is a real goal.
+- Default (mine): **no rewards** and unlimited attempts. Rewards would be an economy call. A trial is not counted as a won or lost battle, so it doesn't feed missions or the win rate.
+- Default (mine): the tab shows the boss on the troop showcase card with its level, HP and the elements it is weak to, the best score this week, the all-time record and the days until the next boss. The battle ends on "Trial Over" (or "Colossus Felled!") with the damage dealt and whether it is a new weekly best or all-time record. The rewards card is hidden. Continue returns to The Spire.
+- Save: `trial_week`, `trial_best`, `trial_record` (older saves load with 0). `StageData` gains `trial_week` and `hp_mult` (runtime only, like `spire_floor`); `StageFlow.enemy_team` applies `hp_mult`, so every caller (battle, retry, sims) gets the same boss.
+- `battle.gd` was at the 1,000-line cap: `_mvp_text` moved to `BattleReport.mvp_text`, which made room for the Trial result.
+- Two achievements use the record: Giant's Bane (25,000) and Colossus Breaker (100,000).
+- Tests: `tests/meta/trial_test.gd` (7) and `tests/scenes/trial_screen_test.gd` (2). `tools/capture.gd` shoots the Trial tab, a Trial battle and its result.
+
 ## Needs user decision
 
 - **Achievement rewards:** crystals or a title per achievement. Adds income.
+- **Colossus Trial rewards:** for example crystals by damage tier, once a week. Adds income.

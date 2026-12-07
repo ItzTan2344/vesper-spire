@@ -540,9 +540,15 @@ func _knock_direction(actor_id: int, target_id: int) -> Vector2:
 
 func _show_result(winner: int) -> void:
 	var stats := BattleStats.new(sim.units, sim.events)
-	var mvp := _mvp_text(stats)
+	var mvp := BattleReport.mvp_text(sim.units, stats)
 	Screen.clear(_report_rows)
 	BattleReport.fill(_report_rows, sim.units, stats, BattleSim.ATTACKER)
+	if stage and stage.trial_week:
+		var detail := BattleReport.trial_text(GameState.save, Trial.score(sim.units, sim.events))
+		_finish(
+			true, "Colossus Felled!" if winner == BattleSim.ATTACKER else "Trial Over", detail + mvp
+		)
+		return
 	if winner == BattleSim.ATTACKER:
 		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
@@ -556,25 +562,14 @@ func _show_result(winner: int) -> void:
 	_finish(false, "Defeat", detail + mvp)
 
 
-## "\nMVP: name (damage, healing, KOs)" for the player's best troop, or "" if none.
-func _mvp_text(stats: BattleStats) -> String:
-	var id := stats.mvp(BattleSim.ATTACKER)
-	if id == -1:
-		return ""
-	var parts := PackedStringArray()
-	if stats.damage[id]:
-		parts.append("%d damage" % stats.damage[id])
-	if stats.healing[id]:
-		parts.append("%d healed" % stats.healing[id])
-	if stats.kos[id]:
-		parts.append("%d KO%s" % [stats.kos[id], "" if stats.kos[id] == 1 else "s"])
-	return "\nMVP: %s (%s)" % [sim.units[id].troop.display_name, ", ".join(parts)]
-
-
 func _on_again() -> void:
 	if stage:
 		GameState.change_screen(
-			DUEL if stage.duel_slot else (SPIRE if stage.spire_floor else STAGES)
+			(
+				DUEL
+				if stage.duel_slot
+				else (SPIRE if stage.spire_floor or stage.trial_week else STAGES)
+			)
 		)
 	else:
 		start()
@@ -661,7 +656,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 			GameState.save, stage, won, GameState.catalog, GameState.rng
 		)
 		GameState.commit()
-		if won:
+		if won and not stage.trial_week:
 			BattleRewards.fill(_reward_row, _reward_extras, gained)
 			show_rewards = true
 	if _rewards_card:

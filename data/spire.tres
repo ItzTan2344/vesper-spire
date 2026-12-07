@@ -28,3 +28,5 @@ boon_weight_rare = 3
 boon_weight_epic = 1
 weekly_floor = 12
 weekly_crystals = 100
+trial_level = 40
+trial_hp_mult = 15.0

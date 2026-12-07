@@ -64,6 +64,10 @@ var ascent_seed := 0
 var ascent_best := 0
 ## The week number (`Ascent.week`) the weekly Ascent bonus was last paid for (0 = never).
 var ascent_week_paid := 0
+## Colossus Trial: the week `trial_best` belongs to, and the all-time best score.
+var trial_week := 0
+var trial_best := 0
+var trial_record := 0
 ## Daily missions. `daily_day` is the local day number they were rolled for, `daily_base` the
 ## counters (by mission kind name) at that moment, `daily_claimed` the mission ids collected,
 ## `daily_bonus` whether the all-done bonus was collected.
@@ -221,6 +225,9 @@ func to_dict() -> Dictionary:
 		"ascent_seed": ascent_seed,
 		"ascent_best": ascent_best,
 		"ascent_week_paid": ascent_week_paid,
+		"trial_week": trial_week,
+		"trial_best": trial_best,
+		"trial_record": trial_record,
 		"daily_day": daily_day,
 		"daily_base": daily_base,
 		"daily_claimed": daily_claimed,
@@ -371,6 +378,9 @@ func _load_ascent(data: Dictionary) -> bool:
 	ascent_seed = int(data.get("ascent_seed", 0))
 	ascent_best = int(data.get("ascent_best", 0))
 	ascent_week_paid = int(data.get("ascent_week_paid", 0))
+	trial_week = int(data.get("trial_week", 0))
+	trial_best = int(data.get("trial_best", 0))
+	trial_record = int(data.get("trial_record", 0))
 	return true
 
 

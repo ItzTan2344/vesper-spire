@@ -15,6 +15,7 @@ enum Stat {
 	DUEL_RATING,
 	FAMILIES_COMPLETE,
 	LEGENDARIES_OWNED,
+	TRIAL_RECORD,
 }
 
 @export var id: StringName

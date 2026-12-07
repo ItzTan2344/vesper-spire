@@ -8,6 +8,8 @@ const BATTLE := "res://scenes/battle/battle.tscn"
 var floor_number := 0
 ## False shows the tower; true shows the Ascent (a roguelike run with boons).
 var ascent_mode := false
+## True shows the weekly Colossus Trial (overrides `ascent_mode`).
+var trial_mode := false
 
 
 func _title() -> String:
@@ -31,6 +33,11 @@ func refresh() -> void:
 		_show_locked(catalog)
 		return
 	content.add_child(_mode_tabs())
+	if trial_mode:
+		var trial := TrialPanel.new().setup(save, catalog)
+		trial.challenge.connect(fight)
+		content.add_child(trial)
+		return
 	if ascent_mode and not Ascent.is_running(save):
 		content.add_child(_ascent_intro(save))
 		return
@@ -57,6 +64,12 @@ func refresh() -> void:
 
 func set_mode(ascent: bool) -> void:
 	ascent_mode = ascent
+	trial_mode = false
+	refresh()
+
+
+func show_trial() -> void:
+	trial_mode = true
 	refresh()
 
 
@@ -298,9 +311,14 @@ func _mode_tabs() -> Control:
 	tower.name = "TowerTab"
 	var ascent := button("Ascent", set_mode.bind(true))
 	ascent.name = "AscentTab"
-	(ascent if ascent_mode else tower).theme_type_variation = &"AccentButton"
+	var trial := button("Trial", show_trial)
+	trial.name = "TrialTab"
+	trial.tooltip_text = "The weekly Colossus Trial: deal as much damage as you can."
+	var active := trial if trial_mode else (ascent if ascent_mode else tower)
+	active.theme_type_variation = &"AccentButton"
 	tabs.add_child(tower)
 	tabs.add_child(ascent)
+	tabs.add_child(trial)
 	return tabs
 
 

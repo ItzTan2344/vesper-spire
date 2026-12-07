@@ -43,7 +43,12 @@ static func owned_troop(
 
 
 static func enemy_team(stage: StageData, balance: BalanceData) -> Array[TroopData]:
-	return Leveling.team_at(stage.enemies, stage.level, balance)
+	var team := Leveling.team_at(stage.enemies, stage.level, balance)
+	if stage.hp_mult != 1.0:
+		for troop in team:
+			if troop:
+				troop.base_stats.hp = roundi(troop.base_stats.hp * stage.hp_mult)
+	return team
 
 
 ## Owned troop ids, strongest first: rarity, then level, then id.
@@ -97,7 +102,7 @@ static func next_stage(save: PlayerSave, stage: StageData, catalog: Catalog) -> 
 		if Ascent.is_running(save) and not Ascent.has_offer(save):
 			return Ascent.stage(save, catalog)
 		return null
-	if stage.duel_slot:
+	if stage.duel_slot or stage.trial_week:
 		return null
 	if stage.spire_floor:
 		return Spire.stage_for(stage.spire_floor + 1, catalog)
@@ -111,6 +116,11 @@ static func next_stage(save: PlayerSave, stage: StageData, catalog: Catalog) -> 
 static func resolve_fight(
 	save: PlayerSave, stage: StageData, won: bool, catalog: Catalog, rng: RandomNumberGenerator
 ) -> StageReward:
+	if stage.trial_week:
+		# The score is recorded by the battle screen (Trial.record); a trial pays nothing.
+		var none := StageReward.new()
+		none.won = won
+		return none
 	if stage.ascent:
 		return Ascent.resolve(save, stage, won, catalog)
 	if stage.duel_slot:

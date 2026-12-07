@@ -109,7 +109,21 @@ func _ready() -> void:
 	GameState.commit()
 	await _wait(0.6)
 	_shot(out, "spire_ascent_run")
+	save.trial_record = 48250
+	spire_screen.call("show_trial")
+	await _wait(0.6)
+	_shot(out, "spire_trial")
 	spire_screen.queue_free()
+	await get_tree().process_frame
+	GameState.pending_stage = Trial.stage_for(GameState.catalog)
+	var trial_battle: Node = load(SCREENS[-1][1]).instantiate()
+	get_tree().root.add_child(trial_battle)
+	await _wait(1.0)
+	_shot(out, "trial_battle")
+	trial_battle.call("skip")
+	await _wait(0.8)
+	_shot(out, "trial_result")
+	trial_battle.queue_free()
 	await get_tree().process_frame
 	GameState.pending_stage = Spire.stage_for(10, GameState.catalog)
 	var spire_battle: Node = load(SCREENS[-1][1]).instantiate()
