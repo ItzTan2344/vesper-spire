@@ -177,6 +177,10 @@ func _check_spire(catalog: Catalog) -> void:
 			_problem(mission.resource_path, "target must be at least 1")
 		if mission.crystals + mission.gold + mission.xp_potions <= 0:
 			_problem(mission.resource_path, "no reward")
+	for achievement in catalog.achievements:
+		_check_unique_id(achievement, "achievement")
+		if achievement.goal < 0 or Achievements.goal(catalog, achievement) < 1:
+			_problem(achievement.resource_path, "goal must be at least 1 (0 only for 'all' stats)")
 
 
 func _check_unique_id(item: Resource, kind: String) -> void:

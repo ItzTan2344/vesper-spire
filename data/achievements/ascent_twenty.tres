@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/achievement_data.gd" id="1_achievement"]
+
+[resource]
+script = ExtResource("1_achievement")
+id = &"ascent_twenty"
+display_name = "Unbroken Ascent"
+description = "Reach floor 20 in an Ascent."
+stat = 8
+goal = 20
+icon = &"tower"

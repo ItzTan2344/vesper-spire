@@ -18,6 +18,8 @@ var spire: SpireData
 var boons: Array[BoonData] = []
 ## Every daily mission, by id.
 var missions: Array[MissionData] = []
+## Every achievement, grouped by stat, then by goal.
+var achievements: Array[AchievementData] = []
 ## In play order.
 var chapters: Array[ChapterData] = []
 ## Every chapter's stages in play order. Unlocks run along this list.
@@ -57,6 +59,14 @@ static func load_default() -> Catalog:
 		result.missions.append(mission)
 	result.missions.sort_custom(
 		func(a: MissionData, b: MissionData) -> bool: return String(a.id) < String(b.id)
+	)
+	for achievement: AchievementData in _load_dir("res://data/achievements/"):
+		result.achievements.append(achievement)
+	result.achievements.sort_custom(
+		func(a: AchievementData, b: AchievementData) -> bool:
+			if a.stat != b.stat:
+				return a.stat < b.stat
+			return Achievements.goal(result, a) < Achievements.goal(result, b)
 	)
 	for piece: GearData in _load_dir("res://data/gear/"):
 		result.gear[piece.id] = piece

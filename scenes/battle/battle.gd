@@ -55,6 +55,8 @@ var _marker: GameIcon
 var _marker_tween: Tween
 var _floor: Control
 var _fx_overlay: Control
+## The knockout that ends the battle, played as a finishing blow (null if none).
+var _finisher: BattleEvent
 var _last_cast_active := false
 var _last_cast_element := &""
 var _skill_shake_pending := false
@@ -220,6 +222,7 @@ func start() -> void:
 	)
 	sim.tactic = GameState.save.tactic
 	var events := sim.run()
+	_finisher = FinishingBlow.final_death(sim.units, events)
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
 	Screen.clear(_turn_bar)
 	for unit in sim.units:
@@ -372,6 +375,8 @@ func _show(event: BattleEvent) -> float:
 			Sfx.play(&"death", 0.05)
 			_shake(SHAKE_DEATH)
 			wait = 0.3
+			if event == _finisher:
+				wait = FinishingBlow.new().play(_fx_overlay, _cards[event.target], sim.winner)
 		BattleEvent.Type.BATTLE_END:
 			_show_result(event.winner)
 	return wait
@@ -540,9 +545,15 @@ func _knock_direction(actor_id: int, target_id: int) -> Vector2:
 
 func _show_result(winner: int) -> void:
 	var stats := BattleStats.new(sim.units, sim.events)
-	var mvp := _mvp_text(stats)
+	var mvp := BattleReport.mvp_text(sim.units, stats)
 	Screen.clear(_report_rows)
 	BattleReport.fill(_report_rows, sim.units, stats, BattleSim.ATTACKER)
+	if stage and stage.trial_week:
+		var detail := BattleReport.trial_text(GameState.save, Trial.score(sim.units, sim.events))
+		_finish(
+			true, "Colossus Felled!" if winner == BattleSim.ATTACKER else "Trial Over", detail + mvp
+		)
+		return
 	if winner == BattleSim.ATTACKER:
 		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
@@ -556,25 +567,14 @@ func _show_result(winner: int) -> void:
 	_finish(false, "Defeat", detail + mvp)
 
 
-## "\nMVP: name (damage, healing, KOs)" for the player's best troop, or "" if none.
-func _mvp_text(stats: BattleStats) -> String:
-	var id := stats.mvp(BattleSim.ATTACKER)
-	if id == -1:
-		return ""
-	var parts := PackedStringArray()
-	if stats.damage[id]:
-		parts.append("%d damage" % stats.damage[id])
-	if stats.healing[id]:
-		parts.append("%d healed" % stats.healing[id])
-	if stats.kos[id]:
-		parts.append("%d KO%s" % [stats.kos[id], "" if stats.kos[id] == 1 else "s"])
-	return "\nMVP: %s (%s)" % [sim.units[id].troop.display_name, ", ".join(parts)]
-
-
 func _on_again() -> void:
 	if stage:
 		GameState.change_screen(
-			DUEL if stage.duel_slot else (SPIRE if stage.spire_floor else STAGES)
+			(
+				DUEL
+				if stage.duel_slot
+				else (SPIRE if stage.spire_floor or stage.trial_week else STAGES)
+			)
 		)
 	else:
 		start()
@@ -661,7 +661,7 @@ func _finish(won: bool, title: String, detail: String) -> void:
 			GameState.save, stage, won, GameState.catalog, GameState.rng
 		)
 		GameState.commit()
-		if won:
+		if won and not stage.trial_week:
 			BattleRewards.fill(_reward_row, _reward_extras, gained)
 			show_rewards = true
 	if _rewards_card:

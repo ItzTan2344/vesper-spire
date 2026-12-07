@@ -33,6 +33,8 @@ func _ready() -> void:
 	for id: StringName in GameState.catalog.troops:
 		Upgrades.add_troop(save, id, GameState.catalog.balance)
 	save.crystals = 5000
+	for gear_id: StringName in GameState.catalog.gear:
+		save.add_gear(gear_id)
 	var owned_list: Array = save.troops.values()
 	for i in owned_list.size():
 		(owned_list[i] as PlayerSave.OwnedTroop).dupes = i % 4
@@ -49,6 +51,10 @@ func _ready() -> void:
 			screen.call("pull", 10)
 		await _wait(2.5 if entry[0] == "battle" else 0.6)
 		_shot(out, entry[0])
+		if entry[0] == "team":
+			screen.call("auto_gear")
+			await _wait(0.4)
+			_shot(out, "team_auto_gear")
 		if entry[0] == "index":
 			for tab in [1, 2, 3, 4]:
 				screen.call("show_tab", tab)
@@ -109,7 +115,21 @@ func _ready() -> void:
 	GameState.commit()
 	await _wait(0.6)
 	_shot(out, "spire_ascent_run")
+	save.trial_record = 48250
+	spire_screen.call("show_trial")
+	await _wait(0.6)
+	_shot(out, "spire_trial")
 	spire_screen.queue_free()
+	await get_tree().process_frame
+	GameState.pending_stage = Trial.stage_for(GameState.catalog)
+	var trial_battle: Node = load(SCREENS[-1][1]).instantiate()
+	get_tree().root.add_child(trial_battle)
+	await _wait(1.0)
+	_shot(out, "trial_battle")
+	trial_battle.call("skip")
+	await _wait(0.8)
+	_shot(out, "trial_result")
+	trial_battle.queue_free()
 	await get_tree().process_frame
 	GameState.pending_stage = Spire.stage_for(10, GameState.catalog)
 	var spire_battle: Node = load(SCREENS[-1][1]).instantiate()

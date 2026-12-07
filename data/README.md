@@ -17,6 +17,7 @@ these numbers in scripts.
 | `spire.tres` | Spire tuning: floor levels, boss floors, omens, elites, rewards, boon cadence and rarity weights, weekly Ascent bonus | Directly |
 | `boons/` | 12 Ascent boons (team-wide bonuses for one run, each common, rare or epic) | Every file in the folder |
 | `missions/` | 7 daily missions | Every file in the folder |
+| `achievements/` | 30 lifetime achievements (badges, no rewards) | Every file in the folder |
 | `banners/` | The Standard Banner, plus featured banners (`featured_family` set) such as Astral Conclave | Standard directly, the rest from the folder |
 | `skills/` | `strike.tres`, the shared basic attack | Through troops |
 

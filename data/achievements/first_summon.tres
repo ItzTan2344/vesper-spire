@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/achievement_data.gd" id="1_achievement"]
+
+[resource]
+script = ExtResource("1_achievement")
+id = &"first_summon"
+display_name = "Starlit Call"
+description = "Summon for the first time."
+stat = 1
+goal = 1
+icon = &"crystals"

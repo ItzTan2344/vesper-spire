@@ -43,3 +43,9 @@ extends Resource
 ## Once per week, the first Ascent run to clear this floor pays this many crystals.
 @export var weekly_floor: int
 @export var weekly_crystals: int
+
+@export_group("Trial")
+## The weekly Colossus Trial: one Legendary boss at `trial_level` with `trial_hp_mult` × its
+## HP. The score is the damage dealt before the round cap. No rewards (Updates/040).
+@export var trial_level: int
+@export var trial_hp_mult: float

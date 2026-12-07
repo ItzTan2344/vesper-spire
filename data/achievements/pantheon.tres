@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/achievement_data.gd" id="1_achievement"]
+
+[resource]
+script = ExtResource("1_achievement")
+id = &"pantheon"
+display_name = "Pantheon"
+description = "Own 6 Legendary troops."
+stat = 11
+goal = 6
+icon = &"star"

@@ -116,3 +116,30 @@ static func _tag(text: String, color: Color) -> PanelContainer:
 	caption.add_theme_font_override("font", Palette.HEAVY_FONT)
 	tag.add_child(caption)
 	return tag
+
+
+## "\nMVP: name (damage, healing, KOs)" for the player's best troop, or "" if none.
+static func mvp_text(units: Array[BattleUnit], stats: BattleStats) -> String:
+	var id := stats.mvp(BattleSim.ATTACKER)
+	if id == -1:
+		return ""
+	var parts := PackedStringArray()
+	if stats.damage[id]:
+		parts.append("%d damage" % stats.damage[id])
+	if stats.healing[id]:
+		parts.append("%d healed" % stats.healing[id])
+	if stats.kos[id]:
+		parts.append("%d KO%s" % [stats.kos[id], "" if stats.kos[id] == 1 else "s"])
+	return "\nMVP: %s (%s)" % [units[id].troop.display_name, ", ".join(parts)]
+
+
+## Records a Colossus Trial score and describes it against the week's best and the record.
+static func trial_text(save: PlayerSave, points: int) -> String:
+	var record_before := save.trial_record
+	var best := Trial.record(save, points)
+	var text := "Damage dealt: %s" % Screen._format_amount(points)
+	if best and points > record_before:
+		return text + "\nNew all-time record!"
+	if best:
+		return text + "\nNew best this week!"
+	return text + "\nBest this week: %s" % Screen._format_amount(save.trial_best)

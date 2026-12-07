@@ -71,3 +71,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 037 | [Auto-improve design run (Spire, boons, missions)](037-auto-improve-design-spire.md) | approved (2026-12-06) |
 | 038 | [Fixes from the deep code review](038-review-fixes.md) | approved (2026-12-06) |
 | 039 | [Astral Conclave archetype and its featured banner](039-astral-conclave-and-featured-banner.md) | approved (2026-12-07) |
+| 040 | [Auto-improve feature run](040-auto-improve-feature-run.md) | approved (2026-12-07) |
