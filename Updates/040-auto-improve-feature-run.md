@@ -45,6 +45,20 @@
 - Two achievements use the record: Giant's Bane (25,000) and Colossus Breaker (100,000).
 - Tests: `tests/meta/trial_test.gd` (7) and `tests/scenes/trial_screen_test.gd` (2). `tools/capture.gd` shoots the Trial tab, a Trial battle and its result.
 
+### Iteration 3: Auto-Gear
+
+- Before: every gear drop had to be fitted by hand, troop by troop and slot by slot, in the Troops screen. Swapping a team meant redoing it.
+- Sources: [Top Troops' auto-equip help page](https://socialpoint.helpshift.com/hc/en/27-top-troops/faq/4561-how-does-the-auto-equip-feature-work-in-gear) (the Auto button equips the highest rarity and level of each gear type) and the [HostedGG piece on the gacha QoL arms race](https://hostedgg.com/blog/gacha-quality-of-life-arms-race-culture) (re-equipping when switching teams is the chore players complain about). A [SWGOH forum thread](https://forums.ea.com/discussions/swgoh-strategy-and-tips-en/add-an-auto-upgrade-button/4201441) warns that automation can take resources a player was saving, so benched troops are never stripped and there is an Undo.
+- Pitches
+  - Users can now equip their whole team's best gear in one click, and undo it.
+  - Users can now rewatch their recent battles.
+  - Users can now see a finishing-blow effect on knockouts.
+- Picked Auto-Gear: it removes the most repeated chore in the meta loop.
+- Default (mine): `Upgrades.auto_gear` (pure) ranks pieces by tier, then enhancement level (ties keep the worn piece). The highest-level team troop picks first (ties go to the Front), one piece per slot, so a strong troop collects a whole tier and its set bonus. Only free gear and gear already on the team moves; benched troops keep theirs.
+- Default (mine): the Team screen has an Auto-Gear box above the family bonuses: the button, Undo (restores each team troop's previous gear) and a note with the number of slots changed and the team's HP, ATK, DEF and SPD change. If nothing would change it says so. Undo lasts until the screen is left.
+- Not done: a Hub "better gear available" badge (needs a dry run of the plan; an idea for later).
+- Tests: `tests/meta/auto_gear_test.gd` (4) and `tests/scenes/auto_gear_screen_test.gd` (2). `tools/capture.gd` gives the capture save one of each gear piece and shoots the Team screen after Auto-Gear.
+
 ## Needs user decision
 
 - **Achievement rewards:** crystals or a title per achievement. Adds income.

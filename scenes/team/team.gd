@@ -4,6 +4,9 @@ extends Screen
 
 var _roster_search: LineEdit
 var _roster_query := ""
+## Each team troop's gear before the last Auto-Gear, for Undo. Empty when there is nothing to undo.
+var _gear_undo := {}
+var _gear_note := ""
 
 
 func _title() -> String:
@@ -39,7 +42,11 @@ func refresh() -> void:
 	board.add_child(_slot_column([1, 2]))
 	board.add_child(_slot_column([0]))
 
-	row.add_child(_bonus_panel())
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 10)
+	side.add_child(_gear_box())
+	side.add_child(_bonus_panel())
+	row.add_child(side)
 	if not StageFlow.has_team(save):
 		content.add_child(label("Your team needs at least one troop.", 18, Palette.WARN))
 
@@ -172,6 +179,85 @@ func _bonus_panel() -> PanelContainer:
 	var frame := panel(box)
 	frame.size_flags_vertical = SIZE_EXPAND_FILL
 	return frame
+
+
+## Auto-Gear and its Undo, with a note on what the last use changed.
+func _gear_box() -> PanelContainer:
+	var box := VBoxContainer.new()
+	box.name = "GearBox"
+	box.add_theme_constant_override("separation", 6)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 8)
+	var auto := accent_button("Auto-Gear", auto_gear, not StageFlow.has_team(GameState.save))
+	auto.name = "AutoGear"
+	auto.size_flags_horizontal = SIZE_EXPAND_FILL
+	auto.tooltip_text = (
+		"Equip the best free gear on your team: highest tier, then enhancement.\n"
+		+ "The highest-level troop picks first. Benched troops keep their gear."
+	)
+	buttons.add_child(auto)
+	var undo := button("Undo", undo_gear, _gear_undo.is_empty())
+	undo.name = "UndoGear"
+	buttons.add_child(undo)
+	box.add_child(buttons)
+	if _gear_note:
+		var note := label(_gear_note, 14, Palette.MUTED)
+		note.name = "GearNote"
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(note)
+	return panel(box)
+
+
+func auto_gear() -> void:
+	var save := GameState.save
+	var before := _team_totals()
+	var snapshot := {}
+	for id in save.team:
+		if id:
+			snapshot[id] = save.troops[id].gear.duplicate()
+	var changed := Upgrades.auto_gear(save, GameState.catalog)
+	if changed == 0:
+		_gear_undo = {}
+		_gear_note = "Your team already wears the best gear it can."
+		refresh()
+		return
+	_gear_undo = snapshot
+	var after := _team_totals()
+	var gains := PackedStringArray()
+	for i in after.size():
+		if after[i] != before[i]:
+			gains.append("%+d %s" % [after[i] - before[i], ["HP", "ATK", "DEF", "SPD"][i]])
+	_gear_note = (
+		"%d slot%s changed. Team: %s"
+		% [changed, "" if changed == 1 else "s", ", ".join(gains) if gains else "no stat change"]
+	)
+	GameState.commit()
+
+
+func undo_gear() -> void:
+	var save := GameState.save
+	# Gear first leaves every team troop, so no piece is worn twice while restoring.
+	for id: StringName in _gear_undo:
+		save.troops[id].gear = {}
+	for id: StringName in _gear_undo:
+		for slot: StringName in _gear_undo[id]:
+			Upgrades.equip(save, id, _gear_undo[id][slot], GameState.catalog)
+	_gear_undo = {}
+	_gear_note = "Gear restored."
+	GameState.commit()
+
+
+## Summed HP, ATK, DEF and SPD of the team as built for battle.
+func _team_totals() -> Array[int]:
+	var totals: Array[int] = [0, 0, 0, 0]
+	for troop in StageFlow.player_team(GameState.save, GameState.catalog):
+		if troop:
+			var stats := troop.base_stats
+			totals[0] += stats.hp
+			totals[1] += stats.atk
+			totals[2] += stats.def
+			totals[3] += stats.spd
+	return totals
 
 
 ## Puts `id` in `slot`. A troop already in another slot moves here.

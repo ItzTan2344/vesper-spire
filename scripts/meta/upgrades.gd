@@ -188,6 +188,60 @@ static func equip(save: PlayerSave, id: StringName, uid: int, catalog: Catalog) 
 	return true
 
 
+## Puts the best gear on the team: highest tier, then enhancement level, strongest troop
+## (highest level, then Front first) choosing first, so whole sets tend to land together.
+## Only free gear and gear already on the team moves; benched troops keep theirs.
+## Returns the number of team gear slots that changed.
+static func auto_gear(save: PlayerSave, catalog: Catalog) -> int:
+	var members: Array[StringName] = []
+	for id in save.team:
+		if id:
+			members.append(id)
+	members.sort_custom(
+		func(a: StringName, b: StringName) -> bool:
+			var levels: Array[int] = [save.troops[a].level, save.troops[b].level]
+			if levels[0] != levels[1]:
+				return levels[0] > levels[1]
+			return save.team.find(a) < save.team.find(b)
+	)
+	var pool: Array[int] = []
+	for uid: int in save.gear:
+		var owner := save.gear_owner(uid)
+		if not owner or owner in members:
+			pool.append(uid)
+	var plan := {}
+	for id in members:
+		var worn: Dictionary = save.troops[id].gear
+		var picks := {}
+		for uid in pool:
+			var slot: StringName = catalog.gear[save.gear[uid]].slot
+			if (
+				not picks.has(slot)
+				or (
+					_gear_rank(save, uid, worn, catalog)
+					> _gear_rank(save, picks[slot], worn, catalog)
+				)
+			):
+				picks[slot] = uid
+		for uid: int in picks.values():
+			pool.erase(uid)
+		plan[id] = picks
+	var changed := 0
+	for id in members:
+		var worn: Dictionary = save.troops[id].gear
+		var slots := worn.merged(plan[id])
+		for slot: StringName in slots:
+			changed += int(worn.get(slot, 0) != plan[id].get(slot, 0))
+		save.troops[id].gear = plan[id]
+	return changed
+
+
+## Tier first, then enhancement; ties keep the piece the troop already wears.
+static func _gear_rank(save: PlayerSave, uid: int, worn: Dictionary, catalog: Catalog) -> int:
+	var piece: GearData = catalog.gear[save.gear[uid]]
+	return piece.tier * 100 + gear_level(save, uid) * 10 + int(worn.values().has(uid))
+
+
 static func unequip(save: PlayerSave, id: StringName, slot: StringName) -> void:
 	if save.troops.has(id):
 		save.troops[id].gear.erase(slot)
