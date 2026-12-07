@@ -3,7 +3,8 @@ extends Screen
 ## plus the player's lifetime records.
 ## Every troop shows from the start; owned ones are marked (Updates/003-index.md).
 
-const TABS := ["Troops", "Gear", "Families", "Status effects", "Records"]
+const TABS := ["Troops", "Gear", "Families", "Status effects", "Records", "Achievements"]
+const ACHIEVEMENTS_TAB := 5
 const UNOWNED_FADE := Color(1, 1, 1, 0.45)
 const RECORD_ICONS := {
 	"Battles won": [&"atk", Palette.GOOD],
@@ -49,6 +50,15 @@ func refresh() -> void:
 			_status_tab()
 		4:
 			_records_tab()
+		5:
+			_achievements_tab()
+
+
+func _ready() -> void:
+	# Newly earned achievements open their tab first; the Hub badge points here.
+	if Achievements.unseen(GameState.save, GameState.catalog):
+		tab = ACHIEVEMENTS_TAB
+	super()
 
 
 func show_tab(index: int) -> void:
@@ -505,6 +515,95 @@ func _records_progress_row(save: PlayerSave, catalog: Catalog) -> HBoxContainer:
 	camp_panel.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(camp_panel)
 	return row
+
+
+func _achievements_tab() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var fresh := Achievements.unseen(save, catalog)
+	var earned := Achievements.earned_count(save, catalog)
+	var total := maxi(catalog.achievements.size(), 1)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	head.add_child(heading("%d / %d earned" % [earned, catalog.achievements.size()], 22))
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(260, 10)
+	bar.size_flags_vertical = SIZE_SHRINK_CENTER
+	bar.show_percentage = false
+	bar.max_value = total
+	bar.value = earned
+	head.add_child(bar)
+	if fresh:
+		head.add_child(chip_panel(&"star", "%d new" % fresh.size(), 16, Palette.GOLD))
+	content.add_child(head)
+
+	var grid := GridContainer.new()
+	grid.name = "AchievementGrid"
+	grid.columns = 3
+	grid.size_flags_horizontal = SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	for achievement in catalog.achievements:
+		grid.add_child(_achievement_card(achievement, achievement in fresh))
+	_scroll(content).add_child(grid)
+	# Seen once it is on screen; the NEW chips stay until the next refresh.
+	if Achievements.mark_seen(save, catalog):
+		GameState.save_game()
+
+
+func _achievement_card(achievement: AchievementData, is_new: bool) -> PanelContainer:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var goal := Achievements.goal(catalog, achievement)
+	var value := mini(Achievements.value(save, catalog, achievement.stat), goal)
+	var done := value >= goal
+	var accent := Palette.GOLD if done else Palette.MUTED
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var medal := PanelContainer.new()
+	medal.custom_minimum_size = Vector2(52, 52)
+	medal.size_flags_vertical = SIZE_SHRINK_CENTER
+	var mstyle := Palette.panel_style(Color(accent, 0.16 if done else 0.06), accent, 26)
+	mstyle.set_content_margin_all(10)
+	medal.add_theme_stylebox_override("panel", mstyle)
+	medal.add_child(GameIcon.make(achievement.icon, 28, accent))
+	row.add_child(medal)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 3)
+	var title_row := HBoxContainer.new()
+	var title := label(achievement.display_name, 18, Palette.GOLD if done else Palette.TEXT)
+	title.add_theme_font_override("font", Palette.HEAVY_FONT)
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	title_row.add_child(title)
+	if is_new:
+		var new_chip := label("NEW", 13, Palette.GOOD)
+		new_chip.name = "NewChip"
+		title_row.add_child(new_chip)
+	elif done:
+		title_row.add_child(GameIcon.make(&"check", 18, Palette.GOOD))
+	col.add_child(title_row)
+	var desc := label(achievement.description, 14, Palette.MUTED)
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(desc)
+	var progress := HBoxContainer.new()
+	progress.add_theme_constant_override("separation", 8)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size.y = 8
+	bar.size_flags_horizontal = SIZE_EXPAND_FILL
+	bar.size_flags_vertical = SIZE_SHRINK_CENTER
+	bar.show_percentage = false
+	bar.max_value = goal
+	bar.value = value
+	progress.add_child(bar)
+	progress.add_child(label("%d / %d" % [value, goal], 13, accent))
+	col.add_child(progress)
+	row.add_child(col)
+	var card := panel(row, accent if done else Color.TRANSPARENT)
+	card.name = "Achievement_" + String(achievement.id)
+	card.size_flags_horizontal = SIZE_EXPAND_FILL
+	card.modulate = Color.WHITE if done else Color(1, 1, 1, 0.8)
+	return card
 
 
 ## A vertical-only ScrollContainer that fills the rest of `parent`.

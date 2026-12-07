@@ -88,6 +88,8 @@ var focus_family: StringName = &""
 var history := {}
 ## The battle tactic id (see `Tactics`). &"" is the default Vanguard.
 var tactic: StringName = &""
+## Ids of earned achievements the player has already seen in the Index.
+var achievements_seen: Array[String] = []
 var volume := 1.0
 var battle_speed := 1.0
 ## Turns off screen shake and hit-stop. Particles stay on.
@@ -231,6 +233,7 @@ func to_dict() -> Dictionary:
 		"focus_family": String(focus_family),
 		"history": history,
 		"tactic": String(tactic),
+		"achievements_seen": achievements_seen,
 		"volume": volume,
 		"battle_speed": battle_speed,
 		"reduce_effects": reduce_effects,
@@ -326,6 +329,11 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 	var saved_tactic: Variant = data.get("tactic", "")
 	if _is_id(saved_tactic) and Tactics.IDS.has(StringName(saved_tactic)):
 		result.tactic = StringName(saved_tactic)
+	var seen: Variant = data.get("achievements_seen", [])
+	if seen is Array:
+		for id: Variant in seen:
+			if _is_id(id):
+				result.achievements_seen.append(String(id))
 	result.volume = float(saved_volume)
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects

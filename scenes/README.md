@@ -12,7 +12,7 @@ belong here. [scripts/](../scripts/README.md)
 | `summon/` | Banner tabs (Standard and featured), family focus, odds and Summon History |
 | `team/` | Four formation slots, roster name search, three presets and slot swaps |
 | `troops/` | Collection, upgrades, gear fitting preview, favorites and side-by-side compare |
-| `index/` | Troops, Gear, Families, Status and Records tabs |
+| `index/` | Troops, Gear, Families, Status, Records and Achievements tabs |
 | `spire/` | Tower floor selection on a drawn, clickable tower (`spire_tower`), enemy formation, Ascent boon cards (`boon_card`) and Suggest Team |
 | `duel/` | Rival Duels: five daily rivals, rank and attempts |
 | `missions/` | Daily Missions with a progress track (`mission_track`), claim buttons and the all-done bonus |

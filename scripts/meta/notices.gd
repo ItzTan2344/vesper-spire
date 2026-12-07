@@ -39,6 +39,10 @@ static func for_save(save: PlayerSave, catalog: Catalog) -> Dictionary:
 		if open > 0:
 			result["Rival Duels"] = _notice(open, ["%d rival%s to duel today" % [open, _s(open)]])
 
+	var earned := Achievements.unseen(save, catalog).size()
+	if earned > 0:
+		result["Index"] = _notice(earned, ["%d new achievement%s" % [earned, _s(earned)]])
+
 	var empty := save.team.count(&"")
 	var spare := save.troops.size() - (PlayerSave.TEAM_SIZE - empty)
 	if empty > 0 and spare > 0:
