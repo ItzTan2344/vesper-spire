@@ -59,6 +59,19 @@
 - Not done: a Hub "better gear available" badge (needs a dry run of the plan; an idea for later).
 - Tests: `tests/meta/auto_gear_test.gd` (4) and `tests/scenes/auto_gear_screen_test.gd` (2). `tools/capture.gd` gives the capture save one of each gear piece and shoots the Team screen after Auto-Gear.
 
+### Iteration 4: a finishing blow
+
+- Before: the knockout that won (or lost) a battle looked like any other knockout: a burst, a shake, then the results panel. The climax of every fight passed without a beat.
+- Sources: the 035 run's own "ideas for next time" (a finishing-blow effect on KOs) and the [Outlook Respawn piece on game UI feedback](https://respawn.outlookindia.com/amp/story/gaming/gaming-guides/ui-and-ux-in-games-building-menus-huds-and-feedback-systems) (the outcome needs a stark moment, and juice needs a reduced option). [Gacha second-screen culture](https://hostedgg.com/blog/gacha-auto-battle-second-screen-culture) notes players glance back at auto battles for the payoff, so the end should be the loudest beat.
+- Pitches
+  - Users can now see a finishing blow: the last knockout bursts into speed lines and shards with a FINISH! stamp.
+  - Users can now rewatch their recent battles.
+  - Users can now see a Hub badge when better gear is available for their team.
+- Picked the finishing blow: every battle that ends in a wipe gets it, Trial kills included.
+- Default (mine): `FinishingBlow` (`scenes/battle/finishing_blow.gd`). `final_death` finds the DEATH that wiped out the losing side; a battle that ends on the round cap has none. On that knockout the screen flashes, dims, and 22 speed lines and a ring burst from the fallen card, 12 shards fly off and fall, and a tilted stamp drops in: gold FINISH! for a win, red FALLEN for a loss. 1.2 s, then the results. With Reduce Effects on, only the stamp fades in (0.7 s). Skip jumps past it.
+- `battle.gd` stays at the 1,000-line cap: the hook is one `if` in the DEATH case, and `FinishingBlow.play` reads the winner and Reduce Effects itself.
+- Tests: `tests/scenes/finishing_blow_test.gd` (3): the final knockout of a wipe, none on a round-cap end, and the stamp, shards and the calm variant.
+
 ## Needs user decision
 
 - **Achievement rewards:** crystals or a title per achievement. Adds income.

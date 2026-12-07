@@ -55,6 +55,8 @@ var _marker: GameIcon
 var _marker_tween: Tween
 var _floor: Control
 var _fx_overlay: Control
+## The knockout that ends the battle, played as a finishing blow (null if none).
+var _finisher: BattleEvent
 var _last_cast_active := false
 var _last_cast_element := &""
 var _skill_shake_pending := false
@@ -220,6 +222,7 @@ func start() -> void:
 	)
 	sim.tactic = GameState.save.tactic
 	var events := sim.run()
+	_finisher = FinishingBlow.final_death(sim.units, events)
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
 	Screen.clear(_turn_bar)
 	for unit in sim.units:
@@ -372,6 +375,8 @@ func _show(event: BattleEvent) -> float:
 			Sfx.play(&"death", 0.05)
 			_shake(SHAKE_DEATH)
 			wait = 0.3
+			if event == _finisher:
+				wait = FinishingBlow.new().play(_fx_overlay, _cards[event.target], sim.winner)
 		BattleEvent.Type.BATTLE_END:
 			_show_result(event.winner)
 	return wait
