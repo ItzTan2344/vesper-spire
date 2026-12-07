@@ -1,7 +1,7 @@
 # 040: Auto-improve feature run
 
 - **Date:** 2026-12-07
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-07)
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game in ways I like.
 
 ## Decisions
