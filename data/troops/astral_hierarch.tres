@@ -1,0 +1,110 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_eff"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/astral_hierarch.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2363
+atk = 324
+def = 169
+spd = 114
+crit_rate = 0.15
+crit_dmg = 1.5
+effectiveness = 0.2
+resistance = 0.1
+
+[sub_resource type="Resource" id="Resource_p_eff1"]
+script = ExtResource("3_eff")
+multiplier = 0.55
+
+[sub_resource type="Resource" id="Resource_p_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+duration = 2
+chance = 0.5
+
+[sub_resource type="Resource" id="Resource_p_trig_cond"]
+script = ExtResource("4_cond")
+type = 2
+family = &"astral_conclave"
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"eclipse_answer"
+display_name = "Eclipse Answer"
+target_type = 2
+target_count = 1
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_p_eff1"), SubResource("Resource_p_eff2")])
+trigger = 6
+trigger_condition = SubResource("Resource_p_trig_cond")
+
+[sub_resource type="Resource" id="Resource_s1_eff1"]
+script = ExtResource("3_eff")
+multiplier = 1.25
+
+[sub_resource type="Resource" id="Resource_s1_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+duration = 2
+chance = 0.55
+
+[sub_resource type="Resource" id="Resource_s1_eff3"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.0
+status = 1
+duration = 1
+chance = 0.2
+
+[sub_resource type="Resource" id="Resource_skill1"]
+script = ExtResource("5_skill")
+id = &"supernova"
+display_name = "Supernova"
+cooldown = 4
+target_type = 1
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s1_eff1"), SubResource("Resource_s1_eff2"), SubResource("Resource_s1_eff3")])
+
+[sub_resource type="Resource" id="Resource_s2_eff1"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+status = 2
+duration = 2
+
+[sub_resource type="Resource" id="Resource_s2_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.2
+status = 6
+duration = 2
+
+[sub_resource type="Resource" id="Resource_skill2"]
+script = ExtResource("5_skill")
+id = &"zodiac_crown"
+display_name = "Zodiac Crown"
+cooldown = 3
+target_type = 7
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s2_eff1"), SubResource("Resource_s2_eff2")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"astral_hierarch"
+display_name = "Astral Eclipse Hierarch"
+family = &"astral_conclave"
+element = &"dark"
+rarity = &"legendary"
+role = &"controller"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_skill1")
+skill_2 = SubResource("Resource_skill2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

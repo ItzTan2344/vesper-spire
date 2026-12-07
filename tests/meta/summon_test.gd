@@ -29,24 +29,24 @@ func test_negative_pull_count_cannot_add_crystals() -> void:
 
 
 func test_pity_guarantees_a_legendary_on_the_50th() -> void:
-	save.pity = 49
+	save.pity.standard = 49
 	var results := Summon.pull(save, catalog, 1, H.rng())
 	assert_str(results[0].troop.rarity).is_equal(&"legendary")
-	assert_int(save.pity).is_equal(0)
+	assert_int(save.pity.standard).is_equal(0)
 
 
 func test_x10_guarantees_legendary_and_counts_remaining_pulls() -> void:
-	save.pity = 47
+	save.pity.standard = 47
 	var results := Summon.pull(save, catalog, 10, H.rng(3))
 	assert_str(results[2].troop.rarity).is_equal(&"legendary")
-	assert_int(save.pity).is_equal(7)
+	assert_int(save.pity.standard).is_equal(7)
 
 
 func test_rolled_legendary_resets_pity_during_x10() -> void:
-	save.pity = 47
+	save.pity.standard = 47
 	var results := Summon.pull(save, catalog, 10, H.rng())
 	assert_str(results[-1].troop.rarity).is_equal(&"legendary")
-	assert_int(save.pity).is_equal(0)
+	assert_int(save.pity.standard).is_equal(0)
 
 
 func test_pool_never_gives_a_boss() -> void:
@@ -97,7 +97,7 @@ func test_focus_family_boosts_pull_rate() -> void:
 	for result in Summon.pull(save, catalog, 800, H.rng(9)):
 		if result.troop.family == &"hollowborn":
 			focused += 1
-	# Uniform across 8 families is ~12.5% (100/800); 2x focus weight is ~22% (~177/800).
+	# Uniform across the 8 Standard families is ~12.5% (100/800); 2x focus weight is ~22% (~177/800).
 	assert_int(focused).is_greater(140)
 
 
@@ -131,3 +131,38 @@ func test_next_pull_rates_apply_focus_and_pity() -> void:
 	assert_dict(Summon.next_pull_rates(banner, &"focus", 0)).is_equal(
 		{&"a": 0.0, &"b": 0.0, &"c": 1.0}
 	)
+
+
+func _featured() -> BannerData:
+	var featured := catalog.banners.filter(
+		func(b: BannerData) -> bool: return b.featured_family != &""
+	)
+	return featured[0]
+
+
+func test_featured_banner_rates_up_its_family_and_ignores_focus() -> void:
+	var banner := _featured()
+	save.crystals = banner.cost * 400
+	save.focus_family = &"hollowborn"
+	var featured := 0
+	for result in Summon.pull(save, catalog, 400, H.rng(4), banner):
+		if result.troop.family == banner.featured_family:
+			featured += 1
+	# ×8 weight makes the featured family about half of every rarity tier.
+	assert_int(featured).is_between(160, 260)
+
+
+func test_each_banner_keeps_its_own_pity() -> void:
+	var banner := _featured()
+	save.pity.standard = 30
+	Summon.pull(save, catalog, 3, H.rng(), banner)
+	assert_int(save.pity.standard).is_equal(30)
+	assert_int(save.pity[String(banner.id)]).is_between(1, 3)
+
+
+func test_featured_troops_are_not_in_the_standard_pool() -> void:
+	var banner := _featured()
+	var is_featured := func(t: TroopData) -> bool: return t.family == banner.featured_family
+	assert_bool(catalog.banner.pool.any(is_featured)).is_false()
+	assert_int(banner.pool.filter(is_featured).size()).is_equal(5)
+	assert_int(banner.pool.size()).is_equal(catalog.banner.pool.size() + 5)

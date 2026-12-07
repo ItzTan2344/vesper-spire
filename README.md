@@ -14,7 +14,7 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 
 ## Building and testing a squad
 
-- **Collect and upgrade.** The roster has 46 original troops across eight families and five elements. The Standard Banner offers family focus, individual pull odds and summon history. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
+- **Collect and upgrade.** The roster has 51 original troops across nine families and five elements. The Standard Banner offers family focus, and the Astral Conclave Banner rates up its exclusive star-mage troops. Each banner shows individual pull odds and summon history and keeps its own pity. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
 - **Battle Tactics.** Pick Vanguard, Execute (weakest first, at a damage cost) or Raid (back row first) on the Team screen. Odds and Suggest Team follow the choice.
 - **Gear Forge.** Spend Gold to enhance worn gear up to +5 from the Troops screen.
 - **Plan your formation.** Field two or four troops from a family to gain its bonuses. Search your roster, compare troops side by side, and save three team presets. **Suggest Team** simulates lineups against the selected stage or floor. The Index shows troop recruitment sources, gear drops, status effects, and lifetime records.

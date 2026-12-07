@@ -13,4 +13,6 @@ extends Resource
 @export var pity_rarity: StringName
 ## Relative pull weight for troops of the player's chosen focus family (1.0 = no rate-up).
 @export var focus_weight: float = 2.0
+## A featured banner always rates up this family and ignores the player's focus (&"" = none).
+@export var featured_family: StringName = &""
 @export var pool: Array[TroopData] = []

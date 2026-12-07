@@ -47,8 +47,8 @@ var team_presets: Array[Array] = [
 ]
 ## Stage id -> true once cleared.
 var cleared := {}
-## Summons since the last pity-rarity pull.
-var pity := 0
+## Banner id -> summons since that banner's last pity-rarity pull. Missing = 0.
+var pity := {}
 ## Lifetime records for the Index's Records tab. Missing in older saves (read as 0).
 var battles_won := 0
 var battles_lost := 0
@@ -255,7 +255,6 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			"xp_potions",
 			"universal_shards",
 			"next_gear_uid",
-			"pity",
 			"battles_won",
 			"battles_lost",
 			"total_pulls",
@@ -307,7 +306,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		if not _is_id(id):
 			return null
 		result.cleared[StringName(id)] = true
-	result.pity = int(data.get("pity", 0))
+	if not result._load_pity(data.get("pity", {})):
+		return null
 	result.battles_won = int(data.get("battles_won", 0))
 	result.battles_lost = int(data.get("battles_lost", 0))
 	result.total_pulls = int(data.get("total_pulls", 0))
@@ -425,6 +425,19 @@ func _load_inventory(inventory: Dictionary) -> bool:
 			return false
 		gear[uid] = StringName(id)
 		next_gear_uid = maxi(next_gear_uid, uid + 1)
+	return true
+
+
+func _load_pity(saved: Variant) -> bool:
+	# Saves before Update 039 kept one counter, for the Standard Banner.
+	if _is_number(saved):
+		saved = {"standard": saved}
+	if not saved is Dictionary:
+		return false
+	for banner_id: Variant in saved:
+		if not _is_id(banner_id) or not _is_count(saved[banner_id]):
+			return false
+		pity[String(banner_id)] = int(saved[banner_id])
 	return true
 
 

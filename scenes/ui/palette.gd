@@ -48,6 +48,7 @@ const FAMILIES := {
 	&"gale_riders": Color("52c8b0"),
 	&"tide_syndicate": Color("3ca8d6"),
 	&"verdant_pact": Color("6cc858"),
+	&"astral_conclave": Color("b59cff"),
 }
 
 const DISPLAY_FONT: Font = preload("res://assets/fonts/display.tres")

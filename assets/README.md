@@ -5,7 +5,7 @@ Only CC0 or permissively licensed assets. Record anything that needs credit in
 
 | Folder | What it holds |
 |---|---|
-| `cards/portraits/` | 46 original SVG troop portraits, referenced by the troop `.tres` files. Cards fall back to a monogram without art |
+| `cards/portraits/` | 51 original SVG troop portraits, referenced by the troop `.tres` files. Cards fall back to a monogram without art |
 | `cards/frames/` | Four rarity frames |
 | `fonts/` | Grenze (titles), Barlow Semi Condensed (UI), `display.tres`. SIL OFL |
 | `shaders/` | `backdrop.gdshader` (screen and arena skies), `portrait.gdshader` |

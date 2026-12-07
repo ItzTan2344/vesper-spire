@@ -3,12 +3,18 @@ extends RefCounted
 ## Banner pulls with rarity rates and pity.
 
 
-## Spends Crystals and pulls `count` troops. Returns [] if the player can't afford it.
-## Each result is {"troop": TroopData, "result": "new" / "dupe" / "crystals"}.
+## Spends Crystals and pulls `count` troops from `banner` (null = Standard). Returns [] if the
+## player can't afford it. Each result is {"troop": TroopData, "result": "new" / "dupe" /
+## "crystals"}.
 static func pull(
-	save: PlayerSave, catalog: Catalog, count: int, rng: RandomNumberGenerator
+	save: PlayerSave,
+	catalog: Catalog,
+	count: int,
+	rng: RandomNumberGenerator,
+	banner: BannerData = null
 ) -> Array[Dictionary]:
-	var banner := catalog.banner
+	if banner == null:
+		banner = catalog.banner
 	var results: Array[Dictionary] = []
 	@warning_ignore("integer_division")
 	if count <= 0 or banner.cost <= 0 or count > save.crystals / banner.cost:
@@ -17,17 +23,23 @@ static func pull(
 	save.total_pulls += count
 	var time := int(Time.get_unix_time_from_system())
 	var offset := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	var key := String(banner.id)
+	var focus := focus_of(banner, save)
 	for i in count:
-		save.pity += 1
-		var rarity := banner.pity_rarity if save.pity >= banner.pity else roll_rarity(banner, rng)
-		if rarity == banner.pity_rarity:
-			save.pity = 0
+		var pity: int = save.pity.get(key, 0) + 1
+		var rarity := banner.pity_rarity if pity >= banner.pity else roll_rarity(banner, rng)
+		save.pity[key] = 0 if rarity == banner.pity_rarity else pity
 		var choices := _choices_for(banner, rarity)
-		var troop: TroopData = _pick_troop(choices, save.focus_family, banner.focus_weight, rng)
+		var troop: TroopData = _pick_troop(choices, focus, banner.focus_weight, rng)
 		var result := Upgrades.add_troop(save, troop.id, catalog.balance)
 		save.add_history(banner.id, troop.id, result, time, offset)
 		results.append({"troop": troop, "result": result})
 	return results
+
+
+## The family rated up on `banner`: its featured family, else the player's focus pick.
+static func focus_of(banner: BannerData, save: PlayerSave) -> StringName:
+	return banner.featured_family if banner.featured_family else save.focus_family
 
 
 ## Unconditional chance for each troop on the very next pull, from 0 to 1.
