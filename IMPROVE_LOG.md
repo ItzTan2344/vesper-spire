@@ -3,6 +3,19 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## Update 040
+
+- Achievements: 30 lifetime badges with progress bars in a new Index tab, NEW tags and a Hub badge. No rewards. [Run notes](Updates/040-auto-improve-feature-run.md)
+- The weekly Colossus Trial on The Spire: one oversized Legendary a week, scored by damage in 20 rounds, with a weekly best and an all-time record. No rewards.
+- Auto-Gear on the Team screen: the best free gear onto the team in one click, with a stat summary and Undo.
+- A finishing blow on the knockout that ends a battle: flash, speed lines, shards and a FINISH!/FALLEN stamp.
+
+### Ideas from 040
+- Rewatchable battle history: needs a replay record of both teams as built (gear levels, skill levels, boons) plus the seed. Skipped this run: the Spire, duel and Ascent stages rebuild from a changing save, so a faithful replay needs its own snapshot format.
+- A Hub "better gear available" badge from a dry run of `Upgrades.auto_gear`.
+- A Trial history: past weeks' bosses and the player's score on each.
+- Show the element weakness chips on the Team screen while the Trial is open.
+
 ## Update 037
 
 - The Spire is a drawn tower: stacked floors, boss banners, mist above the next climb, click a floor to pick it. [Run notes](Updates/037-auto-improve-design-spire.md)
@@ -104,6 +117,8 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Compare any two owned troops side by side with their current levels and gear.
 
 ## Needs user decision
+- **Achievement rewards** (040): crystals or titles per achievement. Adds income.
+- **Colossus Trial rewards** (040): for example crystals by damage tier, once a week. Adds income.
 - **Achievements or milestone rewards** (020): the new Records counters could unlock one-time crystal or shard rewards (for example "Win 50 battles"). That adds income, so it is an economy and balance call.
 - **An endless or tower mode** for players who finish Chapter 3 (020): a new system with its own rewards. Medium-to-big scope.
 - **"Suggest best team"** on the Team screen (015, still open): it would now be easy to build on the matchup counts from 020, but it changes how players pick teams.

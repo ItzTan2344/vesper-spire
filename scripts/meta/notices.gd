@@ -39,6 +39,9 @@ static func for_save(save: PlayerSave, catalog: Catalog) -> Dictionary:
 		if open > 0:
 			result["Rival Duels"] = _notice(open, ["%d rival%s to duel today" % [open, _s(open)]])
 
+	if Spire.is_unlocked(save, catalog) and Trial.best_this_week(save) == 0:
+		result["The Spire"] = _notice(1, ["A new Colossus waits in the Trial"])
+
 	var earned := Achievements.unseen(save, catalog).size()
 	if earned > 0:
 		result["Index"] = _notice(earned, ["%d new achievement%s" % [earned, _s(earned)]])

@@ -43,3 +43,15 @@ func test_auto_gear_says_so_when_nothing_changes() -> void:
 	(screen.find_child("AutoGear", true, false) as Button).pressed.emit()
 	var note: Label = screen.find_child("GearNote", true, false)
 	assert_str(note.text).contains("already")
+
+
+func test_changing_the_team_drops_the_undo() -> void:
+	GameState.save.add_gear(&"weapon_t2")
+	GameState.commit()
+	var runner := scene_runner("res://scenes/team/team.tscn")
+	var screen: Node = runner.scene()
+	screen.auto_gear()
+	assert_bool((screen.find_child("UndoGear", true, false) as Button).disabled).is_false()
+	screen.set_slot(1, &"")
+	assert_bool((screen.find_child("UndoGear", true, false) as Button).disabled).is_true()
+	assert_object(screen.find_child("GearNote", true, false)).is_null()

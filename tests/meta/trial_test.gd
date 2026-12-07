@@ -80,3 +80,11 @@ func test_weaknesses_follow_the_element_chart() -> void:
 func test_days_left_counts_down_to_the_next_week() -> void:
 	assert_int(Trial.days_left(WEEK * 7)).is_equal(7)
 	assert_int(Trial.days_left(WEEK * 7 + 6)).is_equal(1)
+
+
+func test_the_spire_tile_flags_an_unchallenged_colossus() -> void:
+	assert_dict(Notices.for_save(save, catalog)).not_contains_keys(["The Spire"])
+	save.cleared[catalog.spire.unlock_stage.id] = true
+	assert_dict(Notices.for_save(save, catalog)).contains_keys(["The Spire"])
+	Trial.record(save, 10)
+	assert_dict(Notices.for_save(save, catalog)).not_contains_keys(["The Spire"])

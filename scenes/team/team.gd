@@ -247,6 +247,12 @@ func undo_gear() -> void:
 	GameState.commit()
 
 
+## A new member could lose gear to an Undo made for the old team, so a team change drops it.
+func _forget_gear_undo() -> void:
+	_gear_undo = {}
+	_gear_note = ""
+
+
 ## Summed HP, ATK, DEF and SPD of the team as built for battle.
 func _team_totals() -> Array[int]:
 	var totals: Array[int] = [0, 0, 0, 0]
@@ -263,6 +269,7 @@ func _team_totals() -> Array[int]:
 ## Puts `id` in `slot`. A troop already in another slot moves here.
 func set_slot(slot: int, id: StringName) -> void:
 	GameState.save.set_team_slot(slot, id)
+	_forget_gear_undo()
 	GameState.commit()
 
 
@@ -281,6 +288,7 @@ func save_preset(index: int) -> void:
 
 func load_preset(index: int) -> void:
 	if GameState.save.load_team_preset(index):
+		_forget_gear_undo()
 		GameState.commit()
 
 

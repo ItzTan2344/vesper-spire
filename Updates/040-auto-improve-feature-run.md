@@ -1,14 +1,14 @@
 # 040: Auto-improve feature run
 
 - **Date:** 2026-12-07
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game in ways I like.
 
 ## Decisions
 
 - Branch `auto-improve`, reset to `main` at `76e06be` (it held no unmerged work). All iterations go in this update, like 036 and 037.
 - No subagents.
-- Baseline: `python tools/verify.py` (see Changes for the result).
+- Baseline: `python tools/verify.py` on `76e06be`: 377 tests passed. (The first baseline run overlapped my first edits, so its content and smoke steps failed on half-written files; the gate was re-run clean after iteration 1.) Each iteration below passed the full gate before its commit; the suite ends at 405 tests.
 
 ## Changes
 
@@ -71,6 +71,14 @@
 - Default (mine): `FinishingBlow` (`scenes/battle/finishing_blow.gd`). `final_death` finds the DEATH that wiped out the losing side; a battle that ends on the round cap has none. On that knockout the screen flashes, dims, and 22 speed lines and a ring burst from the fallen card, 12 shards fly off and fall, and a tilted stamp drops in: gold FINISH! for a win, red FALLEN for a loss. 1.2 s, then the results. With Reduce Effects on, only the stamp fades in (0.7 s). Skip jumps past it.
 - `battle.gd` stays at the 1,000-line cap: the hook is one `if` in the DEATH case, and `FinishingBlow.play` reads the winner and Reduce Effects itself.
 - Tests: `tests/scenes/finishing_blow_test.gd` (3): the final knockout of a wipe, none on a round-cap end, and the stamp, shards and the calm variant.
+
+### Iteration 5: stability and discoverability
+
+- Self-review of iterations 1-4 found two issues, both fixed:
+  - **Undo after a team change** could strip gear from a troop that joined after the Auto-Gear. Changing a slot or loading a preset now drops the Undo and its note (a swap keeps it; the members are the same). Test: `auto_gear_screen_test.gd > test_changing_the_team_drops_the_undo`.
+  - **The Trial was hidden** behind a tab. The Hub's The Spire tile now shows a badge ("A new Colossus waits in the Trial") once the Spire is open and the week's Colossus has not been challenged. Test: `trial_test.gd > test_the_spire_tile_flags_an_unchallenged_colossus`.
+- Docs: `scenes/README.md`, `scripts/README.md`, `data/README.md`, `IMPROVE_LOG.md` and the Updates index cover the run.
+- Not verified: keyboard and gamepad focus on the new Trial tab and Auto-Gear box; the 4:3 and 21:9 layouts of the Achievements grid and Trial tab were checked only by the existing aspect test, not by eye. The Trial's boss list is the Legendaries in id order, so adding a Legendary mid-week can change that week's boss (scores already saved stay).
 
 ## Needs user decision
 
