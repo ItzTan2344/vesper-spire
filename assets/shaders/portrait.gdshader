@@ -1,6 +1,5 @@
 shader_type canvas_item;
-// Card portrait: element-colored radial glow, a fine diagonal hatch, and a moving foil
-// shine for Epic and Legendary troops (foil = 0 turns it off).
+// Preserve the illustration's colors. Only the fallback monogram uses an elemental glow.
 
 uniform vec4 base_color : source_color = vec4(1.0, 0.4, 0.2, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.05, 0.05, 0.1, 1.0);
@@ -38,14 +37,12 @@ void fragment() {
 		vec4 art = (texture(TEXTURE, UV + offset) + texture(TEXTURE, UV - offset)
 				+ texture(TEXTURE, UV + vec2(offset.x, -offset.y))
 				+ texture(TEXTURE, UV + vec2(-offset.x, offset.y))) * 0.25;
-		float light = dot(art.rgb, vec3(0.299, 0.587, 0.114));
-		vec3 pigment = mix(vec3(light), art.rgb, 1.18);
-		pigment *= 1.22 - 0.32 * smoothstep(0.25, 0.72, length(UV - 0.5));
+		// Blend toward the prism on hover so highlights never blow out.
 		float x = UV.x + UV.y * 0.46;
 		float band = 1.0 - smoothstep(0.0, 0.17, abs(x - mix(-0.2, 1.7, sweep)));
 		vec3 prism = 0.7 + 0.3 * cos(6.2832 * (x + vec3(0.0, 0.33, 0.67)));
-		pigment += foil * band * prism * (0.12 + light * 0.35);
-		COLOR = vec4(pigment, art.a) * modulation;
+		art.rgb = mix(art.rgb, prism, 0.12 * foil * band);
+		COLOR = art * modulation;
 	} else {
 		COLOR = vec4(monogram(UV), 1.0) * modulation;
 	}

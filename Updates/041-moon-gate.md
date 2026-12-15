@@ -48,3 +48,10 @@
 - Updated `CREDITS.md` and extended `tests/content/content_test.gd` to reject shared portrait references. Checked 51 distinct SVG hashes, parsed all files and rendered the collection in a disposable scene. Used the regular muted capture for live summons, Team, turn order, skills, results, Spire and Trial.
 - Local comparisons in reports/rosterBefore041, reports/rosterSmooth041 and reports/rosterLive041. The standalone reports/roster041-gallery.html compares the 46 source illustrations before in-game shading. These review artifacts are git-ignored.
 - Final gate passed in 318s with 407 tests, import, lint, formatting, validation and smoke.
+
+## Portrait colors
+
+- The user preferred the softer colors of the T3 gallery. The gallery uses the original SVGs. The illustrated card shader had increased saturation by 18% and multiplied center brightness by 1.22. Removed both adjustments and the edge darkening from `assets/shaders/portrait.gdshader`. Preserved downsampling, card modulation and the fallback monogram. My default for hover is to blend up to 12% toward the foil color instead of adding light.
+- Rendered the same 51 cards before and after with disposable data. Compared each unobstructed center (102 × 50 pixels) with the imported artwork downsampled to 142 × 104. Mean absolute RGB channel error fell from 17.70 to 0.56 on a 0–255 scale. This measures the shader's effect, not differences between browser and Godot SVG rendering.
+- Captured the resting cards and a simulated mid-sweep in reports/colorBefore041 and reports/colorAfter041. Replayed the muted game in reports/colorLive041. The original SVGs and the gallery remain unchanged.
+- Full verification passed in 210s with 407 tests, import, lint, formatting, content validation and smoke.

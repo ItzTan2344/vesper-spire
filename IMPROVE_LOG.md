@@ -37,6 +37,7 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Iteration 4, kept. Drew the other 46 troops across nine families. Vael conducts bells, Maresh holds a ledger and a blood-red gem, Brann carries an oath shield. Corrected several faces and overlaps on review. Four samples on the shared card shader cleaned up thin edges. No reverts.
 - Iteration 5 reserved for integration. Reviewed all 51 cards, checked the five approved source files stayed intact, captured a real battle and built a standalone before/after browser for the 46 changes. No gameplay changes.
 - Full verification passed in 318s including 407 tests and smoke.
+- User follow-up on cce4a95. Match the gallery's softer portrait colors in Godot. Removed the saturation and brightness boost, kept smoothing and softened hover foil. Across 51 rendered card centers, mean absolute difference from the downsampled artwork fell from 17.70 to 0.56 channel levels out of 255. For game appearance comparisons, use captures from the same renderer.
 
 ## Update 040
 
