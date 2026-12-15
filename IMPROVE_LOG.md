@@ -31,6 +31,13 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 
 - Final illustration gate passed in 328s with 407 tests and smoke.
 
+### 041 continued, remaining roster
+
+- Starting at 07332fd with 407 passing tests. The user approved completing the 46 remaining illustrations. Captured the original collection cards in reports/rosterBefore041. Previously several pairs had nearly identical silhouettes, especially Vael and Seraph, Maresh and Broker, Brann and Halberdier. Compare all three sheets and check the smaller turn bar.
+- Iteration 4, kept. Drew the other 46 troops across nine families. Vael conducts bells, Maresh holds a ledger and a blood-red gem, Brann carries an oath shield. Corrected several faces and overlaps on review. Four samples on the shared card shader cleaned up thin edges. No reverts.
+- Iteration 5 reserved for integration. Reviewed all 51 cards, checked the five approved source files stayed intact, captured a real battle and built a standalone before/after browser for the 46 changes. No gameplay changes.
+- Full verification passed in 318s including 407 tests and smoke.
+
 ## Update 040
 
 - Achievements: 30 lifetime badges with progress bars in a new Index tab, NEW tags and a Hub badge. No rewards. [Run notes](Updates/040-auto-improve-feature-run.md)

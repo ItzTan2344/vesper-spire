@@ -6,6 +6,8 @@
 
 ## Decisions
 
+- The user approved the five-character direction and requested all remaining 46 portraits in this update, with creative freedom. Keep those five intact. Give the others individual postures, costumes, settings and skill motifs, keeping each family and element legible.
+
 - The user accepted a five-character illustration trial with a before/after comparison. My selection covers both starter silhouettes and the upper tiers. Keep the same identities, elemental colors, SVG format and 284 × 208 composition, with double-resolution rasterization for enlarged views.
 
 - The user requested the shared cards in this same update. My defaults are to preserve the 51 illustrations and gameplay, redesign the four frames and type hierarchy at the existing size, and reserve animated foil for inspecting high rarities with effects enabled.
@@ -37,3 +39,12 @@
 - Added a portrait aspect check to `tests/content/content_test.gd` and updated `CREDITS.md`. No gameplay or save changes.
 - Compared the same five Godot cards at normal size and enlarged in a temporary display scene using disposable data. Matched screenshots in reports/portraitsBefore041 and reports/portraitsAfter041. Ran the muted game capture through summons and battles in reports/portraitLive041.
 - Full verification passed in 328s with 407 tests, import, lint, formatting, content and smoke.
+
+## Completing the roster
+
+- Redrew the other 46 SVGs under `assets/cards/portraits/` at 568 × 416. All 51 illustrations now use the trial's scale. The five trial files stayed unchanged. No roster data, stats or saves changed.
+- My defaults for differentiation were to share a visual vocabulary within families and vary the main silhouette, gesture, equipment and skill cues. The Choir gets bells, censers and song motifs. The Conclave uses astronomical instruments. Academy characters carry personal study materials. Gale figures cut through wind trails. The Iron Oath uses heraldry. Veil members use masks and seals. Hollowborn forms emphasize distinct anatomy. The Syndicate uses maritime tools and trade goods. Verdant figures grow out of foliage and water.
+- Compared the old and new sheets at card size. Changed several hairstyles and expressions, moved the Corsair's harpoon clear of the face and added the Kestrel's bird markings. Kept four texture samples in `assets/shaders/portrait.gdshader` to smooth thin outlines on downscaled cards. This costs three additional texture reads per illustrated card pixel. No frame-time benchmark was run.
+- Updated `CREDITS.md` and extended `tests/content/content_test.gd` to reject shared portrait references. Checked 51 distinct SVG hashes, parsed all files and rendered the collection in a disposable scene. Used the regular muted capture for live summons, Team, turn order, skills, results, Spire and Trial.
+- Local comparisons in reports/rosterBefore041, reports/rosterSmooth041 and reports/rosterLive041. The standalone reports/roster041-gallery.html compares the 46 source illustrations before in-game shading. These review artifacts are git-ignored.
+- Final gate passed in 318s with 407 tests, import, lint, formatting, validation and smoke.

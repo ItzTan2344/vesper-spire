@@ -14,7 +14,7 @@ Icons (`scenes/ui/game_icon.gd`), shaders (`assets/shaders/`) and the UI theme w
 ## Card art
 Troop portraits and rarity frames (`assets/cards/`) were drawn for this project as SVG by AI agents (GPT-6.2-Sol, after a trial against GPT-6.2-Astra, Claude Sonnet 5.5 and Claude Opus 5.5), including 25 additional Moonlit Arcana SVG portraits added in Update 008. The 5 Astral Conclave portraits (Update 039) were drawn by an AI agent (Claude) as original SVGs in the same style. Original characters; no outside licence.
 
-In Update 041, Codex drew the moon gate, replaced the four card frames and redrew Cinder Ghoul, Mist Initiate, Rotroot Stalker, Drowned Maw and Choir Seraph as original SVGs for this project.
+In Update 041, Codex drew the moon gate, replaced the four card frames and redrew all 51 troop portraits as original SVGs for this project.
 
 ## Visual effects
 - [GODOT-VFX-LIBRARY](https://github.com/haowg/GODOT-VFX-LIBRARY) by haowg, **MIT**. Licence text: `assets/vfx/LICENSE_godot_vfx_library.txt`.

@@ -33,7 +33,11 @@ vec3 monogram(vec2 uv) {
 
 void fragment() {
 	if (illustrated) {
-		vec4 art = texture(TEXTURE, UV);
+		// Average four quadrants when the illustration is reduced to a small card.
+		vec2 offset = fwidth(UV) * 0.25;
+		vec4 art = (texture(TEXTURE, UV + offset) + texture(TEXTURE, UV - offset)
+				+ texture(TEXTURE, UV + vec2(offset.x, -offset.y))
+				+ texture(TEXTURE, UV + vec2(-offset.x, offset.y))) * 0.25;
 		float light = dot(art.rgb, vec3(0.299, 0.587, 0.114));
 		vec3 pigment = mix(vec3(light), art.rgb, 1.18);
 		pigment *= 1.22 - 0.32 * smoothstep(0.25, 0.72, length(UV - 0.5));
