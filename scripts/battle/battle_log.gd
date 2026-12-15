@@ -39,6 +39,16 @@ static func line(sim: BattleSim, event: BattleEvent) -> String:
 			return (
 				"%s resists %s." % [_name(sim, event.target), SkillText.status_name(event.status)]
 			)
+		BattleEvent.Type.DOMAIN_DEPLOYED:
+			var domain: DomainData = sim.domains.get(event.skill_id)
+			var title := domain.display_name if domain else String(event.skill_id)
+			var verb := "shatters the field with" if event.status == 1 else "claims Territory:"
+			var rounds := "%d round%s" % [event.amount, "" if event.amount == 1 else "s"]
+			return "%s %s %s (%s)." % [_name(sim, event.actor), verb, title, rounds]
+		BattleEvent.Type.DOMAIN_EXPIRED:
+			var domain: DomainData = sim.domains.get(event.skill_id)
+			var title := domain.display_name if domain else String(event.skill_id)
+			return "Territory %s fades." % title
 		BattleEvent.Type.DEATH:
 			return "%s falls!" % _name(sim, event.target)
 		BattleEvent.Type.BATTLE_END:
@@ -50,9 +60,9 @@ static func line(sim: BattleSim, event: BattleEvent) -> String:
 ## -1 for round and battle-end lines.
 static func subject(event: BattleEvent) -> int:
 	match event.type:
-		BattleEvent.Type.ROUND_START, BattleEvent.Type.BATTLE_END:
+		BattleEvent.Type.ROUND_START, BattleEvent.Type.BATTLE_END, BattleEvent.Type.DOMAIN_EXPIRED:
 			return -1
-		BattleEvent.Type.SKILL_USED, BattleEvent.Type.PASSIVE_TRIGGERED:
+		BattleEvent.Type.SKILL_USED, BattleEvent.Type.PASSIVE_TRIGGERED, BattleEvent.Type.DOMAIN_DEPLOYED:
 			return event.actor
 		BattleEvent.Type.TURN_SKIPPED, BattleEvent.Type.TURN_START:
 			return event.actor
@@ -76,6 +86,10 @@ static func _skill_name(sim: BattleSim, event: BattleEvent) -> String:
 		candidates.append(sim.omen.passive)
 	if unit.affix:
 		candidates.append(unit.affix.passive)
+	for domain: DomainData in sim.domains.values():
+		for passive: SkillData in [domain.ally_passive, domain.enemy_passive]:
+			if passive and passive.id == event.skill_id:
+				return "Territory " + domain.display_name
 	for skill: SkillData in candidates:
 		if skill and skill.id == event.skill_id:
 			if sim.omen and skill == sim.omen.passive:

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DomainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="1_bonus"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="2_eff"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="3_skill"]
+[ext_resource type="Script" path="res://scripts/resources/domain_data.gd" id="4_domain"]
+
+[sub_resource type="Resource" id="Resource_a0"]
+script = ExtResource("1_bonus")
+type = 10
+value = 0.15
+
+[sub_resource type="Resource" id="Resource_peff"]
+script = ExtResource("2_eff")
+type = 1
+multiplier = 0.18
+
+[sub_resource type="Resource" id="Resource_apass"]
+script = ExtResource("3_skill")
+id = &"verdant_vault_pulse"
+display_name = "Verdant Vault"
+target_type = 5
+effects = Array[ExtResource("2_eff")]([SubResource("Resource_peff")])
+trigger = 2
+
+[resource]
+script = ExtResource("4_domain")
+id = &"verdant_vault"
+display_name = "Verdant Vault"
+duration = 2
+color = Color(0.345098, 0.839216, 0.552941, 1)
+ally_bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_a0")])
+ally_passive = SubResource("Resource_apass")

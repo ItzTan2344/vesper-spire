@@ -72,6 +72,26 @@ static func affix(p_affix: AffixData) -> String:
 	return _rule(p_affix, "Elite", "Elite. ")
 
 
+## "Allies: +15% ATK. Enemies: −15% DEF."
+static func domain(p_domain: DomainData) -> String:
+	var parts := PackedStringArray()
+	if not p_domain.ally_bonuses.is_empty():
+		var bonuses := PackedStringArray()
+		for bonus in p_domain.ally_bonuses:
+			bonuses.append(family_bonus(bonus))
+		parts.append("Allies: %s." % ", ".join(bonuses))
+	if not p_domain.enemy_bonuses.is_empty():
+		var bonuses := PackedStringArray()
+		for bonus in p_domain.enemy_bonuses:
+			bonuses.append(family_bonus(bonus))
+		parts.append("Enemies: %s." % ", ".join(bonuses))
+	if p_domain.ally_passive:
+		parts.append("Allies: %s" % describe(p_domain.ally_passive))
+	if p_domain.enemy_passive:
+		parts.append("Enemies: %s" % describe(p_domain.enemy_passive))
+	return " ".join(parts)
+
+
 static func _rule(rule: AffixData, who: String, passive_prefix: String) -> String:
 	var parts := PackedStringArray()
 	if not rule.bonuses.is_empty():
@@ -102,6 +122,14 @@ static func describe(skill: SkillData) -> String:
 		if skill.trigger_condition:
 			when += " (%s)" % _condition(skill.trigger_condition)
 		text = "%s. %s" % [when, text]
+	if skill.domain:
+		var rounds := (
+			"%d round%s" % [skill.domain.duration, "" if skill.domain.duration == 1 else "s"]
+		)
+		text += (
+			" Claims Territory: %s (%s — %s)"
+			% [skill.domain.display_name, rounds, domain(skill.domain)]
+		)
 	return text
 
 
@@ -173,6 +201,10 @@ static func _condition(condition: ConditionData) -> String:
 			return "it is %s" % String(condition.element).capitalize()
 		ConditionData.Type.UNIT_FAMILY:
 			return "it is %s" % family
+		ConditionData.Type.DOMAIN_ACTIVE:
+			return "a Territory is active"
+		ConditionData.Type.ALLY_DOMAIN_ACTIVE:
+			return "an ally Territory is active"
 	return "the source is %s" % family
 
 

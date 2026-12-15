@@ -68,7 +68,17 @@ func test_content_ids_resolve() -> void:
 
 
 func _check_condition_family(condition: ConditionData, family_ids: Array) -> void:
-	if condition != null and condition.type != ConditionData.Type.UNIT_ELEMENT:
+	if (
+		condition != null
+		and (
+			condition.type
+			not in [
+				ConditionData.Type.UNIT_ELEMENT,
+				ConditionData.Type.DOMAIN_ACTIVE,
+				ConditionData.Type.ALLY_DOMAIN_ACTIVE,
+			]
+		)
+	):
 		assert_bool(family_ids.has(condition.family)).is_true()
 
 
@@ -81,7 +91,7 @@ func _check_troop_refs(troops: Array[TroopData], catalog: Catalog) -> void:
 ## 5 per family, plus the Chapter 2 bosses (Update 012) for Iron Oath, Tide Syndicate and Ash Choir.
 func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 	var troops := _load_dir("res://data/troops/")
-	assert_int(troops.size()).is_equal(51)
+	assert_int(troops.size()).is_equal(56)
 	# Chapter 1 bosses are each family's fifth troop; later chapters add extra bosses.
 	var extra_bosses := {}
 	for chapter in Catalog.load_default().chapters.slice(1):
@@ -91,7 +101,7 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 					extra_bosses.get(stage.boss_troop.family, 0) + 1
 				)
 	var balance: BalanceData = load("res://data/balance.tres")
-	assert_int(balance.families.size()).is_equal(9)
+	assert_int(balance.families.size()).is_equal(10)
 	var ids := {}
 	for family in balance.families:
 		var members := troops.filter(func(t: TroopData) -> bool: return t.family == family.id)
@@ -104,7 +114,7 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 		assert_object(troop.passive).is_not_null()
 		assert_int(troop.passive.trigger).is_not_equal(SkillData.Trigger.NONE)
 		assert_bool(balance.element_chart.has(troop.element)).is_true()
-	assert_int(ids.size()).is_equal(51)
+	assert_int(ids.size()).is_equal(56)
 
 
 ## Element counts stay within 1 of each other (later bosses fill in the elements).

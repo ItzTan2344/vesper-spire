@@ -101,7 +101,14 @@ func _append(line_text: String, event: BattleEvent, query: String) -> void:
 		_text.push_color(side)
 		_text.add_text(MARKER)
 		_text.pop()
-	var bold := event.type in [BattleEvent.Type.DEATH, BattleEvent.Type.BATTLE_END]
+	var bold := (
+		event.type
+		in [
+			BattleEvent.Type.DEATH,
+			BattleEvent.Type.BATTLE_END,
+			BattleEvent.Type.DOMAIN_DEPLOYED,
+		]
+	)
 	bold = bold or (event.type == BattleEvent.Type.SKILL_USED and not event.basic)
 	if bold:
 		_text.push_font(Palette.HEAVY_FONT)
@@ -133,6 +140,10 @@ static func text_color(event: BattleEvent) -> Color:
 			return Palette.GOOD
 		BattleEvent.Type.STATUS_APPLIED, BattleEvent.Type.STATUS_RESISTED:
 			return Palette.OMEN
+		BattleEvent.Type.DOMAIN_DEPLOYED:
+			return Palette.DOMAIN
+		BattleEvent.Type.DOMAIN_EXPIRED:
+			return Palette.MUTED
 		BattleEvent.Type.DAMAGE:
 			if event.status == EffectData.Status.BURN:
 				return Palette.WARN

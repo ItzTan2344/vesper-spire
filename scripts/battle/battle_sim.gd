@@ -21,6 +21,12 @@ var boons: Array[FamilyBonus] = []
 ## The attacker's targeting tactic (see `Tactics`). Set it before `run()`. The defender always
 ## uses the default rule.
 var tactic: StringName = &""
+## Currently active battlefield domain, or null. Stacks alongside `omen`.
+var active_domain: DomainData
+var domain_side := -1
+var domain_rounds := 0
+## Domain id -> DomainData for every domain deployed in this battle (used by log & playback).
+var domains := {}
 
 var _rng := RandomNumberGenerator.new()
 var _damage: DamageCalc
@@ -101,6 +107,7 @@ func _apply_family_bonuses() -> void:
 		if unit.hp_pct != 0.0:
 			unit.max_hp = roundi(unit.max_hp * (1.0 + unit.hp_pct))
 			unit.hp = unit.max_hp
+		unit.snapshot_bonuses()
 
 
 func _add_bonus(unit: BattleUnit, bonus: FamilyBonus) -> void:
@@ -118,6 +125,8 @@ func _play_round() -> void:
 			return
 		if unit.is_alive():
 			_take_turn(unit)
+	if winner == -1:
+		_tick_domain()
 
 
 ## Living units by SPD, highest first. Ties are broken randomly.
@@ -169,6 +178,8 @@ func _take_turn(unit: BattleUnit) -> void:
 		used.basic = skill == unit.troop.basic
 		for target in targets:
 			used.targets.append(target.id)
+		if skill.domain:
+			_deploy_domain(skill.domain, unit)
 		_action_mult = _tactic_mult_for(unit, skill)
 		for target in targets:
 			_hit(unit, skill, target, null, false)
@@ -330,18 +341,65 @@ func _on_death(dead: BattleUnit, killer: BattleUnit, from_passive: bool) -> void
 			_queue(ally, SkillData.Trigger.ALLY_DEATH, dead)
 
 
-## The unit's own passive, the omen's and its affix's, when they fire on `trigger`.
+## The unit's passive, plus any omen, active domain and affix passives for `trigger`.
 func _passives(unit: BattleUnit, trigger: SkillData.Trigger) -> Array[SkillData]:
 	var result: Array[SkillData] = []
+	var domain_passive: SkillData = null
+	if active_domain:
+		domain_passive = (
+			active_domain.ally_passive if unit.side == domain_side else active_domain.enemy_passive
+		)
 	var sources: Array = [
 		unit.troop.passive,
 		omen.passive if omen else null,
-		unit.affix.passive if unit.affix else null
+		domain_passive,
+		unit.affix.passive if unit.affix else null,
 	]
 	for passive: SkillData in sources:
 		if passive and passive.trigger == trigger:
 			result.append(passive)
 	return result
+
+
+func _deploy_domain(domain: DomainData, caster: BattleUnit) -> void:
+	var clashed := (
+		active_domain != null and (active_domain.id != domain.id or domain_side != caster.side)
+	)
+	active_domain = domain
+	domain_side = caster.side
+	domain_rounds = maxi(1, domain.duration)
+	domains[domain.id] = domain
+	_sync_domain_bonuses()
+	var event := _emit(BattleEvent.Type.DOMAIN_DEPLOYED)
+	event.actor = caster.id
+	event.skill_id = domain.id
+	event.amount = domain_rounds
+	event.status = 1 if clashed else 0
+
+
+func _tick_domain() -> void:
+	if not active_domain:
+		return
+	domain_rounds -= 1
+	if domain_rounds <= 0:
+		var expired := active_domain
+		active_domain = null
+		domain_side = -1
+		_sync_domain_bonuses()
+		_emit(BattleEvent.Type.DOMAIN_EXPIRED).skill_id = expired.id
+
+
+func _sync_domain_bonuses() -> void:
+	for unit in units:
+		unit.restore_base_bonuses()
+		if active_domain:
+			var bonuses: Array[FamilyBonus] = (
+				active_domain.ally_bonuses
+				if unit.side == domain_side
+				else active_domain.enemy_bonuses
+			)
+			for bonus in bonuses:
+				_add_bonus(unit, bonus)
 
 
 func _queue(owner: BattleUnit, trigger: SkillData.Trigger, source: BattleUnit) -> void:
@@ -373,6 +431,8 @@ func _run_passive(owner: BattleUnit, passive: SkillData, source: BattleUnit) -> 
 	event.target = source.id if source else -1
 	for target in targets:
 		event.targets.append(target.id)
+	if passive.domain:
+		_deploy_domain(passive.domain, owner)
 	for target in targets:
 		_hit(owner, passive, target, source, true)
 
@@ -399,6 +459,10 @@ func _check(
 			result = actor.troop.element == condition.element
 		ConditionData.Type.UNIT_FAMILY:
 			result = actor.troop.family == condition.family
+		ConditionData.Type.DOMAIN_ACTIVE:
+			result = active_domain != null
+		ConditionData.Type.ALLY_DOMAIN_ACTIVE:
+			result = active_domain != null and actor != null and domain_side == actor.side
 	return result
 
 

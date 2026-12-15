@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".15" y2="1">
+    <stop stop-color="#100b24"/>
+    <stop offset=".55" stop-color="#2f1c59"/>
+    <stop offset="1" stop-color="#090614"/>
+  </linearGradient>
+  <linearGradient id="mantle" x2=".2" y2="1">
+    <stop stop-color="#4e348c"/>
+    <stop offset=".55" stop-color="#1f143d"/>
+    <stop offset="1" stop-color="#0a0617"/>
+  </linearGradient>
+  <linearGradient id="rift" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#e0fffc"/>
+    <stop offset=".4" stop-color="#4ce0d2"/>
+    <stop offset=".75" stop-color="#a970ff"/>
+    <stop offset="1" stop-color="#2c1459"/>
+  </linearGradient>
+  <radialGradient id="aura" cx=".5" cy=".42" r=".58">
+    <stop stop-color="#c9a8ff" stop-opacity=".78"/>
+    <stop offset=".42" stop-color="#4ce0d2" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#100b24" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="142" cy="86" r="156" fill="url(#aura)"/>
+<g stroke="#4ce0d2" stroke-opacity=".55" fill="none">
+  <polygon points="142,8 232,58 232,148 142,198 52,148 52,58" stroke-width="2.2"/>
+  <polygon points="142,24 214,92 142,160 70,92" stroke="#e9c46a" stroke-width="1.8"/>
+  <circle cx="142" cy="88" r="66" stroke="#b59cff" stroke-width="1.5" stroke-dasharray="8 6"/>
+</g>
+<polygon points="34,42 74,26 84,82 48,108" fill="url(#rift)" fill-opacity=".55" stroke="#e0fffc" stroke-width="1.6"/>
+<polygon points="250,42 210,26 200,82 236,108" fill="url(#rift)" fill-opacity=".55" stroke="#e0fffc" stroke-width="1.6"/>
+<path d="M74,208 L92,106 L118,86 L142,102 L166,86 L192,106 L210,208 Z" fill="url(#mantle)" stroke="#090514" stroke-width="2.6"/>
+<path d="M96,108 L114,68 L130,96 M188,108 L170,68 L154,96" fill="#2c1c57" stroke="#e9c46a" stroke-width="2.2"/>
+<path d="M124,58 Q142,42 160,58 L156,94 Q142,106 128,94 Z" fill="#140c29" stroke="#e9c46a" stroke-width="2"/>
+<polygon points="130,74 139,71 137,79" fill="#4ce0d2"/>
+<polygon points="154,74 145,71 147,79" fill="#4ce0d2"/>
+<polygon points="118,48 142,16 166,48 142,38" fill="url(#rift)" stroke="#e9c46a" stroke-width="2"/>
+<g transform="translate(142,148)">
+  <polygon points="0,-32 24,0 0,32 -24,0" fill="url(#rift)" stroke="#e9c46a" stroke-width="2.4"/>
+  <polygon points="0,-16 12,0 0,16 -12,0" fill="#ffffff" fill-opacity=".7"/>
+</g>
+</svg>

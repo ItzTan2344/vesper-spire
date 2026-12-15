@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_eff"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+[ext_resource type="Resource" path="res://data/domains/verdant_vault.tres" id="7_dom"]
+[ext_resource type="Texture2D" path="res://assets/cards/portraits/prism_mender.svg" id="art_img"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2090
+atk = 225
+def = 158
+spd = 114
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.12
+resistance = 0.12
+
+[sub_resource type="Resource" id="Resource_cond_ally_dom"]
+script = ExtResource("4_cond")
+type = 6
+
+[sub_resource type="Resource" id="Resource_p_eff1"]
+script = ExtResource("3_eff")
+type = 1
+multiplier = 0.35
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"crystal_suture"
+display_name = "Crystal Suture"
+target_type = 6
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_p_eff1")])
+trigger = 2
+trigger_condition = SubResource("Resource_cond_ally_dom")
+
+[sub_resource type="Resource" id="Resource_s1_eff1"]
+script = ExtResource("3_eff")
+type = 1
+multiplier = 0.8
+
+[sub_resource type="Resource" id="Resource_skill1"]
+script = ExtResource("5_skill")
+id = &"sanctuary_plane"
+display_name = "Sanctuary Plane"
+cooldown = 3
+target_type = 7
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s1_eff1")])
+domain = ExtResource("7_dom")
+
+[sub_resource type="Resource" id="Resource_s2_eff1"]
+script = ExtResource("3_eff")
+type = 1
+multiplier = 1.15
+bonus_condition = SubResource("Resource_cond_ally_dom")
+bonus_mult = 1.25
+
+[sub_resource type="Resource" id="Resource_s2_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.2
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="Resource_skill2"]
+script = ExtResource("5_skill")
+id = &"splinter_mend"
+display_name = "Splinter Mend"
+cooldown = 2
+target_type = 6
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s2_eff1"), SubResource("Resource_s2_eff2")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"prism_mender"
+display_name = "Prism Lattice Mender"
+family = &"prism_wardens"
+element = &"nature"
+rarity = &"rare"
+role = &"healer"
+art = ExtResource("art_img")
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_skill1")
+skill_2 = SubResource("Resource_skill2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

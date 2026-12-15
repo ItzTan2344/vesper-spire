@@ -14,6 +14,19 @@ static func make_backdrop() -> ColorRect:
 	return sky
 
 
+## Paints the backdrop with a chapter's sky, floor and skyline.
+static func apply_arena(backdrop: ColorRect, chapter: ChapterData) -> void:
+	var mat: ShaderMaterial = backdrop.material
+	mat.set_shader_parameter("top_color", chapter.arena_top)
+	mat.set_shader_parameter("bottom_color", chapter.arena_bottom)
+	mat.set_shader_parameter("glow_color", chapter.arena_glow)
+	mat.set_shader_parameter("floor_color", chapter.arena_floor)
+	mat.set_shader_parameter("ridge_color", chapter.arena_ridge)
+	mat.set_shader_parameter("ridge_height", chapter.arena_ridge_height)
+	mat.set_shader_parameter("ridge_sharpness", chapter.arena_ridge_sharpness)
+	mat.set_shader_parameter("ridge_scale", chapter.arena_ridge_scale)
+
+
 static func slot_center(viewport_size: Vector2, side: int, slot: int) -> Vector2:
 	var area := viewport_size if viewport_size.x > 0.0 and viewport_size.y > 0.0 else BASE_SIZE
 	var center: Vector2 = SLOT_CENTERS[slot]
@@ -45,6 +58,26 @@ static func _draw_floor(
 				)
 			canvas.draw_arc(Vector2.ZERO, 94.0, 0, TAU, 48, Color(glow, 0.6), 2.0, true)
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+static func make_omen_banner() -> PanelContainer:
+	var banner := PanelContainer.new()
+	banner.name = "OmenBanner"
+	banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+	banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	banner.position.y = 114
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.88), Palette.OMEN, 10)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(4)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	banner.add_theme_stylebox_override("panel", style)
+	var lbl := Screen.label("", 14, Palette.TEXT)
+	lbl.name = "OmenText"
+	banner.add_child(lbl)
+	banner.hide()
+	return banner
 
 
 static func make_synergy_label(

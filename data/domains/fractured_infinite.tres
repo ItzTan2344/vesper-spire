@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DomainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/family_bonus.gd" id="1_bonus"]
+[ext_resource type="Script" path="res://scripts/resources/domain_data.gd" id="2_domain"]
+
+[sub_resource type="Resource" id="Resource_a0"]
+script = ExtResource("1_bonus")
+type = 0
+value = 0.15
+
+[sub_resource type="Resource" id="Resource_a1"]
+script = ExtResource("1_bonus")
+type = 8
+value = 0.18
+
+[sub_resource type="Resource" id="Resource_e0"]
+script = ExtResource("1_bonus")
+type = 5
+value = -0.12
+
+[resource]
+script = ExtResource("2_domain")
+id = &"fractured_infinite"
+display_name = "Fractured Infinite"
+duration = 3
+color = Color(0.690196, 0.486275, 1, 1)
+ally_bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_a0"), SubResource("Resource_a1")])
+enemy_bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_e0")])

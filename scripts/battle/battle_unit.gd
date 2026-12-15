@@ -48,6 +48,28 @@ var cooldown_reduction := 0
 var cooldowns: Array[int] = [0, 0]
 ## EffectData.Status -> ActiveStatus
 var statuses := {}
+## Post-setup bonus snapshot so temporary domains apply and clear without drift.
+var _base_bonus_snapshot := {}
+
+
+func snapshot_bonuses() -> void:
+	_base_bonus_snapshot = {
+		&"atk_pct": atk_pct,
+		&"def_pct": def_pct,
+		&"spd_flat": spd_flat,
+		&"dodge": dodge,
+		&"lifesteal": lifesteal,
+		&"cooldown_reduction": cooldown_reduction,
+		&"crit_rate": crit_rate,
+		&"crit_dmg": crit_dmg,
+		&"effectiveness": effectiveness,
+		&"resistance": resistance,
+	}
+
+
+func restore_base_bonuses() -> void:
+	for field: StringName in _base_bonus_snapshot:
+		set(field, _base_bonus_snapshot[field])
 
 
 func _init(p_id: int, p_side: int, p_slot: int, p_troop: TroopData) -> void:

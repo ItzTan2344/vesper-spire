@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#0b241c"/>
+    <stop offset=".6" stop-color="#1c5c46"/>
+    <stop offset="1" stop-color="#091a14"/>
+  </linearGradient>
+  <linearGradient id="mantle" x2=".2" y2="1">
+    <stop stop-color="#2b7a5b"/>
+    <stop offset=".6" stop-color="#144030"/>
+    <stop offset="1" stop-color="#0a2118"/>
+  </linearGradient>
+  <linearGradient id="lantern" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#e8fff3"/>
+    <stop offset=".45" stop-color="#58d68d"/>
+    <stop offset="1" stop-color="#279678"/>
+  </linearGradient>
+  <radialGradient id="aura" cx=".5" cy=".55" r=".55">
+    <stop stop-color="#9effcb" stop-opacity=".7"/>
+    <stop offset=".45" stop-color="#4ce0d2" stop-opacity=".22"/>
+    <stop offset="1" stop-color="#0b241c" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="142" cy="112" r="140" fill="url(#aura)"/>
+<g stroke="#7cf2b8" stroke-opacity=".32" fill="none" stroke-width="1.5">
+  <polygon points="142,18 214,60 214,144 142,186 70,144 70,60"/>
+  <circle cx="142" cy="102" r="64"/>
+</g>
+<path d="M84,208 L100,114 Q122,94 142,94 Q162,94 184,114 L200,208 Z" fill="url(#mantle)" stroke="#081711" stroke-width="2.5"/>
+<path d="M124,62 Q142,48 160,62 L156,94 Q142,104 128,94 Z" fill="#173d2e" stroke="#d4af68" stroke-width="1.8"/>
+<polygon points="118,56 130,36 142,50 154,36 166,56 142,62" fill="#4ce0d2" stroke="#e8fff3" stroke-width="1.5"/>
+<path d="M132,78 Q137,75 140,78 M144,78 Q147,75 152,78" fill="none" stroke="#c7ffe1" stroke-width="2"/>
+<g transform="translate(142,146)">
+  <polygon points="0,-36 28,-16 28,18 0,38 -28,18 -28,-16" fill="url(#lantern)" stroke="#d4af68" stroke-width="3"/>
+  <polygon points="0,-30 22,-13 0,2 -22,-13" fill="#ffffff" fill-opacity=".5"/>
+  <polygon points="0,-16 11,0 0,16 -11,0" fill="#e8fff3"/>
+  <path d="M-34,6 Q-18,28 0,38 Q18,28 34,6" fill="none" stroke="#58d68d" stroke-width="2.5"/>
+</g>
+<circle cx="62" cy="72" r="4" fill="#9effcb"/>
+<circle cx="222" cy="76" r="4" fill="#9effcb"/>
+<circle cx="76" cy="148" r="2.8" fill="#4ce0d2"/>
+<circle cx="208" cy="142" r="2.8" fill="#4ce0d2"/>
+</svg>

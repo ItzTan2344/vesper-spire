@@ -14,6 +14,8 @@ enum Type {
 	STATUS_APPLIED,  ## amount = duration.
 	STATUS_RESISTED,
 	STATUS_EXPIRED,
+	DOMAIN_DEPLOYED,  ## actor = caster, skill_id = domain.id, amount = duration, status = 1 if clash.
+	DOMAIN_EXPIRED,  ## skill_id = domain.id.
 	DEATH,
 	BATTLE_END,
 }

@@ -67,6 +67,7 @@ var _acted_units := {}
 var _dead_units := {}
 var _playback_cooldowns := {}
 var _omen_banner: PanelContainer
+var _domain_fx := DomainFx.new()
 var _ally_synergy_label: Label
 var _enemy_synergy_label: Label
 var _next_stage_button: Button
@@ -129,6 +130,7 @@ func _ready() -> void:
 	add_child(_turn_bar)
 	move_child(_turn_bar, _results.get_index())
 	_build_readability_hud()
+	_domain_fx.setup(self, get_child(0) as ColorRect, _results)
 	_build_log()
 	resized.connect(_on_resized)
 	if GameState.pending_stage:
@@ -148,20 +150,14 @@ func _ready() -> void:
 			apply_arena(chapter)
 		if stage.is_boss:
 			get_child(0).material.set_shader_parameter("glow_color", Color("8c2f3a"))
+		_domain_fx.capture_arena_base()
 	start()
 
 
 ## Paints the backdrop with a chapter's sky, floor and skyline.
 func apply_arena(chapter: ChapterData) -> void:
-	var mat: ShaderMaterial = get_child(0).material
-	mat.set_shader_parameter("top_color", chapter.arena_top)
-	mat.set_shader_parameter("bottom_color", chapter.arena_bottom)
-	mat.set_shader_parameter("glow_color", chapter.arena_glow)
-	mat.set_shader_parameter("floor_color", chapter.arena_floor)
-	mat.set_shader_parameter("ridge_color", chapter.arena_ridge)
-	mat.set_shader_parameter("ridge_height", chapter.arena_ridge_height)
-	mat.set_shader_parameter("ridge_sharpness", chapter.arena_ridge_sharpness)
-	mat.set_shader_parameter("ridge_scale", chapter.arena_ridge_scale)
+	ArenaLayout.apply_arena(get_child(0) as ColorRect, chapter)
+	_domain_fx.capture_arena_base()
 
 
 func _exit_tree() -> void:
@@ -208,6 +204,8 @@ func start() -> void:
 	_retreat_button.disabled = false
 	_floor = ArenaLayout.make_floor(self, ALLY_GLOW, ENEMY_GLOW)
 	_arena.add_child(_floor)
+	_domain_fx.attach_floor(_arena, _floor)
+	_domain_fx.reset(stage != null and stage.omen != null)
 	_marker = GameIcon.make(&"down", 22, Palette.GOLD)
 	_marker.hide()
 
@@ -307,6 +305,8 @@ func _show(event: BattleEvent) -> float:
 	match event.type:
 		BattleEvent.Type.ROUND_START:
 			_round_label.text = "Round %d / %d" % [event.round_num, sim.balance.round_cap]
+			if event.round_num > 1:
+				_domain_fx.tick_display_round()
 			_refresh_turn_bar(event.round_num)
 			_round_callout(event.round_num)
 			wait = 0.4
@@ -347,6 +347,16 @@ func _show(event: BattleEvent) -> float:
 			wait = 0.12
 		BattleEvent.Type.STATUS_EXPIRED:
 			_cards[event.target].remove_status(event.status)
+		BattleEvent.Type.DOMAIN_DEPLOYED:
+			var dom: DomainData = sim.domains.get(event.skill_id)
+			if dom:
+				Sfx.play(&"skill", 0.05)
+				_shake(SHAKE_SKILL)
+				wait = _domain_fx.on_deployed(
+					dom, sim.units[event.actor], event.amount, event.status == 1, _fx_overlay
+				)
+		BattleEvent.Type.DOMAIN_EXPIRED:
+			_domain_fx.on_expired()
 		BattleEvent.Type.TURN_SKIPPED:
 			_float_text(_cards[event.actor], "Stunned", STATUS_COLOR, 20)
 			wait = 0.3
@@ -361,6 +371,10 @@ func _show(event: BattleEvent) -> float:
 			var affix := sim.units[event.actor].affix
 			if affix and affix.passive and event.skill_id == affix.passive.id:
 				_float_text(_cards[event.actor], affix.display_name, Palette.ELITE, 16)
+				return 0.12
+			var dom := DomainFx.passive_domain(sim, event.skill_id)
+			if dom:
+				_float_text(_cards[event.actor], dom.display_name, dom.color, 16)
 				return 0.12
 			_last_cast_element = sim.units[event.actor].troop.element
 			_skill_shake_pending = false
@@ -787,22 +801,7 @@ func _style_turn_chip(unit_id: int) -> void:
 
 
 func _build_readability_hud() -> void:
-	_omen_banner = PanelContainer.new()
-	_omen_banner.name = "OmenBanner"
-	_omen_banner.mouse_filter = MOUSE_FILTER_IGNORE
-	_omen_banner.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_MINSIZE)
-	_omen_banner.grow_horizontal = GROW_DIRECTION_BOTH
-	_omen_banner.position.y = 114
-	var omen_style := Palette.panel_style(Color(Palette.PANEL, 0.88), Palette.OMEN, 10)
-	omen_style.set_border_width_all(1)
-	omen_style.set_content_margin_all(4)
-	omen_style.content_margin_left = 12
-	omen_style.content_margin_right = 12
-	_omen_banner.add_theme_stylebox_override("panel", omen_style)
-	var omen_lbl := Screen.label("", 14, Palette.TEXT)
-	omen_lbl.name = "OmenText"
-	_omen_banner.add_child(omen_lbl)
-	_omen_banner.hide()
+	_omen_banner = ArenaLayout.make_omen_banner()
 	add_child(_omen_banner)
 	move_child(_omen_banner, _results.get_index())
 	_ally_synergy_label = ArenaLayout.make_synergy_label(

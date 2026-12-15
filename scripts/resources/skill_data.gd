@@ -34,6 +34,8 @@ enum Trigger {
 ## Row index for ROW: 0 Front, 1 Middle, 2 Back.
 @export var target_row: int
 @export var effects: Array[EffectData] = []
+## Optional battlefield domain deployed once when this skill is used, before hits resolve.
+@export var domain: DomainData
 
 @export_group("Passive")
 @export var trigger: Trigger = Trigger.NONE

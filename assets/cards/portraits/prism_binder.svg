@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".15" y2="1">
+    <stop stop-color="#2b0f12"/>
+    <stop offset=".58" stop-color="#6b251c"/>
+    <stop offset="1" stop-color="#1a090d"/>
+  </linearGradient>
+  <linearGradient id="robe" x2=".2" y2="1">
+    <stop stop-color="#47232c"/>
+    <stop offset=".6" stop-color="#241118"/>
+    <stop offset="1" stop-color="#12080c"/>
+  </linearGradient>
+  <linearGradient id="lance" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#fff4c4"/>
+    <stop offset=".45" stop-color="#ff7a3d"/>
+    <stop offset="1" stop-color="#c42b2b"/>
+  </linearGradient>
+  <radialGradient id="aura" cx=".5" cy=".44" r=".55">
+    <stop stop-color="#ffad5c" stop-opacity=".75"/>
+    <stop offset=".45" stop-color="#ff5526" stop-opacity=".28"/>
+    <stop offset="1" stop-color="#2b0f12" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="142" cy="92" r="142" fill="url(#aura)"/>
+<g stroke="#f0b65a" stroke-opacity=".42" fill="none" stroke-width="1.6">
+  <circle cx="142" cy="92" r="72"/>
+  <circle cx="142" cy="92" r="56" stroke-dasharray="10 6"/>
+  <polygon points="142,16 218,92 142,168 66,92"/>
+</g>
+<path d="M88,208 L104,116 L142,96 L180,116 L196,208 Z" fill="url(#robe)" stroke="#12070a" stroke-width="2.5"/>
+<polygon points="84,126 112,102 122,126 98,144" fill="#ff7a3d" stroke="#f0b65a" stroke-width="2"/>
+<polygon points="200,126 172,102 162,126 186,144" fill="#ff7a3d" stroke="#f0b65a" stroke-width="2"/>
+<path d="M124,62 Q142,46 160,62 L158,94 Q142,106 126,94 Z" fill="#2e161d" stroke="#f0b65a" stroke-width="2"/>
+<polygon points="131,78 139,75 137,82" fill="#ffe082"/>
+<polygon points="153,78 145,75 147,82" fill="#ffe082"/>
+<polygon points="122,56 142,36 162,56 142,48" fill="#4ce0d2" stroke="#fff4c4" stroke-width="1.4"/>
+<g transform="translate(142,118) rotate(-24)">
+  <polygon points="0,-92 16,-18 0,68 -16,-18" fill="url(#lance)" stroke="#fff2c2" stroke-width="2"/>
+  <polygon points="0,-92 16,-18 0,-12" fill="#fff7d6" fill-opacity=".65"/>
+  <line x1="-26" y1="-16" x2="26" y2="-16" stroke="#f0b65a" stroke-width="3.2"/>
+</g>
+<polygon points="44,82 58,64 62,88" fill="#4ce0d2" fill-opacity=".55" stroke="#fff4c4" stroke-width="1.2"/>
+<polygon points="228,74 244,58 242,84" fill="#ff964f" fill-opacity=".6" stroke="#fff4c4" stroke-width="1.2"/>
+</svg>

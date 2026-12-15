@@ -17,6 +17,8 @@ const WARN := Color("f0a54a")
 const BAD := Color("e05a5a")
 ## Stage omens (field rules).
 const OMEN := Color("a98bf0")
+## Battlefield domains deployed by skills.
+const DOMAIN := Color("4ce0d2")
 ## Elite affixes on stage enemies.
 const ELITE := Color("ff5d73")
 ## Star tiers, as [top, bottom] gradient colors: tier 1 is 1–6★, tier 2 recolors from 7★ on.
@@ -49,6 +51,7 @@ const FAMILIES := {
 	&"tide_syndicate": Color("3ca8d6"),
 	&"verdant_pact": Color("6cc858"),
 	&"astral_conclave": Color("b59cff"),
+	&"prism_wardens": Color("4ce0d2"),
 }
 
 const DISPLAY_FONT: Font = preload("res://assets/fonts/display.tres")
