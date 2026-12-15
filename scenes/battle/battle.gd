@@ -98,7 +98,7 @@ var _skip_button: Button
 
 func _init() -> void:
 	# Added before the scene's own children, so the backdrop sits behind all of them.
-	add_child(Screen.backdrop(Color("4a3a8c"), 1.0))
+	add_child(ArenaLayout.make_backdrop())
 
 
 func _ready() -> void:

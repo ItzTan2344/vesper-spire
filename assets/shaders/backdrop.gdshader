@@ -10,6 +10,7 @@ uniform float glow_strength = 0.35;
 uniform float fog_strength = 0.18;
 uniform float star_strength = 0.6;
 uniform float floor_amount = 0.0;
+uniform sampler2D city : source_color, filter_linear, repeat_disable;
 uniform float horizon = 0.42;
 uniform vec4 floor_color : source_color = vec4(0.09, 0.08, 0.14, 1.0);
 uniform vec2 aspect = vec2(1.7778, 1.0);
@@ -75,17 +76,44 @@ void fragment() {
 		col = mix(col, ridge_color.rgb, smoothstep(near_top - 0.002, near_top + 0.002, uv.y));
 	}
 
+	if (floor_amount > 0.0 && uv.y <= horizon) {
+		// Frame the tower between the front cards, preserving the moon's aspect.
+		vec2 p = vec2((uv.x - 0.5) * aspect.x, uv.y - horizon);
+		vec2 city_uv = vec2(0.5, 1.0) + p * 720.0 / vec2(textureSize(city, 0));
+		vec4 skyline = texture(city, city_uv);
+		vec3 tint = glow_color.rgb / max(0.1, max(glow_color.r, max(glow_color.g, glow_color.b)));
+		vec3 stone = skyline.rgb * mix(tint, vec3(1.0), smoothstep(0.3, 0.95, skyline.r));
+		float veil = smoothstep(horizon - 0.045, horizon, uv.y);
+		col = mix(col, stone, skyline.a * smoothstep(0.07, 0.2, uv.y));
+		col = mix(col, floor_color.rgb + glow_color.rgb * 0.35, veil);
+	}
+
 	if (floor_amount > 0.0 && uv.y > horizon) {
 		float depth = (uv.y - horizon) / (1.0 - horizon);
 		vec3 ground = mix(floor_color.rgb * 0.6, floor_color.rgb * 1.4, depth);
-		float x = (uv.x - 0.5) / max(depth, 0.02);
-		float lines_x = smoothstep(0.03, 0.0, abs(fract(x * 3.0) - 0.5) - 0.47);
-		float z = 1.0 / max(depth, 0.02);
-		float lines_z = smoothstep(0.08, 0.0, abs(fract(z * 0.6 - TIME * 0.0) - 0.5) - 0.42);
-		ground += glow_color.rgb * (lines_x + lines_z) * 0.07 * depth;
+		// Concentric paving stones and warm metal inlay on the dais.
+		vec2 p = vec2((uv.x - 0.5) * aspect.x, (depth - 0.49) * 1.72);
+		float r = length(p);
+		float angle = atan(p.y, p.x + 0.00001);
+		float joint = abs(sin(angle * 12.0 + floor(r * 5.0) * 1.57)) * r;
+		ground *= 0.72 + 0.28 * smoothstep(0.0, 0.05, joint);
+		ground += glow_color.rgb * (0.16 * (1.0 - smoothstep(0.0, 1.1, r)) + 0.10 * fog);
+		float seam = abs(fract(r * 5.0 + 0.5) - 0.5);
+		ground *= 0.7 + 0.3 * smoothstep(0.0, 0.025, seam);
+		float rim = min(abs(r - 0.59), abs(r - 0.63));
+		float ticks = smoothstep(0.87, 0.99, cos(angle * 96.0))
+			* (1.0 - smoothstep(0.012, 0.015, abs(r - 0.61)));
+		vec3 brass = vec3(0.24, 0.19, 0.11);
+		ground += brass * (1.0 - smoothstep(0.0, 0.004, rim) + ticks * 0.6);
+		// A compass rose in the gap between the two front slots.
+		vec2 q = abs(p);
+		float point = max(q.x, q.y) + 4.0 * min(q.x, q.y);
+		float rose = 1.0 - smoothstep(0.109, 0.12, point);
+		float dial = min(abs(r - 0.071), abs(r - 0.083));
+		ground += brass * (rose + 0.7 * (1.0 - smoothstep(0.0, 0.006, dial)));
 		float edge = smoothstep(0.0, 0.04, uv.y - horizon);
-		col = mix(col, ground, edge * floor_amount);
-		col += glow_color.rgb * (1.0 - smoothstep(0.0, 0.05, uv.y - horizon)) * 0.25 * floor_amount;
+		col = mix(floor_color.rgb, ground, edge * floor_amount);
+		col += glow_color.rgb * (1.0 - smoothstep(0.0, 0.07, uv.y - horizon)) * 0.35 * floor_amount;
 	}
 
 	vec2 v = uv - 0.5;

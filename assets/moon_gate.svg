@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2304" height="320" viewBox="-1152 0 2304 320">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#fff3d4" stop-opacity=".94"/>
+      <stop offset=".34" stop-color="#ffd99e" stop-opacity=".56"/>
+      <stop offset=".62" stop-color="#debeff" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#cebfff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pearl" x2="0" y2="1">
+      <stop stop-color="#fff8db"/><stop offset="1" stop-color="#e9af91"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#cab4ff" stop-opacity="0"/><stop offset="1" stop-color="#cebaff" stop-opacity=".46"/>
+    </linearGradient>
+    <g id="spire">
+      <path d="M-17 0v-39l-4-6h7v-18l-3-3h6l7-31 4-42 4 42 7 31h6l-3 3v18h7l-4 6V0Z"/>
+      <path d="M-8-48v-11l2-3 2 3v11m8 0v-11l2-3 2 3v11M-2-15v-21l2-4 2 4v21" fill="#ffcf94" opacity=".72"/>
+      <path d="M0-114l3 6-3 6-3-6Z" fill="#ffe4a7"/>
+    </g>
+    <g id="city">
+      <path d="M0 320v-55l33-13 18 6 19-13 21 15 28-8 15 10 24-8 52 11 15-23 22 16 23-12 13 16 45-22 36 19 28-14 41 11 18-16 21 12 18-23 31 21 43-17 18 29 32-22 44 13 51-19 44 15 36-8 23 24v55Z"/>
+      <use xlink:href="#spire" transform="translate(53 280) scale(.44 .63)"/>
+      <use xlink:href="#spire" transform="translate(116 280) scale(.67 .44)"/>
+      <use xlink:href="#spire" transform="translate(137 280) scale(.37 .72)"/>
+      <use xlink:href="#spire" transform="translate(171 280) scale(.8 .89)"/>
+      <use xlink:href="#spire" transform="translate(193 280) scale(.57 .52)"/>
+      <use xlink:href="#spire" transform="translate(218 280) scale(.5 .72)"/>
+      <use xlink:href="#spire" transform="translate(346 280) scale(1.3 1.4)"/>
+      <use xlink:href="#spire" transform="translate(414 280) scale(.56 .72)"/>
+      <use xlink:href="#spire" transform="translate(446 280) scale(.92 1.1)"/>
+      <use xlink:href="#spire" transform="translate(467 280) scale(.45 .62)"/>
+      <use xlink:href="#spire" transform="translate(510 280) scale(.64 .8)"/>
+      <use xlink:href="#spire" transform="translate(660 280) scale(1 1.3)"/>
+    </g>
+    <g id="arcade" fill="#151528">
+      <path d="M0 233Q94 269 239 207L260 210Q381 279 538 205L567 203Q688 270 870 185V320H0Z
+        M23 320V275Q31 248 73 248Q113 252 128 285V320Z
+        M139 320V279Q143 250 181 238Q211 236 223 264V320Z
+        M274 320V265Q288 231 330 241Q369 249 381 281V320Z
+        M394 320V278Q405 246 457 236Q505 230 526 267V320Z
+        M580 320V264Q609 224 660 240Q706 250 712 290V320Z" fill-rule="evenodd"/>
+      <path d="M0 229Q94 265 239 203M260 206Q381 275 538 201M567 199Q688 266 870 181" stroke="#edc98a" stroke-opacity=".55" fill="none"/>
+      <use xlink:href="#spire" transform="translate(246 316) scale(1.12 1.58)"/>
+      <use xlink:href="#spire" transform="translate(553 320) scale(1.55 1.95)"/>
+      <use xlink:href="#spire" transform="translate(585 332) scale(.72 1.32)"/>
+      <use xlink:href="#spire" transform="translate(526 330) scale(.69 1.19)"/>
+      <path d="M246 176q-6-27-12-34v34l-10 12v132h47V188l-11-12v-34q-7 8-14 34"/>
+      <path d="M236 201v-14l2-4 2 4v14m9 0v-14l2-4 2 4v14" fill="#f5c783"/>
+      <path d="M553 128q-118 83-307 24Q119 214 0 176" fill="none" stroke="#241d38" stroke-width="1.5"/>
+      <path d="M120 180v21m298-27v28" stroke="#dec695"/>
+      <path d="M120 194l3 7-3 8-3-8Zm298 1 3 7-3 8-3-8Z" fill="#ffe0a4"/>
+    </g>
+    <path id="star" d="M0-9 1-1 6 0 1 1 0 9-1 1-6 0-1-1Z" fill="#ffe5ab"/>
+    <g id="dust">
+      <use xlink:href="#star" x="180" y="116"/>
+      <use xlink:href="#star" x="385" y="141"/>
+      <use xlink:href="#star" x="498" y="93"/>
+      <path d="M85 146h2m27-39h1m30 45h2m35 30h1m32-110h1m80 59h2m-16-48h1m51 33h1m31-40h2m45 32h1m51-28h1m62 29h2m79-27h1" stroke="#eee7ff" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <path fill="url(#mist)" d="M-1152 66h2304v254h-2304Z"/>
+  <g transform="translate(0 12)">
+  <circle cy="212" r="205" fill="url(#halo)"/>
+  <circle cy="212" r="65" fill="url(#pearl)"/>
+  <g fill="none" stroke="#ffe5b3" opacity=".75">
+    <circle cy="212" r="71"/><circle cy="212" r="83" stroke-dasharray="1 5"/>
+    <path d="M-156 212h312M-90 212l12-5 12 5-12 5Zm156 0 12-5 12 5-12 5ZM0 114v44"/>
+  </g>
+  </g>
+  <use xlink:href="#dust"/><use xlink:href="#dust" transform="translate(0 12) scale(-1 1)"/>
+  <path fill="#f5dbd4" opacity=".28" d="M-610 168l160-8 57 3 122-4-76 9Zm350 29 78-8 24 2 86-5 44 4-53 1-61 7Zm285-22 109-10 35 3 38-1-84 9Zm272 22 104-16 85 6 154-10-164 17Z"/>
+  <use xlink:href="#city" fill="#494361" opacity=".55"/>
+  <use xlink:href="#city" fill="#494361" transform="translate(0 9) scale(-1 1)" opacity=".65"/>
+  <use xlink:href="#arcade"/><use xlink:href="#arcade" transform="scale(-1 1)"/>
+  <g fill="#17162c">
+    <use xlink:href="#spire" transform="translate(0 290) scale(1.03 1.24)"/>
+    <use xlink:href="#spire" transform="translate(-25 294) scale(.48 .81)"/>
+    <use xlink:href="#spire" transform="translate(25 294) scale(.48 .81)"/>
+    <path d="M-53 320l12-44 9-9 14-37 18 13 18-13 14 37 9 9 12 44Z"/>
+    <path d="M-7 290v-24l7-12 7 12v24Z" fill="url(#pearl)"/>
+    <path d="M-11 292h22m-25 3h28m-32 4h36m-42 5h48m-55 6h62m-72 7h82" stroke="#d7b790" stroke-opacity=".5"/>
+    <path d="M-18 273v-11l-3 4v7m39 0v-11l3 4v7" fill="#ffcd94"/>
+  </g>
+</svg>

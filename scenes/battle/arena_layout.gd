@@ -7,6 +7,13 @@ const BASE_SIZE := Vector2(1280.0, 720.0)
 const SLOT_CENTERS := [Vector2(520, 404), Vector2(330, 274), Vector2(330, 534), Vector2(132, 404)]
 
 
+static func make_backdrop() -> ColorRect:
+	var sky := Screen.backdrop(Color("4a3a8c"), 1.0)
+	var mat := sky.material as ShaderMaterial
+	mat.set_shader_parameter("city", preload("res://assets/moon_gate.svg"))
+	return sky
+
+
 static func slot_center(viewport_size: Vector2, side: int, slot: int) -> Vector2:
 	var area := viewport_size if viewport_size.x > 0.0 and viewport_size.y > 0.0 else BASE_SIZE
 	var center: Vector2 = SLOT_CENTERS[slot]

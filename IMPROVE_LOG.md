@@ -3,6 +3,17 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## [Update 041](Updates/041-moon-gate.md)
+
+- Started at 79a96ae6f833086ea0043aebf801d49676efdb30 on a clean, fast-forwarded auto-improve branch. Fast verify passed in 13s (import, lint, format, content). Muted capture ran through battle, skip, results and Spire with disposable data. Exhibition had a grid and a blank horizon.
+- [Riot on visual hierarchy](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/) informed the low contrast under combat effects. [Players on Duskmourn](https://www.reddit.com/r/MagicArena/comments/1fp6i9k) describe competing motion, so keep the new scenery still.
+- Users can now spot formation pads more easily, fight under a moonlit citadel, or see the city transform with each knockout. Pick the citadel. A changing city competes with the new finisher.
+- Compare the same seeded opening before and after. The gap between teams should frame a recognizable landmark while names, turn cues and skill effects remain easy to pick out.
+
+- Iteration 1, kept. Seed 7 in reports/before041 and reports/after041 frames the gate between formations. Wide and tall captures are in reports/wide041 and reports/tall041. The first render had a hard horizon and crowded the Omen strip. Adjusted the mist and moon position and replayed with effects in reports/live041. Shared architecture gives the game a landmark but chapters still rely on color and terrain for distinction. Stop here to keep the combat layer clear. No reverts.
+
+- Final replay in reports/final041 after moving setup to ArenaLayout to meet the file length limit. Full verify passed, 405 tests and smoke.
+
 ## Update 040
 
 - Achievements: 30 lifetime badges with progress bars in a new Index tab, NEW tags and a Hub badge. No rewards. [Run notes](Updates/040-auto-improve-feature-run.md)

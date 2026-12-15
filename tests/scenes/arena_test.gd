@@ -26,6 +26,8 @@ func test_stage_battle_uses_its_chapters_arena() -> void:
 	GameState.pending_stage = stage
 	var runner := scene_runner("res://scenes/battle/battle.tscn")
 	var mat: ShaderMaterial = runner.scene().get_child(0).material
+	assert_object(mat.get_shader_parameter("city")).is_same(preload("res://assets/moon_gate.svg"))
+	assert_float(mat.get_shader_parameter("floor_amount")).is_equal(1.0)
 	assert_object(mat.get_shader_parameter("glow_color")).is_equal(chapter.arena_glow)
 	assert_object(mat.get_shader_parameter("ridge_color")).is_equal(chapter.arena_ridge)
 	assert_float(mat.get_shader_parameter("ridge_height")).is_equal(chapter.arena_ridge_height)
