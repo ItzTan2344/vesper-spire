@@ -6,6 +6,8 @@
 
 ## Decisions
 
+- The user accepted a five-character illustration trial with a before/after comparison. My selection covers both starter silhouettes and the upper tiers. Keep the same identities, elemental colors, SVG format and 284 × 208 composition, with double-resolution rasterization for enlarged views.
+
 - The user requested the shared cards in this same update. My defaults are to preserve the 51 illustrations and gameplay, redesign the four frames and type hierarchy at the existing size, and reserve animated foil for inspecting high rarities with effects enabled.
 
 - My choice for this visual pass is the existing battle screen. Keep card art, layout, chapter palettes, boss tint, controls, effects and saves intact. Draw original scenery and floor inlays in the Moonlit Arcana style.
@@ -27,3 +29,11 @@
 - Rendered the full roster in a disposable test scene, including a missing-art copy. Fixed a shader coordinate error and changed the hover tween to set the uniform directly after the rendered check caught a missing property. Repeated the real summon, team and battle capture with disposable data. Screenshots are local under reports/final041 (before) and reports/cards041final (after).
 - Added `tests/scenes/card_design_test.gd` for all 51 troops in both layouts and for Legendary hover with Reduce Effects on and off.
 - Full verification passed in 326s with 407 tests, import, lint, formatting, content and smoke.
+
+## Five-character illustration trial
+
+- Replaced five original SVGs under `assets/cards/portraits/`. Cinder Ghoul crouches over glowing ribs. Mist Initiate turns into a low stance with a trailing scarf. Rotroot Stalker has branching antlers and shelf fungi. Drowned Maw rises through the surf. Choir Seraph has six wings and an eclipse halo.
+- Shifted the Ghoul away from the family badge after the first render. Darkened the Seraph's eye sockets to keep the mask readable at small sizes. Left the other 46 illustrations unchanged for review.
+- Added a portrait aspect check to `tests/content/content_test.gd` and updated `CREDITS.md`. No gameplay or save changes.
+- Compared the same five Godot cards at normal size and enlarged in a temporary display scene using disposable data. Matched screenshots in reports/portraitsBefore041 and reports/portraitsAfter041. Ran the muted game capture through summons and battles in reports/portraitLive041.
+- Full verification passed in 328s with 407 tests, import, lint, formatting, content and smoke.

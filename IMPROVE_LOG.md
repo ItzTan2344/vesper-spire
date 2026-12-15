@@ -23,6 +23,14 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 
 - Full verify passed in 326s with 407 tests and smoke.
 
+### 041 continued, illustration trial
+
+- Baseline db4d4eb passed 407 tests. The user requested a five-troop art trial. Compare identical Godot cards at 1× and 1.6×. Test whether the silhouettes still convey the character at 142 × 104 while the larger art rewards inspection. Keep the other 46 unchanged pending feedback.
+
+- Iteration 3, kept. The old poses read at full size but left most of the window empty. Tried closer framing, stronger silhouettes and elemental lighting across five illustrations. The enlarged Maw loses its legs in the surf but the face stays recognizable in the turn bar. Adjusted the Ghoul's claw clearance and the Seraph's mask. No reverts. Review the trial before extending it to the other 46.
+
+- Final illustration gate passed in 328s with 407 tests and smoke.
+
 ## Update 040
 
 - Achievements: 30 lifetime badges with progress bars in a new Index tab, NEW tags and a Hub badge. No rewards. [Run notes](Updates/040-auto-improve-feature-run.md)

@@ -254,6 +254,9 @@ func test_every_skill_has_a_description() -> void:
 func test_every_troop_has_card_art_and_a_frame() -> void:
 	for troop: TroopData in Catalog.load_default().troops.values():
 		assert_object(troop.art).override_failure_message(str(troop.id)).is_not_null()
+		# Higher-resolution illustrations must still fit the 142 × 104 card window.
+		var size := troop.art.get_size()
+		assert_float(size.x * 104).override_failure_message(str(troop.id)).is_equal(size.y * 142)
 		var frame := "res://assets/cards/frames/%s.svg" % troop.rarity
 		assert_bool(ResourceLoader.exists(frame)).override_failure_message(frame).is_true()
 
