@@ -1,7 +1,7 @@
 # 041: The moon gate battlefield and troop cards
 
 - **Date:** 2026-12-15
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-15)
 - **Asked by the user:** Follow Loop V3 and creatively redesign underwhelming parts of the game, including cards or backgrounds.
 
 ## Decisions
