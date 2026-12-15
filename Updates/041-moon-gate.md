@@ -1,10 +1,12 @@
-# 041: The moon gate battlefield
+# 041: The moon gate battlefield and troop cards
 
 - **Date:** 2026-12-15
 - **Status:** done, awaiting user approval
 - **Asked by the user:** Follow Loop V3 and creatively redesign underwhelming parts of the game, including cards or backgrounds.
 
 ## Decisions
+
+- The user requested the shared cards in this same update. My defaults are to preserve the 51 illustrations and gameplay, redesign the four frames and type hierarchy at the existing size, and reserve animated foil for inspecting high rarities with effects enabled.
 
 - My choice for this visual pass is the existing battle screen. Keep card art, layout, chapter palettes, boss tint, controls, effects and saves intact. Draw original scenery and floor inlays in the Moonlit Arcana style.
 
@@ -16,3 +18,12 @@
 - Compared seed 7 in Exhibition, 1-1, 2-1, 3-1 and 1-10 on disposable saves. Rendered at 1280×720, 1706×720 and 1280×960. Lowered the moon to make room for the Omen strip and blended both sides of the horizon into the same mist color after spotting a seam on tall screens.
 - Local screenshots in the ignored reports directory. The full capture scene also exercised live skill playback, results, combat log, skip, Spire and Trial.
 - The first gate caught the battle script exceeding 1,000 lines. Moved backdrop creation to `ArenaLayout.make_backdrop`, repeated the rendered capture and passed `python tools/verify.py` in 324s. All 405 tests passed, along with import, lint, format, content validation and smoke.
+
+## Card follow-up
+
+- Replaced all four SVGs under `assets/cards/frames/` with silver, blue, amethyst and gold frames. Added contrasting gem backings, stepped crests and metal rails around the family inscription. Shortened the ornaments after checking Hollowborn and the tallest illustrated headpieces.
+- In `scenes/battle/troop_card.gd`, centered family and name, balanced the stat columns, enlarged rarity gems and replaced solid yellow READY fills with outlined labels. Tightened the lower panel and HP bar to fit the original 150 × 206 footprint in battle.
+- In `assets/shaders/portrait.gdshader`, brightened the original illustrations toward the center and added a single 0.7 second prism sweep on hover for clickable Epic and Legendary portraits. Reduce Effects suppresses it. Preserved the fallback monogram and card modulation.
+- Rendered the full roster in a disposable test scene, including a missing-art copy. Fixed a shader coordinate error and changed the hover tween to set the uniform directly after the rendered check caught a missing property. Repeated the real summon, team and battle capture with disposable data. Screenshots are local under reports/final041 (before) and reports/cards041final (after).
+- Added `tests/scenes/card_design_test.gd` for all 51 troops in both layouts and for Legendary hover with Reduce Effects on and off.
+- Full verification passed in 326s with 407 tests, import, lint, formatting, content and smoke.

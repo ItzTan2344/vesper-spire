@@ -44,6 +44,7 @@ var _hovered := false
 var _has_art := false
 var _motion_tween: Tween
 var _flash_tween: Tween
+var _foil_tween: Tween
 var _shader_rect: ColorRect
 var _art: TextureRect
 var _frame_top: TextureRect
@@ -136,7 +137,7 @@ func _build() -> void:
 	portrait.add_child(_monogram)
 	_gems = HBoxContainer.new()
 	_gems.add_theme_constant_override("separation", 1)
-	_gems.position = Vector2(6, 6)
+	_gems.position = Vector2(6, 8)
 	portrait.add_child(_gems)
 	_team_badge = PanelContainer.new()
 	_team_badge.name = "TeamBadge"
@@ -153,13 +154,13 @@ func _build() -> void:
 	portrait.add_child(_team_badge)
 	var badge := PanelContainer.new()
 	badge.theme_type_variation = &"ChipPanel"
-	badge.add_theme_stylebox_override("panel", _round_style(Color(0, 0, 0, 0.55)))
 	badge.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
-	badge.position = Vector2(-30, 4)
+	badge.position = Vector2(-31, 6)
 	badge.mouse_filter = MOUSE_FILTER_IGNORE
 	portrait.add_child(badge)
 	_element_icon = GameIcon.make(&"fire", 18)
 	badge.add_child(_element_icon)
+	badge.add_theme_stylebox_override("panel", _round_style(Palette.INK, Palette.LINE, 3))
 	_family_icon = GameIcon.make(&"hollowborn", 18)
 	_family_icon.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
 	_family_icon.position = Vector2(6, -24)
@@ -195,21 +196,23 @@ func _build() -> void:
 	info_margin.size_flags_vertical = SIZE_EXPAND_FILL
 	for side in ["left", "right"]:
 		info_margin.add_theme_constant_override("margin_" + side, 6)
-	info_margin.add_theme_constant_override("margin_top", 5)
-	info_margin.add_theme_constant_override("margin_bottom", 2)
+	info_margin.add_theme_constant_override("margin_top", 4)
+	info_margin.add_theme_constant_override("margin_bottom", 0)
 	info_margin.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_child(info_margin)
 	var info := VBoxContainer.new()
-	info.add_theme_constant_override("separation", 3)
+	info.add_theme_constant_override("separation", 2)
 	info.mouse_filter = MOUSE_FILTER_IGNORE
 	info_margin.add_child(info)
 	_tag_label = Label.new()
+	_tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var tag_font := FontVariation.new()
 	tag_font.base_font = Palette.HEAVY_FONT
 	tag_font.spacing_glyph = 2
 	_tag_label.label_settings = Palette.text_settings(11, Palette.GOLD, tag_font)
 	info.add_child(_tag_label)
 	_name_label = Label.new()
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_label.label_settings = Palette.text_settings(16, Palette.TEXT, Palette.BOLD_FONT)
 	_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name_label.custom_minimum_size.x = 10
@@ -219,6 +222,7 @@ func _build() -> void:
 	_star_row.custom_minimum_size.y = 18
 	info.add_child(_star_row)
 	_stars = HBoxContainer.new()
+	_stars.alignment = BoxContainer.ALIGNMENT_CENTER
 	_stars.add_theme_constant_override("separation", 1)
 	_stars.size_flags_horizontal = SIZE_EXPAND_FILL
 	_stars.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -250,10 +254,12 @@ func _build() -> void:
 		_cooldown_labels.append(pill_lbl)
 	info.add_child(_cooldown_row)
 	var stats := HBoxContainer.new()
-	stats.add_theme_constant_override("separation", 6)
+	stats.add_theme_constant_override("separation", 2)
 	info.add_child(stats)
 	for stat: StringName in [&"atk", &"def", &"spd"]:
 		var group := HBoxContainer.new()
+		group.size_flags_horizontal = SIZE_EXPAND_FILL
+		group.alignment = BoxContainer.ALIGNMENT_CENTER
 		group.add_theme_constant_override("separation", 2)
 		group.add_child(GameIcon.make(stat, 12))
 		var value := Label.new()
@@ -262,7 +268,8 @@ func _build() -> void:
 		stats.add_child(group)
 		_stat_labels[stat] = value
 	_hp_bar = HealthBar.new()
-	_hp_bar.custom_minimum_size = Vector2(0, 15)
+	_hp_bar.custom_minimum_size = Vector2(0, 14)
+	_hp_bar.hide()
 	info.add_child(_hp_bar)
 	# Highlight ring and glow for the framed look (the texture frame has no border of its own).
 	_glow_style = StyleBoxFlat.new()
@@ -332,12 +339,12 @@ func set_cooldowns(cd1: int, cd2: int) -> void:
 			"S%d READY" % (i + 1) if is_ready else "S%d CD %d" % [i + 1, rem]
 		)
 		_cooldown_labels[i].label_settings.font_color = (
-			Palette.INK if is_ready else Palette.MUTED.lightened(0.15)
+			Palette.GOLD.lightened(0.3) if is_ready else Palette.MUTED.lightened(0.15)
 		)
-		var bg := Palette.GOLD if is_ready else Color("1c2238")
-		var border := Palette.GOLD.lightened(0.2) if is_ready else Color("3a4468")
+		var bg := Color("302535") if is_ready else Palette.INK
+		var border := Palette.GOLD_DEEP if is_ready else Palette.LINE
 		var style := _round_style(bg, border, 1)
-		style.set_corner_radius_all(5)
+		style.set_corner_radius_all(3)
 		_cooldown_pills[i].add_theme_stylebox_override("panel", style)
 
 
@@ -616,6 +623,7 @@ func _apply_troop(p_troop: TroopData) -> void:
 	troop = p_troop
 	var element := Palette.element(troop.element)
 	_rarity_color = Palette.rarity(troop.rarity)
+	_tag_label.label_settings.font_color = _rarity_color.lightened(0.35)
 	var words := troop.display_name.split(" ", false)
 	var tag := _family_tag(troop.family)
 	if words.size() > 1 and words[0] == tag:
@@ -646,7 +654,7 @@ func _apply_troop(p_troop: TroopData) -> void:
 	_portrait_material.set_shader_parameter("base_color", element)
 	_portrait_material.set_shader_parameter("deep_color", element.darkened(0.88))
 	var foil: float = {&"epic": 0.6, &"legendary": 1.0}.get(troop.rarity, 0.0)
-	_portrait_material.set_shader_parameter("foil", foil)
+	_portrait_material.set_shader_parameter("foil", 0.0 if GameState.save.reduce_effects else foil)
 	_portrait_material.set_shader_parameter("seed", float(hash(troop.id) % 997) / 997.0)
 	_watermark.kind = troop.element
 	_watermark.color = element.lightened(0.3)
@@ -654,7 +662,7 @@ func _apply_troop(p_troop: TroopData) -> void:
 	_family_icon.kind = troop.family
 	Screen.clear(_gems)
 	for i in Palette.RARITY_GEMS.get(troop.rarity, 1):
-		_gems.add_child(GameIcon.make(&"crystals", 11, _rarity_color))
+		_gems.add_child(GameIcon.make(&"crystals", 12, _rarity_color))
 	_style.set_border_width_all(3 if troop.rarity == &"legendary" else 2)
 	_apply_art()
 	_refresh_border()
@@ -664,6 +672,8 @@ func _apply_troop(p_troop: TroopData) -> void:
 func _apply_art() -> void:
 	var frame_path := FRAME_PATH % troop.rarity
 	_has_art = troop.art != null and ResourceLoader.exists(frame_path)
+	_portrait_material.set_shader_parameter("illustrated", _has_art)
+	_art.material = _portrait_material
 	_shader_rect.visible = not _has_art
 	_watermark.visible = not _has_art
 	_monogram.visible = not _has_art
@@ -701,6 +711,17 @@ func _refresh_border() -> void:
 func _set_hovered(value: bool) -> void:
 	_hovered = value
 	_refresh_border()
+	if not value or not clickable or not _has_art or GameState.save.reduce_effects:
+		return
+	if troop.rarity in [&"epic", &"legendary"]:
+		if _foil_tween:
+			_foil_tween.kill()
+		_foil_tween = create_tween()
+		_foil_tween.tween_method(_set_sweep, 0.0, 1.0, 0.7)
+
+
+func _set_sweep(progress: float) -> void:
+	_portrait_material.set_shader_parameter("sweep", progress)
 
 
 static func _family_tag(family: StringName) -> String:

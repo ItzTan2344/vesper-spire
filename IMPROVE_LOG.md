@@ -14,6 +14,15 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 
 - Final replay in reports/final041 after moving setup to ArenaLayout to meet the file length limit. Full verify passed, 405 tests and smoke.
 
+### 041 continued, cards
+
+- Baseline 647f4ad passed full verification. The featured Legendary shelf in reports/final041/summon_spotlight.png shows the corner metalwork running through family labels. In battle, bright ready chips dominate the portraits. The same visual hierarchy research applies.
+- Users can now read cleaner skill labels, recognize rarity by the silhouette of a jeweled frame, or watch each portrait act out its abilities. Pick the frame and lettering pass, keeping the original illustrations and avoiding competing motion. Compare the same featured shelf and a live battle for uncluttered names and distinct tiers.
+
+- Iteration 2, kept. Reworked all four frame tiers, centered lettering and stats, toned down ready pills and added hover foil for high rarities. Full roster and fallback rendered in a disposable fixture. Adjusted the crest, shortened the nameplate flourishes and corrected the one-pixel overflow. Matched summon_spotlight.png and battle.png in reports/final041 and reports/cards041final. No reverts. Keep existing illustrations for recognition.
+
+- Full verify passed in 326s with 407 tests and smoke.
+
 ## Update 040
 
 - Achievements: 30 lifetime badges with progress bars in a new Index tab, NEW tags and a Hub badge. No rewards. [Run notes](Updates/040-auto-improve-feature-run.md)
