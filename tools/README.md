@@ -1,7 +1,9 @@
 # tools/
 
 Run these scripts from the project root with Python 3. Godot runs use disposable user data and
-silent audio (`--audio-driver Dummy`). Only `playtest.py visual` opens a window.
+silent audio (`--audio-driver Dummy`). All development and verification tools keep the window shut:
+pure `--headless` by default, and off-screen (`--position -32000,-32000`, hidden startup, no-focus)
+when pixel rendering is required (`capture.py` and `playtest.py visual`).
 Install `gdtoolkit==4.5.0` in the Python environment that runs the lint and format checks.
 Set `GODOT_PATH` to override the default Godot 4.7.2 console executable.
 [Default paths](../AGENTS.md#tools)
@@ -12,14 +14,21 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 
 | Command | What it does | Time |
 |---|---|---|
-| `python tools/verify.py` | **The gate before a commit.** Runs check.py, then content validation, then the smoke playtest. Prints one line per step with its time | ~2.5 min |
-| `python tools/verify.py --fast` | The same without the test suite and smoke | ~10 s |
-| `python tools/check.py` | Import, all gdUnit4 tests, gdlint, gdformat (scripts, tests, scenes, tools). Lint runs in parallel with Godot | ~2.3 min |
-| `python tools/check.py --tests res://tests/battle` | Runs only one test folder or file | varies |
-| `python tools/check.py --skip-tests` | Import, lint and format only | ~5 s |
-| `python tools/validate.py refs` | Checks literal `res://` file references in project GDScript, scene, resource and project files. Generated reports, addons, directories and dynamic paths are excluded. Pure Python | <1 s |
-| `python tools/validate.py content` | Runs refs, then Godot loads the content resources and checks catalog links, IDs, stage data, banner rules, Spire tuning, boons and missions | ~1 s |
-| `python tools/validate.py save [PATH]` | Checks a save JSON with the game's own loader rules. With no path it checks the real save in `%APPDATA%\Godot\app_userdata\Vesper Spire\`. It reads a copy and never changes, renames or backs up the file | ~1 s |
+| `python tools/verify.py` | **The gate before a commit.** Runs import, sharded gdUnit4 tests, gdlint, gdformat, refs + content/scene validation, navigation smoke, and Python tool tests in parallel. Supports `--fast`, `--changed`, `--json` | ~1.5 min |
+| `python tools/verify.py --fast` | Import, lint, format, refs, content/scene validation and tool tests (skips gdUnit4 and smoke) | ~13 s |
+| `python tools/verify.py --changed` | Targeted gdUnit4 suites for current git changes + lint, format, content and tool tests | varies |
+| `python tools/check.py` | Import, sharded gdUnit4 tests, gdlint, gdformat (scripts, tests, scenes, tools). Flags engine errors and orphan leaks. Supports `--tests`, `--changed`, `--skip-import`, `--skip-tests`, `--serial`, `--workers`, `--json` | ~1.3 min |
+| `python tools/check.py --tests res://tests/battle --skip-import` | Fast edit-test loop on one folder/file when no `class_name` or asset changed | ~10 s |
+| `python tools/validate.py refs` | Checks literal `res://` file references in project GDScript, scene, resource and project files. Pure Python. Supports `--json` | <1 s |
+| `python tools/validate.py content` | Runs refs, then Godot loads all `data/` resources and `scenes/` `.tscn` files and checks catalog links, IDs, stage data, banner rules, Spire tuning, boons and missions. Supports `--json` | ~2 s |
+| `python tools/validate.py save [PATH]` | Checks a save JSON with the game's own loader rules (read-only copy). Supports `--json` | ~1 s |
+| `python tools/ui_audit.py [--screens hub,battle] [--sizes 1280x720,1706x720,1280x960] [--dump] [--json]` | **Headless UI layout auditor.** Loads screens without a window and checks viewport bounds, button overlaps, min-size squeezes and engine errors | ~5 s |
+| `python tools/drive.py --start hub --preset endgame --step "click:..." --step "expect_scene:..."` | **Headless UI flow runner.** Drives button clicks, scene transitions, text assertions, resizes and UI dumps without a window. Supports `--json` | ~2 s |
+| `python tools/game_inspect.py catalog\|battle\|scene ... [--json]` | **Headless inspector.** Queries catalog data, traces a deterministic `BattleSim` (`--stage`, `--team`, `--enemies`, `--seed`, `--trace`), or dumps a scene's live node tree and rects | ~2 s |
+| `python tools/bench.py sim\|scenes\|frames ... [--json]` | **Performance benchmark.** Measures `BattleSim` throughput (`sim`), scene load/first-frame times (`scenes`), and off-screen 4v4 Legendary battle GPU frame times (`frames`) with the window shut | ~3–6 s |
+| `python tools/capture.py screens\|vfx\|bot\|diff ...` | **Window-shut off-screen visual capture & pixel diff.** Targeted screen/aspect captures (`--only`, `--sizes`), VFX captures, bot replays, and `diff` (MAE, RMSE, changed %, diff PNGs) | ~4 s+ |
+| `python tools/cleanup.py [--apply] [--only reports,cache,scratch,orphans,temp] [--check] [--json]` | **Leftover cleanup.** Dry-run by default; finds and safely removes `reports/` artifacts, `__pycache__`, untracked throwaway scratch scripts, orphan `.uid` files, and stale `godot-*` temp dirs | instant |
+| `python -m unittest discover -s tools -p "test_*.py"` | Fast pure-Python unit tests for agent tools (also run by `verify.py`) | ~2 s |
 | `python tools/playtest.py` | Bot accounts play the whole campaign (4 strategies × 20 seeds). Writes `reports/playtest.md` and `reports/playtest.json`. Use `--first-seed 7 --seeds 1` to replay seed 7 across the four strategies | minutes |
 | `python tools/playtest.py smoke` | Runs the scene test suites and walks the real Hub, battle, results, Back and Quit | ~20 s |
 | `python tools/playtest.py visual --first-seed 0` | Rendered replay with screenshots in `reports/`. Needs a display | minutes |

@@ -6,6 +6,7 @@
 """
 
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -65,18 +66,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("mode", choices=["refs", "content", "save"], nargs="?", default="content")
     parser.add_argument("path", nargs="?", help="save file for 'save' mode")
+    parser.add_argument("--json", action="store_true", help="print machine-readable JSON")
     parser.add_argument("--godot", default=os.environ.get("GODOT_PATH", DEFAULT_ENGINE))
     args = parser.parse_args()
 
     failed = False
+    ref_problems = []
     if args.mode in ("refs", "content"):
-        problems = check_refs()
-        hard = [p for p in problems if p.startswith("PROBLEM")]
+        ref_problems = check_refs()
+        hard = [p for p in ref_problems if p.startswith("PROBLEM")]
         failed |= bool(hard)
-        print(f"refs: {'FAIL' if hard else 'ok'}" + (f" ({len(problems) - len(hard)} warning(s))"
-                                                     if len(problems) > len(hard) else ""),
-              *problems, sep="\n  ")
+        if not args.json:
+            print(f"refs: {'FAIL' if hard else 'ok'}" + (
+                f" ({len(ref_problems) - len(hard)} warning(s))"
+                if len(ref_problems) > len(hard) else ""),
+                *ref_problems, sep="\n  ")
         if args.mode == "refs":
+            if args.json:
+                print(json.dumps({"mode": "refs", "ok": not failed, "problems": ref_problems},
+                                 indent=2))
             return 100 if failed else 0
 
     with tempfile.TemporaryDirectory(prefix="godot-validate-") as tmp:
@@ -85,7 +93,11 @@ def main():
         if args.mode == "save":
             source = Path(args.path) if args.path else DEFAULT_SAVE
             if not source.is_file():
-                print(f"save: FAIL\n  PROBLEM {source}: file not found")
+                if args.json:
+                    print(json.dumps({"mode": "save", "ok": False,
+                                      "findings": [f"PROBLEM {source}: file not found"]}, indent=2))
+                else:
+                    print(f"save: FAIL\n  PROBLEM {source}: file not found")
                 return 100
             copy = Path(tmp) / "save-under-test.json"  # never hand the real save to Godot
             shutil.copyfile(source, copy)
@@ -99,7 +111,11 @@ def main():
     errors = [e for e in errors if e != "Godot exited with 100"]  # 100 = findings, listed above
     bad = code != 0 or errors or any(f.startswith("PROBLEM") for f in findings)
     failed |= bool(bad)
-    print(f"{args.mode}: {'FAIL' if bad else 'ok'}", *findings, *errors, sep="\n  ")
+    if args.json:
+        print(json.dumps({"mode": args.mode, "ok": not failed, "refs": ref_problems,
+                          "findings": findings, "errors": errors}, indent=2))
+    else:
+        print(f"{args.mode}: {'FAIL' if bad else 'ok'}", *findings, *errors, sep="\n  ")
     return 100 if failed else 0
 
 

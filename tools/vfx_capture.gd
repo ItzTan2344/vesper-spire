@@ -10,6 +10,8 @@ const FRAMES := [0.12, 0.3, 0.42, 0.55, 0.7]
 
 
 func _ready() -> void:
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	await get_tree().process_frame
 	var args := OS.get_cmdline_user_args()
 	var out := args[0] if args else OS.get_user_data_dir() + "/vfx"

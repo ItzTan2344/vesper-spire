@@ -12,8 +12,20 @@ func _walk() -> void:
 	root.get_node("GameState").rng.seed = 0
 	change_scene_to_file("res://scenes/hub/hub.tscn")
 	await scene_changed
-	for page in ["Settings", "Summon", "Team", "Troops", "Index", "Stages"]:
-		await _navigate(page, page.to_lower())
+	for entry: Array in [
+		["Settings", "settings"],
+		["Summon", "summon"],
+		["Team", "team"],
+		["Troops", "troops"],
+		["Missions", "missions"],
+		["The Spire", "spire"],
+		["Rival Duels", "duel"],
+		["Index", "index"],
+		["Stages", "stages"],
+	]:
+		var page: String = entry[0]
+		var dest: String = entry[1]
+		await _navigate(page, dest)
 		if failed:
 			return
 		match page:

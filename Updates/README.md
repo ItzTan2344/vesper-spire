@@ -73,3 +73,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 039 | [Astral Conclave archetype and its featured banner](039-astral-conclave-and-featured-banner.md) | approved (2026-12-07) |
 | 040 | [Auto-improve feature run](040-auto-improve-feature-run.md) | approved (2026-12-07) |
 | 041 | [The moon gate battlefield and troop cards](041-moon-gate.md) | approved (2026-12-15) |
+| 042 | [Agent tools and headless capabilities](042-agent-tools-and-headless.md) | approved (2026-12-15) |

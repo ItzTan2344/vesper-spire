@@ -14,17 +14,31 @@ REPORTS = ROOT / "reports"
 DEFAULT_ENGINE = r"D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 
 
-def godot_command(godot, *args, headless=True):
-    """A Godot command line for this project: silent audio, and headless unless a window is needed."""
+def hidden_startupinfo():
+    """Windows STARTUPINFO that keeps subprocess windows hidden."""
+    if os.name != "nt":
+        return None
+    si = subprocess.STARTUPINFO()
+    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    si.wShowWindow = 0  # SW_HIDE
+    return si
+
+
+def godot_command(godot, *args, headless=True, offscreen=False, resolution="1280x720"):
+    """A Godot command line for this project: silent audio, headless or off-screen window-shut."""
+    if offscreen:
+        return [godot, "--audio-driver", "Dummy", "--position", "-32000,-32000",
+                "--resolution", resolution, "--path", str(ROOT), *args]
     return [godot, *(["--headless"] if headless else []), "--audio-driver", "Dummy",
             "--path", str(ROOT), *args]
 
 
-def run_godot(command, env, timeout, expected_output=None):
+def run_godot(command, env, timeout, expected_output=None, hide_window=False):
     """Runs Godot and returns (exit code, log without colors, engine errors and warnings)."""
     try:
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
-                                text=True, encoding="utf-8", errors="replace")
+                                text=True, encoding="utf-8", errors="replace",
+                                startupinfo=hidden_startupinfo() if hide_window else None)
     except subprocess.TimeoutExpired:
         return 1, "", [f"Godot timed out after {timeout}s: {' '.join(map(str, command))}"]
     except OSError as error:
@@ -39,9 +53,9 @@ def run_godot(command, env, timeout, expected_output=None):
     return result.returncode, log, errors
 
 
-def run_engine(command, env, timeout, expected_output=None):
+def run_engine(command, env, timeout, expected_output=None, hide_window=False):
     """Runs Godot, prints the whole log if anything went wrong, and returns the errors."""
-    _code, log, errors = run_godot(command, env, timeout, expected_output)
+    _code, log, errors = run_godot(command, env, timeout, expected_output, hide_window=hide_window)
     if errors:
         print(log)
     return errors
@@ -103,13 +117,14 @@ def main():
             from datetime import datetime
             output = REPORTS / datetime.now().strftime("playtest-visual-%Y%m%d-%H%M%S-%f")
             commands = [godot_command(args.godot, "res://tools/capture.tscn", "--", str(output),
-                                      "--bot", str(args.first_seed), headless=False)]
+                                      "--bot", str(args.first_seed), offscreen=True)]
         errors = []
         for command in commands:
             expected = None
             if args.mode == "smoke":
                 expected = "Playtest reached Hub Quit" if command == commands[-1] else "Overall Summary:"
-            errors = run_engine(command, env, max(300, args.seeds * 60), expected)
+            errors = run_engine(command, env, max(300, args.seeds * 60), expected,
+                                hide_window=(args.mode == "visual"))
             if errors:
                 print("\n".join(errors))
                 break

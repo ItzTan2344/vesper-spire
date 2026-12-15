@@ -11,12 +11,15 @@ const SCREENS := [
 	["team", "res://scenes/team/team.tscn"],
 	["index", "res://scenes/index/index.tscn"],
 	["missions", "res://scenes/missions/missions.tscn"],
+	["duel", "res://scenes/duel/duel.tscn"],
 	["settings", "res://scenes/settings/settings.tscn"],
 	["battle", "res://scenes/battle/battle.tscn"],
 ]
 
 
 func _ready() -> void:
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	await get_tree().process_frame
 	var args := OS.get_cmdline_user_args()
 	var out := args[0] if args else OS.get_user_data_dir() + "/captures"
@@ -28,6 +31,8 @@ func _ready() -> void:
 	if args.size() >= 3 and args[1] == "--bot":
 		await _capture_bot(out, int(args[2]))
 		return
+	var only := _parse_flag_list(args, "--only")
+	var sizes := _parse_sizes(_parse_flag_list(args, "--sizes"))
 	GameState.new_game()
 	var save := GameState.save
 	for id: StringName in GameState.catalog.troops:
@@ -42,6 +47,11 @@ func _ready() -> void:
 	for i in 4:
 		save.cleared[stages[i].id] = true
 	GameState.commit()
+	if not only.is_empty():
+		await _capture_filtered(out, only, sizes)
+		DirAccess.remove_absolute(SAVE)
+		get_tree().quit()
+		return
 	for entry: Array in SCREENS:
 		var screen: Node = load(entry[1]).instantiate()
 		get_tree().root.add_child(screen)
@@ -225,3 +235,52 @@ func _open(screen_name: String) -> Node:
 func _close(screen: Node) -> void:
 	screen.queue_free()
 	await get_tree().process_frame
+
+
+func _parse_flag_list(args: PackedStringArray, flag: String) -> PackedStringArray:
+	for i in args.size() - 1:
+		if args[i] == flag:
+			return args[i + 1].split(",", false)
+	return PackedStringArray()
+
+
+func _parse_sizes(raw: PackedStringArray) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for token in raw:
+		var parts := token.strip_edges().to_lower().split("x")
+		if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+			out.append(Vector2i(int(parts[0]), int(parts[1])))
+	if out.is_empty():
+		out.append(Vector2i(1280, 720))
+	return out
+
+
+func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector2i]) -> void:
+	var multi_size := sizes.size() > 1
+	var lookup := {}
+	for entry: Array in SCREENS:
+		lookup[entry[0]] = entry[1]
+	lookup["spire"] = "res://scenes/spire/spire.tscn"
+	for name_token in only:
+		var key := name_token.strip_edges()
+		var path: String = lookup.get(key, key if key.begins_with("res://") else "")
+		if path.is_empty():
+			push_error("Unknown capture screen: " + key)
+			continue
+		if key == "spire":
+			GameState.save.cleared[GameState.catalog.spire.unlock_stage.id] = true
+			GameState.save.spire_best = 9
+			GameState.commit()
+		var screen: Node = load(path).instantiate()
+		get_tree().root.add_child(screen)
+		await _wait(1.2 if key == "battle" else 0.5)
+		for sz in sizes:
+			get_tree().root.size = sz
+			await get_tree().process_frame
+			await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var label := key if not key.begins_with("res://") else key.get_file().get_basename()
+			var shot_name := "%s_%dx%d" % [label, sz.x, sz.y] if multi_size else label
+			_shot(out, shot_name)
+		screen.queue_free()
+		await get_tree().process_frame

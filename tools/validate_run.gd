@@ -6,6 +6,7 @@ extends SceneTree
 
 const DATA_DIR := "res://data/"
 const FAMILIES_DIR := "res://data/families/"
+const SCENES_DIR := "res://scenes/"
 
 var _problems := 0
 ## "kind:id" -> the first file that used it.
@@ -53,14 +54,19 @@ func _check_content() -> void:
 		var piece: GearData = catalog.gear[id]
 		if piece.stats == null:
 			_problem(piece.resource_path, "gear has no stats")
+	var scenes := _scene_files(SCENES_DIR)
+	for scene_path in scenes:
+		if not (ResourceLoader.load(scene_path) is PackedScene):
+			_problem(scene_path, "scene does not load")
 	print(
 		(
 			(
-				"Checked %d data files, %d troops, %d families, %d stages, %d gear, "
+				"Checked %d data files, %d scenes, %d troops, %d families, %d stages, %d gear, "
 				+ "%d banners, %d boons, %d missions"
 			)
 			% [
 				files.size(),
+				scenes.size(),
 				catalog.troops.size(),
 				families.size(),
 				catalog.stages.size(),
@@ -229,5 +235,15 @@ func _resource_files(dir: String) -> PackedStringArray:
 		if entry.ends_with("/"):
 			result.append_array(_resource_files(dir + entry))
 		elif entry.ends_with(".tres") or entry.ends_with(".res"):
+			result.append(dir + entry)
+	return result
+
+
+func _scene_files(dir: String) -> PackedStringArray:
+	var result := PackedStringArray()
+	for entry in ResourceLoader.list_directory(dir):
+		if entry.ends_with("/"):
+			result.append_array(_scene_files(dir + entry))
+		elif entry.ends_with(".tscn"):
 			result.append(dir + entry)
 	return result
