@@ -8,6 +8,28 @@ const HEAL_COLOR := Color("5fd08a")
 const PORTRAIT := 46
 
 
+static func defeat_text(sim: BattleSim, suggest_rematch: bool) -> String:
+	var survived := sim.units.any(
+		func(unit: BattleUnit) -> bool: return unit.side == BattleSim.ATTACKER and unit.is_alive()
+	)
+	var detail := "Round limit reached." if survived else "Your team was wiped out."
+	# Round up so a nearly beaten enemy team never reads as 0%.
+	var enemy_hp := ceili(BattleStats.hp_left(sim.units, BattleSim.DEFENDER) * 100.0)
+	detail += "\nEnemies had %d%% HP left." % enemy_hp
+	if not suggest_rematch:
+		return detail
+	for event in sim.events:
+		if event.type != BattleEvent.Type.DEATH:
+			continue
+		var unit := sim.units[event.target]
+		if unit.side == BattleSim.ATTACKER:
+			return (
+				"%s\n%s (%s) fell first in round %d."
+				% [detail, unit.troop.display_name, Screen.SLOT_NAMES[unit.slot], event.round_num]
+			)
+	return detail
+
+
 ## One row per unit on `side`, in slot order. Each row's tooltip is its BattleStats.report line.
 static func fill(
 	box: VBoxContainer, units: Array[BattleUnit], stats: BattleStats, side: int

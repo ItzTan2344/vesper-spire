@@ -72,6 +72,7 @@ var _ally_synergy_label: Label
 var _enemy_synergy_label: Label
 var _next_stage_button: Button
 var _retry_button: Button
+var _suggest_rematch_button: Button
 var _troops_button: Button
 var _team_button: Button
 var _log_panel: CombatLogPanel
@@ -571,14 +572,8 @@ func _show_result(winner: int) -> void:
 	if winner == BattleSim.ATTACKER:
 		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
-	var survivors := sim.units.filter(
-		func(u: BattleUnit) -> bool: return u.side == BattleSim.ATTACKER and u.is_alive()
-	)
-	var detail := "Round limit reached." if survivors else "Your team was wiped out."
-	# Rounded up, so a nearly beaten enemy team never reads as 0%.
-	var enemy_hp := ceili(BattleStats.hp_left(sim.units, BattleSim.DEFENDER) * 100.0)
-	detail += "\nEnemies had %d%% HP left." % enemy_hp
-	_finish(false, "Defeat", detail + mvp)
+	var can_rematch := stage != null and stage.can_retry(false)
+	_finish(false, "Defeat", BattleReport.defeat_text(sim, can_rematch) + mvp, can_rematch)
 
 
 func _on_again() -> void:
@@ -610,6 +605,10 @@ func _on_retry() -> void:
 		attackers = StageFlow.player_team(GameState.save, GameState.catalog)
 		defenders = StageFlow.enemy_team(stage, GameState.catalog.balance)
 	start()
+
+
+func _on_suggest_rematch() -> void:
+	TeamSuggestion.offer(self, stage, Callable(), _on_retry)
 
 
 ## The Log buttons toggle a panel on the right that fills during playback. It sits above
@@ -647,6 +646,9 @@ func _build_results_layout() -> void:
 		"panel", Palette.panel_style(Color(Palette.PANEL, 0.92), Palette.LINE, 12, Palette.GOLD)
 	)
 	_next_stage_button = _result_btn(_result_actions, "Next Stage", _on_next_stage, 150, true)
+	_suggest_rematch_button = _result_btn(
+		_result_actions, "Suggest Team", _on_suggest_rematch, 144, true
+	)
 	_retry_button = _result_btn(_result_actions, "Retry", _on_retry, 116)
 	_result_actions.move_child(_again_button, _result_actions.get_child_count() - 1)
 	_troops_button = _result_btn(
@@ -665,7 +667,7 @@ func _result_btn(
 	return btn
 
 
-func _finish(won: bool, title: String, detail: String) -> void:
+func _finish(won: bool, title: String, detail: String, suggest_rematch := false) -> void:
 	Screen.clear(_reward_row)
 	if _reward_extras:
 		Screen.clear(_reward_extras)
@@ -682,18 +684,17 @@ func _finish(won: bool, title: String, detail: String) -> void:
 		_rewards_card.visible = show_rewards
 	_result_panel.custom_minimum_size.x = 760 if show_rewards else 560
 	var next_stage := _next_unlocked_stage() if (stage and won) else null
-	if _next_stage_button:
-		_next_stage_button.visible = next_stage != null
-		if next_stage:
-			_next_stage_button.tooltip_text = next_stage.display_name
-			_next_stage_button.text = "Next Floor" if stage.spire_floor else "Next Stage"
-	if _retry_button:
-		_retry_button.visible = stage != null and stage.can_retry(won)
-		_retry_button.theme_type_variation = &"AccentButton" if (stage and not won) else &""
-	if _troops_button:
-		_troops_button.visible = stage != null
-	if _team_button:
-		_team_button.visible = stage != null
+	_next_stage_button.visible = next_stage != null
+	if next_stage:
+		_next_stage_button.tooltip_text = next_stage.display_name
+		_next_stage_button.text = "Next Floor" if stage.spire_floor else "Next Stage"
+	_retry_button.visible = stage != null and stage.can_retry(won)
+	_retry_button.theme_type_variation = (
+		&"AccentButton" if stage and not won and not suggest_rematch else &""
+	)
+	_suggest_rematch_button.visible = suggest_rematch
+	_troops_button.visible = stage != null
+	_team_button.visible = stage != null
 	if stage:
 		_again_button.theme_type_variation = (
 			&"AccentButton" if (won and next_stage == null) else &""
