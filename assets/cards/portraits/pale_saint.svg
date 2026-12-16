@@ -35,9 +35,12 @@
 <circle cx="133" cy="55" r="1.6" fill="#fffbce" stroke="none" stroke-width="1"/>
 <circle cx="245" cy="92" r="1.6" fill="#fffbce" stroke="none" stroke-width="1"/>
 <circle cx="211" cy="151" r="0.6" fill="#fffbce" stroke="none" stroke-width="1"/>
-<path d="M0 93l48 36 37-26 58 31 68-45 20 28 53-40v131H0Z" fill="#211639"/>
-<path d="M0 155l49 13 51-9 66 11 68-13 50-12v63H0Z" fill="#101023"/>
-<path d="M0 167l62 10 38-3-57 9ZM190 183l94-30v7l-49 18Z" fill="#a86c6b"/>
+<path d="M0 208V70h26V48l16-24 16 24v22h16v58h136V70h16V48l16-24 16 24v22h26v138Z" fill="#1e1535"/>
+<path d="M29 144V74q13-22 26 0v70ZM229 144V74q13-22 26 0v70Z" fill="#4b3054"/>
+<path d="M35 144V82q7-13 14 0v62ZM235 144V82q7-13 14 0v62Z" fill="#e9c88c" fill-opacity=".35"/>
+<path d="M0 156l38-8 32 10 72-12 72 12 32-10 38 8v52H0Z" fill="#101023"/>
+<path d="M42 26v122M242 26v122M18 72h48M218 72h48" fill="none" stroke="#fff1cc" stroke-opacity=".28" stroke-width="1.4"/>
+<path d="M0 169l58 8 34-4-54 10ZM192 183l92-26v7l-48 16Z" fill="#a86c6b"/>
 <circle cx="142" cy="80" r="59" fill="#101023" stroke="none" stroke-width="1"/>
 <circle cx="142" cy="80" r="60" fill="none" stroke="#fffbce" stroke-width="1.5"/>
 <circle cx="142" cy="80" r="65" fill="none" stroke="#fffbce" stroke-width="0.7"/>

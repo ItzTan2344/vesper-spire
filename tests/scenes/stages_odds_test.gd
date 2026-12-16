@@ -131,3 +131,32 @@ func test_linked_drop_source_opens_its_chapter_and_respects_unlocks() -> void:
 	)
 	assert_int(start_buttons.size()).is_equal(1)
 	assert_bool(start_buttons[0].disabled).is_true()
+
+
+func test_first_boss_stage_shows_identity_and_recruitable_troop_preview() -> void:
+	var screen: Node = scene_runner("res://scenes/stages/stages.tscn").scene()
+	var list: VBoxContainer = screen.get("_list")
+	var portraits := list.find_children("BossRowPortrait", "PanelContainer", true, false)
+	assert_int(portraits.size()).is_equal(3)
+	assert_str(H.labels(list)).contains("Recruit on 1st clear")
+
+	var chapel: StageData = GameState.catalog.stages[3]
+	assert_str(String(chapel.boss_troop.id)).is_equal("pale_saint")
+	screen.call("preview", chapel)
+	var preview_dlg: AcceptDialog = screen.get("_preview")
+	var spotlight: Control = preview_dlg.find_child("BossSpotlight", true, false)
+	assert_object(spotlight).is_not_null()
+	var card: TroopCard = spotlight.find_child("BossRecruitCard", true, false)
+	assert_object(card).is_not_null()
+	assert_object(card.troop).is_same(chapel.boss_troop)
+	assert_str(H.labels(spotlight)).contains("Recruit on first clear")
+
+	var inspect_btn: Button = spotlight.find_child("InspectBossTroop", true, false)
+	assert_object(inspect_btn).is_not_null()
+	inspect_btn.pressed.emit()
+	var troop_dlg: AcceptDialog = screen.find_child("BossTroopPreview", true, false)
+	assert_bool(troop_dlg.visible).is_true()
+	assert_object(troop_dlg.find_child("HeroShowcase", true, false)).is_not_null()
+	assert_str(H.labels(troop_dlg)).contains("Bleach Rite")
+	troop_dlg.hide()
+	preview_dlg.hide()
