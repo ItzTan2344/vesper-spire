@@ -2,6 +2,8 @@ extends GdUnitTestSuite
 ## Verifies canvas_items + expand scaling, shader aspect sync, and responsive layouts across
 ## 16:9, 21:9 ultrawide, 16:10, and 4:3 viewports.
 
+const H := preload("res://tests/scenes/scene_helpers.gd")
+
 const TEST_PATH := "user://test_aspect_scaling.json"
 const MENU_SCENES := [
 	"res://scenes/hub/hub.tscn",
@@ -19,16 +21,12 @@ var _original_viewport_size := Vector2i(1280, 720)
 
 func before_test() -> void:
 	_original_viewport_size = get_tree().root.size
-	GameState.save_path = TEST_PATH
-	GameState.new_game()
+	H.use_test_save(TEST_PATH)
 
 
 func after_test() -> void:
 	get_tree().root.size = _original_viewport_size
-	DirAccess.remove_absolute(TEST_PATH)
-	GameState.save_path = GameState.SAVE_PATH
-	if not GameState.load_game():
-		GameState.save = PlayerSave.new()
+	H.restore_save(TEST_PATH)
 	Engine.time_scale = 1.0
 
 

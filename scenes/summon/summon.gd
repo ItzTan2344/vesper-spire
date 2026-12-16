@@ -407,7 +407,7 @@ func show_history() -> void:
 	if entries.is_empty():
 		rows.add_child(label("No summons yet.", 18, Palette.MUTED))
 	var counts := {}
-	var bias := int(Time.get_time_zone_from_system().get("bias", 0)) * 60
+	var bias := Clock.utc_offset()
 	for i in range(entries.size() - 1, -1, -1):
 		var entry: Dictionary = entries[i]
 		var troop: TroopData = GameState.catalog.troops.get(StringName(entry.troop))

@@ -163,7 +163,8 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	if floor <= best and not ascent_mode:
 		chips.add_child(chip_panel(&"check", "Cleared", 16, Palette.GOOD))
 	if StageFlow.has_team(save):
-		chips.add_child(_odds_chip(save, stage, catalog))
+		var chance := StageFlow.win_chance(save, stage, catalog)
+		chips.add_child(odds_chip(chance, StageFlow.WIN_CHANCE_FIGHTS))
 	box.add_child(chips)
 
 	if stage.omen:
@@ -236,23 +237,6 @@ func _available_floor(value: String, highest: int) -> int:
 	if number.length() > limit.length() or (number.length() == limit.length() and number > limit):
 		return 0
 	return number.to_int()
-
-
-func _odds_chip(save: PlayerSave, stage: StageData, catalog: Catalog) -> Control:
-	var chance := StageFlow.win_chance(save, stage, catalog)
-	var band := StageFlow.win_band(chance)
-	var tone := Palette.BAD
-	if band == &"likely":
-		tone = Palette.GOOD
-	elif band == &"even":
-		tone = Palette.WARN
-	var chip := chip_panel(&"check", "Odds: %s" % String(band).capitalize(), 16, tone)
-	chip.name = "Odds"
-	chip.tooltip_text = (
-		"Win rate of your current team over %d simulated fights: %d%%."
-		% [StageFlow.WIN_CHANCE_FIGHTS, roundi(chance * 100)]
-	)
-	return chip
 
 
 func _enemy_column(stage: StageData, catalog: Catalog) -> Control:

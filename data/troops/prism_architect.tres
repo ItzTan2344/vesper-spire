@@ -30,7 +30,7 @@ type = 5
 
 [sub_resource type="Resource" id="Resource_p_eff1"]
 script = ExtResource("3_eff")
-multiplier = 0.45
+multiplier = 0.3
 
 [sub_resource type="Resource" id="Resource_passive"]
 script = ExtResource("5_skill")
@@ -46,7 +46,7 @@ trigger_condition = SubResource("Resource_cond_ally_dom")
 script = ExtResource("3_eff")
 multiplier = 1.2
 bonus_condition = SubResource("Resource_cond_any_dom")
-bonus_mult = 1.2
+bonus_mult = 1.1
 
 [sub_resource type="Resource" id="Resource_s1_eff2"]
 script = ExtResource("3_eff")
@@ -69,7 +69,7 @@ domain = ExtResource("7_dom")
 script = ExtResource("3_eff")
 multiplier = 1.45
 bonus_condition = SubResource("Resource_cond_ally_dom")
-bonus_mult = 1.25
+bonus_mult = 1.1
 
 [sub_resource type="Resource" id="Resource_s2_eff2"]
 script = ExtResource("3_eff")

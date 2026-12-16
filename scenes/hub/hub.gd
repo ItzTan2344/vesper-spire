@@ -264,7 +264,7 @@ func _campaign_card(
 ## The idle cache: what has piled up while away, with a Collect button. One compact row.
 func _idle_card(save: PlayerSave) -> PanelContainer:
 	var balance := GameState.catalog.balance
-	var now := GameState.now()
+	var now := Clock.now()
 	var reward := Idle.pending(save, balance, now)
 	var full := Idle.is_full(save, balance, now)
 	var card := PanelContainer.new()
@@ -300,5 +300,5 @@ func _idle_card(save: PlayerSave) -> PanelContainer:
 
 
 func _collect_idle() -> void:
-	if not Idle.claim(GameState.save, GameState.catalog.balance, GameState.now()).is_empty():
+	if not Idle.claim(GameState.save, GameState.catalog.balance, Clock.now()).is_empty():
 		GameState.commit()

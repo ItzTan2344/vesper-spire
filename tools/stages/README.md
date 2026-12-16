@@ -97,7 +97,7 @@ Chapter creation checks all resources and destination conflicts before writing t
    ```
    Remove `--dry-run` to write files (pass `--force` to overwrite).
 2. **Register a new chapter** in:
-   - The `CHAPTERS` array in the catalog. [catalog.gd](../../scripts/meta/catalog.gd)
+   - Nothing in the catalog: it loads every `chapter_N.tres` in number order. [catalog.gd](../../scripts/meta/catalog.gd)
    - `FINAL_LEVELS` and any chapter-specific mechanic rules in the content tests. [content_test.gd](../../tests/content/content_test.gd)
 3. **Import and validate** (`python tools/verify.py --fast`), then run Workflow A (`tune.py audit --chapter N`, `tune.py pacing`, `edit_stage.py`, `find_ref.py`) until both gates pass.
 

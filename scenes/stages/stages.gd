@@ -196,11 +196,9 @@ func _stage_row(
 	level.size_flags_vertical = SIZE_SHRINK_CENTER
 	sub.add_child(level)
 	if chance >= 0.0:
-		var band := StageFlow.win_band(chance)
-		var color: Color = (
-			Palette.GOOD if band == &"likely" else Palette.WARN if band == &"even" else Palette.BAD
+		var odds := chip_panel(
+			&"atk", "Win ~%d%%" % (roundi(chance * 20.0) * 5), 15, odds_color(chance)
 		)
-		var odds := chip_panel(&"atk", "Win ~%d%%" % (roundi(chance * 20.0) * 5), 15, color)
 		odds.tooltip_text = (
 			"Your current team won %d of %d simulated fights here. Real fights vary."
 			% [roundi(chance * StageFlow.WIN_CHANCE_FIGHTS), StageFlow.WIN_CHANCE_FIGHTS]

@@ -9,6 +9,7 @@ unlock_stage = ExtResource("s10")
 base_level = 20
 level_per_floor = 3
 boss_every = 5
+floors_per_arena = 5
 boss_level_bonus = 1
 boss_legends = 1
 boss_elites = 1

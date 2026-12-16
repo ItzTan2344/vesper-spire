@@ -1,19 +1,17 @@
 extends GdUnitTestSuite
 ## The Stages screen's win-chance chip. GameState is pointed at a test save, never the real one.
 
+const H := preload("res://tests/scenes/scene_helpers.gd")
+
 const TEST_PATH := "user://test_stages_odds.json"
 
 
 func before_test() -> void:
-	GameState.save_path = TEST_PATH
-	GameState.new_game()
+	H.use_test_save(TEST_PATH)
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(TEST_PATH)
-	GameState.save_path = GameState.SAVE_PATH
-	if not GameState.load_game():
-		GameState.save = PlayerSave.new()
+	H.restore_save(TEST_PATH)
 
 
 func _odds_chips(screen: Node) -> Array[String]:

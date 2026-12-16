@@ -53,7 +53,7 @@ func claim_bonus() -> void:
 
 
 func _refresh_if_new_day() -> bool:
-	if GameState.save.daily_day == Missions.today():
+	if GameState.save.daily_day == Clock.today():
 		return false
 	GameState.commit()
 	return true
@@ -137,7 +137,7 @@ func _track(missions: Array[MissionData], save: PlayerSave, catalog: Catalog, da
 	var row := HBoxContainer.new()
 	row.name = "MissionTrack"
 	row.add_theme_constant_override("separation", 18)
-	var hours := ceili(Missions.seconds_left() / 3600.0)
+	var hours := ceili(Clock.seconds_to_midnight() / 3600.0)
 	var reset := chip_panel(&"hourglass", "New missions in about %d h" % hours, 15)
 	reset.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(reset)

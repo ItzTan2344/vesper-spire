@@ -205,6 +205,28 @@ static func chip_panel(
 
 
 ## A panel wrapping `child`, optionally with a colored top edge.
+## Good, warning or bad tone for a win chance, by `StageFlow.win_band`.
+static func odds_color(chance: float) -> Color:
+	match StageFlow.win_band(chance):
+		&"likely":
+			return Palette.GOOD
+		&"even":
+			return Palette.WARN
+	return Palette.BAD
+
+
+## A chip named "Odds" with the win band of `chance`, estimated over `fights` simulated fights.
+static func odds_chip(chance: float, fights: int, font_size := 16) -> PanelContainer:
+	var band := String(StageFlow.win_band(chance)).capitalize()
+	var chip := chip_panel(&"check", "Odds: %s" % band, font_size, odds_color(chance))
+	chip.name = "Odds"
+	chip.tooltip_text = (
+		"Win rate of your current team over %d simulated fights: %d%%."
+		% [fights, roundi(chance * 100)]
+	)
+	return chip
+
+
 static func panel(child: Control, accent := Color.TRANSPARENT) -> PanelContainer:
 	var result := PanelContainer.new()
 	if accent.a > 0.0:
@@ -239,17 +261,6 @@ static func clear(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)
 		child.queue_free()
-
-
-static func troop_title(troop: TroopData) -> String:
-	return (
-		"%s  [%s · %s]"
-		% [
-			troop.display_name,
-			String(troop.rarity).capitalize(),
-			String(troop.element).capitalize()
-		]
-	)
 
 
 ## Puts a GameIcon at the left edge of `target`, widening its left padding to fit.
