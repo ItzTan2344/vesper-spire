@@ -22,4 +22,6 @@
 - Gemini 4 Neon completed the art pass on `t3/pale-saint-art` at `1dc7744`. The user approved it for merge.
 - Pale Saint's portrait now frames the halo with moonlit chapel arches and stained glass. Boss rows and previews show the recruitable troop and first-clear reward. The troop can be inspected from that preview, including its stats and full skill kit.
 - Each of the 12 Ascent boons has its own icon, including crossed swords for Duelist and an eye for Keen Eye. Boon effects and encounter balance are unchanged.
-- The art branch passed its full gate with 417 tests and six Stages and Spire layout checks across three aspect ratios. The new boss dialogs and portrait still need rendered inspection. Chapter arena silhouettes and Colossus battle-card sizing were deferred.
+- The art branch passed its full gate with 417 tests and six Stages and Spire layout checks across three aspect ratios.
+- During merge review, off-screen rendering found that the stage and troop previews competed for modal focus, clipping the troop dialog's Close button. The stage preview now hides while the scrollable troop details are open and reappears when they close. Verified the open and close flow off-screen at 1280×720, 1280×960, and 1706×720.
+- Chapter arena silhouettes and Colossus battle-card sizing were deferred.

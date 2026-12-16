@@ -179,12 +179,36 @@ func test_boon_offer_shows_rarity_cards_and_the_ascent_tower() -> void:
 	var card := runner.find_child("Boon_duelist", true, false) as BoonCard
 	assert_object(card).is_not_null()
 	assert_str((card.find_child("Ribbon", true, false) as Label).text).is_equal("RARE")
-	assert_str(String((card.find_child("BoonIcon", true, false) as GameIcon).kind)).is_equal("star")
+	assert_str(String((card.find_child("BoonIcon", true, false) as GameIcon).kind)).is_equal(
+		"swords"
+	)
 	var pact := runner.find_child("Boon_vampiric_pact", true, false) as BoonCard
-	assert_str(String(BoonCard.icon_for(pact.boon))).is_equal("hp")
+	assert_str(String(BoonCard.icon_for(pact.boon))).is_equal("fang")
 	pact.pressed.emit()
 	assert_array(save.ascent_boons).is_equal(["ember_heart", "vampiric_pact"])
 	var tower := runner.find_child("Tower", true, false) as SpireTower
 	assert_int(tower.selected).is_equal(4)
 	assert_int(tower.boon_every).is_equal(GameState.catalog.spire.boon_every)
 	assert_bool(tower.pickable).is_false()
+
+
+func test_ascent_boons_have_distinct_drawn_icons() -> void:
+	var seen := {}
+	var by_id := {}
+	for boon: BoonData in GameState.catalog.boons:
+		by_id[boon.id] = boon
+		var kind := BoonCard.icon_for(boon)
+		assert_bool(GameIcon.KINDS.has(kind)).override_failure_message(String(kind)).is_true()
+		(
+			assert_bool(seen.has(kind))
+			. override_failure_message(
+				"%s and %s share icon %s" % [boon.id, seen.get(kind, &""), kind]
+			)
+			. is_false()
+		)
+		seen[kind] = boon.id
+	var duelist := BoonCard.icon_for(by_id[&"duelist"])
+	var keen_eye := BoonCard.icon_for(by_id[&"keen_eye"])
+	assert_str(String(duelist)).is_not_equal("star")
+	assert_str(String(keen_eye)).is_not_equal("star")
+	assert_str(String(duelist)).is_not_equal(String(keen_eye))

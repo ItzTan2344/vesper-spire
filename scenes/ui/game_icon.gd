@@ -41,6 +41,13 @@ const KINDS: Array[StringName] = [
 	&"scroll",
 	&"book",
 	&"hourglass",
+	&"eye",
+	&"impact",
+	&"banner",
+	&"fang",
+	&"veil",
+	&"ward",
+	&"hex",
 ]
 ## Star slots in a row. Stars past this start a new tier that recolors slots from the left.
 const STAR_SLOTS := 6
@@ -60,6 +67,13 @@ const DEFAULT_COLORS := {
 	&"scroll": Color("e9d8a6"),
 	&"book": Color("7fb2ff"),
 	&"hourglass": Color("c9b37e"),
+	&"eye": Color("7fd8ff"),
+	&"impact": Color("ff9a5c"),
+	&"banner": Color("f2c14e"),
+	&"fang": Color("ff6b7a"),
+	&"veil": Color("b8a8ff"),
+	&"ward": Color("8fd3ff"),
+	&"hex": Color("c77dff"),
 }
 
 @export var kind: StringName = &"star":
@@ -412,6 +426,8 @@ func _draw() -> void:
 			draw_circle(_v(0.63, 0.46), 0.09, darker)
 		&"chest", &"tower", &"swords", &"scroll", &"book", &"hourglass":
 			_draw_place(c, lighter, darker)
+		&"eye", &"impact", &"banner", &"fang", &"veil", &"ward", &"hex":
+			_draw_boon(c, lighter, darker)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -460,6 +476,77 @@ func _draw_place(c: Color, lighter: Color, darker: Color) -> void:
 			_poly([_v(0.28, 0.16), _v(0.72, 0.16), _v(0.5, 0.5)], lighter)
 			_poly([_v(0.5, 0.5), _v(0.72, 0.84), _v(0.28, 0.84)], lighter)
 			_poly([_v(0.38, 0.84), _v(0.62, 0.84), _v(0.5, 0.64)], darker)
+
+
+## Icons for Ascent boons so each boon reads distinctly in offers and chips.
+func _draw_boon(c: Color, lighter: Color, darker: Color) -> void:
+	match kind:
+		&"eye":
+			var outer := PackedVector2Array()
+			for i in 17:
+				var t := i / 16.0
+				outer.append(_v(0.08 + t * 0.84, 0.5 - sin(PI * t) * 0.28))
+			for i in range(15, 0, -1):
+				var t := i / 16.0
+				outer.append(_v(0.08 + t * 0.84, 0.5 + sin(PI * t) * 0.28))
+			_poly(outer, c)
+			draw_circle(_v(0.5, 0.5), 0.19, darker)
+			draw_circle(_v(0.5, 0.5), 0.12, lighter)
+			draw_circle(_v(0.5, 0.5), 0.055, darker)
+			draw_circle(_v(0.56, 0.44), 0.035, Color.WHITE)
+		&"impact":
+			var burst := PackedVector2Array()
+			for i in 16:
+				var a := -PI * 0.5 + TAU * i / 16.0
+				var r := 0.47 if i % 2 == 0 else (0.2 if i % 4 == 1 else 0.28)
+				burst.append(_v(0.5, 0.5) + Vector2.from_angle(a) * r)
+			_poly(burst, c)
+			_star_shape(_v(0.5, 0.5), 0.24, 0.1, lighter)
+			draw_circle(_v(0.5, 0.5), 0.07, Color.WHITE)
+		&"banner":
+			draw_line(_v(0.24, 0.1), _v(0.24, 0.92), lighter, 0.08)
+			draw_circle(_v(0.24, 0.1), 0.06, lighter)
+			_poly(
+				[
+					_v(0.28, 0.16),
+					_v(0.86, 0.16),
+					_v(0.86, 0.62),
+					_v(0.57, 0.78),
+					_v(0.28, 0.62),
+				],
+				c
+			)
+			_poly([_v(0.57, 0.28), _v(0.7, 0.44), _v(0.57, 0.6), _v(0.44, 0.44)], lighter)
+		&"fang":
+			_poly([_v(0.22, 0.12), _v(0.44, 0.12), _v(0.32, 0.64)], lighter)
+			_poly([_v(0.56, 0.12), _v(0.78, 0.12), _v(0.68, 0.64)], lighter)
+			_poly([_v(0.5, 0.44), _v(0.64, 0.72), _v(0.5, 0.92), _v(0.36, 0.72)], c)
+			draw_circle(_v(0.47, 0.72), 0.04, lighter)
+		&"veil":
+			for i in 3:
+				var y := 0.26 + i * 0.22
+				var pts := PackedVector2Array()
+				for step in 13:
+					var t := step / 12.0
+					pts.append(_v(0.12 + t * 0.76, y + sin(t * TAU + i * 1.1) * 0.07))
+				draw_polyline(pts, lighter if i == 1 else c, 0.085, true)
+		&"ward":
+			_poly([_v(0.5, 0.08), _v(0.86, 0.5), _v(0.5, 0.92), _v(0.14, 0.5)], c)
+			_poly([_v(0.5, 0.22), _v(0.72, 0.5), _v(0.5, 0.78), _v(0.28, 0.5)], darker)
+			draw_line(_v(0.5, 0.28), _v(0.5, 0.72), lighter, 0.07)
+			draw_line(_v(0.34, 0.5), _v(0.66, 0.5), lighter, 0.07)
+		&"hex":
+			var ring := PackedVector2Array()
+			for i in 6:
+				var a := -PI * 0.5 + TAU * i / 6.0
+				ring.append(_v(0.5, 0.5) + Vector2.from_angle(a) * 0.42)
+			_poly(ring, c)
+			var inner := PackedVector2Array()
+			for i in 6:
+				var a := -PI * 0.5 + TAU * i / 6.0
+				inner.append(_v(0.5, 0.5) + Vector2.from_angle(a) * 0.24)
+			_poly(inner, darker)
+			draw_line(_v(0.18, 0.82), _v(0.82, 0.18), lighter, 0.1, true)
 
 
 static func _v(x: float, y: float) -> Vector2:

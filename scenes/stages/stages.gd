@@ -15,6 +15,7 @@ var _repeat_label: Label
 var _stop_button: Button
 var _results: AcceptDialog
 var _preview: AcceptDialog
+var _troop_preview: AcceptDialog
 var _preview_stage: StageData
 var _repeating := false
 var _stop_requested := false
@@ -39,6 +40,16 @@ func _ready() -> void:
 	_preview.add_button("Start Fight", false, "fight")
 	_preview.custom_action.connect(_on_preview_action)
 	add_child(_preview)
+	_troop_preview = AcceptDialog.new()
+	_troop_preview.name = "BossTroopPreview"
+	_troop_preview.title = "Recruitable Troop"
+	_troop_preview.ok_button_text = "Close"
+	_troop_preview.visibility_changed.connect(
+		func() -> void:
+			if not _troop_preview.visible:
+				_preview.show.call_deferred()
+	)
+	add_child(_troop_preview)
 	super()
 	var source := GameState.pending_stage_preview
 	GameState.pending_stage_preview = null
@@ -181,6 +192,21 @@ func _stage_row(
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	medal.add_child(number)
 	row.add_child(medal)
+	if stage.is_boss and stage.boss_troop:
+		var boss_pic := PanelContainer.new()
+		boss_pic.name = "BossRowPortrait"
+		boss_pic.custom_minimum_size = Vector2(52, 52)
+		boss_pic.size_flags_vertical = SIZE_SHRINK_CENTER
+		boss_pic.tooltip_text = "Boss · %s" % stage.boss_troop.display_name
+		var pic_style := Palette.panel_style(
+			Palette.INK, Palette.rarity(stage.boss_troop.rarity), 10
+		)
+		pic_style.set_border_width_all(2)
+		pic_style.set_content_margin_all(1)
+		pic_style.shadow_size = 0
+		boss_pic.add_theme_stylebox_override("panel", pic_style)
+		boss_pic.add_child(portrait(stage.boss_troop))
+		row.add_child(boss_pic)
 
 	var info := VBoxContainer.new()
 	info.add_theme_constant_override("separation", 2)
@@ -223,12 +249,16 @@ func _stage_row(
 		omen.tooltip_text = SkillText.omen(stage.omen)
 		omen.size_flags_vertical = SIZE_SHRINK_CENTER
 		sub.add_child(omen)
-	if stage.is_boss:
+	if stage.is_boss and stage.boss_troop:
 		var boss := chip_panel(
 			&"skull", "BOSS  %s" % stage.boss_troop.display_name, 15, Palette.BAD
 		)
 		boss.size_flags_vertical = SIZE_SHRINK_CENTER
 		sub.add_child(boss)
+		if not GameState.save.troops.has(stage.boss_troop.id):
+			var recruit := chip_panel(&"star", "Recruit on 1st clear", 14, Palette.GOLD)
+			recruit.size_flags_vertical = SIZE_SHRINK_CENTER
+			sub.add_child(recruit)
 	if cleared:
 		row.add_child(_state_icon(&"check", Palette.GOOD))
 	elif not unlocked:
@@ -482,6 +512,9 @@ func preview(stage: StageData) -> void:
 		omen_box.add_child(omen_text)
 		box.add_child(panel(omen_box, Palette.OMEN))
 
+	if stage.is_boss and stage.boss_troop:
+		box.add_child(_boss_spotlight(stage, save, balance))
+
 	var formation_box := VBoxContainer.new()
 	formation_box.add_theme_constant_override("separation", 8)
 	formation_box.add_child(heading("Enemy Formation", 20))
@@ -523,6 +556,8 @@ func preview(stage: StageData) -> void:
 		top.add_child(chip_panel(enemy.element, String(enemy.element).capitalize(), 14))
 		top.add_child(chip_panel(ROLE_ICONS[enemy.role], String(enemy.role).capitalize(), 14))
 		top.add_child(chip_panel(enemy.family, family_name(enemy.family), 14))
+		if is_stage_boss:
+			top.add_child(chip_panel(&"skull", "BOSS", 14, Palette.BAD))
 		if affix:
 			top.add_child(chip_panel(&"atk", "ELITE · %s" % affix.display_name, 14, Palette.ELITE))
 		card_box.add_child(top)
@@ -620,6 +655,126 @@ func preview(stage: StageData) -> void:
 		if btn and btn.text == "Start Fight":
 			btn.disabled = not (unlocked and StageFlow.has_team(save) and not _repeating)
 	_preview.popup_centered()
+
+
+## Highlights a boss stage's signature foe and previews them as a recruitable ally troop.
+func _boss_spotlight(stage: StageData, save: PlayerSave, balance: BalanceData) -> PanelContainer:
+	var boss := stage.boss_troop
+	var owned := save.troops.has(boss.id)
+	var rarity_color := Palette.rarity(boss.rarity)
+	var row := HBoxContainer.new()
+	row.name = "BossSpotlight"
+	row.add_theme_constant_override("separation", 16)
+
+	var card := TroopCard.new()
+	card.name = "BossRecruitCard"
+	card.setup_troop(boss, boss.base_stats, 1, 0, balance.max_stars)
+	card.clickable = true
+	card.tooltip_text = "Click to inspect %s as a recruitable troop." % boss.display_name
+	card.pressed.connect(inspect_boss_troop.bind(boss))
+	card.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(card)
+
+	var details := VBoxContainer.new()
+	details.size_flags_horizontal = SIZE_EXPAND_FILL
+	details.add_theme_constant_override("separation", 6)
+	row.add_child(details)
+
+	var header := HFlowContainer.new()
+	header.add_theme_constant_override("h_separation", 8)
+	header.add_theme_constant_override("v_separation", 4)
+	header.add_child(heading(boss.display_name, 22, rarity_color))
+	var status_text := (
+		"Recruited · +%d shards/clear" % stage.troop_shards if owned else "Recruit on first clear"
+	)
+	var status_chip := chip_panel(
+		&"check" if owned else &"star", status_text, 14, Palette.GOOD if owned else Palette.GOLD
+	)
+	status_chip.name = "BossRecruitStatus"
+	header.add_child(status_chip)
+	details.add_child(header)
+
+	var tags := HFlowContainer.new()
+	tags.add_theme_constant_override("h_separation", 6)
+	tags.add_theme_constant_override("v_separation", 4)
+	tags.add_child(chip_panel(&"crystals", String(boss.rarity).capitalize(), 14, rarity_color))
+	tags.add_child(chip_panel(boss.element, String(boss.element).capitalize(), 14))
+	tags.add_child(chip_panel(ROLE_ICONS[boss.role], String(boss.role).capitalize(), 14))
+	tags.add_child(chip_panel(boss.family, family_name(boss.family), 14))
+	details.add_child(tags)
+
+	var s := boss.base_stats
+	var stats_line := label(
+		"Recruitable Lv 1 stats · HP %d  ATK %d  DEF %d  SPD %d" % [s.hp, s.atk, s.def, s.spd],
+		14,
+		Palette.TEXT
+	)
+	stats_line.autowrap_mode = TextServer.AUTOWRAP_WORD
+	details.add_child(stats_line)
+
+	if boss.passive:
+		var passive_line := label(
+			"Passive · %s: %s" % [boss.passive.display_name, SkillText.describe(boss.passive)],
+			14,
+			Palette.MUTED
+		)
+		passive_line.autowrap_mode = TextServer.AUTOWRAP_WORD
+		details.add_child(passive_line)
+
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	var inspect_btn := button("Inspect Recruitable Troop", inspect_boss_troop.bind(boss))
+	inspect_btn.name = "InspectBossTroop"
+	actions.add_child(inspect_btn)
+	details.add_child(actions)
+
+	var accent := rarity_color.lerp(Palette.BAD, 0.35)
+	return panel(row, accent)
+
+
+## Opens a full ally preview for a boss troop (showcase portrait, base stats and kit).
+func inspect_boss_troop(troop: TroopData) -> void:
+	clear(_troop_preview)
+	_troop_preview.title = "Recruitable Boss · %s" % troop.display_name
+	var is_owned := GameState.save.troops.has(troop.id)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(680, 480)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_troop_preview.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	var status := chip_panel(
+		&"check" if is_owned else &"star",
+		"Already Recruited" if is_owned else "Recruit on First Clear",
+		15,
+		Palette.GOOD if is_owned else Palette.GOLD
+	)
+	box.add_child(hero_header(troop, [status]))
+	box.add_child(panel(stat_grid(troop.base_stats)))
+	var skills := VBoxContainer.new()
+	skills.add_theme_constant_override("separation", 6)
+	skills.add_child(heading("Skills", 20))
+	for skill: SkillData in [troop.skill_1, troop.skill_2, troop.passive]:
+		if not skill:
+			continue
+		var kind := "Passive" if skill == troop.passive else "Cooldown %d" % skill.cooldown
+		var srow := HBoxContainer.new()
+		var sname := label(
+			skill.display_name, 16, Palette.GOLD if skill == troop.passive else Palette.TEXT
+		)
+		sname.add_theme_font_override("font", Palette.BOLD_FONT)
+		sname.size_flags_horizontal = SIZE_EXPAND_FILL
+		srow.add_child(sname)
+		srow.add_child(label(kind, 14, Palette.MUTED))
+		skills.add_child(srow)
+		var desc := label(SkillText.describe(skill), 14, Palette.MUTED)
+		desc.autowrap_mode = TextServer.AUTOWRAP_WORD
+		skills.add_child(desc)
+	box.add_child(panel(skills))
+	_preview.hide()
+	_troop_preview.popup_centered()
 
 
 ## "Strong vs it", "Weak vs it" and "Hits hard" lines naming the player's troops.
