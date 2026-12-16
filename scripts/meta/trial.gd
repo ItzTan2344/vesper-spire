@@ -52,7 +52,7 @@ static func best_this_week(save: PlayerSave, week := Ascent.week_now()) -> int:
 
 
 ## Whole days until the next boss arrives (1-7).
-static func days_left(today := Missions.today()) -> int:
+static func days_left(today := Clock.today()) -> int:
 	return 7 - posmod(today, 7)
 
 

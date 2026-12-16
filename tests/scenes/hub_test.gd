@@ -1,20 +1,18 @@
 extends GdUnitTestSuite
 ## Hub screen tests. GameState is pointed at a test save, never the real one.
 
+const H := preload("res://tests/scenes/scene_helpers.gd")
+
 const TEST_PATH := "user://test_hub.json"
 const HUB_SCRIPT := preload("res://scenes/hub/hub.gd")
 
 
 func before_test() -> void:
-	GameState.save_path = TEST_PATH
-	GameState.new_game()
+	H.use_test_save(TEST_PATH)
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(TEST_PATH)
-	GameState.save_path = GameState.SAVE_PATH
-	if not GameState.load_game():
-		GameState.save = PlayerSave.new()
+	H.restore_save(TEST_PATH)
 
 
 func _tile(node: Node, text: String) -> Button:
@@ -81,7 +79,7 @@ func test_idle_card_stays_one_compact_row() -> void:
 
 
 func test_idle_cache_collects_and_refills_from_zero() -> void:
-	GameState.save.idle_since = GameState.now() - 3 * 3600
+	GameState.save.idle_since = Clock.now() - 3 * 3600
 	var gold := GameState.save.gold
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
 	# Two refreshes in one frame free a tile before its deferred focus call runs.
@@ -91,7 +89,7 @@ func test_idle_cache_collects_and_refills_from_zero() -> void:
 	collect.pressed.emit()
 	await runner.simulate_frames(2)
 	assert_int(GameState.save.gold).is_greater(gold)
-	assert_int(GameState.now() - GameState.save.idle_since).is_less(5)
+	assert_int(Clock.now() - GameState.save.idle_since).is_less(5)
 	(
 		assert_bool((runner.scene().find_child("CollectIdle", true, false) as Button).disabled)
 		. is_true()

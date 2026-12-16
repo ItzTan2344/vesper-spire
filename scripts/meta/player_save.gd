@@ -8,6 +8,30 @@ const PRESET_COUNT := 3
 const BATTLE_SPEEDS := [1.0, 2.0, 3.0]
 ## Summon history entries kept per banner. Older ones drop off.
 const HISTORY_SIZE := 100
+## Whole-number fields saved as-is. Each is written by `to_dict`, must be a non-negative whole
+## number in the JSON (missing reads as 0), and is loaded back unchanged.
+const COUNT_FIELDS: Array[String] = [
+	"gold",
+	"crystals",
+	"xp_potions",
+	"universal_shards",
+	"battles_won",
+	"battles_lost",
+	"total_pulls",
+	"spire_best",
+	"ascent_floor",
+	"ascent_seed",
+	"ascent_best",
+	"ascent_week_paid",
+	"trial_week",
+	"trial_best",
+	"trial_record",
+	"daily_day",
+	"idle_since",
+	"duel_day",
+	"duel_used",
+	"duel_rating",
+]
 
 
 ## Progress on one owned troop.
@@ -38,13 +62,9 @@ var next_gear_uid := 1
 ## Gear copy uid -> enhancement level (copies at level 0 are left out).
 var gear_levels := {}
 ## Troop ids by slot (Front, Middle A, Middle B, Back). &"" = empty slot.
-var team: Array[StringName] = [&"", &"", &"", &""]
+var team: Array[StringName] = empty_team()
 ## Saved team presets (PRESET_COUNT slots, each an Array[StringName] of TEAM_SIZE).
-var team_presets: Array[Array] = [
-	[&"", &"", &"", &""],
-	[&"", &"", &"", &""],
-	[&"", &"", &"", &""],
-]
+var team_presets: Array[Array] = []
 ## Stage id -> true once cleared.
 var cleared := {}
 ## Banner id -> summons since that banner's last pity-rarity pull. Missing = 0.
@@ -98,6 +118,19 @@ var volume := 1.0
 var battle_speed := 1.0
 ## Turns off screen shake and hit-stop. Particles stay on.
 var reduce_effects := false
+
+
+func _init() -> void:
+	for i in PRESET_COUNT:
+		team_presets.append(empty_team())
+
+
+## TEAM_SIZE empty slots.
+static func empty_team() -> Array[StringName]:
+	var result: Array[StringName] = []
+	result.resize(TEAM_SIZE)
+	result.fill(&"")
+	return result
 
 
 static func fresh(catalog: Catalog) -> PlayerSave:
@@ -158,7 +191,7 @@ func load_team_preset(index: int) -> bool:
 	if not has_team_preset(index):
 		return false
 	var preset: Array = team_presets[index]
-	var next_team: Array[StringName] = [&"", &"", &"", &""]
+	var next_team := empty_team()
 	for slot in mini(preset.size(), TEAM_SIZE):
 		var id: StringName = preset[slot]
 		if id != &"" and troops.has(id) and not next_team.has(id):
@@ -201,12 +234,8 @@ func to_dict() -> Dictionary:
 	var preset_dicts: Array = []
 	for preset: Array in team_presets:
 		preset_dicts.append(preset.map(func(id: StringName) -> String: return String(id)))
-	return {
+	var result := {
 		"version": VERSION,
-		"gold": gold,
-		"crystals": crystals,
-		"xp_potions": xp_potions,
-		"universal_shards": universal_shards,
 		"troops": troop_dicts,
 		"gear": gear_dict,
 		"next_gear_uid": next_gear_uid,
@@ -215,28 +244,12 @@ func to_dict() -> Dictionary:
 		"team_presets": preset_dicts,
 		"cleared": cleared.keys().map(func(id: StringName) -> String: return String(id)),
 		"pity": pity,
-		"battles_won": battles_won,
-		"battles_lost": battles_lost,
-		"total_pulls": total_pulls,
-		"spire_best": spire_best,
-		"ascent_floor": ascent_floor,
 		"ascent_boons": ascent_boons,
 		"ascent_offer": ascent_offer,
-		"ascent_seed": ascent_seed,
-		"ascent_best": ascent_best,
-		"ascent_week_paid": ascent_week_paid,
-		"trial_week": trial_week,
-		"trial_best": trial_best,
-		"trial_record": trial_record,
-		"daily_day": daily_day,
 		"daily_base": daily_base,
 		"daily_claimed": daily_claimed,
 		"daily_bonus": daily_bonus,
-		"idle_since": idle_since,
-		"duel_day": duel_day,
-		"duel_used": duel_used,
 		"duel_beaten": duel_beaten,
-		"duel_rating": duel_rating,
 		"focus_family": String(focus_family),
 		"history": history,
 		"tactic": String(tactic),
@@ -245,6 +258,9 @@ func to_dict() -> Dictionary:
 		"battle_speed": battle_speed,
 		"reduce_effects": reduce_effects,
 	}
+	for key in COUNT_FIELDS:
+		result[key] = get(key)
+	return result
 
 
 ## Converts JSON types back to game types. Returns null for malformed save data.
@@ -257,28 +273,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		return null
 	if not inventory is Dictionary or not troop_entries is Dictionary:
 		return null
-	if not _valid_counts(
-		data,
-		[
-			"gold",
-			"crystals",
-			"xp_potions",
-			"universal_shards",
-			"next_gear_uid",
-			"battles_won",
-			"battles_lost",
-			"total_pulls",
-			"spire_best",
-			"daily_day",
-			"ascent_floor",
-			"ascent_seed",
-			"ascent_best",
-			"idle_since",
-			"duel_day",
-			"duel_used",
-			"duel_rating",
-		]
-	):
+	if not _valid_counts(data, COUNT_FIELDS) or not _is_count(data.get("next_gear_uid", 1)):
 		return null
 	var saved_volume: Variant = data.get("volume", 1.0)
 	var saved_speed: Variant = data.get("battle_speed", 1.0)
@@ -294,10 +289,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		return null
 
 	var result := PlayerSave.new()
-	result.gold = int(data.get("gold", 0))
-	result.crystals = int(data.get("crystals", 0))
-	result.xp_potions = int(data.get("xp_potions", 0))
-	result.universal_shards = int(data.get("universal_shards", 0))
+	for key in COUNT_FIELDS:
+		result.set(key, int(data.get(key, 0)))
 	result.next_gear_uid = int(data.get("next_gear_uid", 1))
 	if not result._load_inventory(inventory) or not result._load_troops(troop_entries):
 		return null
@@ -318,13 +311,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		result.cleared[StringName(id)] = true
 	if not result._load_pity(data.get("pity", {})):
 		return null
-	result.battles_won = int(data.get("battles_won", 0))
-	result.battles_lost = int(data.get("battles_lost", 0))
-	result.total_pulls = int(data.get("total_pulls", 0))
-	result.spire_best = int(data.get("spire_best", 0))
 	if not result._load_ascent(data) or not result._load_daily(data):
 		return null
-	result.idle_since = int(data.get("idle_since", 0))
 	if not result._load_duels(data):
 		return null
 	var saved_focus: Variant = data.get("focus_family", "")
@@ -374,13 +362,6 @@ func _load_ascent(data: Dictionary) -> bool:
 		var target: Array[String] = ascent_boons if key == "ascent_boons" else ascent_offer
 		for id: Variant in ids:
 			target.append(String(id))
-	ascent_floor = int(data.get("ascent_floor", 0))
-	ascent_seed = int(data.get("ascent_seed", 0))
-	ascent_best = int(data.get("ascent_best", 0))
-	ascent_week_paid = int(data.get("ascent_week_paid", 0))
-	trial_week = int(data.get("trial_week", 0))
-	trial_best = int(data.get("trial_best", 0))
-	trial_record = int(data.get("trial_record", 0))
 	return true
 
 
@@ -390,9 +371,6 @@ func _load_duels(data: Dictionary) -> bool:
 		return false
 	for slot: Variant in beaten:
 		duel_beaten.append(int(slot))
-	duel_day = int(data.get("duel_day", 0))
-	duel_used = int(data.get("duel_used", 0))
-	duel_rating = int(data.get("duel_rating", 0))
 	return true
 
 
@@ -410,7 +388,6 @@ func _load_daily(data: Dictionary) -> bool:
 		if not _is_id(id):
 			return false
 		daily_claimed.append(String(id))
-	daily_day = int(data.get("daily_day", 0))
 	daily_bonus = bonus
 	return true
 
@@ -422,7 +399,7 @@ func _load_team_presets(saved: Variant) -> bool:
 		var entry: Variant = saved[p]
 		if not entry is Array:
 			return false
-		var loaded: Array[StringName] = [&"", &"", &"", &""]
+		var loaded := empty_team()
 		for slot in mini(entry.size(), TEAM_SIZE):
 			if _is_id(entry[slot]):
 				var id := StringName(entry[slot])

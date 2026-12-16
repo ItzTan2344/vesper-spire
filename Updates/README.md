@@ -77,3 +77,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 043 | [Prism Wardens archetype and Battlefield Domains](043-prism-wardens-and-domains.md) | approved (2026-12-15) |
 | 044 | [Faster verification and stage simulations](044-tool-speed.md) | approved (2026-12-16) |
 | 045 | [Faster edit checks and repeated stage tuning](045-iteration.md) | approved (2026-12-16) |
+| 046 | [Code structure cleanup](046-code-structure.md) | done, awaiting user approval |

@@ -3,16 +3,8 @@ extends GdUnitTestSuite
 
 const CHAPTER := "res://data/stages/chapter_1.tres"
 const BOSS_STAGES := [4, 7, 10]
-## Each chapter's last stage level, in Catalog.CHAPTERS order.
+## Each chapter's last stage level, in play order.
 const FINAL_LEVELS: Array[int] = [30, 64, 87]
-
-
-func _load_dir(path: String) -> Array:
-	var result := []
-	for file in ResourceLoader.list_directory(path):
-		if file.ends_with(".tres"):
-			result.append(load(path + file))
-	return result
 
 
 func test_all_content_resources_load() -> void:
@@ -90,7 +82,7 @@ func _check_troop_refs(troops: Array[TroopData], catalog: Catalog) -> void:
 
 ## 5 per family, plus the Chapter 2 bosses (Update 012) for Iron Oath, Tide Syndicate and Ash Choir.
 func test_roster_has_5_troops_per_family_with_full_kits() -> void:
-	var troops := _load_dir("res://data/troops/")
+	var troops := Catalog.load_dir("res://data/troops/")
 	assert_int(troops.size()).is_equal(56)
 	# Chapter 1 bosses are each family's fifth troop; later chapters add extra bosses.
 	var extra_bosses := {}
@@ -120,7 +112,7 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 ## Element counts stay within 1 of each other (later bosses fill in the elements).
 func test_every_element_has_about_equal_troops() -> void:
 	var counts := {}
-	for troop: TroopData in _load_dir("res://data/troops/"):
+	for troop: TroopData in Catalog.load_dir("res://data/troops/"):
 		counts[troop.element] = counts.get(troop.element, 0) + 1
 	assert_int(counts.size()).is_equal(5)
 	assert_int(counts.values().max() - counts.values().min()).is_less_equal(1)
@@ -141,7 +133,7 @@ func test_every_family_has_palette_color_and_icon() -> void:
 
 
 func test_gear_is_4_tiers_by_3_slots() -> void:
-	var gear := _load_dir("res://data/gear/")
+	var gear := Catalog.load_dir("res://data/gear/")
 	assert_int(gear.size()).is_equal(12)
 	var seen := {}
 	for piece: GearData in gear:
@@ -154,7 +146,9 @@ func test_every_chapter_has_10_stages_with_bosses_on_4_7_10() -> void:
 	assert_int(catalog.chapters.size()).is_equal(FINAL_LEVELS.size())
 	var last_level := 0
 	for c in catalog.chapters.size():
+		assert_str(String(catalog.chapters[c].id)).is_equal("chapter_%d" % (c + 1))
 		last_level = _check_chapter(catalog.chapters[c], last_level, FINAL_LEVELS[c])
+	assert_int(catalog.spire.floors_per_arena).is_greater(0)
 
 
 ## Levels keep rising across chapters. Returns the chapter's last level.

@@ -11,7 +11,7 @@ these numbers in scripts.
 | `gear/` | 12 pieces (weapon, armor, charm × tiers 1–4) | Every file in the folder |
 | `gear_sets/` | 4 tier sets with 2- and 3-piece bonuses | Through gear |
 | `families/` | 10 families and their 2- and 4-troop bonuses | Listed in `balance.tres` |
-| `stages/` | `chapter_N.tres` plus 30 stages, 10 per chapter, bosses on 4, 7 and 10 | Chapters listed in `Catalog.CHAPTERS` |
+| `stages/` | `chapter_N.tres` plus 30 stages, 10 per chapter, bosses on 4, 7 and 10 | Chapters found by file name, played in number order |
 | `omens/` | Chapter 2 Stage Omens (hit qualifying troops on both sides) | Through stages |
 | `domains/` | Battlefield Domains deployed by skills (one active at a time, stack with Omens) | Through skills |
 | `affixes/` | Chapter 3 Elite affixes (enemy only) | Through stages |
@@ -25,6 +25,6 @@ these numbers in scripts.
 ## Changing content
 
 - **Stages and chapters:** read the stage guide first and use its tools (`scaffold_stage.py`, `edit_stage.py`, `tune.py`) instead of hand-editing. Every stage must pass the reference-band and pacing tests. [Stage guide](../tools/stages/README.md)
-- A new chapter also needs its path added to `Catalog.CHAPTERS`.
+- A new chapter is picked up from its `chapter_N.tres` file name. No list to update.
 - After any change, run `python tools/validate.py content` (~1 s), then the gate. [Tool guide](../tools/README.md)
 - All troop names and characters are original. Never copy a specific anime or game.

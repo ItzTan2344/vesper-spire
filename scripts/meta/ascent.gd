@@ -5,9 +5,9 @@ extends RefCounted
 ## only the save it is handed.
 
 
-## The current week number: whole 7-day blocks of local days (Missions.today).
+## The current week number: whole 7-day blocks of local days (Clock.today).
 static func week_now() -> int:
-	return floori(Missions.today() / 7.0)
+	return floori(Clock.today() / 7.0)
 
 
 static func weekly_paid(save: PlayerSave, week := week_now()) -> bool:

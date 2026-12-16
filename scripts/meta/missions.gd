@@ -3,22 +3,7 @@ extends RefCounted
 ## Daily missions. Each local day the save is given a few missions picked from the catalog. Progress
 ## is not tracked event by event: the save stores the lifetime counters it already has (battles,
 ## pulls, levels, Spire floor) at the start of the day, and progress is today's counter minus that.
-## Pure apart from `today()`, which reads the clock.
-
-const SECONDS_PER_DAY := 86400
-
-
-## The local day number. Rolls over at local midnight.
-static func today() -> int:
-	var bias: int = int(Time.get_time_zone_from_system().bias) * 60
-	return floori(float(Time.get_unix_time_from_system() + bias) / SECONDS_PER_DAY)
-
-
-## Seconds until the next local midnight.
-static func seconds_left() -> int:
-	var bias: int = int(Time.get_time_zone_from_system().bias) * 60
-	var now: int = int(Time.get_unix_time_from_system()) + bias
-	return SECONDS_PER_DAY - now % SECONDS_PER_DAY
+## Pure: the caller passes the day from `Clock.today()`.
 
 
 ## Starts `day` for the save if it isn't the current one. Returns true if the save changed.

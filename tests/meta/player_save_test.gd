@@ -139,6 +139,7 @@ func test_load_derives_next_gear_uid_when_missing() -> void:
 
 
 func test_load_rejects_bad_numbers_and_truncated_skill_levels() -> void:
+	_check_count_fields()
 	assert_object(PlayerSave.from_dict({"gold": -1})).is_null()
 	assert_object(PlayerSave.from_dict({"pity": 2.5})).is_null()
 	assert_object(PlayerSave.from_dict({"pity": {"standard": -1}})).is_null()
@@ -148,6 +149,20 @@ func test_load_rejects_bad_numbers_and_truncated_skill_levels() -> void:
 		assert_object(PlayerSave.from_dict({"troops": {"cinder_ghoul": {"skill_levels": [1]}}}))
 		. is_null()
 	)
+
+
+## Every COUNT_FIELDS entry round-trips, and a negative, fractional or non-number value rejects the
+## save.
+func _check_count_fields() -> void:
+	var save := PlayerSave.new()
+	for i in PlayerSave.COUNT_FIELDS.size():
+		save.set(PlayerSave.COUNT_FIELDS[i], i + 7)
+	var loaded := PlayerSave.from_dict(JSON.parse_string(JSON.stringify(save.to_dict())))
+	for i in PlayerSave.COUNT_FIELDS.size():
+		var key := PlayerSave.COUNT_FIELDS[i]
+		assert_int(loaded.get(key)).override_failure_message(key).is_equal(i + 7)
+		for bad: Variant in [-1, 1.5, "3", []]:
+			assert_object(PlayerSave.from_dict({key: bad})).override_failure_message(key).is_null()
 
 
 func test_load_rejects_missing_inventory_copy() -> void:

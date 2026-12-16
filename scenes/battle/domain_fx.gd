@@ -85,12 +85,6 @@ func reset(has_omen: bool) -> void:
 		_floor_ward.queue_redraw()
 
 
-func on_round_start() -> void:
-	if not _active_domain:
-		return
-	_refresh_banner()
-
-
 func on_deployed(
 	domain: DomainData, unit: BattleUnit, rounds: int, clashed: bool, fx_overlay: Control
 ) -> float:

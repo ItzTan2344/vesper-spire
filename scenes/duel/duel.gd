@@ -3,6 +3,8 @@ extends Screen
 ## rival's formation, odds and rewards. A fight spends an attempt.
 
 const BATTLE := "res://scenes/battle/battle.tscn"
+## Fewer simulated fights than a stage estimate, since every rival card is estimated on refresh.
+const ODDS_FIGHTS := 8
 
 
 func _title() -> String:
@@ -31,7 +33,7 @@ func refresh() -> void:
 
 func fight(stage: StageData) -> void:
 	var save := GameState.save
-	if Duel.sync(save, Missions.today()):
+	if Duel.sync(save, Clock.today()):
 		GameState.commit()  # midnight passed: today's rivals differ, so show them first
 		return
 	if not Duel.begin(save, stage.duel_slot, GameState.catalog.balance):
@@ -90,7 +92,7 @@ func _header(save: PlayerSave, balance: BalanceData) -> Control:
 		+ "New rivals and attempts arrive at local midnight."
 	)
 	row.add_child(attempts)
-	var seconds := Missions.seconds_left()
+	var seconds := Clock.seconds_to_midnight()
 	row.add_child(label("New rivals in %s" % Idle.format_duration(seconds), 14, Palette.MUTED))
 	return row
 
@@ -129,7 +131,8 @@ func _rival_row(stage: StageData, save: PlayerSave, catalog: Catalog) -> Control
 	chips.add_theme_constant_override("h_separation", 6)
 	chips.add_child(chip_panel(&"atk", "Lv %d" % stage.level, 14))
 	if StageFlow.has_team(save) and not beaten:
-		chips.add_child(_odds_chip(save, stage, catalog))
+		var chance := StageFlow.win_chance(save, stage, catalog, ODDS_FIGHTS)
+		chips.add_child(odds_chip(chance, ODDS_FIGHTS, 14))
 	info.add_child(chips)
 	row.add_child(info)
 
@@ -150,16 +153,3 @@ func _rival_row(stage: StageData, save: PlayerSave, catalog: Catalog) -> Control
 	go.custom_minimum_size = Vector2(120, 46)
 	row.add_child(go)
 	return panel(row, Palette.GOOD if beaten else Color.TRANSPARENT)
-
-
-func _odds_chip(save: PlayerSave, stage: StageData, catalog: Catalog) -> Control:
-	var chance := StageFlow.win_chance(save, stage, catalog, 8)
-	var band := StageFlow.win_band(chance)
-	var tone := Palette.BAD
-	if band == &"likely":
-		tone = Palette.GOOD
-	elif band == &"even":
-		tone = Palette.WARN
-	var chip := chip_panel(&"check", "Odds: %s" % String(band).capitalize(), 14, tone)
-	chip.name = "Odds"
-	return chip

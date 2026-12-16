@@ -1,19 +1,17 @@
 extends GdUnitTestSuite
 ## The Index Achievements tab and its Hub badge. GameState is pointed at a test save.
 
+const H := preload("res://tests/scenes/scene_helpers.gd")
+
 const TEST_PATH := "user://test_achievements.json"
 
 
 func before_test() -> void:
-	GameState.save_path = TEST_PATH
-	GameState.new_game()
+	H.use_test_save(TEST_PATH)
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(TEST_PATH)
-	GameState.save_path = GameState.SAVE_PATH
-	if not GameState.load_game():
-		GameState.save = PlayerSave.new()
+	H.restore_save(TEST_PATH)
 
 
 func test_index_opens_new_achievements_and_marks_them_seen() -> void:

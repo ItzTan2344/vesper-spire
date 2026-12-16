@@ -1,56 +1,41 @@
 extends GdUnitTestSuite
 ## Smoke tests for the M6 screens. GameState is pointed at a test save, never the real one.
 
+const H := preload("res://tests/scenes/scene_helpers.gd")
+
 const TEST_PATH := "user://test_screens.json"
 
 
 func before_test() -> void:
-	GameState.save_path = TEST_PATH
-	GameState.new_game()
+	H.use_test_save(TEST_PATH)
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(TEST_PATH)
-	GameState.save_path = GameState.SAVE_PATH
-	if not GameState.load_game():
-		GameState.save = PlayerSave.new()
+	H.restore_save(TEST_PATH)
 	Engine.time_scale = 1.0
-
-
-func _buttons(node: Node) -> Array[Button]:
-	var result: Array[Button] = []
-	result.assign(node.find_children("*", "Button", true, false))
-	return result
-
-
-func _button(node: Node, prefix: String) -> Button:
-	for candidate in _buttons(node):
-		if candidate.text.begins_with(prefix):
-			return candidate
-	return null
 
 
 func test_hub_links_every_screen() -> void:
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
 	for text in ["Stages", "Summon", "Troops", "Team", "Index", "Settings", "Quit"]:
-		assert_object(_button(runner.scene(), text)).is_not_null()
+		assert_object(H.button_starting(runner.scene(), text)).is_not_null()
 	# Stages leads the menu (open formation slots are buttons too, so skip them).
-	var menu := _buttons(runner.scene()).filter(
+	var menu := H.buttons(runner.scene()).filter(
 		func(b: Button) -> bool: return b.name not in ["EmptySlot", "CollectIdle"]
 	)
 	assert_str(menu[0].text).is_equal("Stages")
 	await runner.simulate_frames(1)
-	assert_bool(_button(runner.scene(), "Stages").has_focus()).is_true()
+	assert_bool(H.button_starting(runner.scene(), "Stages").has_focus()).is_true()
 
 
 func test_summon_x10_shows_10_results() -> void:
 	var runner := scene_runner("res://scenes/summon/summon.tscn")
-	_button(runner.scene(), "Summon ×10").pressed.emit()
+	H.button_starting(runner.scene(), "Summon ×10").pressed.emit()
 	assert_int(GameState.save.crystals).is_equal(0)
 	assert_str(runner.scene().get("_currency_labels")[&"crystals"].text).is_equal("0")
 	var grid: GridContainer = runner.scene().find_children("*", "GridContainer", true, false)[0]
 	assert_int(grid.get_child_count()).is_equal(10)
-	assert_bool(_button(runner.scene(), "Summon ×1").disabled).is_true()
+	assert_bool(H.button_starting(runner.scene(), "Summon ×1").disabled).is_true()
 
 
 func test_summon_history_lists_pulls_newest_first() -> void:
@@ -59,18 +44,18 @@ func test_summon_history_lists_pulls_newest_first() -> void:
 	GameState.save.pity.standard = banner.pity - 1
 	var runner := scene_runner("res://scenes/summon/summon.tscn")
 	var rarity := String(banner.pity_rarity).capitalize()
-	assert_str(_labels(runner.scene())).contains("Next summon: guaranteed %s." % rarity)
-	_button(runner.scene(), "Summon ×1").pressed.emit()
-	assert_str(_labels(runner.scene())).contains(
+	assert_str(H.labels(runner.scene())).contains("Next summon: guaranteed %s." % rarity)
+	H.button_starting(runner.scene(), "Summon ×1").pressed.emit()
+	assert_str(H.labels(runner.scene())).contains(
 		"%s guaranteed within %d summons." % [rarity, banner.pity]
 	)
-	_button(runner.scene(), "History").pressed.emit()
+	H.button_starting(runner.scene(), "History").pressed.emit()
 	var history: AcceptDialog = runner.scene().get("_history")
-	assert_str(_labels(history)).contains("%s 1" % rarity)
-	assert_str(_labels(history)).contains("Common 0")
+	assert_str(H.labels(history)).contains("%s 1" % rarity)
+	assert_str(H.labels(history)).contains("Common 0")
 	history.hide()
-	_button(runner.scene(), "Summon ×10").pressed.emit()
-	_button(runner.scene(), "History").pressed.emit()
+	H.button_starting(runner.scene(), "Summon ×10").pressed.emit()
+	H.button_starting(runner.scene(), "History").pressed.emit()
 	var rows: VBoxContainer = runner.scene().find_child("HistoryRows", true, false)
 	assert_int(rows.get_child_count()).is_equal(11)
 	var first: Label = rows.get_child(0).find_children("*", "Label", true, false)[0]
@@ -107,14 +92,14 @@ func test_troops_level_up_button() -> void:
 	var runner := scene_runner("res://scenes/troops/troops.tscn")
 	var screen: Node = runner.scene()
 	screen.select(&"cinder_ghoul")
-	_button(screen, "Level up").pressed.emit()
+	H.button_starting(screen, "Level up").pressed.emit()
 	assert_int(GameState.save.troops[&"cinder_ghoul"].level).is_equal(2)
-	assert_bool(_button(screen, "Star up").disabled).is_true()
+	assert_bool(H.button_starting(screen, "Star up").disabled).is_true()
 	var owned: PlayerSave.OwnedTroop = GameState.save.troops[&"cinder_ghoul"]
 	var balance := GameState.catalog.balance
 	owned.level = Upgrades.level_cap(owned, balance)
 	screen.select(&"cinder_ghoul")
-	var level_button := _button(screen, "Level cap (star up to raise)")
+	var level_button := H.button_starting(screen, "Level cap (star up to raise)")
 	assert_object(level_button).is_not_null()
 	if level_button:
 		assert_bool(level_button.disabled).is_true()
@@ -122,7 +107,7 @@ func test_troops_level_up_button() -> void:
 	owned.stars = balance.max_stars
 	owned.level = Upgrades.level_cap(owned, balance)
 	screen.select(&"cinder_ghoul")
-	var max_button := _button(screen, "Max level")
+	var max_button := H.button_starting(screen, "Max level")
 	assert_object(max_button).is_not_null()
 	if max_button:
 		assert_bool(max_button.disabled).is_true()
@@ -183,7 +168,7 @@ func test_stages_actions_and_currencies_fit_at_1280() -> void:
 	await get_tree().process_frame
 
 	var actions_right := 0.0
-	for action in _buttons(screen):
+	for action in H.buttons(screen):
 		if action.text == "Fight" or action.text.begins_with("Repeat"):
 			actions_right = maxf(actions_right, action.get_global_rect().end.x)
 	var currencies_right := 0.0
@@ -201,10 +186,10 @@ func test_stages_actions_and_currencies_fit_at_1280() -> void:
 func test_stages_lock_and_repeat() -> void:
 	var runner := scene_runner("res://scenes/stages/stages.tscn")
 	var screen: Node = runner.scene()
-	var fights := _buttons(screen).filter(func(b: Button) -> bool: return b.text == "Fight")
+	var fights := H.buttons(screen).filter(func(b: Button) -> bool: return b.text == "Fight")
 	assert_bool(fights[0].disabled).is_false()
 	assert_bool(fights[1].disabled).is_true()
-	assert_bool(_button(screen, "Repeat").disabled).is_true()
+	assert_bool(H.button_starting(screen, "Repeat").disabled).is_true()
 
 	var stage: StageData = GameState.catalog.stages[0]
 	StageFlow.resolve(GameState.save, stage, true, GameState.catalog, GameState.rng)
@@ -219,17 +204,17 @@ func test_stages_lock_and_repeat() -> void:
 	assert_bool(results.visible).is_true()
 	assert_str(results.title).is_equal("Repeat results")
 	(
-		assert_bool(_chip_texts(results).any(func(t: String) -> bool: return t.contains("Gold")))
+		assert_bool(H.chip_texts(results).any(func(t: String) -> bool: return t.contains("Gold")))
 		. is_true()
 	)
 	(
-		assert_bool(_buttons(screen).any(func(b: Button) -> bool: return b.text == "Repeat ∞"))
+		assert_bool(H.buttons(screen).any(func(b: Button) -> bool: return b.text == "Repeat ∞"))
 		. is_false()
 	)
 	GameState.save.team.fill(&"")
 	GameState.commit()
-	assert_bool(_button(screen, "Fight").disabled).is_true()
-	assert_bool(_button(screen, "Repeat").disabled).is_true()
+	assert_bool(H.button_starting(screen, "Fight").disabled).is_true()
+	assert_bool(H.button_starting(screen, "Repeat").disabled).is_true()
 
 
 func test_stages_stop_cancels_a_repeat_waiting_for_the_next_frame() -> void:
@@ -239,12 +224,12 @@ func test_stages_stop_cancels_a_repeat_waiting_for_the_next_frame() -> void:
 	GameState.save.cleared[stage.id] = true
 	GameState.commit()
 	var rng_state := GameState.rng.state
-	_button(screen, "Repeat ×10").pressed.emit()
-	_button(screen, "Stop").pressed.emit()
+	H.button_starting(screen, "Repeat ×10").pressed.emit()
+	H.button_starting(screen, "Stop").pressed.emit()
 	await runner.simulate_frames(3)
 	assert_int(GameState.rng.state).is_equal(rng_state)
 	assert_str(screen.get("_repeat_label").text).contains("0 wins")
-	assert_bool(_button(screen, "Stop").visible).is_false()
+	assert_bool(H.button_starting(screen, "Stop").visible).is_false()
 
 
 func test_stages_rejects_a_second_repeat_while_one_is_running() -> void:
@@ -256,7 +241,7 @@ func test_stages_rejects_a_second_repeat_while_one_is_running() -> void:
 		owned.level = 10
 	GameState.commit()
 	var gold := GameState.save.gold
-	var repeat_button := _button(screen, "Repeat ×5")
+	var repeat_button := H.button_starting(screen, "Repeat ×5")
 	repeat_button.pressed.emit()
 	repeat_button.pressed.emit()
 	await runner.simulate_frames(12)
@@ -269,7 +254,7 @@ func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
 		GameState.save.cleared[stage.id] = true
 	var runner := scene_runner("res://scenes/stages/stages.tscn")
 	var screen: Node = runner.scene()
-	var repeat_buttons := _buttons(screen).filter(
+	var repeat_buttons := H.buttons(screen).filter(
 		func(candidate: Button) -> bool: return candidate.text == "Repeat ×10"
 	)
 	var last_stage_repeat: Button = repeat_buttons.back()
@@ -278,9 +263,9 @@ func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
 	await runner.simulate_frames(3)
 	assert_str(screen.get("_repeat_label").text).contains("0 wins")
 	assert_bool(screen.get("_results").visible).is_true()
-	assert_bool(_chip_texts(screen.get("_results")).is_empty()).is_true()
+	assert_bool(H.chip_texts(screen.get("_results")).is_empty()).is_true()
 	assert_int(GameState.save.gold).is_equal(gold)
-	assert_bool(_button(screen, "Stop").visible).is_false()
+	assert_bool(H.button_starting(screen, "Stop").visible).is_false()
 	assert_int(GameState.save.battles_lost).is_equal(1)
 	assert_bool(GameState.load_game()).is_true()
 	assert_int(GameState.save.battles_lost).is_equal(1)
@@ -289,9 +274,9 @@ func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
 func test_settings_speed_buttons_are_mutually_exclusive() -> void:
 	var runner := scene_runner("res://scenes/settings/settings.tscn")
 	var screen: Node = runner.scene()
-	var speed_1 := _button(screen, "1x")
-	var speed_2 := _button(screen, "2x")
-	var speed_3 := _button(screen, "3x")
+	var speed_1 := H.button_starting(screen, "1x")
+	var speed_2 := H.button_starting(screen, "2x")
+	var speed_3 := H.button_starting(screen, "3x")
 	assert_bool(speed_1.button_pressed).is_true()
 	speed_2.button_pressed = true
 	assert_bool(speed_1.button_pressed).is_false()
@@ -329,13 +314,13 @@ func test_troops_opens_with_an_empty_collection() -> void:
 func test_settings_cheats_and_speed() -> void:
 	var runner := scene_runner("res://scenes/settings/settings.tscn")
 	var crystals := GameState.save.crystals
-	_button(runner.scene(), "+1000 Crystals").pressed.emit()
+	H.button_starting(runner.scene(), "+1000 Crystals").pressed.emit()
 	assert_int(GameState.save.crystals).is_equal(crystals + 1000)
-	_button(runner.scene(), "3x").grab_focus()
+	H.button_starting(runner.scene(), "3x").grab_focus()
 	await runner.simulate_key_pressed(KEY_ENTER)
 	assert_float(GameState.save.battle_speed).is_equal(3.0)
-	assert_bool(_button(runner.scene(), "3x").button_pressed).is_true()
-	_button(runner.scene(), "Reduce effects").toggled.emit(true)
+	assert_bool(H.button_starting(runner.scene(), "3x").button_pressed).is_true()
+	H.button_starting(runner.scene(), "Reduce effects").toggled.emit(true)
 	assert_bool(GameState.save.reduce_effects).is_true()
 
 
@@ -351,14 +336,6 @@ func test_stage_battle_applies_rewards() -> void:
 	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
 	var won := battle.sim.winner == BattleSim.ATTACKER
 	assert_bool(GameState.save.cleared.has(&"stage_01")).is_equal(won)
-
-
-func _chip_texts(root: Node) -> Array[String]:
-	var texts: Array[String] = []
-	for chip in root.find_children("*", "PanelContainer", true, false):
-		if chip.has_meta(&"label"):
-			texts.append((chip.get_meta(&"label") as Label).text)
-	return texts
 
 
 func test_index_shows_every_troop_and_marks_owned() -> void:
@@ -377,36 +354,29 @@ func test_index_shows_every_troop_and_marks_owned() -> void:
 	assert_str(chip.get_meta(&"label").text).is_equal("Not owned yet")
 	var catalog := GameState.catalog
 	screen.call("select", catalog.balance.starter_team[0].id)
-	assert_str(_labels(screen)).contains("Starter troop")
-	assert_object(_button(screen, catalog.banner.display_name)).is_not_null()
+	assert_str(H.labels(screen)).contains("Starter troop")
+	assert_object(H.button_starting(screen, catalog.banner.display_name)).is_not_null()
 
 	var boss_stage: StageData = catalog.chapters[1].stages[3]
 	screen.call("select", boss_stage.boss_troop.id)
-	assert_str(_labels(screen)).contains("First clear")
-	assert_object(_button(screen, boss_stage.display_name)).is_not_null()
-	assert_object(_button(screen, catalog.banner.display_name)).is_null()
+	assert_str(H.labels(screen)).contains("First clear")
+	assert_object(H.button_starting(screen, boss_stage.display_name)).is_not_null()
+	assert_object(H.button_starting(screen, catalog.banner.display_name)).is_null()
 
 
 func test_index_tabs_and_family_links() -> void:
 	var runner := scene_runner("res://scenes/index/index.tscn")
 	var screen: Node = runner.scene()
-	_button(screen, "Gear").pressed.emit()
-	assert_str(_labels(screen)).contains("Drops from: ")
-	_button(screen, "Status effects").pressed.emit()
-	assert_str(_labels(screen)).contains("Skips its turns")
-	_button(screen, "Families").pressed.emit()
-	_button(screen, "Veil Sage Ihara").pressed.emit()
+	H.button_starting(screen, "Gear").pressed.emit()
+	assert_str(H.labels(screen)).contains("Drops from: ")
+	H.button_starting(screen, "Status effects").pressed.emit()
+	assert_str(H.labels(screen)).contains("Skips its turns")
+	H.button_starting(screen, "Families").pressed.emit()
+	H.button_starting(screen, "Veil Sage Ihara").pressed.emit()
 	assert_int(screen.get("tab")).is_equal(0)
 	assert_str(screen.get("selected")).is_equal(&"ihara")
 	GameState.save.battles_won = 3
-	_button(screen, "Records").pressed.emit()
+	H.button_starting(screen, "Records").pressed.emit()
 	var records: GridContainer = screen.find_child("RecordsGrid", true, false)
 	assert_object(records).is_not_null()
-	assert_str(_labels(records)).contains("Battles won\n3")
-
-
-func _labels(node: Node) -> String:
-	var texts := PackedStringArray()
-	for found: Label in node.find_children("*", "Label", true, false):
-		texts.append(found.text)
-	return "\n".join(texts)
+	assert_str(H.labels(records)).contains("Battles won\n3")

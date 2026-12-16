@@ -1,20 +1,18 @@
 extends GdUnitTestSuite
 ## Missions screen tests. GameState is pointed at a test save, never the real one.
 
+const H := preload("res://tests/scenes/scene_helpers.gd")
+
 const TEST_PATH := "user://test_missions.json"
 const SCREEN := "res://scenes/missions/missions.tscn"
 
 
 func before_test() -> void:
-	GameState.save_path = TEST_PATH
-	GameState.new_game()
+	H.use_test_save(TEST_PATH)
 
 
 func after_test() -> void:
-	DirAccess.remove_absolute(TEST_PATH)
-	GameState.save_path = GameState.SAVE_PATH
-	if not GameState.load_game():
-		GameState.save = PlayerSave.new()
+	H.restore_save(TEST_PATH)
 
 
 func test_finishing_missions_lets_you_claim_and_unlocks_the_bonus() -> void:
@@ -54,7 +52,7 @@ func test_hub_badge_counts_rewards_to_collect() -> void:
 
 func test_stale_bonus_button_refreshes_the_day_without_paying() -> void:
 	var save := GameState.save
-	Missions.sync(save, Missions.today() - 1)
+	Missions.sync(save, Clock.today() - 1)
 	for mission in Missions.for_day(save, GameState.catalog, save.daily_day):
 		save.daily_claimed.append(String(mission.id))
 	var crystals := save.crystals
@@ -62,7 +60,7 @@ func test_stale_bonus_button_refreshes_the_day_without_paying() -> void:
 	var bonus: Button = runner.find_child("ClaimBonus", true, false)
 	assert_bool(bonus.disabled).is_false()
 	bonus.pressed.emit()
-	assert_int(save.daily_day).is_equal(Missions.today())
+	assert_int(save.daily_day).is_equal(Clock.today())
 	assert_int(save.crystals).is_equal(crystals)
 	assert_array(save.daily_claimed).is_empty()
 
