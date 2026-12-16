@@ -12,6 +12,7 @@ gdlint and gdformat run in parallel with Godot. Full runs shard suites across he
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import importlib.metadata
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,7 @@ import tempfile
 import time
 
 sys.dont_write_bytecode = True
+import tool_cache
 from playtest import DEFAULT_ENGINE, ROOT, godot_command  # noqa: E402
 
 GODOT = os.environ.get("GODOT_PATH", DEFAULT_ENGINE)
@@ -94,12 +96,12 @@ def discover_shards(root=ROOT):
     for entry in sorted(tests_dir.iterdir()):
         if entry.is_dir():
             if entry.name == "content":
-                files = sorted(entry.glob("*_test.gd"))
+                files = sorted(entry.rglob("*_test.gd"))
                 if files:
                     # Put pacing_test first so the longest shard starts immediately.
                     files.sort(key=lambda p: (0 if "pacing" in p.name else 1, p.name))
                     for f in files:
-                        shards.append(f"res://tests/content/{f.name}")
+                        shards.append("res://" + f.relative_to(root).as_posix())
                 else:
                     shards.append("res://tests/content")
             else:
@@ -156,38 +158,103 @@ def detect_changed_targets(root=ROOT):
             add("res://tests")
     if "res://tests" in targets:
         return discover_shards(root), changed
+    content = "res://tests/content"
+    if content in targets:
+        targets = [t for t in targets if t != content and not t.startswith(content + "/")]
+        targets.extend(t for t in discover_shards(root) if t == content or t.startswith(content + "/"))
     return targets, changed
 
 
-def run_import(godot=GODOT):
+def incremental_keys(godot):
+    try:
+        source, files = tool_cache.snapshot(godot)
+        config = {k: v for k, v in files.items() if k.endswith(("gdlintrc", "gdformatrc", "pyproject.toml"))}
+        version = importlib.metadata.version("gdtoolkit")
+        return {"godot": godot, "import": source, "style": tool_cache.digest([config, version, LINT_STEPS, sys.version]),
+                "scripts": {k: v for k, v in files.items() if k.endswith(".gd")}}
+    except (OSError, importlib.metadata.PackageNotFoundError):
+        return {}
+
+
+def run_style(name, command, keys):
+    key = keys.get("style")
+    if key:
+        previous = tool_cache.read(name, key)
+        current = keys["scripts"]
+        if previous == current:
+            return 0, "cached", 0.0
+        if isinstance(previous, dict) and previous.keys() == current.keys():
+            changed = [p for p in current if previous[p] != current[p]]
+            if len(changed) <= 32 and all(p.startswith(("scripts/", "tests/", "scenes/", "tools/"))
+                                          for p in changed):
+                prefix = command[:command.index("--check") + 1] if name == "gdformat" else command[:-1]
+                command = prefix + changed
+    code, log, seconds = run(command)
+    if key and code == 0 and tool_cache.unchanged(keys["godot"], keys["import"]):
+        tool_cache.write(name, key, current)
+    return code, log, seconds
+
+
+def run_import(godot=GODOT, key=None):
+    if key:
+        previous = tool_cache.read("import", key)
+        if previous and previous == tool_cache.imports():
+            return {"name": "import", "failed": False, "seconds": 0.0, "detail": "cached", "lines": []}
     with tempfile.TemporaryDirectory(prefix="godot-import-") as tmp:
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
         code, log, seconds = run(godot_command(godot, "--import"), env)
     errors = [line for line in log.splitlines()
               if re.match(r"^\s*(SCRIPT ERROR|ERROR):", line)]
+    if key and not code and not errors and tool_cache.unchanged(godot, key):
+        tool_cache.write("import", key, tool_cache.imports())
     return {"name": "import", "failed": bool(code or errors), "seconds": seconds,
             "detail": "", "lines": errors}
 
 
+def split_scenes(targets, root=ROOT):
+    """Run the two largest scene suites together, alongside all remaining scene suites."""
+    scene = "res://tests/scenes"
+    if scene not in targets:
+        return targets
+    suites = sorted((Path(root) / "tests/scenes").rglob("*_test.gd"))
+    heavy, rest = [], []
+    for path in suites:
+        group = heavy if path.name in {"battle_screen_test.gd", "meta_screens_test.gd"} else rest
+        group.append("res://" + path.relative_to(root).as_posix())
+    if not heavy or not rest:
+        return targets
+    index = targets.index(scene)
+    return targets[:index] + [heavy, rest] + targets[index + 1:]
+
+
 def _run_one_shard(godot, target):
+    suites = target if isinstance(target, list) else [target]
+    target = suites[0] if len(suites) == 1 else f"{suites[0]} + {len(suites) - 1} suites"
     with tempfile.TemporaryDirectory(prefix="godot-test-") as tmp:
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
+        # gdUnit chooses the same report number for suites started together.
+        report_dir = "res://reports/" + re.sub(r"[^a-zA-Z0-9_-]", "_", target)
         code, log, seconds = run(godot_command(
             godot, "-s", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd",
-            "--ignoreHeadlessMode", "-a", target), env)
+            "--ignoreHeadlessMode", "-rd", report_dir,
+            *(arg for suite in suites for arg in ("-a", suite))), env)
     summary = parse_summary(log)
     problems = test_problems(log)
-    failed = bool(code or problems)
+    if not summary:
+        problems.extend(log.strip().splitlines()[-8:])
+    failed = bool(code or problems or (summary and (summary["errors"] or summary["failures"])))
     return {"target": target, "failed": failed, "seconds": seconds,
             "summary": summary, "problems": problems}
 
 
-def run_test_shards(targets, godot=GODOT, workers=4, serial=False):
+def run_test_shards(targets, godot=GODOT, workers=5, serial=False):
     """Run one or more gdUnit4 targets (in parallel unless serial=True) and aggregate results."""
     if not targets:
         return {"name": "tests", "failed": False, "seconds": 0.0,
                 "detail": "no matching tests", "lines": [], "shards": [], "counts": None}
     started = time.monotonic()
+    if not serial and workers > 1:
+        targets = split_scenes(targets)
     max_workers = 1 if serial else max(1, min(workers, len(targets)))
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         shard_results = list(pool.map(lambda t: _run_one_shard(godot, t), targets))
@@ -236,10 +303,11 @@ def main():
     parser.add_argument("--skip-tests", action="store_true", help="import, lint and format only")
     parser.add_argument("--skip-import", action="store_true",
                         help="skip godot --import (fast loop when no class_name/assets changed)")
+    parser.add_argument("--fresh", action="store_true", help="bypass incremental import and style caches")
     parser.add_argument("--changed", action="store_true",
                         help="run only test suites affected by current git changes")
     parser.add_argument("--serial", action="store_true", help="run test shards sequentially")
-    parser.add_argument("--workers", type=int, default=4, help="max parallel Godot test workers")
+    parser.add_argument("--workers", type=int, default=5, help="max parallel Godot test workers")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON summary")
     parser.add_argument("--godot", default=GODOT)
     args = parser.parse_args()
@@ -248,12 +316,13 @@ def main():
         parser.error("--workers must be at least 1")
 
     steps = []
+    keys = incremental_keys(args.godot) if (args.changed or args.tests or args.skip_tests) and not args.fresh else {}
     failed = False
     with ThreadPoolExecutor() as pool:
-        linting = [(name, pool.submit(run, command)) for name, command in LINT_STEPS]
+        linting = [(name, pool.submit(run_style, name, command, keys)) for name, command in LINT_STEPS]
 
         if not args.skip_import:
-            imp = run_import(args.godot)
+            imp = run_import(args.godot, keys.get("import"))
             steps.append(imp)
             failed |= report(imp, quiet=args.json)
 
@@ -274,7 +343,8 @@ def main():
         for name, future in linting:
             code, log, seconds = future.result()
             lint_step = {"name": name, "failed": bool(code), "seconds": seconds,
-                         "detail": "", "lines": log.strip().splitlines() if code else []}
+                         "detail": "cached" if seconds == 0 else "",
+                         "lines": log.strip().splitlines() if code else []}
             steps.append(lint_step)
             failed |= report(lint_step, quiet=args.json)
 

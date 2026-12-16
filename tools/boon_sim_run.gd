@@ -73,7 +73,7 @@ func _mean_win(
 			var sim := BattleSim.new(
 				leveled, foes, battle_seed, _catalog.balance, stage.omen, stage.affixes, bonuses
 			)
-			sim.run()
+			sim.run(false)
 			if sim.winner == BattleSim.ATTACKER:
 				wins += 1
 	return 100.0 * wins / (seeds * stages.size())

@@ -1,14 +1,16 @@
 extends SceneTree
 ## Headless battle sim for tools/stages/sim.py. Args after --:
-## <stage_id> <team ids "a,b" or "-"> <level or 0> <seeds>
+## <stage_id[,stage_id...]> <team ids "a,b" or "-"> <level or 0> <seeds>
 ## <swaps "a=b,c=d" or "-"> <search 0|1>
 
+const Batch := preload("res://tools/stages/batch.gd")
 ## Mirrors tests/content/stage_balance_test.gd.
 const BOSS_BAND := Vector2(50, 65)
 const NORMAL_BAND := Vector2(70, 85)
 
 var _catalog: Catalog
 var _seeds: int
+var _failed := false
 
 
 func _initialize() -> void:
@@ -19,9 +21,20 @@ func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	_catalog = Catalog.load_default()
 	_seeds = int(args[3])
-	var stage := _find_stage(args[0])
+	var results: Array[Dictionary] = []
+	for id in args[0].split(","):
+		_simulate(id, args, results)
+		if _failed:
+			return
+	if results:
+		print("JSON:" + JSON.stringify(results[0] if results.size() == 1 else results))
+	quit()
+
+
+func _simulate(stage_id: String, args: PackedStringArray, results: Array[Dictionary]) -> void:
+	var stage := _find_stage(stage_id)
 	if not stage:
-		return _fail("Unknown stage: %s" % args[0])
+		return _fail("Unknown stage: %s" % stage_id)
 	var team: Array[TroopData] = []
 	if args[1] != "-":
 		for id in args[1].split(","):
@@ -82,8 +95,7 @@ func _run() -> void:
 			payload["swaps"] = search_rows.map(
 				func(r: Array) -> Dictionary: return {"swap": r[0], "ref": r[1], "team": r[2]}
 			)
-		print("JSON:" + JSON.stringify(payload))
-		quit()
+		results.append(payload)
 		return
 	print(
 		(
@@ -119,7 +131,6 @@ func _run() -> void:
 					% [row[0], row[1], "  team %5.1f%%" % row[2] if team else ""]
 				)
 			)
-	quit()
 
 
 ## Every single non-boss enemy swap that keeps the reference team in band.
@@ -128,7 +139,7 @@ func _search_rows(
 ) -> Array[Array]:
 	var ref_team := Leveling.team_at(stage.reference_team, stage.level, _catalog.balance)
 	var leveled := Leveling.team_at(team, level, _catalog.balance) if team else ref_team
-	var rows: Array[Array] = []
+	var candidates: Array[Array] = []
 	for index in stage.enemies.size():
 		var old := stage.enemies[index]
 		if old == stage.boss_troop:
@@ -137,30 +148,25 @@ func _search_rows(
 			if troop in stage.enemies or _is_boss_of_any_stage(troop):
 				continue
 			var candidate := _swapped(stage, index, troop)
-			var ref := _win_rate(ref_team, candidate)
-			if _in_band(ref, band):
-				rows.append(
-					[
-						"%s=%s" % [old.id, troop.id],
-						ref,
-						_win_rate(leveled, candidate) if team else ref
-					]
-				)
+			candidates.append(["%s=%s" % [old.id, troop.id], candidate])
+	var score := func(i: int) -> Array:
+		var candidate: StageData = candidates[i][1]
+		var ref := _win_rate(ref_team, candidate, band)
+		if not _in_band(ref, band):
+			return []
+		return [candidates[i][0], ref, _win_rate(leveled, candidate) if team else ref]
+	var rows: Array[Array] = []
+	for row: Array in Batch.map_indices(candidates.size(), score):
+		if not row.is_empty():
+			rows.append(row)
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[2] > b[2])
 	return rows
 
 
-func _win_rate(team: Array[TroopData], stage: StageData) -> float:
+func _win_rate(team: Array[TroopData], stage: StageData, band := Vector2.ZERO) -> float:
 	var foes := StageFlow.enemy_team(stage, _catalog.balance)
-	var wins := 0
-	for battle_seed in _seeds:
-		var sim := BattleSim.new(
-			team, foes, battle_seed, _catalog.balance, stage.omen, stage.affixes
-		)
-		sim.run()
-		if sim.winner == BattleSim.ATTACKER:
-			wins += 1
-	return 100.0 * wins / _seeds
+	var counts := Batch.tally(team, foes, stage, _catalog.balance, _seeds, band)
+	return 100.0 * counts.x / _seeds
 
 
 func _swapped(stage: StageData, index: int, troop: TroopData) -> StageData:
@@ -191,5 +197,6 @@ func _ids(team: Array[TroopData]) -> String:
 
 
 func _fail(message: String) -> void:
+	_failed = true
 	printerr("SIM ERROR: " + message)
 	quit(2)

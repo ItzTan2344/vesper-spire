@@ -2,6 +2,7 @@ extends SceneTree
 ## Headless reference-team finder for tools/stages/find_ref.py.
 ## The only arg after -- is a JSON spec file (see find_ref.py).
 
+const Batch := preload("res://tools/stages/batch.gd")
 const NORMAL_BAND := [0.70, 0.85]
 const BOSS_BAND := [0.50, 0.65]
 
@@ -55,7 +56,7 @@ func _run() -> void:
 	var enemies := StageFlow.enemy_team(stage, catalog.balance)
 	var current_attackers := Leveling.team_at(stage.reference_team, stage.level, catalog.balance)
 	var current_wr := (
-		float(_wins(current_attackers, enemies, 0, seeds, catalog.balance, stage)) / seeds
+		float(Batch.tally(current_attackers, enemies, stage, catalog.balance, seeds).x) / seeds
 	)
 
 	var pool: Array[TroopData] = []
@@ -70,7 +71,7 @@ func _run() -> void:
 		pool.append(troop)
 	pool.sort_custom(func(a: TroopData, b: TroopData) -> bool: return String(a.id) < String(b.id))
 
-	var found: Array[Dictionary] = []
+	var teams: Array[Array] = []
 	for slot in stage.reference_team.size():
 		if stage.reference_team[slot] == null:
 			continue
@@ -79,16 +80,29 @@ func _run() -> void:
 				continue
 			var team := stage.reference_team.duplicate()
 			team[slot] = candidate
-			var attackers := Leveling.team_at(team, stage.level, catalog.balance)
-			var w_screen := _wins(attackers, enemies, 0, screen, catalog.balance, stage)
-			var wr_screen := float(w_screen) / screen
-			if wr_screen < lo - 0.08 or wr_screen > hi + 0.08:
-				continue
-			var total := w_screen + _wins(attackers, enemies, screen, seeds, catalog.balance, stage)
-			var wr := float(total) / seeds
-			if wr >= lo and wr <= hi:
-				var ids := team.map(func(t: TroopData) -> String: return String(t.id) if t else "-")
-				found.append({"wr": wr * 100.0, "dist": absf(wr - mid), "team": ",".join(ids)})
+			teams.append(team)
+	var score := func(i: int) -> Dictionary:
+		var team: Array[TroopData] = teams[i]
+		var attackers := Leveling.team_at(team, stage.level, catalog.balance)
+		var w_screen := Batch.tally(attackers, enemies, stage, catalog.balance, screen).x
+		var wr_screen := float(w_screen) / screen
+		if wr_screen < lo - 0.08 or wr_screen > hi + 0.08:
+			return {}
+		var limits := Vector2(roundi(lo * 100), roundi(hi * 100))
+		var total := (
+			Batch
+			. tally(attackers, enemies, stage, catalog.balance, seeds, limits, screen, w_screen)
+			. x
+		)
+		var wr := float(total) / seeds
+		if wr < lo or wr > hi:
+			return {}
+		var ids := team.map(func(t: TroopData) -> String: return String(t.id) if t else "-")
+		return {"wr": wr * 100.0, "dist": absf(wr - mid), "team": ",".join(ids)}
+	var found: Array[Dictionary] = []
+	for result: Dictionary in Batch.map_indices(teams.size(), score):
+		if not result.is_empty():
+			found.append(result)
 	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.dist < b.dist)
 	var top_rows := found.slice(0, top)
 	if as_json:
@@ -133,25 +147,6 @@ func _run() -> void:
 	for row in top_rows:
 		print("  %5.1f%%  %s" % [row.wr, row.team])
 	quit(0)
-
-
-func _wins(
-	attackers: Array[TroopData],
-	enemies: Array[TroopData],
-	first_seed: int,
-	end_seed: int,
-	balance: BalanceData,
-	stage: StageData
-) -> int:
-	var wins := 0
-	for battle_seed in range(first_seed, end_seed):
-		var sim := BattleSim.new(
-			attackers, enemies, battle_seed, balance, stage.omen, stage.affixes
-		)
-		sim.run()
-		if sim.winner == BattleSim.ATTACKER:
-			wins += 1
-	return wins
 
 
 func _fail(message: String) -> void:

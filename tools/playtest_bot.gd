@@ -124,30 +124,33 @@ func _advance(index: int, row: Dictionary) -> String:
 		if not saw_repeat:
 			milestone.emit("repeat", save, farm, rng.state)
 			saw_repeat = true
+		var team := StageFlow.player_team(save, catalog)
+		var foes := StageFlow.enemy_team(farm, catalog.balance)
 		for repeat_index in 5:
 			row.farm_battles += 1
-			if not _fight(farm, false):
+			if not _fight(farm, false, team, foes):
 				if repeat_index == 0:
 					farm_index = maxi(0, farm_index - 1)
 				break
 	return "attempt limit"
 
 
-func _fight(stage: StageData, frontier: bool) -> bool:
+func _fight(
+	stage: StageData, frontier: bool, team: Array[TroopData] = [], foes: Array[TroopData] = []
+) -> bool:
 	var battle_seed := rng.randi()
 	if frontier and battle_seed == 0:
 		battle_seed = 1  # The battle screen reserves zero for an unseeded exhibition.
 	var sim := BattleSim.new(
-		StageFlow.player_team(save, catalog),
-		StageFlow.enemy_team(stage, catalog.balance),
+		team if team else StageFlow.player_team(save, catalog),
+		foes if foes else StageFlow.enemy_team(stage, catalog.balance),
 		battle_seed,
 		catalog.balance,
 		stage.omen,
 		stage.affixes
 	)
-	for event in sim.run():
-		if event.type == BattleEvent.Type.TURN_START:
-			turns += 1
+	sim.run(false)
+	turns += sim.turns
 	var won := sim.winner == BattleSim.ATTACKER
 	if frontier and won:
 		milestone.emit("battle", save, stage, battle_seed)

@@ -108,23 +108,29 @@ func has_status(status: EffectData.Status) -> bool:
 
 ## Live values. with_statuses = false gives the battle-start value (family bonuses only).
 func get_atk(with_statuses := true) -> float:
-	var mods := atk_pct + _mod(&"atk", 1) - _mod(&"atk", -1) if with_statuses else atk_pct
+	var mods := (
+		atk_pct + _mod(EffectData.Status.ATK_UP) - _mod(EffectData.Status.ATK_DOWN)
+		if with_statuses
+		else atk_pct
+	)
 	return atk * maxf(0.0, 1.0 + mods)
 
 
 func get_def(with_statuses := true) -> float:
-	var mods := def_pct + _mod(&"def", 1) - _mod(&"def", -1) if with_statuses else def_pct
+	var mods := (
+		def_pct + _mod(EffectData.Status.DEF_UP) - _mod(EffectData.Status.DEF_DOWN)
+		if with_statuses
+		else def_pct
+	)
 	return def * maxf(0.0, 1.0 + mods)
 
 
 func get_spd(with_statuses := true) -> float:
-	var mods := _mod(&"spd", 1) - _mod(&"spd", -1) if with_statuses else 0.0
+	var mods := (
+		_mod(EffectData.Status.SPD_UP) - _mod(EffectData.Status.SPD_DOWN) if with_statuses else 0.0
+	)
 	return (spd + spd_flat) * maxf(0.0, 1.0 + mods)
 
 
-## The value of the status that moves `stat` in `direction` (see EffectData.STAT_EFFECTS).
-func _mod(stat: StringName, direction: int) -> float:
-	for status: EffectData.Status in statuses:
-		if EffectData.STAT_EFFECTS.get(status, []) == [stat, direction]:
-			return statuses[status].value
-	return 0.0
+func _mod(status: EffectData.Status) -> float:
+	return statuses[status].value if statuses.has(status) else 0.0

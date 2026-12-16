@@ -56,20 +56,15 @@ static func _score(save: PlayerSave, ids: Array, stage: StageData, catalog: Cata
 	var team: Array[TroopData] = []
 	for id: StringName in ids:
 		team.append(StageFlow.owned_troop(save, id, catalog))
+	var foes := StageFlow.enemy_team(stage, catalog.balance)
 	var wins := 0
 	var hp := 0.0
 	for battle_seed in FIGHTS:
 		var sim := BattleSim.new(
-			team,
-			StageFlow.enemy_team(stage, catalog.balance),
-			battle_seed,
-			catalog.balance,
-			stage.omen,
-			stage.affixes,
-			stage.boons
+			team, foes, battle_seed, catalog.balance, stage.omen, stage.affixes, stage.boons
 		)
 		sim.tactic = save.tactic
-		sim.run()
+		sim.run(false)
 		wins += int(sim.winner == BattleSim.ATTACKER)
 		hp += BattleStats.hp_left(sim.units, BattleSim.ATTACKER)
 	return {"chance": float(wins) / FIGHTS, "hp": hp / FIGHTS}

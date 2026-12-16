@@ -11,6 +11,7 @@ var units: Array[BattleUnit] = []
 var events: Array[BattleEvent] = []
 var winner := -1
 var round_num := 0
+var turns := 0
 var balance: BalanceData
 ## The stage's field rule, or null.
 var omen: OmenData
@@ -28,6 +29,8 @@ var domain_rounds := 0
 ## Domain id -> DomainData for every domain deployed in this battle (used by log & playback).
 var domains := {}
 
+var _check_survivors := true
+var _record_events := true
 var _rng := RandomNumberGenerator.new()
 var _damage: DamageCalc
 ## Passives waiting for the current action to finish, as [owner, source, passive].
@@ -57,7 +60,9 @@ func _init(
 	_apply_family_bonuses()
 
 
-func run() -> Array[BattleEvent]:
+## Outcome-only simulations can skip building the playback log.
+func run(record_events: bool = true) -> Array[BattleEvent]:
+	_record_events = record_events
 	_check_end()
 	if winner == -1:
 		for unit in units:
@@ -84,10 +89,14 @@ func _add_team(team: Array[TroopData], side: int) -> void:
 
 func _apply_family_bonuses() -> void:
 	for side in [ATTACKER, DEFENDER]:
+		var families := {}
+		for unit in units:
+			if unit.side == side:
+				families.get_or_add(unit.troop.family, []).append(unit)
 		for family in balance.families:
-			var members := units.filter(
-				func(u: BattleUnit) -> bool: return u.side == side and u.troop.family == family.id
-			)
+			if not families.has(family.id):
+				continue
+			var members: Array = families[family.id]
 			for bonus in family.active_bonuses(members.size()):
 				for unit: BattleUnit in members:
 					_add_bonus(unit, bonus)
@@ -119,7 +128,8 @@ func _add_bonus(unit: BattleUnit, bonus: FamilyBonus) -> void:
 
 
 func _play_round() -> void:
-	_emit(BattleEvent.Type.ROUND_START)
+	if _record_events:
+		_emit(BattleEvent.Type.ROUND_START)
 	for unit in _turn_order():
 		if winner != -1:
 			return
@@ -133,28 +143,33 @@ func _play_round() -> void:
 func _turn_order() -> Array[BattleUnit]:
 	var order: Array[BattleUnit] = []
 	var tiebreak := {}
+	var speeds := {}
 	for unit in units:
 		if unit.is_alive():
 			order.append(unit)
 			tiebreak[unit.id] = _rng.randf()
+			speeds[unit.id] = unit.get_spd()
 	order.sort_custom(
 		func(a: BattleUnit, b: BattleUnit) -> bool:
-			var a_spd := a.get_spd()
-			var b_spd := b.get_spd()
+			var a_spd: float = speeds[a.id]
+			var b_spd: float = speeds[b.id]
 			return a_spd > b_spd or (a_spd == b_spd and tiebreak[a.id] < tiebreak[b.id])
 	)
 	return order
 
 
 func _take_turn(unit: BattleUnit) -> void:
-	_emit(BattleEvent.Type.TURN_START).actor = unit.id
+	turns += 1
+	if _record_events:
+		_emit(BattleEvent.Type.TURN_START).actor = unit.id
 	if unit.has_status(EffectData.Status.BURN):
 		_burn_tick(unit)
 	if not unit.is_alive():
 		_finish_action()
 		return
 	if unit.has_status(EffectData.Status.STUN):
-		_emit(BattleEvent.Type.TURN_SKIPPED).actor = unit.id
+		if _record_events:
+			_emit(BattleEvent.Type.TURN_SKIPPED).actor = unit.id
 		_tick_statuses(unit)
 		_finish_action()
 		return
@@ -172,19 +187,20 @@ func _take_turn(unit: BattleUnit) -> void:
 		var targets := Targeting.pick(
 			skill, unit, units, _rng, null, tactic if unit.side == ATTACKER else &""
 		)
-		var used := _emit(BattleEvent.Type.SKILL_USED)
-		used.actor = unit.id
-		used.skill_id = skill.id
-		used.basic = skill == unit.troop.basic
-		for target in targets:
-			used.targets.append(target.id)
+		if _record_events:
+			var used := _emit(BattleEvent.Type.SKILL_USED)
+			used.actor = unit.id
+			used.skill_id = skill.id
+			used.basic = skill == unit.troop.basic
+			for target in targets:
+				used.targets.append(target.id)
 		if skill.domain:
 			_deploy_domain(skill.domain, unit)
 		_action_mult = _tactic_mult_for(unit, skill)
 		for target in targets:
 			_hit(unit, skill, target, null, false)
 		_action_mult = 1.0
-		if not used.basic:
+		if skill != unit.troop.basic:
 			for ally in units:
 				if ally != unit and ally.side == unit.side:
 					_queue(ally, SkillData.Trigger.FAMILY_ALLY_SKILL, unit)
@@ -226,9 +242,10 @@ func _hit(
 		return
 	var hostile := target.side != actor.side
 	if hostile and target.dodge > 0.0 and _rng.randf() < target.dodge:
-		var dodged := _emit(BattleEvent.Type.DODGE)
-		dodged.actor = actor.id
-		dodged.target = target.id
+		if _record_events:
+			var dodged := _emit(BattleEvent.Type.DODGE)
+			dodged.actor = actor.id
+			dodged.target = target.id
 		return
 	for effect in skill.effects:
 		if not target.is_alive():
@@ -251,12 +268,13 @@ func _deal_damage(actor: BattleUnit, target: BattleUnit, mult: float, from_passi
 	var hit := _damage.compute(actor, target, mult * _action_mult)
 	var dealt := mini(hit.amount, target.hp)
 	target.hp -= dealt
-	var event := _emit(BattleEvent.Type.DAMAGE)
-	event.actor = actor.id
-	event.target = target.id
-	event.amount = dealt
-	event.crit = hit.crit
-	event.element_mult = hit.element_mult
+	if _record_events:
+		var event := _emit(BattleEvent.Type.DAMAGE)
+		event.actor = actor.id
+		event.target = target.id
+		event.amount = dealt
+		event.crit = hit.crit
+		event.element_mult = hit.element_mult
 	if not from_passive and target.side != actor.side:
 		_queue(target, SkillData.Trigger.ON_HIT, actor)
 	if not target.is_alive():
@@ -272,24 +290,28 @@ func _heal(actor: BattleUnit, target: BattleUnit, amount: int) -> void:
 	if healed <= 0:
 		return
 	target.hp += healed
-	var event := _emit(BattleEvent.Type.HEAL)
-	event.actor = actor.id
-	event.target = target.id
-	event.amount = healed
+	if _record_events:
+		var event := _emit(BattleEvent.Type.HEAL)
+		event.actor = actor.id
+		event.target = target.id
+		event.amount = healed
 
 
 func _apply_status(
 	actor: BattleUnit, target: BattleUnit, effect: EffectData, mult: float, from_passive: bool
 ) -> void:
-	var event := _emit(BattleEvent.Type.STATUS_APPLIED)
-	event.actor = actor.id
-	event.target = target.id
-	event.status = effect.status
+	var event: BattleEvent
+	if _record_events:
+		event = _emit(BattleEvent.Type.STATUS_APPLIED)
+		event.actor = actor.id
+		event.target = target.id
+		event.status = effect.status
 	if actor.side != target.side:
 		var chance := clampf(effect.chance + actor.effectiveness - target.resistance, 0.0, 1.0)
 		var lands := chance >= 1.0 or (chance > 0.0 and _rng.randf() < chance)
 		if not lands:
-			event.type = BattleEvent.Type.STATUS_RESISTED
+			if event:
+				event.type = BattleEvent.Type.STATUS_RESISTED
 			return
 	var active := BattleUnit.ActiveStatus.new()
 	active.duration = effect.duration
@@ -299,23 +321,27 @@ func _apply_status(
 	if effect.status == EffectData.Status.BURN:
 		active.value = roundf(actor.get_atk() * mult)
 	target.statuses[effect.status] = active
-	event.amount = effect.duration
+	if event:
+		event.amount = effect.duration
 
 
 func _burn_tick(unit: BattleUnit) -> void:
 	var burn: BattleUnit.ActiveStatus = unit.statuses[EffectData.Status.BURN]
 	var dealt := mini(maxi(balance.min_damage, roundi(burn.value)), unit.hp)
 	unit.hp -= dealt
-	var event := _emit(BattleEvent.Type.DAMAGE)
-	event.actor = burn.source_id
-	event.target = unit.id
-	event.amount = dealt
-	event.status = EffectData.Status.BURN
+	if _record_events:
+		var event := _emit(BattleEvent.Type.DAMAGE)
+		event.actor = burn.source_id
+		event.target = unit.id
+		event.amount = dealt
+		event.status = EffectData.Status.BURN
 	if not unit.is_alive():
 		_on_death(unit, null, burn.from_passive)
 
 
 func _tick_statuses(unit: BattleUnit) -> void:
+	if unit.statuses.is_empty():
+		return
 	var statuses := unit.statuses.keys()
 	statuses.sort()
 	for status: EffectData.Status in statuses:
@@ -323,14 +349,17 @@ func _tick_statuses(unit: BattleUnit) -> void:
 		active.duration -= 1
 		if active.duration <= 0:
 			unit.statuses.erase(status)
-			var event := _emit(BattleEvent.Type.STATUS_EXPIRED)
-			event.target = unit.id
-			event.status = status
+			if _record_events:
+				var event := _emit(BattleEvent.Type.STATUS_EXPIRED)
+				event.target = unit.id
+				event.status = status
 
 
 ## `killer` is null for burn deaths. Deaths caused by passives fire no triggers.
 func _on_death(dead: BattleUnit, killer: BattleUnit, from_passive: bool) -> void:
-	_emit(BattleEvent.Type.DEATH).target = dead.id
+	if _record_events:
+		_emit(BattleEvent.Type.DEATH).target = dead.id
+	_check_survivors = true
 	dead.statuses.clear()
 	if from_passive:
 		return
@@ -344,20 +373,19 @@ func _on_death(dead: BattleUnit, killer: BattleUnit, from_passive: bool) -> void
 ## The unit's passive, plus any omen, active domain and affix passives for `trigger`.
 func _passives(unit: BattleUnit, trigger: SkillData.Trigger) -> Array[SkillData]:
 	var result: Array[SkillData] = []
-	var domain_passive: SkillData = null
+	var passive := unit.troop.passive
+	if passive and passive.trigger == trigger:
+		result.append(passive)
+	if omen and omen.passive and omen.passive.trigger == trigger:
+		result.append(omen.passive)
 	if active_domain:
-		domain_passive = (
+		var domain_passive := (
 			active_domain.ally_passive if unit.side == domain_side else active_domain.enemy_passive
 		)
-	var sources: Array = [
-		unit.troop.passive,
-		omen.passive if omen else null,
-		domain_passive,
-		unit.affix.passive if unit.affix else null,
-	]
-	for passive: SkillData in sources:
-		if passive and passive.trigger == trigger:
-			result.append(passive)
+		if domain_passive and domain_passive.trigger == trigger:
+			result.append(domain_passive)
+	if unit.affix and unit.affix.passive and unit.affix.passive.trigger == trigger:
+		result.append(unit.affix.passive)
 	return result
 
 
@@ -370,11 +398,12 @@ func _deploy_domain(domain: DomainData, caster: BattleUnit) -> void:
 	domain_rounds = maxi(1, domain.duration)
 	domains[domain.id] = domain
 	_sync_domain_bonuses()
-	var event := _emit(BattleEvent.Type.DOMAIN_DEPLOYED)
-	event.actor = caster.id
-	event.skill_id = domain.id
-	event.amount = domain_rounds
-	event.status = 1 if clashed else 0
+	if _record_events:
+		var event := _emit(BattleEvent.Type.DOMAIN_DEPLOYED)
+		event.actor = caster.id
+		event.skill_id = domain.id
+		event.amount = domain_rounds
+		event.status = 1 if clashed else 0
 
 
 func _tick_domain() -> void:
@@ -386,7 +415,8 @@ func _tick_domain() -> void:
 		active_domain = null
 		domain_side = -1
 		_sync_domain_bonuses()
-		_emit(BattleEvent.Type.DOMAIN_EXPIRED).skill_id = expired.id
+		if _record_events:
+			_emit(BattleEvent.Type.DOMAIN_EXPIRED).skill_id = expired.id
 
 
 func _sync_domain_bonuses() -> void:
@@ -409,8 +439,11 @@ func _queue(owner: BattleUnit, trigger: SkillData.Trigger, source: BattleUnit) -
 
 ## Runs queued passives, then checks whether a side is wiped out.
 func _finish_action() -> void:
-	var pending := _pending.duplicate()
-	_pending.clear()
+	if _pending.is_empty():
+		_check_end()
+		return
+	var pending := _pending
+	_pending = []
 	_check_end()  # a wiped side ends the fight before any queued passive fires
 	if winner != -1:
 		return
@@ -425,12 +458,13 @@ func _run_passive(owner: BattleUnit, passive: SkillData, source: BattleUnit) -> 
 	if passive.trigger_condition and not _check(passive.trigger_condition, owner, null, source):
 		return
 	var targets := Targeting.pick(passive, owner, units, _rng, source)
-	var event := _emit(BattleEvent.Type.PASSIVE_TRIGGERED)
-	event.actor = owner.id
-	event.skill_id = passive.id
-	event.target = source.id if source else -1
-	for target in targets:
-		event.targets.append(target.id)
+	if _record_events:
+		var event := _emit(BattleEvent.Type.PASSIVE_TRIGGERED)
+		event.actor = owner.id
+		event.skill_id = passive.id
+		event.target = source.id if source else -1
+		for target in targets:
+			event.targets.append(target.id)
 	if passive.domain:
 		_deploy_domain(passive.domain, owner)
 	for target in targets:
@@ -467,8 +501,9 @@ func _check(
 
 
 func _check_end() -> void:
-	if winner != -1:
+	if winner != -1 or not _check_survivors:
 		return
+	_check_survivors = false
 	var alive := [false, false]
 	for unit in units:
 		if unit.is_alive():
@@ -481,7 +516,8 @@ func _check_end() -> void:
 
 func _end(side: int) -> void:
 	winner = side
-	_emit(BattleEvent.Type.BATTLE_END).winner = side
+	if _record_events:
+		_emit(BattleEvent.Type.BATTLE_END).winner = side
 
 
 func _emit(type: BattleEvent.Type) -> BattleEvent:

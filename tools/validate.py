@@ -26,9 +26,10 @@ DEFAULT_SAVE = Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / 
 
 
 def project_files():
-    for path in ROOT.rglob("*"):
-        if path.is_file() and not SKIP_DIRS.intersection(path.relative_to(ROOT).parts[:-1]):
-            yield path
+    for base, dirs, names in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for name in names:
+            yield Path(base) / name
 
 
 def check_refs():
@@ -37,10 +38,12 @@ def check_refs():
     known_uids = set()
     for path in files:
         if path.suffix in (".uid", ".import"):
-            known_uids.update(UID.findall(path.read_text(encoding="utf-8", errors="replace")))
+            text = path.read_text(encoding="utf-8", errors="replace")
+            known_uids.update(UID.findall(text))
             if path.suffix == ".uid":
-                known_uids.add(path.read_text(encoding="utf-8", errors="replace").strip())
+                known_uids.add(text.strip())
     problems = []
+    existing = set()
     for path in files:
         if path.suffix not in TEXT_SUFFIXES:
             continue
@@ -51,7 +54,8 @@ def check_refs():
             ref = ref.rstrip(".,;:")
             if any(c in ref for c in "%{<") or ref.endswith("/") or ref.startswith("res://addons/"):
                 continue  # format strings, directories, third-party
-            if (ROOT / ref[len("res://"):]).exists():
+            if ref in existing or (ROOT / ref[len("res://"):]).exists():
+                existing.add(ref)
                 continue
             uid = ext_uids.get(ref)
             if uid and uid in known_uids:

@@ -1,10 +1,12 @@
 """Fast pure-Python unit tests for agent tools under tools/."""
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -16,6 +18,7 @@ import check  # noqa: E402
 import cleanup  # noqa: E402
 import playtest  # noqa: E402
 import validate  # noqa: E402
+import tool_cache  # noqa: E402
 
 
 class CheckHelpersTest(unittest.TestCase):
@@ -46,6 +49,14 @@ class CheckHelpersTest(unittest.TestCase):
         self.assertTrue(any("FAILED" in p for p in problems))
         self.assertTrue(any("SCRIPT ERROR: Invalid call on Nil" in p for p in problems))
 
+    def test_data_changes_run_each_content_suite_once(self):
+        status = " M data/balance.tres\n M tests/content/pacing_test.gd\n"
+        with patch("check.subprocess.run", return_value=subprocess.CompletedProcess([], 0, status)):
+            targets, _ = check.detect_changed_targets()
+        expected = ["res://" + p.relative_to(playtest.ROOT).as_posix()
+                    for p in (playtest.ROOT / "tests/content").rglob("*_test.gd")]
+        self.assertCountEqual(targets, expected)
+
     def test_discover_shards_covers_all_test_folders(self):
         shards = check.discover_shards(playtest.ROOT)
         self.assertTrue(any(s.endswith("/battle") for s in shards))
@@ -58,6 +69,78 @@ class CheckHelpersTest(unittest.TestCase):
     def test_parse_test_args_dedupes_and_splits(self):
         parsed = check.parse_test_args(["res://tests/battle,res://tests/meta", "res://tests/battle"])
         self.assertEqual(parsed, ["res://tests/battle", "res://tests/meta"])
+
+
+    def test_scene_groups_cover_every_suite_once(self):
+        groups = check.split_scenes(["res://tests/scenes"])
+        self.assertEqual(len(groups), 2)
+        expected = ["res://" + p.relative_to(playtest.ROOT).as_posix()
+                    for p in (playtest.ROOT / "tests/scenes").rglob("*_test.gd")]
+        self.assertCountEqual(groups[0] + groups[1], expected)
+
+
+class IncrementalTest(unittest.TestCase):
+    def test_source_and_artifact_changes_invalidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "stage.tres"
+            source.write_text("level = 1")
+            key, _ = tool_cache.snapshot(sys.executable, root)
+            source.write_text("level = 2")
+            self.assertNotEqual(key, tool_cache.snapshot(sys.executable, root)[0])
+            (root / ".godot/imported").mkdir(parents=True)
+            for name in ("global_script_class_cache.cfg", "uid_cache.bin", "scene_groups_cache.cfg"):
+                (root / ".godot" / name).touch()
+            artifact = root / ".godot/imported/example"
+            artifact.write_bytes(b"asset")
+            before = tool_cache.imports(root)
+            artifact.unlink()
+            self.assertNotEqual(before, tool_cache.imports(root))
+
+    @patch("tool_cache.unchanged", return_value=True)
+    def test_style_only_rechecks_modified_scripts_and_never_caches_failure(self, _stable):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(tool_cache, "CACHE", Path(tmp)):
+            for name, cmd in check.LINT_STEPS:
+                keys = {"style": "config", "godot": "engine", "import": "key",
+                        "scripts": {"tools/a.gd": "a", "tests/b.gd": "b"}}
+                with patch("check.run", return_value=(0, "", 1)) as run:
+                    check.run_style(name, cmd, keys)
+                    self.assertEqual(check.run_style(name, cmd, keys)[2], 0)
+                    run.assert_called_once_with(cmd)
+                    keys["scripts"]["tools/a.gd"] = "edited"
+                    run.return_value = (1, "failed", 1)
+                    for _ in range(2):
+                        self.assertEqual(check.run_style(name, cmd, keys)[0], 1)
+                    self.assertEqual(run.call_count, 3)
+                    self.assertEqual(run.call_args.args[0][-1], "tools/a.gd")
+                    self.assertNotIn("tests/b.gd", run.call_args.args[0])
+
+    def test_import_needs_unchanged_artifacts(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(tool_cache, "CACHE", Path(tmp)), \
+                patch("tool_cache.imports", return_value="before") as artifacts, \
+                patch("tool_cache.unchanged", return_value=True), \
+                patch("check.run", return_value=(0, "", 1)) as run:
+            check.run_import(key="same")
+            self.assertEqual(check.run_import(key="same")["detail"], "cached")
+            artifacts.return_value = "after"
+            check.run_import(key="same")
+            check.run_import(key="changed")
+            self.assertEqual(run.call_count, 3)
+
+    def test_stage_cache_checks_inputs_and_survives_corruption(self):
+        cmd = ["engine", "-s", "sim_run.gd", "--", "stage_01"]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(tool_cache, "CACHE", Path(tmp)), \
+                patch("tool_cache.snapshot", return_value=("source", {})), \
+                patch("tool_cache.imports", return_value="assets"), patch("builtins.print"), \
+                patch("playtest.run_godot", return_value=(0, 'JSON:{"ok":true}', [])) as run:
+            for _ in range(2):
+                self.assertEqual(playtest.run_stage(cmd, {}, True), 0)
+            self.assertEqual(run.call_count, 1)
+            playtest.run_stage(cmd, {}, True, fresh=True)
+            playtest.run_stage(cmd + ["other"], {}, True)
+            (Path(tmp) / "sim_run").write_text("broken")
+            playtest.run_stage(cmd + ["other"], {}, True)
+            self.assertEqual(run.call_count, 4)
 
 
 class CaptureDiffTest(unittest.TestCase):
@@ -100,8 +183,9 @@ class ToolCliHelpTest(unittest.TestCase):
             "tools/cleanup.py",
             "tools/spire_playtest.py",
             "tools/boon_sim.py",
+            *sorted(str(path) for path in (TOOLS_DIR / "stages").glob("*.py")),
         ]
-        for script in scripts:
+        def check_help(script):
             result = subprocess.run(
                 [sys.executable, "-B", script, "--help"],
                 cwd=playtest.ROOT, capture_output=True, text=True,
@@ -109,12 +193,52 @@ class ToolCliHelpTest(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 0, msg=f"{script} --help failed: {result.stderr}")
 
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(check_help, scripts))
+
     def test_validate_refs_clean(self):
         problems = [p for p in validate.check_refs() if p.startswith("PROBLEM")]
         self.assertEqual(problems, [])
 
 
+class StageToolsTest(unittest.TestCase):
+    def test_stage_json_rejects_worker_errors_even_after_successful_exit(self):
+        log = 'JSON:{"ok":true}\nSCRIPT ERROR: worker failed'
+        with patch("playtest.run_godot", return_value=(0, log, ["SCRIPT ERROR: worker failed"])):
+            with patch("builtins.print") as output:
+                self.assertEqual(playtest.run_stage(["engine", "-s", "sim_run.gd", "--"], {}, True, fresh=True), 2)
+                output.assert_called_once_with(log, file=sys.stderr)
+
+    def test_late_chapter_conflict_writes_nothing(self):
+        from stages import scaffold_stage as scaffold
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            stages = root / "stages"
+            stages.mkdir()
+            existing = stages / "chapter_4.tres"
+            existing.write_text("keep")
+            args = ["scaffold_stage.py", "chapter", "--number", "4", "--name", "Test",
+                    "--start-level", "88", "--end-level", "106"]
+            with patch.object(scaffold, "DATA", root), patch.object(scaffold, "build_stage_tres",
+                    return_value="stage"), patch.object(sys, "argv", args):
+                with self.assertRaisesRegex(SystemExit, "Already exists"):
+                    scaffold.main()
+            self.assertEqual(list(stages.iterdir()), [existing])
+            self.assertEqual(existing.read_text(), "keep")
+
+
 class CleanupTest(unittest.TestCase):
+    def test_cleanup_skips_tracked_report_subtrees_and_excluded_folders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "reports/run").mkdir(parents=True)
+            (root / "reports/run/keep").touch()
+            (root / "addons").mkdir()
+            (root / "addons/tmp_keep.gd").touch()
+            with patch("cleanup._tracked_files", return_value={"reports/run/keep"}):
+                self.assertEqual(cleanup.scan_leftovers(root, ["reports", "scratch"]), [])
+
     def test_scan_and_delete_categories_safely(self):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as tmp_os:
             root = Path(tmp)

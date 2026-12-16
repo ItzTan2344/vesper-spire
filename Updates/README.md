@@ -75,3 +75,5 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 041 | [The moon gate battlefield and troop cards](041-moon-gate.md) | approved (2026-12-15) |
 | 042 | [Agent tools and headless capabilities](042-agent-tools-and-headless.md) | approved (2026-12-15) |
 | 043 | [Prism Wardens archetype and Battlefield Domains](043-prism-wardens-and-domains.md) | approved (2026-12-15) |
+| 044 | [Faster verification and stage simulations](044-tool-speed.md) | approved (2026-12-16) |
+| 045 | [Faster edit checks and repeated stage tuning](045-iteration.md) | approved (2026-12-16) |

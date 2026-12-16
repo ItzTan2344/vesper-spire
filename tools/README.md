@@ -14,10 +14,10 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 
 | Command | What it does | Time |
 |---|---|---|
-| `python tools/verify.py` | **The gate before a commit.** Runs import, sharded gdUnit4 tests, gdlint, gdformat, refs + content/scene validation, navigation smoke, and Python tool tests in parallel. Supports `--fast`, `--changed`, `--json` | ~1.5 min |
-| `python tools/verify.py --fast` | Import, lint, format, refs, content/scene validation and tool tests (skips gdUnit4 and smoke) | ~13 s |
+| `python tools/verify.py` | **The gate before a commit.** Runs import, sharded gdUnit4 tests, gdlint, gdformat, refs + content/scene validation, navigation smoke, and Python tool tests in parallel. Supports `--fast`, `--changed`, `--json` | ~1 min |
+| `python tools/verify.py --fast` | Import, lint, format, refs, content/scene validation and tool tests (skips gdUnit4 and smoke) | ~3 s warm |
 | `python tools/verify.py --changed` | Targeted gdUnit4 suites for current git changes + lint, format, content and tool tests | varies |
-| `python tools/check.py` | Import, sharded gdUnit4 tests, gdlint, gdformat (scripts, tests, scenes, tools). Flags engine errors and orphan leaks. Supports `--tests`, `--changed`, `--skip-import`, `--skip-tests`, `--serial`, `--workers`, `--json` | ~1.3 min |
+| `python tools/check.py` | Import, sharded gdUnit4 tests, gdlint, gdformat (scripts, tests, scenes, tools). Flags engine errors and orphan leaks. Supports `--tests`, `--changed`, `--skip-import`, `--skip-tests`, `--serial`, `--workers`, `--json` | ~1 min |
 | `python tools/check.py --tests res://tests/battle --skip-import` | Fast edit-test loop on one folder/file when no `class_name` or asset changed | ~10 s |
 | `python tools/validate.py refs` | Checks literal `res://` file references in project GDScript, scene, resource and project files. Pure Python. Supports `--json` | <1 s |
 | `python tools/validate.py content` | Runs refs, then Godot loads all `data/` resources and `scenes/` `.tscn` files and checks catalog links, IDs, stage data, banner rules, Spire tuning, boons and missions. Supports `--json` | ~2 s |
@@ -33,7 +33,7 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 | `python tools/playtest.py smoke` | Runs the scene test suites and walks the real Hub, battle, results, Back and Quit | ~20 s |
 | `python tools/playtest.py visual --first-seed 0` | Rendered replay with screenshots in `reports/`. Needs a display | minutes |
 | `python tools/spire_playtest.py [--seeds 8] [--first-seed 0] [--output PATH]` | Bot accounts finish the campaign, then climb the Tower and run Ascents. Writes raw measurements to `reports/spire_playtest.json`. Exit 100 on a campaign stall, but results are still written | minutes |
-| `python tools/boon_sim.py [--team a,b,c,d] [--level N] [--floors 40,50] [--set "id=v1;v2"] [--json]` | Each Ascent boon's win-rate gain over no boon on Spire floors. `--set` tries new bonus values in memory only. Keep the no-boon win rate well below 100% or gains are hidden | ~1.5 min |
+| `python tools/boon_sim.py [--team a,b,c,d] [--level N] [--floors 40,50] [--set "id=v1;v2"] [--json]` | Each Ascent boon's win-rate gain over no boon on Spire floors. `--set` tries new bonus values in memory only. Keep the no-boon win rate well below 100% or gains are hidden | ~1 min |
 | `python "tools/stages/sim.py" stage_10 [--team a,b,c,d] [--ref ...] [--swap old=new] [--search] [--json]` | Win rates for one stage | seconds |
 | `python "tools/stages/tune.py" audit\|pacing\|<stage_id> ...` | Audit reference bands, check pacing, or tune one stage ([stage guide](stages/README.md)) | ~2 s–30 s+ |
 | `python "tools/stages/find_ref.py" <stage_id> [--level N] [--swap ...] [--pool ...] [--json]` | Finds in-band non-Legendary reference teams for a stage | seconds |
@@ -44,6 +44,17 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 
 Run Godot `--import` once in a fresh checkout or worktree before validate.py or smoke.
 check.py and verify.py do this for you. Raw test commands are in the tests guide. [tests/](../tests/README.md)
+
+## Fast feedback while editing
+
+- Run `python tools/verify.py --fast` after edits. It always validates project content and runs the Python tests. A matching import or style result is marked `cached`. Use `--fresh` to bypass reuse.
+- `verify.py --changed` and focused `check.py` runs use the same cache. They rerun the selected gdUnit suites every time. When the script list and configuration are unchanged, small edits only run gdtoolkit on the edited scripts.
+- The default `verify.py` and `check.py` always run a fresh import and full style checks. The default parallel test limit is five processes. Scene suites split into two groups, or stay together under `--serial`.
+- Cache entries live in `.godot/agent-cache/`. Inputs include project source and data, engine location, binary sizes and timestamps, imported files and gdtoolkit version for style checks. A changed or missing import artifact forces another import.
+- For a single suite after import, use `python tools/check.py --skip-import --tests res://tests/battle/battle_sim_test.gd`. Reimport after adding classes or assets.
+- For a stage, start with `python tools/stages/sim.py stage_10 --json`. Use `tune.py` for pacing and full-band checks. Data edits under `--changed` run content suites separately.
+- `--workers` controls concurrent gdUnit processes. Each pacing or balance suite can use up to four Godot worker threads internally. Reports are grouped by target under `reports/` so concurrent suites retain their own results.
+- Outcome-only runs use `BattleSim.run(false)`. Playback, inspection and the simulation benchmark still collect events. [Measurements and scope](../Updates/044-tool-speed.md)
 
 ## Lint and format
 

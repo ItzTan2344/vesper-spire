@@ -69,6 +69,10 @@ def diff_directories(before_dir, after_dir, out_dir=None, threshold=2):
                 "after_size": [int(img_b.shape[1]), int(img_b.shape[0])],
             })
             continue
+        if threshold >= 0 and np.array_equal(img_a, img_b):
+            rows.append({"file": name, "status": "identical", "mae": 0.0, "rmse": 0.0,
+                         "max_diff": 0, "changed_pct": 0.0})
+            continue
         delta = np.abs(img_a - img_b)
         mae = float(delta.mean())
         rmse = float(np.sqrt(np.mean(delta.astype(np.float64) ** 2)))

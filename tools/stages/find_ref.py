@@ -10,13 +10,12 @@ import argparse
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from playtest import DEFAULT_ENGINE, ROOT, godot_command  # noqa: E402
+from playtest import DEFAULT_ENGINE, godot_command, run_stage  # noqa: E402
 
 
 def ids(value):
@@ -36,6 +35,7 @@ def main():
     parser.add_argument("--swap", action="append", default=[], metavar="OLD=NEW", help="replace an enemy; repeatable")
     parser.add_argument("--pool", default="", help="limit candidates to these troop or family ids")
     parser.add_argument("--json", action="store_true", help="print one JSON line instead of text")
+    parser.add_argument("--fresh", action="store_true", help="bypass local simulation caches")
     parser.add_argument("--godot", default=os.environ.get("GODOT_PATH", DEFAULT_ENGINE))
     args = parser.parse_args()
     if args.top < 1 or args.screen < 1 or args.seeds < args.screen or args.level < 0:
@@ -61,18 +61,7 @@ def main():
             "--",
             str(spec_path),
         )
-        result = subprocess.run(
-            command, cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace"
-        )
-    for line in (result.stdout + result.stderr).splitlines():
-        if args.json:
-            if line.startswith("JSON:"):
-                print(line[5:])
-            elif line.startswith("FIND_REF ERROR"):
-                print(line, file=sys.stderr)
-        elif line.strip() and not line.startswith("Godot Engine"):
-            print(line)
-    return result.returncode
+        return run_stage(command, env, args.json, fresh=args.fresh, spec=spec)
 
 
 if __name__ == "__main__":

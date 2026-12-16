@@ -174,9 +174,11 @@ static func win_chance(
 ) -> float:
 	if not has_team(save) or fights < 1:
 		return 0.0
+	var team := player_team(save, catalog)
+	var foes := enemy_team(stage, catalog.balance)
 	var wins := 0
 	for battle_seed in fights:
-		if simulate(save, stage, catalog, battle_seed):
+		if simulate(save, stage, catalog, battle_seed, team, foes):
 			wins += 1
 	return float(wins) / fights
 
@@ -190,11 +192,16 @@ static func win_band(chance: float) -> StringName:
 
 ## Runs one battle with no playback. Returns true if the player won.
 static func simulate(
-	save: PlayerSave, stage: StageData, catalog: Catalog, battle_seed: int
+	save: PlayerSave,
+	stage: StageData,
+	catalog: Catalog,
+	battle_seed: int,
+	team: Array[TroopData] = [],
+	foes: Array[TroopData] = []
 ) -> bool:
 	var sim := BattleSim.new(
-		player_team(save, catalog),
-		enemy_team(stage, catalog.balance),
+		team if team else player_team(save, catalog),
+		foes if foes else enemy_team(stage, catalog.balance),
 		battle_seed,
 		catalog.balance,
 		stage.omen,
@@ -202,7 +209,7 @@ static func simulate(
 		stage.boons
 	)
 	sim.tactic = save.tactic
-	sim.run()
+	sim.run(false)
 	return sim.winner == BattleSim.ATTACKER
 
 

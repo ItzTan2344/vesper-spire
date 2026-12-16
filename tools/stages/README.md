@@ -3,8 +3,17 @@
 Headless CLI tools for creating, editing, simulating, and balancing campaign stages and chapters.
 Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a disposable user-data directory (never touches real saves).
 Run `python tools/verify.py --fast` once in a fresh checkout to import the project before using the Godot-based commands.
-**PowerShell / cmd note:** Because the folder name contains `&`, always quote the script path:
-`python "tools/stages/<tool>.py" ...`
+Independent stages, accounts and candidate teams run on up to four Godot worker threads.
+Results retain their original order. A search can stop scoring a swap once even winning or losing
+every remaining fight cannot put it in band. Reported matches still use the full requested seed count.
+`find_ref.py` retains its initial `--screen` filter. Use `--screen 200 --seeds 200` to evaluate every candidate on all 200 seeds.
+Chapter creation checks all resources and destination conflicts before writing the first file.
+
+## Repeated simulations
+
+- `python tools/stages/sim.py stage_01 stage_10 stage_3_07 --seeds 200 --json` runs several stages in one Godot launch. Shared options apply to every stage. JSON returns an ordered array for multiple stages and the original object for one. Invalid input fails the batch.
+- `sim.py`, `find_ref.py` and each `tune.py` mode keep the last successful result under `.godot/agent-cache/`. Use `--fresh` to bypass reads and writes. Failed gates run again on the next call.
+- When changing only level, lineup, search or seed options for the same stage and account count, the tuner reuses simulated accounts prepared at the entrance to that stage. It still evaluates the new battles. Editing source, data or imported files invalidates the saved results. Use `--sweep` for multiple levels in one run.
 
 ## Tool Overview
 
@@ -39,7 +48,7 @@ Run `python tools/verify.py --fast` once in a fresh checkout to import the proje
 
 ### A. Tuning Existing Stages / Chapters
 
-1. **Audit all reference bands in one boot (~2 s):**
+1. **Audit all reference bands in one boot:**
    ```powershell
    python "tools/stages/tune.py" audit
    python "tools/stages/tune.py" audit --chapter 2 --json

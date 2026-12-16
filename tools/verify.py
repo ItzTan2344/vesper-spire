@@ -1,7 +1,7 @@
 """One-command full verify: refs, import, tests, lint, format, content data, navigation smoke, tool tests.
 
   python tools/verify.py            # everything, sharded in parallel — the gate before any commit
-  python tools/verify.py --fast     # skip the gdUnit4 suite and navigation smoke (~10 s)
+  python tools/verify.py --fast     # skip the gdUnit4 suite and navigation smoke, reuse clean import/style checks
   python tools/verify.py --changed  # targeted tests for current git changes + lint/format/refs/content
   python tools/verify.py --json     # machine-readable JSON output
 
@@ -20,7 +20,7 @@ import time
 sys.dont_write_bytecode = True
 from check import (  # noqa: E402
     GODOT, LINT_STEPS, detect_changed_targets, discover_shards,
-    run as run_cmd, run_import, run_test_shards,
+    incremental_keys, run_import, run_style, run_test_shards,
 )
 from playtest import ROOT, godot_command, run_godot  # noqa: E402
 
@@ -82,10 +82,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--fast", action="store_true", help="skip the test suite and navigation smoke")
+    parser.add_argument("--fresh", action="store_true", help="bypass incremental import and style caches")
     parser.add_argument("--changed", action="store_true",
                         help="run only test suites affected by current git changes (skips smoke)")
     parser.add_argument("--serial", action="store_true", help="run test shards sequentially")
-    parser.add_argument("--workers", type=int, default=4, help="max parallel Godot test workers")
+    parser.add_argument("--workers", type=int, default=5, help="max parallel Godot test workers")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON summary")
     parser.add_argument("--godot", default=GODOT)
     args = parser.parse_args()
@@ -95,12 +96,13 @@ def main():
 
     started = time.monotonic()
     steps = []
+    keys = incremental_keys(args.godot) if (args.fast or args.changed) and not args.fresh else {}
 
     with ThreadPoolExecutor(max_workers=max(4, args.workers + 2)) as pool:
         # Phase 1: import + pure-Python checks (lint, format, tool unit tests) in parallel.
-        lint_futures = [(name, pool.submit(run_cmd, cmd)) for name, cmd in LINT_STEPS]
+        lint_futures = [(name, pool.submit(run_style, name, cmd, keys)) for name, cmd in LINT_STEPS]
         tool_test_future = pool.submit(_run_tool_tests)
-        imp_step = run_import(args.godot)
+        imp_step = run_import(args.godot, keys.get("import"))
         steps.append(imp_step)
         if not args.json:
             _print_step(imp_step)
@@ -137,7 +139,8 @@ def main():
         for name, future in lint_futures:
             code, log, seconds = future.result()
             lint_step = {"name": name, "failed": bool(code), "seconds": seconds,
-                         "detail": "", "lines": log.strip().splitlines() if code else []}
+                         "detail": "cached" if seconds == 0 else "",
+                         "lines": log.strip().splitlines() if code else []}
             steps.append(lint_step)
             if not args.json:
                 _print_step(lint_step)

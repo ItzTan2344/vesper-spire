@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 
+const Batch := preload("res://tools/stages/batch.gd")
 const H := preload("res://tests/meta/meta_helpers.gd")
 const ACCOUNTS := 24
 const MAX_ATTEMPTS := 50
@@ -11,13 +12,11 @@ func test_fresh_accounts_clear_every_chapter_at_target_pace() -> void:
 	var totals: Array[int] = []
 	totals.resize(catalog.stages.size())
 	totals.fill(0)
+	var results := play_accounts(catalog, ACCOUNTS, catalog.stages.size())
 	for account in ACCOUNTS:
-		var save := H.new_save(catalog)
-		var reward_rng := H.rng(account)
+		var clears: Array = results[account]
 		for index in catalog.stages.size():
-			var repeats := clear_stage(
-				save, catalog, index, H.rng(account * 100 + index), reward_rng
-			)
+			var repeats: int = clears[index]
 			(
 				assert_int(repeats)
 				. override_failure_message("Account %d stalled at stage %d" % [account, index + 1])
@@ -58,6 +57,23 @@ static func _mean(values: Array[float]) -> float:
 	return sum / values.size()
 
 
+## Each account owns its save and RNG streams. Only the completed rows are aggregated.
+static func play_accounts(catalog: Catalog, count: int, stages: int) -> Array:
+	return Batch.map_indices(count, _play_account.bind(catalog, stages))
+
+
+static func _play_account(account: int, catalog: Catalog, stages: int) -> Array[int]:
+	var save := H.new_save(catalog)
+	var reward_rng := H.rng(account)
+	var clears: Array[int] = []
+	for index in stages:
+		var repeats := clear_stage(save, catalog, index, H.rng(account * 100 + index), reward_rng)
+		clears.append(repeats)
+		if repeats < 0:
+			break
+	return clears
+
+
 static func clear_stage(
 	save: PlayerSave,
 	catalog: Catalog,
@@ -66,16 +82,18 @@ static func clear_stage(
 	reward_rng: RandomNumberGenerator
 ) -> int:
 	var stage := catalog.stages[index]
+	var foes := StageFlow.enemy_team(stage, catalog.balance)
 	var repeats := 0
 	prepare_team(save, catalog, reward_rng)
 	for _attempt in MAX_ATTEMPTS:
-		if StageFlow.simulate(save, stage, catalog, battle_rng.randi()):
+		var team := StageFlow.player_team(save, catalog)
+		if StageFlow.simulate(save, stage, catalog, battle_rng.randi(), team, foes):
 			StageFlow.resolve(save, stage, true, catalog, reward_rng)
 			return repeats
 		if index == 0:
 			continue
 		var farm := catalog.stages[index - 1]
-		if not repeat_clear(save, farm, catalog, battle_rng, reward_rng):
+		if not repeat_clear(save, farm, catalog, battle_rng, reward_rng, team):
 			break
 		repeats += 1
 	return -1
@@ -86,14 +104,16 @@ static func repeat_clear(
 	stage: StageData,
 	catalog: Catalog,
 	battle_rng: RandomNumberGenerator,
-	reward_rng: RandomNumberGenerator
+	reward_rng: RandomNumberGenerator,
+	team: Array[TroopData]
 ) -> bool:
 	# If a new lineup can't reliably replay the latest clear, farm an earlier stage.
 	var last_cleared := catalog.stages.find(stage)
 	for index in range(last_cleared, -1, -1):
 		var farm := catalog.stages[index]
+		var foes := StageFlow.enemy_team(farm, catalog.balance)
 		for _attempt in FARM_ATTEMPTS:
-			if StageFlow.simulate(save, farm, catalog, battle_rng.randi()):
+			if StageFlow.simulate(save, farm, catalog, battle_rng.randi(), team, foes):
 				StageFlow.resolve(save, farm, true, catalog, reward_rng)
 				prepare_team(save, catalog, reward_rng)
 				return true

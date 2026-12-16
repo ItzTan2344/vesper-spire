@@ -167,10 +167,8 @@ func _fight(save: PlayerSave, stage: StageData, battle_seed: int) -> Array:
 		stage.affixes,
 		stage.boons
 	)
-	var turns := 0
-	for event in sim.run():
-		turns += int(event.type == BattleEvent.Type.TURN_START)
-	return [sim.winner == BattleSim.ATTACKER, turns, sim.round_num == catalog.balance.round_cap]
+	sim.run(false)
+	return [sim.winner == BattleSim.ATTACKER, sim.turns, sim.round_num == catalog.balance.round_cap]
 
 
 func _resolve(save: PlayerSave, stage: StageData, won: bool) -> Array:

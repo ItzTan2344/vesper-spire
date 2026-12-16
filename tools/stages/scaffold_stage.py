@@ -242,6 +242,7 @@ def main():
         raise SystemExit("--bosses must list exactly 3 troop ids (for stages 4, 7, 10)")
     boss_map = dict(zip((4, 7, 10), bosses)) if bosses else {}
     stage_ids = []
+    outputs = {}
     for i in range(1, 11):
         sid = f"stage_{args.number}_{i:02d}"
         stage_ids.append(sid)
@@ -267,20 +268,19 @@ def main():
         out = DATA / "stages" / f"{sid}.tres"
         if args.dry_run:
             print(f"[dry-run] {out.relative_to(ROOT)} (Lv {level}{' BOSS' if is_boss else ''})")
-        else:
-            if out.exists() and not args.force:
-                raise SystemExit(f"Already exists (pass --force to overwrite): {out}")
-            out.write_text(content, encoding="utf-8")
-            print(f"Wrote {out.relative_to(ROOT)}")
+        outputs[out] = content
     ch_out = DATA / "stages" / f"chapter_{args.number}.tres"
-    ch_content = build_chapter_tres(args.number, args.name, stage_ids)
+    outputs[ch_out] = build_chapter_tres(args.number, args.name, stage_ids)
     if args.dry_run:
         print(f"[dry-run] {ch_out.relative_to(ROOT)}")
     else:
-        if ch_out.exists() and not args.force:
-            raise SystemExit(f"Already exists (pass --force to overwrite): {ch_out}")
-        ch_out.write_text(ch_content, encoding="utf-8")
-        print(f"Wrote {ch_out.relative_to(ROOT)}")
+        # Validate the entire chapter before writing any stage.
+        for out in outputs:
+            if out.exists() and not args.force:
+                raise SystemExit(f"Already exists (pass --force to overwrite): {out}")
+        for out, content in outputs.items():
+            out.write_text(content, encoding="utf-8")
+            print(f"Wrote {out.relative_to(ROOT)}")
         print("Next: register chapter in scripts/meta/catalog.gd and FINAL_LEVELS in tests/content/content_test.gd.")
     return 0
 

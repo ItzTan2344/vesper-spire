@@ -12,46 +12,44 @@ static func pick(
 	source: BattleUnit = null,
 	tactic: StringName = &"",
 ) -> Array[BattleUnit]:
-	var foes: Array[BattleUnit] = []
-	var allies: Array[BattleUnit] = []
-	for unit in units:
-		if unit.is_alive():
-			if unit.side == actor.side:
-				allies.append(unit)
-			else:
-				foes.append(unit)
-
 	var result: Array[BattleUnit] = []
+	if skill.target_type == SkillData.TargetType.SELF:
+		return [actor]
+	if skill.target_type == SkillData.TargetType.TRIGGER_SOURCE:
+		if source and source.is_alive():
+			result.append(source)
+		return result
+
+	var allies := (
+		skill.target_type == SkillData.TargetType.LOWEST_HP_ALLY
+		or skill.target_type == SkillData.TargetType.ALL_ALLIES
+	)
+	var living: Array[BattleUnit] = []
+	for unit in units:
+		if (unit.side == actor.side) == allies and unit.is_alive():
+			living.append(unit)
+
 	match skill.target_type:
 		SkillData.TargetType.ENEMY:
 			match tactic:
 				&"execute":
-					result = _lowest_hp(foes)
+					result = _lowest_hp(living)
 				&"raid":
-					result = rearmost(foes, rng)
+					result = rearmost(living, rng)
 				_:
-					result = frontmost(foes, rng)
-		SkillData.TargetType.ALL_ENEMIES:
-			result = foes
+					result = frontmost(living, rng)
+		SkillData.TargetType.ALL_ENEMIES, SkillData.TargetType.ALL_ALLIES:
+			result = living
 		SkillData.TargetType.RANDOM_ENEMIES:
-			result = _shuffled(foes, rng).slice(0, skill.target_count)
-		SkillData.TargetType.LOWEST_HP_ENEMY:
-			result = _lowest_hp(foes)
+			result = _shuffled(living, rng).slice(0, skill.target_count)
+		SkillData.TargetType.LOWEST_HP_ENEMY, SkillData.TargetType.LOWEST_HP_ALLY:
+			result = _lowest_hp(living)
 		SkillData.TargetType.ROW:
-			for unit in foes:
+			for unit in living:
 				if unit.row() == skill.target_row:
 					result.append(unit)
 			if result.is_empty():
-				result = frontmost(foes, rng)
-		SkillData.TargetType.SELF:
-			result = [actor]
-		SkillData.TargetType.LOWEST_HP_ALLY:
-			result = _lowest_hp(allies)
-		SkillData.TargetType.ALL_ALLIES:
-			result = allies
-		SkillData.TargetType.TRIGGER_SOURCE:
-			if source and source.is_alive():
-				result = [source]
+				result = frontmost(living, rng)
 	return result
 
 

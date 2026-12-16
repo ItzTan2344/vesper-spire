@@ -5,6 +5,7 @@ extends SceneTree
 ##   pacing: replays tests/content/pacing_test.gd's policy and prints mean repeat clears per stage.
 ##   stage:  scores lineup variants for one stage on the reference band and the pacing proxy.
 
+const Batch := preload("res://tools/stages/batch.gd")
 const PACING := preload("res://tests/content/pacing_test.gd")
 const H := preload("res://tests/meta/meta_helpers.gd")
 ## Mirrors tests/content/stage_balance_test.gd.
@@ -57,9 +58,13 @@ func _audit() -> int:
 	var rows: Array[Dictionary] = []
 	var failed := false
 	for chapter in chapters:
-		for stage in chapter.stages:
+		var rates := Batch.map_indices(
+			chapter.stages.size(), func(i: int) -> Array: return _ref_rate(chapter.stages[i])
+		)
+		for i in chapter.stages.size():
+			var stage := chapter.stages[i]
 			var band := BOSS_BAND if stage.is_boss else NORMAL_BAND
-			var ref := _ref_rate(stage)
+			var ref: Array = rates[i]
 			var ok := _in_band(ref[0], band)
 			var status := "ok"
 			if ref[0] < band.x:
@@ -128,13 +133,11 @@ func _pacing() -> int:
 	totals.resize(stages.size())
 	totals.fill(0)
 	var stalls: Array[String] = []
+	var results := PACING.play_accounts(_catalog, accounts, stage_count)
 	for account in accounts:
-		var save := H.new_save(_catalog)
-		var reward_rng := H.rng(account)
-		for index in stages.size():
-			var repeats := PACING.clear_stage(
-				save, _catalog, index, H.rng(account * 100 + index), reward_rng
-			)
+		var clears: Array = results[account]
+		for index in clears.size():
+			var repeats: int = clears[index]
 			if repeats < 0:
 				stalls.append("account %d stalled at %s" % [account, stages[index].id])
 				break
@@ -237,30 +240,13 @@ func _stage() -> int:
 		candidates.append_array(_swaps(base))
 	var band := BOSS_BAND if stage.is_boss else NORMAL_BAND
 	var proxy_band := BOSS_PROXY if stage.is_boss else NORMAL_PROXY
-	var rows: Array[Dictionary] = []
-	for entry in candidates:
-		var variant: StageData = entry[1]
-		var ref := _ref_rate(variant)
-		var proxy := _proxy_rate(variant, arrivals)
-		(
-			rows
-			. append(
-				{
-					"label": entry[0],
-					"level": variant.level,
-					"enemies": _ids(variant.enemies),
-					"ref": ref[0],
-					"caps": ref[1],
-					"proxy": proxy,
-					"ref_ok": _in_band(ref[0], band),
-					"proxy_ok": _in_band(proxy, proxy_band),
-				}
-			)
-		)
+	var rows := Batch.map_indices(
+		candidates.size(), _score.bind(candidates, arrivals, band, proxy_band)
+	)
 	var head: Dictionary = rows[0]
 	var rest := rows.slice(1)
 	if _spec.get("search", false):
-		rest = rest.filter(func(r: Dictionary) -> bool: return r.ref_ok)
+		rest = rest.filter(func(r: Dictionary) -> bool: return not r.is_empty())
 		var mid := (proxy_band.x + proxy_band.y) / 2.0
 		rest.sort_custom(
 			func(a: Dictionary, b: Dictionary) -> bool:
@@ -311,6 +297,28 @@ func _stage() -> int:
 	for row in rest:
 		_print_row(row)
 	return 0
+
+
+func _score(
+	index: int, candidates: Array[Array], arrivals: Array, band: Vector2, proxy_band: Vector2
+) -> Dictionary:
+	var entry := candidates[index]
+	var variant: StageData = entry[1]
+	var ref := _ref_rate(variant, band if index > 0 and _spec.search else Vector2.ZERO)
+	var ok := _in_band(ref[0], band)
+	if index > 0 and _spec.search and not ok:
+		return {}
+	var proxy := _proxy_rate(variant, arrivals)
+	return {
+		"label": entry[0],
+		"level": variant.level,
+		"enemies": _ids(variant.enemies),
+		"ref": ref[0],
+		"caps": ref[1],
+		"proxy": proxy,
+		"ref_ok": ok,
+		"proxy_ok": _in_band(proxy, proxy_band),
+	}
 
 
 func _print_row(row: Dictionary) -> void:
@@ -393,40 +401,41 @@ func _is_boss_of_any_stage(troop: TroopData) -> bool:
 
 ## Pacing accounts as they arrive at stage k, with the pacing policy's team and spending.
 func _arrival_teams(k: int) -> Array:
-	var result := []
-	for account in int(_spec.accounts):
-		var save := H.new_save(_catalog)
-		var reward_rng := H.rng(account)
-		var ok := true
-		for index in k:
-			if (
-				PACING.clear_stage(save, _catalog, index, H.rng(account * 100 + index), reward_rng)
-				< 0
-			):
-				ok = false
-				break
-		if ok:
-			PACING.prepare_team(save, _catalog, reward_rng)
-			result.append(StageFlow.player_team(save, _catalog))
-	return result
+	var path: String = _spec.get("arrivals", "")
+	var snapshots: Array = []
+	if path and FileAccess.file_exists(path):
+		snapshots = JSON.parse_string(FileAccess.get_file_as_string(path))
+	else:
+		snapshots = Batch.map_indices(int(_spec.accounts), _arrival.bind(k))
+		if path:
+			var file := FileAccess.open(path, FileAccess.WRITE)
+			if file:
+				file.store_string(JSON.stringify(snapshots, "", false))
+				file.close()
+	var teams := []
+	for snapshot: Dictionary in snapshots:
+		if not snapshot.is_empty():
+			teams.append(StageFlow.player_team(PlayerSave.from_dict(snapshot), _catalog))
+	return teams
+
+
+func _arrival(account: int, k: int) -> Dictionary:
+	var save := H.new_save(_catalog)
+	var reward_rng := H.rng(account)
+	for index in k:
+		if PACING.clear_stage(save, _catalog, index, H.rng(account * 100 + index), reward_rng) < 0:
+			return {}
+	PACING.prepare_team(save, _catalog, reward_rng)
+	return save.to_dict()
 
 
 ## [win %, round-cap losses] for the reference team at the stage's level.
-func _ref_rate(stage: StageData) -> Array:
+func _ref_rate(stage: StageData, band := Vector2.ZERO) -> Array:
 	var team := Leveling.team_at(stage.reference_team, stage.level, _catalog.balance)
 	var foes := StageFlow.enemy_team(stage, _catalog.balance)
-	var wins := 0
-	var caps := 0
-	for battle_seed in int(_spec.seeds):
-		var sim := BattleSim.new(
-			team, foes, battle_seed, _catalog.balance, stage.omen, stage.affixes
-		)
-		sim.run()
-		if sim.winner == BattleSim.ATTACKER:
-			wins += 1
-		elif sim.round_num >= _catalog.balance.round_cap:
-			caps += 1
-	return [100.0 * wins / int(_spec.seeds), caps]
+	var seeds := int(_spec.seeds)
+	var counts := Batch.tally(team, foes, stage, _catalog.balance, seeds, band)
+	return [100.0 * counts.x / seeds, counts.y]
 
 
 func _proxy_rate(stage: StageData, arrivals: Array) -> float:
@@ -440,7 +449,7 @@ func _proxy_rate(stage: StageData, arrivals: Array) -> float:
 			var sim := BattleSim.new(
 				team, foes, 1000 + i, _catalog.balance, stage.omen, stage.affixes
 			)
-			sim.run()
+			sim.run(false)
 			if sim.winner == BattleSim.ATTACKER:
 				wins += 1
 	return 100.0 * wins / (arrivals.size() * seeds)

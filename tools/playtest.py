@@ -9,6 +9,8 @@ import subprocess
 import sys
 import tempfile
 
+import tool_cache
+
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 DEFAULT_ENGINE = r"D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
@@ -33,7 +35,7 @@ def godot_command(godot, *args, headless=True, offscreen=False, resolution="1280
             "--path", str(ROOT), *args]
 
 
-def run_godot(command, env, timeout, expected_output=None, hide_window=False):
+def run_godot(command, env, timeout, expected_output=None, hide_window=False, accepted=(0,)):
     """Runs Godot and returns (exit code, log without colors, engine errors and warnings)."""
     try:
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
@@ -46,11 +48,60 @@ def run_godot(command, env, timeout, expected_output=None, hide_window=False):
     log = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout + result.stderr)
     errors = [line for line in log.splitlines()
               if re.match(r"^\s*(?:SCRIPT ERROR|ERROR|WARNING):", line)]
-    if result.returncode:
+    if result.returncode not in accepted:
         errors.append(f"Godot exited with {result.returncode}")
     if expected_output and expected_output not in log:
         errors.append("Godot exited before reaching " + expected_output)
     return result.returncode, log, errors
+
+
+def run_stage(command, env, as_json, *, fresh=False, spec=None):
+    """Keep worker diagnostics visible, even when a stage command requests JSON."""
+    runner = Path(command[command.index("-s") + 1]).stem
+    inputs = spec if spec is not None else command[command.index("--") + 1:]
+    slot = runner + "-" + spec["mode"] if runner == "tune_run" else runner
+    key = None
+    if not fresh:
+        try:
+            source, _ = tool_cache.snapshot(command[0])
+            assets = tool_cache.imports()
+            if assets:
+                key = tool_cache.digest([source, assets, inputs])
+        except OSError:
+            pass
+    if key:
+        previous = tool_cache.read(slot, key)
+        if previous is not None:
+            print(previous)
+            return 0
+    arrival_file = None
+    if key and slot == "tune_run-stage":
+        arrival_key = tool_cache.digest([source, assets, spec["stage"], spec["accounts"]])
+        arrival_file = Path(env["APPDATA"]) / "arrivals.json"
+        saved = tool_cache.read("arrivals", arrival_key)
+        if saved is not None:
+            arrival_file.write_text(saved, encoding="utf-8")
+        Path(command[-1]).write_text(json.dumps(dict(spec, arrivals=str(arrival_file))), encoding="utf-8")
+    # tune returns 100 for a completed audit outside the requested band.
+    code, log, errors = run_godot(command, env, None, accepted=(0, 100))
+    lines = [line for line in log.splitlines() if line.strip() and not line.startswith("Godot Engine")]
+    if errors:
+        print(log.strip() or "\n".join(errors), file=sys.stderr)
+        return code or 2
+    if as_json:
+        rows = [line[5:] for line in lines if line.startswith("JSON:")]
+        if len(rows) != 1:
+            print("Expected one stage result. Got:", log, file=sys.stderr)
+            return 2
+        output = rows[0]
+    else:
+        output = "\n".join(lines)
+    print(output)
+    if key and not code and output and tool_cache.unchanged(command[0], source) and tool_cache.imports() == assets:
+        if arrival_file and arrival_file.is_file():
+            tool_cache.write("arrivals", arrival_key, arrival_file.read_text(encoding="utf-8"))
+        tool_cache.write(slot, key, output)
+    return code
 
 
 def run_engine(command, env, timeout, expected_output=None, hide_window=False):

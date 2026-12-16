@@ -18,6 +18,23 @@ func _team_of_4(prefix: String, element: StringName) -> Array[TroopData]:
 	return troops
 
 
+func test_outcome_only_matches_playback() -> void:
+	var catalog := Catalog.load_default()
+	for stage in catalog.stages:
+		var team := Leveling.team_at(stage.reference_team, stage.level, catalog.balance)
+		var foes := StageFlow.enemy_team(stage, catalog.balance)
+		var logged := BattleSim.new(team, foes, 7, catalog.balance, stage.omen, stage.affixes)
+		var fast := BattleSim.new(team, foes, 7, catalog.balance, stage.omen, stage.affixes)
+		logged.run()
+		fast.run(false)
+		assert_int(fast.turns).is_equal(_count(logged.events, BattleEvent.Type.TURN_START))
+		assert_array(fast.events).is_empty()
+		assert_int(fast.winner).is_equal(logged.winner)
+		assert_int(fast.round_num).is_equal(logged.round_num)
+		for i in logged.units.size():
+			assert_int(fast.units[i].hp).is_equal(logged.units[i].hp)
+
+
 func test_round_cap_means_attacker_loses() -> void:
 	var sim := BattleSim.new(
 		F.team([F.troop(&"a", 100, 1, 999999)]), F.team([F.troop(&"d", 100, 1, 999999)]), 1

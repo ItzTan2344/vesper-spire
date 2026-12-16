@@ -177,7 +177,7 @@ func add_gear(gear_id: StringName) -> int:
 ## The troop wearing gear copy `uid`, or &"" if nobody is.
 func gear_owner(uid: int) -> StringName:
 	for id: StringName in troops:
-		if (troops[id] as OwnedTroop).gear.values().has(uid):
+		if (troops[id] as OwnedTroop).gear.find_key(uid) != null:
 			return id
 	return &""
 

@@ -5,13 +5,13 @@ Two checks gate every stage (see Updates/012 for why both matter):
   * pacing          - tests/content/pacing_test.gd (fresh accounts, repeat clears per stage)
 
 Usage
-  python "tools/stages/tune.py" audit [--chapter 2]          # all reference bands in one boot (~2 s)
-  python "tools/stages/tune.py" pacing [--through-chapter 2] # per-stage repeat clears (~30 s)
+  python "tools/stages/tune.py" audit [--chapter 2]          # all reference bands in one boot
+  python "tools/stages/tune.py" pacing [--through-chapter 2] # per-stage repeat clears
   python "tools/stages/tune.py" stage_2_08                   # current lineup: ref %, caps, first-try %
   python "tools/stages/tune.py" stage_2_08 --swap a=b --level 56 --ref w,x,y,z    # try a variant
   python "tools/stages/tune.py" stage_2_08 --sweep 54,56,58  # same lineup at other levels
   python "tools/stages/tune.py" stage_2_08 --search [--pool ash_choir,gale_lancer]  # every single swap
-  add --json for one machine-readable line (prefixed JSON:) instead of the table.
+  add --json for one machine-readable line instead of the table.
 
 How to use it (lessons from Update 012)
   1. Set stage LEVELS first for pacing: level moves player difficulty but barely moves the reference
@@ -27,14 +27,13 @@ Exit codes: 0 ok, 2 bad input, 100 pacing check failed.
 import argparse
 import json
 import os
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from playtest import DEFAULT_ENGINE, ROOT, godot_command  # noqa: E402
+from playtest import DEFAULT_ENGINE, godot_command, run_stage  # noqa: E402
 
 
 def ids(value):
@@ -63,6 +62,7 @@ def main():
     parser.add_argument("--proxy-seeds", type=int, default=0, help="battles per arriving account (default 25, 8 with --search)")
     parser.add_argument("--accounts", type=int, default=0, help="pacing accounts (default 24 for pacing, 8 for a stage)")
     parser.add_argument("--json", action="store_true", help="print one JSON line instead of a table")
+    parser.add_argument("--fresh", action="store_true", help="bypass local simulation caches")
     parser.add_argument("--godot", default=os.environ.get("GODOT_PATH", DEFAULT_ENGINE))
     args = parser.parse_args()
     for name in ("seeds", "proxy_seeds", "accounts", "level", "top", "chapter", "through_chapter"):
@@ -98,17 +98,7 @@ def main():
         spec_path.write_text(json.dumps(spec), encoding="utf-8")
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
         command = godot_command(args.godot, "-s", "res://tools/stages/tune_run.gd", "--", str(spec_path))
-        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True,
-                                encoding="utf-8", errors="replace")
-    for line in (result.stdout + result.stderr).splitlines():
-        if args.json:
-            if line.startswith("JSON:"):
-                print(line[5:])
-            elif line.startswith("TUNE ERROR"):
-                print(line, file=sys.stderr)
-        elif line.strip() and not line.startswith("Godot Engine"):
-            print(line)
-    return result.returncode
+        return run_stage(command, env, args.json, fresh=args.fresh, spec=spec)
 
 
 if __name__ == "__main__":

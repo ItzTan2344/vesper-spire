@@ -12,6 +12,7 @@ Safety: dry-run by default; never deletes git-tracked files or the player's real
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -95,7 +96,7 @@ def scan_leftovers(root=ROOT, categories=CATEGORIES, older_than_days=0.0,
             rel = path.relative_to(root).as_posix()
         except ValueError:
             rel = str(path)
-        if rel in tracked:
+        if rel in tracked or (path.is_dir() and any(t.startswith(rel + "/") for t in tracked)):
             return
         seen.add(resolved)
         items.append({
@@ -110,41 +111,23 @@ def scan_leftovers(root=ROOT, categories=CATEGORIES, older_than_days=0.0,
         for entry in sorted(reports_dir.iterdir()):
             add("reports", entry)
 
-    if "cache" in selected:
-        for path in sorted(root.rglob("__pycache__")):
-            if path.is_dir() and not SKIP_DIRS.intersection(path.relative_to(root).parts):
-                add("cache", path)
-        for path in sorted(root.rglob("*.pyc")):
-            if path.is_file() and not SKIP_DIRS.intersection(path.relative_to(root).parts):
-                if path.parent.name != "__pycache__":
-                    add("cache", path)
-
-    if "scratch" in selected:
-        for path in sorted(root.rglob("*")):
-            if not path.is_file():
-                continue
-            rel_parts = path.relative_to(root).parts
-            if SKIP_DIRS.intersection(rel_parts) or (rel_parts and rel_parts[0] == "reports"):
-                continue
-            rel = path.relative_to(root).as_posix()
-            if rel in tracked:
-                continue
-            if SCRATCH_NAME.search(path.name):
-                add("scratch", path)
-            elif len(rel_parts) == 1 and path.suffix in (".gd", ".tscn", ".py"):
-                # Untracked loose script/scene dropped directly in project root.
-                add("scratch", path)
-
-    if "orphans" in selected:
-        for path in sorted(root.rglob("*.uid")):
-            if not path.is_file():
-                continue
-            rel_parts = path.relative_to(root).parts
-            if SKIP_DIRS.intersection(rel_parts):
-                continue
-            target = path.with_suffix("")
-            if not target.exists():
-                add("orphans", path)
+    if selected.intersection({"cache", "scratch", "orphans"}):
+        for base, dirs, names in os.walk(root):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+            folder = Path(base)
+            if "cache" in selected and "__pycache__" in dirs:
+                add("cache", folder / "__pycache__")
+            scratch = "scratch" in selected and not folder.is_relative_to(reports_dir)
+            for name in sorted(names):
+                if name.endswith(".pyc") and "cache" in selected and folder.name != "__pycache__":
+                    add("cache", folder / name)
+                elif scratch and (SCRATCH_NAME.search(name) or
+                                  (folder == root and name.endswith((".gd", ".tscn", ".py")))):
+                    add("scratch", folder / name)
+                elif "orphans" in selected and name.endswith(".uid"):
+                    path = folder / name
+                    if not path.with_suffix("").exists():
+                        add("orphans", path)
 
     if "temp" in selected:
         base = Path(temp_dir) if temp_dir is not None else Path(tempfile.gettempdir())
