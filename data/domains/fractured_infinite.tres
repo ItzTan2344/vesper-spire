@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_a0"]
 script = ExtResource("1_bonus")
 type = 0
-value = 0.15
+value = 0.1
 
 [sub_resource type="Resource" id="Resource_a1"]
 script = ExtResource("1_bonus")
@@ -22,7 +22,7 @@ value = -0.12
 script = ExtResource("2_domain")
 id = &"fractured_infinite"
 display_name = "Fractured Infinite"
-duration = 3
+duration = 2
 color = Color(0.690196, 0.486275, 1, 1)
 ally_bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_a0"), SubResource("Resource_a1")])
 enemy_bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_e0")])

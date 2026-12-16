@@ -1,7 +1,7 @@
 # 046: Code structure cleanup
 
 - **Date:** 2026-12-16
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-16)
 - **Asked by the user:** Make the codebase more structured: remove dead code, reduce hard-coded elements, strengthen structure against bugs, clean up clutter. The user handed every decision to me and asked for no grilling and no HTML report.
 
 ## Decisions
@@ -28,4 +28,4 @@ All decisions are mine; the user delegated them.
 - Docs: `data/README.md` and `tools/stages/README.md` no longer say to register chapters in `Catalog.CHAPTERS`. `scripts/README.md` lists `Clock`, and `tests/README.md` lists `scene_helpers.gd`.
 - Net: about 180 fewer lines.
 - `python tools/verify.py` passed: 415 Godot cases, content, smoke navigation, lint, format and 17 tool tests, in 67 s.
-- Not done: the long UI builder functions stay as they are (see above). The user's uncommitted `prism_architect` and `fractured_infinite` tuning was present during verification but is not part of this update.
+- Not done: the long UI builder functions stay as they are (see above). The Architect tuning present during verification is recorded separately in Update 047.
