@@ -22,14 +22,14 @@ from check import (  # noqa: E402
     GODOT, LINT_STEPS, detect_changed_targets, discover_shards,
     incremental_keys, run_import, run_style, run_test_shards,
 )
-from playtest import ROOT, godot_command, run_godot  # noqa: E402
+from playtest import BACKGROUND, WORKERS, ROOT, godot_command, run_godot  # noqa: E402
 
 
 def _run_python_step(name, script_args):
     started = time.monotonic()
     result = subprocess.run(
         [sys.executable, "-B", *script_args], cwd=ROOT, capture_output=True,
-        text=True, encoding="utf-8", errors="replace",
+        text=True, encoding="utf-8", errors="replace", creationflags=BACKGROUND,
     )
     seconds = time.monotonic() - started
     output = (result.stdout + result.stderr).strip()
@@ -61,7 +61,7 @@ def _run_tool_tests():
     started = time.monotonic()
     result = subprocess.run(
         [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tools", "-p", "test_*.py"],
-        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=BACKGROUND,
     )
     seconds = time.monotonic() - started
     output = (result.stdout + result.stderr).strip()
@@ -86,7 +86,7 @@ def main():
     parser.add_argument("--changed", action="store_true",
                         help="run only test suites affected by current git changes (skips smoke)")
     parser.add_argument("--serial", action="store_true", help="run test shards sequentially")
-    parser.add_argument("--workers", type=int, default=5, help="max parallel Godot test workers")
+    parser.add_argument("--workers", type=int, default=WORKERS, help="max parallel Godot test workers")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON summary")
     parser.add_argument("--godot", default=GODOT)
     args = parser.parse_args()

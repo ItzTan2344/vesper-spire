@@ -25,7 +25,7 @@ from playtest import DEFAULT_ENGINE, REPORTS, godot_command, run_godot  # noqa: 
 
 def _default_out(prefix):
     REPORTS.mkdir(exist_ok=True)
-    return REPORTS / datetime.now().strftime(f"{prefix}-%Y%m%d-%H%M%S")
+    return REPORTS / datetime.now().strftime(f"{prefix}-%Y%m%d-%H%M%S-%f")
 
 
 def _run_offscreen(godot, scene, user_args, resolution="1280x720", timeout=600):
@@ -73,9 +73,10 @@ def diff_directories(before_dir, after_dir, out_dir=None, threshold=2):
             rows.append({"file": name, "status": "identical", "mae": 0.0, "rmse": 0.0,
                          "max_diff": 0, "changed_pct": 0.0})
             continue
-        delta = np.abs(img_a - img_b)
+        np.subtract(img_a, img_b, out=img_a)
+        delta = np.abs(img_a, out=img_a)
         mae = float(delta.mean())
-        rmse = float(np.sqrt(np.mean(delta.astype(np.float64) ** 2)))
+        rmse = float(np.sqrt(np.mean(np.square(delta, dtype=np.int32), dtype=np.float64)))
         max_diff = int(delta.max())
         changed_mask = delta.max(axis=2) > threshold
         changed_pct = float(changed_mask.mean() * 100.0)

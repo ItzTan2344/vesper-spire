@@ -4,7 +4,7 @@ import ctypes as c
 from ctypes.wintypes import DWORD, HANDLE, LPWSTR, WORD
 import msvcrt
 import os
-from pathlib import Path
+from playtest import BACKGROUND
 import subprocess
 import tempfile
 import uuid
@@ -16,6 +16,7 @@ class StartupInfo(c.Structure):
         ("cb", DWORD), ("reserved", LPWSTR), ("desktop", LPWSTR), ("title", LPWSTR),
         ("geometry", DWORD * 7), ("flags", DWORD), ("show", WORD), ("size", WORD),
         ("reserved2", HANDLE), ("stdin", HANDLE), ("stdout", HANDLE), ("stderr", HANDLE),
+        ("attributes", HANDLE),
     ]
 
 
@@ -30,12 +31,6 @@ user.CloseDesktop.argtypes = [HANDLE]
 
 
 def run(command, cwd, env, timeout):
-    # Launch the engine directly so timeout termination also stops the renderer.
-    engine = Path(command[0])
-    if engine.name.endswith("_console.exe"):
-        gui = engine.with_name(engine.name.removesuffix("_console.exe") + ".exe")
-        if gui.is_file():
-            command = [str(gui), *command[1:]]
     name = "Vesper-" + uuid.uuid4().hex
     desktop = user.CreateDesktopW(name, None, None, 0, 0x0002, None)  # DESKTOP_CREATEWINDOW
     if not desktop:
@@ -52,10 +47,25 @@ def run(command, cwd, env, timeout):
             pi = ProcessInfo()
             args = c.create_unicode_buffer(subprocess.list2cmdline(command))
             block = c.create_unicode_buffer("".join(f"{k}={v}\0" for k, v in sorted(env.items())))
-            flags = subprocess.CREATE_NO_WINDOW | 0x400  # CREATE_UNICODE_ENVIRONMENT
-            if not kernel.CreateProcessW(None, args, None, None, True, flags, block, str(cwd),
-                                         c.byref(si), c.byref(pi)):
+            # STARTUPINFOEX restricts inheritance to stdin and the capture log.
+            size = c.c_size_t()
+            init = kernel.InitializeProcThreadAttributeList
+            init(None, 1, 0, c.byref(size))
+            attributes = c.create_string_buffer(size.value)
+            if not init(attributes, 1, 0, c.byref(size)):
                 raise c.WinError(c.get_last_error())
+            si.attributes = c.addressof(attributes)
+            handles = (HANDLE * 2)(stdin, output)
+            flags = BACKGROUND | 0x400 | 0x80000  # Unicode environment, extended startup info
+            try:
+                if not kernel.UpdateProcThreadAttribute(
+                        attributes, 0, 0x20002, handles, c.sizeof(handles), None, None):
+                    raise c.WinError(c.get_last_error())
+                if not kernel.CreateProcessW(None, args, None, None, True, flags, block, str(cwd),
+                                             c.byref(si), c.byref(pi)):
+                    raise c.WinError(c.get_last_error())
+            finally:
+                kernel.DeleteProcThreadAttributeList(attributes)
             _winapi.CloseHandle(pi.thread)
             os.set_handle_inheritable(output, False)
             os.set_handle_inheritable(stdin, False)

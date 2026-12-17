@@ -44,6 +44,14 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 Run Godot `--import` once in a fresh checkout or worktree before validate.py or smoke.
 check.py and verify.py do this for you. Raw test commands are in the tests guide. [tests/](../tests/README.md)
 
+## Background resource limits
+
+- Windows wrappers start Godot at below-normal priority. They share up to two engine slots across worktrees using the same temporary directory (one slot on machines with fewer than eight logical CPUs). A busy tool waits up to five minutes before reporting failure. Closing the lock file releases the slot automatically. Existing processes and the player launcher are untouched.
+- An import needs all slots. Rendered work uses only the first slot, so only one capture, replay or frame benchmark runs at a time. Capture and visual replay use a 30 FPS limit. The explicit frame benchmark keeps the original timing.
+- `--workers` can reduce test concurrency. `--serial` keeps gdUnit together. Other verification steps share the same Windows budget. Commands launched manually or from older branches do not participate.
+- Cleanup ignores reports and temporary directories less than a day old. On Windows `--apply` refuses to run while an engine slot is occupied. Check the dry run first, particularly for scratch files and outputs from older tools.
+- Use distinct explicit output paths for concurrent custom runs. Default captures include microseconds. The campaign and Spire summaries still use their documented filenames.
+
 ## Test a UI flow without a window
 
 ```powershell
@@ -67,11 +75,11 @@ For pixels use `python tools/capture.py screens --only hub` or
 
 - Run `python tools/verify.py --fast` after edits. It always validates project content and runs the Python tests. A matching import or style result is marked `cached`. Use `--fresh` to bypass reuse.
 - `verify.py --changed` and focused `check.py` runs use the same cache. They rerun the selected gdUnit suites every time. When the script list and configuration are unchanged, small edits only run gdtoolkit on the edited scripts.
-- The default `verify.py` and `check.py` always run a fresh import and full style checks. The default parallel test limit is five processes. Scene suites split into two groups, or stay together under `--serial`.
+- The default `verify.py` and `check.py` always run a fresh import and full style checks. The parallel test limit is two processes, or one below eight logical CPUs. Scene suites split into two groups, or stay together under `--serial`.
 - Cache entries live in `.godot/agent-cache/`. Inputs include project source and data, engine location, binary sizes and timestamps, imported files and gdtoolkit version for style checks. A changed or missing import artifact forces another import.
 - For a single suite after import, use `python tools/check.py --skip-import --tests res://tests/battle/battle_sim_test.gd`. Reimport after adding classes or assets.
 - For a stage, start with `python tools/stages/sim.py stage_10 --json`. Use `tune.py` for pacing and full-band checks. Data edits under `--changed` run content suites separately.
-- `--workers` controls concurrent gdUnit processes. Each pacing or balance suite can use up to four Godot worker threads internally. Reports are grouped by target under `reports/` so concurrent suites retain their own results.
+- `--workers` controls concurrent gdUnit processes. Each pacing or balance suite can use up to two simulation workers internally. Each suite gets its own report directory per run.
 - Outcome-only runs use `BattleSim.run(false)`. Playback, inspection and the simulation benchmark still collect events. [Measurements and scope](../Updates/044-tool-speed.md)
 
 ## Lint and format

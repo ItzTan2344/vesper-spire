@@ -3,7 +3,7 @@
 Headless CLI tools for creating, editing, simulating, and balancing campaign stages and chapters.
 Every Godot runner runs headless (`--headless --audio-driver Dummy`) in a disposable user-data directory (never touches real saves).
 Run `python tools/verify.py --fast` once in a fresh checkout to import the project before using the Godot-based commands.
-Independent stages, accounts and candidate teams run on up to four Godot worker threads.
+Independent stages, accounts and candidate teams run on up to two Godot worker threads. On Windows these tools share the [engine limits](../README.md#background-resource-limits) with verification and capture.
 Results retain their original order. A search can stop scoring a swap once even winning or losing
 every remaining fight cannot put it in band. Reported matches still use the full requested seed count.
 `find_ref.py` retains its initial `--screen` filter. Use `--screen 200 --seeds 200` to evaluate every candidate on all 200 seeds.

@@ -7,7 +7,7 @@ static func map_indices(count: int, work: Callable) -> Array:
 	rows.resize(count)
 	if count > 0:
 		var task := func(index: int) -> void: rows[index] = work.call(index)
-		var group := WorkerThreadPool.add_group_task(task, count, mini(4, count))
+		var group := WorkerThreadPool.add_group_task(task, count, mini(2, count))
 		WorkerThreadPool.wait_for_group_task_completion(group)
 	return rows
 

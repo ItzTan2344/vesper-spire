@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from playtest import DEFAULT_ENGINE, godot_command, run_godot
+from playtest import DEFAULT_ENGINE, godot_command, publish_report, run_godot
 
 
 def main():
@@ -39,7 +39,7 @@ def main():
             if run["campaign"]["status"] != "complete":
                 errors.append(f"Campaign stalled: {run['strategy']} seed {run['seed']}")
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(result, separators=(",", ":")), encoding="utf-8")
+        publish_report(args.output, json.dumps(result, separators=(",", ":")))
         if errors:
             print("\n".join(errors))
         return 100 if code or errors else 0

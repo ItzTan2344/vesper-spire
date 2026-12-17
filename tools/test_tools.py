@@ -24,6 +24,27 @@ import tool_cache  # noqa: E402
 
 @unittest.skipUnless(os.name == "nt", "Win32 desktop isolation")
 class DesktopTest(unittest.TestCase):
+    def setUp(self):
+        # Desktop probes launch Python, so keep their locks independent of real imports.
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        temp = patch("tempfile.gettempdir", return_value=directory.name)
+        temp.start()
+        self.addCleanup(temp.stop)
+
+    def test_capacity_render_and_import_locks_release(self):
+        with patch("playtest.WORKERS", 2):
+            with playtest.engine_slot(rendered=True):
+                with self.assertRaises(TimeoutError), playtest.engine_slot(rendered=True, wait=0):
+                    pass
+                with playtest.engine_slot(wait=0):
+                    with self.assertRaises(TimeoutError), playtest.engine_slot(wait=0):
+                        pass
+                with self.assertRaises(TimeoutError), playtest.engine_slot(exclusive=True, wait=0):
+                    pass
+            with playtest.engine_slot(exclusive=True, wait=0):
+                pass
+
     def test_child_reports_private_desktop_and_exit_status(self):
         probe = """
 import ctypes as c
@@ -50,6 +71,15 @@ raise SystemExit(7)
 
 
 class CheckHelpersTest(unittest.TestCase):
+    def test_report_survives_failed_replace(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "report.json"
+            playtest.publish_report(path, "[]")
+            with patch.object(Path, "replace", side_effect=PermissionError), self.assertRaises(PermissionError):
+                playtest.publish_report(path, "{}")
+            self.assertEqual(path.read_text(), "[]")
+            self.assertEqual(list(Path(tmp).iterdir()), [path])
+
     def test_parse_summary_and_orphans_flagged(self):
         ok_log = (
             "Run Test Suite\n"
@@ -172,6 +202,12 @@ class IncrementalTest(unittest.TestCase):
 
 
 class CaptureDiffTest(unittest.TestCase):
+    def test_only_visual_captures_are_paced(self):
+        self.assertIn("--max-fps", playtest.godot_command("engine", "screen", offscreen=True))
+        self.assertNotIn("--max-fps", playtest.godot_command(
+            "engine", "-s", "res://tools/bench_run.gd", offscreen=True))
+        self.assertNotIn("--max-fps", playtest.godot_command("engine", "--import"))
+
     def test_diff_directories_identical_and_changed(self):
         from PIL import Image
 
@@ -193,6 +229,7 @@ class CaptureDiffTest(unittest.TestCase):
             self.assertEqual(by_name["same.png"]["mae"], 0.0)
             self.assertEqual(by_name["moved.png"]["status"], "changed")
             self.assertGreater(by_name["moved.png"]["changed_pct"], 99.0)
+            self.assertEqual(by_name["moved.png"]["rmse"], 25.0)
             self.assertTrue((out / "moved.png").is_file())
 
 
@@ -280,6 +317,12 @@ class CleanupTest(unittest.TestCase):
             (root / "tools" / "keep.gd.uid").write_text("uid://keep\n", encoding="utf-8")
             (Path(tmp_os) / "godot-check-stale123").mkdir()
 
+            self.assertEqual(cleanup.scan_leftovers(root, ["reports", "temp"],
+                                                     temp_dir=tmp_os, check_git=False), [])
+            for path in (root / "reports/shot_01", Path(tmp_os) / "godot-check-stale123"):
+                os.utime(path, (1, 1))
+            self.assertEqual(cleanup.scan_leftovers(root, ["reports"], check_git=False), [])
+            os.utime(root / "reports/shot_01/hub.png", (1, 1))
             items = cleanup.scan_leftovers(root=root, temp_dir=tmp_os, check_git=False)
             cats = {i["category"] for i in items}
             self.assertEqual(cats, {"reports", "cache", "scratch", "orphans", "temp"})

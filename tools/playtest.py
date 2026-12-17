@@ -1,6 +1,8 @@
 """Run Godot playtests with disposable user data and checked engine diagnostics."""
 
 import argparse
+from contextlib import contextmanager
+import errno
 import json
 import os
 from pathlib import Path
@@ -8,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 import tool_cache
 
@@ -16,25 +19,67 @@ REPORTS = ROOT / "reports"
 DEFAULT_ENGINE = r"D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 
 
+WORKERS = min(2, max(1, (os.cpu_count() or 1) // 4))
+BACKGROUND = (subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS
+              if os.name == "nt" else 0)
+
+
+@contextmanager
+def engine_slot(*, exclusive=False, rendered=False, wait=300):
+    """Share a per-user Windows budget across checkouts. Closing the file releases the lock."""
+    if os.name != "nt":
+        yield
+        return
+    import msvcrt
+    deadline = time.monotonic() + wait
+    width = WORKERS if exclusive else 1
+    with (Path(tempfile.gettempdir()) / "vesper-spire-engines.lock").open("a+b") as lock:
+        while True:
+            for offset in range(1 if exclusive or rendered else WORKERS):
+                lock.seek(offset)
+                try:
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, width)
+                except OSError as error:
+                    if error.errno != errno.EACCES:
+                        raise
+                else:
+                    yield
+                    return
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Vesper Spire tools busy, no engine slot available")
+            time.sleep(0.2)
+
+
 def godot_command(godot, *args, headless=True, offscreen=False, resolution="1280x720"):
-    """A Godot command line for this project: silent audio, headless or off-screen window-shut."""
+    """Launch the engine directly so priority and timeout apply to Godot itself."""
+    engine = Path(godot)
+    if os.name == "nt" and engine.name.endswith("_console.exe"):
+        gui = engine.with_name(engine.name.removesuffix("_console.exe") + ".exe")
+        if gui.is_file():
+            godot = str(gui)
     if offscreen:
+        cap = [] if "res://tools/bench_run.gd" in args else ["--max-fps", "30"]
         return [godot, "--audio-driver", "Dummy", "--position", "-32000,-32000",
-                "--resolution", resolution, "--path", str(ROOT), *args]
+                *cap, "--resolution", resolution, "--path", str(ROOT), *args]
     return [godot, *(["--headless"] if headless else []), "--audio-driver", "Dummy",
             "--path", str(ROOT), *args]
+
+
+def run_process(command, env, timeout, rendered=False):
+    with engine_slot(exclusive=command[-1] == "--import", rendered=rendered):
+        if rendered and os.name == "nt":
+            import windows_desktop
+            return windows_desktop.run(command, ROOT, env, timeout)
+        return subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
+                              text=True, encoding="utf-8", errors="replace", creationflags=BACKGROUND)
 
 
 def run_godot(command, env, timeout, expected_output=None, hide_window=False, accepted=(0,)):
     """Runs Godot and returns (exit code, log without colors, engine errors and warnings)."""
     try:
-        if hide_window and os.name == "nt":
-            import windows_desktop
-            result = windows_desktop.run(command, ROOT, env, timeout)
-        else:
-            result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
-                                    text=True, encoding="utf-8", errors="replace",
-                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+        result = run_process(command, env, timeout, hide_window)
+    except TimeoutError as error:
+        return 1, "", [str(error)]
     except subprocess.TimeoutExpired:
         return 1, "", [f"Godot timed out after {timeout}s: {' '.join(map(str, command))}"]
     except OSError as error:
@@ -47,6 +92,19 @@ def run_godot(command, env, timeout, expected_output=None, hide_window=False, ac
     if expected_output and expected_output not in log:
         errors.append("Godot exited before reaching " + expected_output)
     return result.returncode, log, errors
+
+
+def publish_report(path, text):
+    """Readers see a complete report even when another run writes the same output."""
+    file = tempfile.NamedTemporaryFile(dir=path.parent, mode="w", encoding="utf-8",
+                                       suffix=".tmp", delete=False)
+    tmp = Path(file.name)
+    try:
+        with file:
+            file.write(text)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def run_stage(command, env, as_json, *, fresh=False, spec=None):
@@ -156,7 +214,8 @@ def main():
                                       str(args.seeds), str(raw), str(args.first_seed))]
         elif args.mode == "smoke":
             commands = [godot_command(args.godot, "-s", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd",
-                                      "--ignoreHeadlessMode", "-a", "res://tests/scenes"),
+                                      "--ignoreHeadlessMode", "-rd", "res://reports/" + Path(tmp).name,
+                                      "-a", "res://tests/scenes"),
                         godot_command(args.godot, "-s", "res://tools/playtest_navigation.gd")]
         else:
             from datetime import datetime
@@ -182,10 +241,9 @@ def main():
                     errors.append(f"Unreadable run results: {error}")
             if len(runs) != args.seeds * 4:
                 errors.append("Incomplete seed matrix")
-            (REPORTS / "playtest.json").write_text(json.dumps({"runs": runs, "errors": errors},
-                                                   indent=2), encoding="utf-8")
+            publish_report(REPORTS / "playtest.json", json.dumps({"runs": runs, "errors": errors}, indent=2))
             summary = summarize(runs, errors)
-            (REPORTS / "playtest.md").write_text(summary, encoding="utf-8")
+            publish_report(REPORTS / "playtest.md", summary)
             print(summary)
             return 100 if errors or any(r["status"] != "complete" for r in runs) else 0
         if args.mode == "visual" and not errors:

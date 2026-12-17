@@ -24,7 +24,7 @@ import time
 
 sys.dont_write_bytecode = True
 import tool_cache
-from playtest import DEFAULT_ENGINE, ROOT, godot_command  # noqa: E402
+from playtest import BACKGROUND, DEFAULT_ENGINE, ROOT, WORKERS, godot_command, run_process  # noqa: E402
 
 GODOT = os.environ.get("GODOT_PATH", DEFAULT_ENGINE)
 SUMMARY_RE = re.compile(
@@ -43,9 +43,12 @@ LINT_STEPS = [
 def run(command, env=None, timeout=900):
     started = time.monotonic()
     try:
-        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=timeout,
-                                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+        if env is not None:
+            result = run_process(command, env, timeout)
+        else:
+            result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace", timeout=timeout,
+                                    creationflags=BACKGROUND)
         code, log = result.returncode, result.stdout + result.stderr
     except (OSError, subprocess.TimeoutExpired) as error:
         code, log = 1, str(error)
@@ -234,7 +237,7 @@ def _run_one_shard(godot, target):
     with tempfile.TemporaryDirectory(prefix="godot-test-") as tmp:
         env = dict(os.environ, APPDATA=tmp, XDG_DATA_HOME=tmp)
         # gdUnit chooses the same report number for suites started together.
-        report_dir = "res://reports/" + re.sub(r"[^a-zA-Z0-9_-]", "_", target)
+        report_dir = "res://reports/" + re.sub(r"[^a-zA-Z0-9_-]", "_", target) + "/" + Path(tmp).name
         code, log, seconds = run(godot_command(
             godot, "-s", "res://addons/gdUnit4/bin/GdUnitCmdTool.gd",
             "--ignoreHeadlessMode", "-rd", report_dir,
@@ -248,7 +251,7 @@ def _run_one_shard(godot, target):
             "summary": summary, "problems": problems}
 
 
-def run_test_shards(targets, godot=GODOT, workers=5, serial=False):
+def run_test_shards(targets, godot=GODOT, workers=WORKERS, serial=False):
     """Run one or more gdUnit4 targets (in parallel unless serial=True) and aggregate results."""
     if not targets:
         return {"name": "tests", "failed": False, "seconds": 0.0,
@@ -256,7 +259,7 @@ def run_test_shards(targets, godot=GODOT, workers=5, serial=False):
     started = time.monotonic()
     if not serial and workers > 1:
         targets = split_scenes(targets)
-    max_workers = 1 if serial else max(1, min(workers, len(targets)))
+    max_workers = 1 if serial else max(1, min(workers, len(targets), WORKERS))
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         shard_results = list(pool.map(lambda t: _run_one_shard(godot, t), targets))
     elapsed = time.monotonic() - started
@@ -308,7 +311,7 @@ def main():
     parser.add_argument("--changed", action="store_true",
                         help="run only test suites affected by current git changes")
     parser.add_argument("--serial", action="store_true", help="run test shards sequentially")
-    parser.add_argument("--workers", type=int, default=5, help="max parallel Godot test workers")
+    parser.add_argument("--workers", type=int, default=WORKERS, help="max parallel Godot test workers")
     parser.add_argument("--json", action="store_true", help="print machine-readable JSON summary")
     parser.add_argument("--godot", default=GODOT)
     args = parser.parse_args()

@@ -11,6 +11,7 @@ Safety: dry-run by default; never deletes git-tracked files or the player's real
 """
 
 import argparse
+from contextlib import nullcontext
 import json
 import os
 from pathlib import Path
@@ -22,7 +23,7 @@ import tempfile
 import time
 
 sys.dont_write_bytecode = True
-from playtest import REPORTS, ROOT  # noqa: E402
+from playtest import ROOT, engine_slot  # noqa: E402
 
 CATEGORIES = ("reports", "cache", "scratch", "orphans", "temp")
 SKIP_DIRS = {".git", ".godot", "addons", "android"}
@@ -41,15 +42,15 @@ TEMP_PREFIXES = (
 
 def _tracked_files(root):
     result = subprocess.run(
-        ["git", "ls-files"], cwd=root, capture_output=True, text=True,
+        ["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )
     if result.returncode != 0:
-        return set()
-    return {line.strip().replace("\\", "/") for line in result.stdout.splitlines() if line.strip()}
+        raise OSError("Cannot check tracked files: " + result.stderr.strip())
+    return set(result.stdout.split("\0"))
 
 
-def _entry_size(path):
+def _entry_size(path, cutoff=None):
     if path.is_file():
         try:
             return path.stat().st_size
@@ -57,11 +58,14 @@ def _entry_size(path):
             return 0
     total = 0
     for child in path.rglob("*"):
-        if child.is_file():
-            try:
-                total += child.stat().st_size
-            except OSError:
-                pass
+        try:
+            info = child.stat()
+            if cutoff is not None and info.st_mtime > cutoff:
+                return None
+            if child.is_file():
+                total += info.st_size
+        except OSError:
+            return None
     return total
 
 
@@ -88,9 +92,11 @@ def scan_leftovers(root=ROOT, categories=CATEGORIES, older_than_days=0.0,
 
     def add(category, path):
         resolved = path.resolve()
-        if resolved in seen or not path.exists():
+        base = Path(temp_dir or tempfile.gettempdir()) if category == "temp" else root
+        if resolved != base.resolve() / path.relative_to(base) or resolved in seen or not path.exists():
             return
-        if not _is_old_enough(path, older_than_days, now):
+        age = max(1.0, older_than_days) if category in {"temp", "reports"} else older_than_days
+        if not _is_old_enough(path, age, now):
             return
         try:
             rel = path.relative_to(root).as_posix()
@@ -98,12 +104,15 @@ def scan_leftovers(root=ROOT, categories=CATEGORIES, older_than_days=0.0,
             rel = str(path)
         if rel in tracked or (path.is_dir() and any(t.startswith(rel + "/") for t in tracked)):
             return
+        size = _entry_size(path, now - age * 86400 if age > 0 else None)
+        if size is None:
+            return
         seen.add(resolved)
         items.append({
             "category": category,
             "path": str(path),
             "rel": rel,
-            "bytes": _entry_size(path),
+            "bytes": size,
             "is_dir": path.is_dir(),
         })
 
@@ -113,7 +122,7 @@ def scan_leftovers(root=ROOT, categories=CATEGORIES, older_than_days=0.0,
 
     if selected.intersection({"cache", "scratch", "orphans"}):
         for base, dirs, names in os.walk(root):
-            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and d != "reports")
             folder = Path(base)
             if "cache" in selected and "__pycache__" in dirs:
                 add("cache", folder / "__pycache__")
@@ -184,11 +193,14 @@ def main():
     if bad:
         parser.error(f"unknown category: {', '.join(bad)} (valid: {', '.join(CATEGORIES)})")
 
-    items = scan_leftovers(ROOT, categories=cats, older_than_days=args.older_than_days)
+    try:
+        with engine_slot(exclusive=True, wait=0) if args.apply else nullcontext():
+            items = scan_leftovers(ROOT, categories=cats, older_than_days=args.older_than_days)
+            deleted, errors = delete_items(items) if args.apply else (0, [])
+    except OSError as error:
+        print(f"cleanup: {error}", file=sys.stderr)
+        return 100
     total_bytes = sum(i["bytes"] for i in items)
-    deleted, errors = (0, [])
-    if args.apply and items:
-        deleted, errors = delete_items(items)
 
     payload = {
         "applied": args.apply,

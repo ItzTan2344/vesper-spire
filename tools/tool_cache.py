@@ -16,6 +16,14 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
+def file_digest(path):
+    checksum = hashlib.sha256()
+    with path.open("rb") as source:
+        while block := source.read(256 * 1024):
+            checksum.update(block)
+    return checksum.hexdigest()
+
+
 def snapshot(godot, root=ROOT):
     """Hash source bytes, including untracked files, and the installed engine identity."""
     engine = Path(shutil.which(godot) or godot).resolve()
@@ -41,7 +49,7 @@ def snapshot(godot, root=ROOT):
                 continue
             if rel.startswith(".") and "/" in rel and not rel.endswith((".gd", "gdlintrc", "gdformatrc")):
                 continue
-            files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
+            files[rel] = file_digest(path)
     return digest([str(engine), stamps, files]), files
 
 
@@ -51,7 +59,7 @@ def imports(root=ROOT):
                                            "scene_groups_cache.cfg")]
     try:
         files.extend((directory / "imported").iterdir())
-        return digest({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files})
+        return digest({p.name: file_digest(p) for p in files})
     except OSError:
         return None
 
