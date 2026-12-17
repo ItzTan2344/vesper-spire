@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_3ydkd"]
 [ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="5_hke3a"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_1habi"]
-[ext_resource type="Texture2D" path="res://assets/cards/portraits/solenne.svg" id="art_img"]
 
 [sub_resource type="Resource" id="Resource_e81lm"]
 script = ExtResource("1_wtmod")
@@ -79,7 +78,7 @@ family = &"crown_academy"
 element = &"fire"
 rarity = &"legendary"
 role = &"attacker"
-art = ExtResource("art_img")
+art_path = "res://assets/cards/portraits/solenne.svg"
 base_stats = SubResource("Resource_e81lm")
 skill_1 = SubResource("Resource_cnx3d")
 skill_2 = SubResource("Resource_ot3dl")

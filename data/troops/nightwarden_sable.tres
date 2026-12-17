@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="eff"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="skill"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
-[ext_resource type="Texture2D" path="res://assets/cards/portraits/nightwarden_sable.svg" id="art_img"]
 
 [sub_resource type="Resource" id="Resource_1"]
 script = ExtResource("stat")
@@ -91,7 +90,7 @@ family = &"veil_clan"
 element = &"fire"
 rarity = &"legendary"
 role = &"controller"
-art = ExtResource("art_img")
+art_path = "res://assets/cards/portraits/nightwarden_sable.svg"
 base_stats = SubResource("Resource_1")
 skill_1 = SubResource("Resource_5")
 skill_2 = SubResource("Resource_8")

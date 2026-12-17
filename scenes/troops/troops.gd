@@ -20,6 +20,8 @@ var _gear_preview: ConfirmationDialog
 var _comparison: AcceptDialog
 var _list_scroll: ScrollContainer
 var _details_scroll: ScrollContainer
+var _details: VBoxContainer
+var _cards := {}
 var _last_selected: StringName
 
 
@@ -51,6 +53,8 @@ func refresh() -> void:
 		else 0
 	)
 	clear(content)
+	_cards.clear()
+	_details = null
 	var save := GameState.save
 	var catalog := GameState.catalog
 	var all_ids: Array = save.troops.keys()
@@ -104,22 +108,35 @@ func refresh() -> void:
 			card.selected = id == selected
 			card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
 			grid.add_child(card)
+			_cards[id] = card
 		_list_scroll.set_deferred("scroll_vertical", scroll_position)
 
 	_details_scroll = ScrollContainer.new()
 	_details_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
 	_details_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	split.add_child(_details_scroll)
-	var details := VBoxContainer.new()
-	details.size_flags_horizontal = SIZE_EXPAND_FILL
-	details.add_theme_constant_override("separation", 12)
-	_details_scroll.add_child(details)
-	_fill_details(details, selected)
+	_details = VBoxContainer.new()
+	_details.size_flags_horizontal = SIZE_EXPAND_FILL
+	_details.add_theme_constant_override("separation", 12)
+	_details_scroll.add_child(_details)
+	_fill_details(_details, selected)
 	_last_selected = selected
 	_details_scroll.set_deferred("scroll_vertical", details_scroll_pos)
 
 
 func select(id: StringName) -> void:
+	if _cards.has(id) and is_instance_valid(_details):
+		if _cards.has(selected):
+			(_cards[selected] as TroopCard).selected = false
+		var changed_selection := selected != id
+		selected = id
+		_last_selected = id
+		(_cards[selected] as TroopCard).selected = true
+		clear(_details)
+		_fill_details(_details, selected)
+		if changed_selection:
+			_details_scroll.set_deferred("scroll_vertical", 0)
+		return
 	selected = id
 	refresh()
 

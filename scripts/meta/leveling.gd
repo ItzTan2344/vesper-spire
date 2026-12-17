@@ -28,6 +28,22 @@ static func team_at(team: Array[TroopData], level: int, balance: BalanceData) ->
 	return result
 
 
+## Stats for an owned troop: level scaling plus equipped gear and set bonuses.
+static func stats_for(
+	troop: TroopData, level: int, gear: Array[GearData], balance: BalanceData
+) -> StatBlock:
+	var result := stats_at(troop.base_stats, level, balance.growth)
+	for piece in gear:
+		_add_stats(result, piece.stats)
+	for entry in active_gear_sets(gear):
+		var gear_set: GearSetData = entry.set
+		if entry.count >= 2 and gear_set.bonus_2:
+			_add_stats(result, gear_set.bonus_2)
+		if entry.count >= 3 and gear_set.bonus_3:
+			_add_stats(result, gear_set.bonus_3)
+	return result
+
+
 ## An owned troop ready for battle: level scaling, then flat gear stats, then skill levels.
 ## `skill_levels` holds the Skill 1 and Skill 2 levels.
 static func build(
@@ -37,15 +53,8 @@ static func build(
 	gear: Array[GearData],
 	balance: BalanceData
 ) -> TroopData:
-	var result := troop_at(troop, level, balance)
-	for piece in gear:
-		_add_stats(result.base_stats, piece.stats)
-	for entry in active_gear_sets(gear):
-		var gear_set: GearSetData = entry.set
-		if entry.count >= 2 and gear_set.bonus_2:
-			_add_stats(result.base_stats, gear_set.bonus_2)
-		if entry.count >= 3 and gear_set.bonus_3:
-			_add_stats(result.base_stats, gear_set.bonus_3)
+	var result: TroopData = troop.duplicate()
+	result.base_stats = stats_for(troop, level, gear, balance)
 	result.skill_1 = skill_at(troop.skill_1, skill_levels[0], balance)
 	result.skill_2 = skill_at(troop.skill_2, skill_levels[1], balance)
 	return result

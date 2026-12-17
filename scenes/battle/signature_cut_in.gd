@@ -84,15 +84,13 @@ func _build(troop: TroopData, skill_name: String) -> void:
 	var align := HORIZONTAL_ALIGNMENT_LEFT if _from_left else HORIZONTAL_ALIGNMENT_RIGHT
 	var tag := Label.new()
 	tag.text = "SIGNATURE  ·  %s" % troop.display_name.to_upper()
-	var tag_font := FontVariation.new()
-	tag_font.base_font = Palette.HEAVY_FONT
-	tag_font.spacing_glyph = 3
+	var tag_font := Palette.spaced_font(Palette.HEAVY_FONT, 3)
 	tag.label_settings = Palette.text_settings(15, _tint.lightened(0.55), tag_font)
 	tag.horizontal_alignment = align
 	col.add_child(tag)
 	var title := Label.new()
 	title.text = skill_name.to_upper()
-	var settings := Palette.title_settings(54, Palette.TEXT)
+	var settings: LabelSettings = Palette.title_settings(54, Palette.TEXT).duplicate()
 	settings.outline_size = 8
 	settings.outline_color = Color(0.03, 0.02, 0.08, 0.95)
 	title.label_settings = settings

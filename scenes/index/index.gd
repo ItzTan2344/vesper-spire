@@ -21,6 +21,10 @@ const RECORD_ICONS := {
 var tab := 0
 var selected: StringName
 
+var _troop_cards := {}
+var _troop_details_box: VBoxContainer
+var _troop_details_scroll: ScrollContainer
+
 
 func _title() -> String:
 	return "Index"
@@ -28,6 +32,9 @@ func _title() -> String:
 
 func refresh() -> void:
 	clear(content)
+	_troop_cards.clear()
+	_troop_details_box = null
+	_troop_details_scroll = null
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	content.add_child(tabs)
@@ -116,15 +123,32 @@ func _troops_tab() -> void:
 			card.modulate = UNOWNED_FADE
 		card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
 		grid.add_child(card)
+		_troop_cards[id] = card
 
-	var details := VBoxContainer.new()
-	details.size_flags_horizontal = SIZE_EXPAND_FILL
-	details.add_theme_constant_override("separation", 12)
-	_scroll(split).add_child(details)
-	_troop_details(details, catalog.troops[selected], owned.has(selected))
+	_troop_details_box = VBoxContainer.new()
+	_troop_details_box.size_flags_horizontal = SIZE_EXPAND_FILL
+	_troop_details_box.add_theme_constant_override("separation", 12)
+	_troop_details_scroll = _scroll(split)
+	_troop_details_scroll.add_child(_troop_details_box)
+	_troop_details(_troop_details_box, catalog.troops[selected], owned.has(selected))
 
 
 func select(id: StringName) -> void:
+	if tab == 0 and _troop_cards.has(id) and is_instance_valid(_troop_details_box):
+		if _troop_cards.has(selected):
+			(_troop_cards[selected] as TroopCard).selected = false
+		var changed_selection := selected != id
+		selected = id
+		(_troop_cards[selected] as TroopCard).selected = true
+		clear(_troop_details_box)
+		_troop_details(
+			_troop_details_box,
+			GameState.catalog.troops[selected],
+			GameState.save.troops.has(selected)
+		)
+		if changed_selection:
+			_troop_details_scroll.set_deferred("scroll_vertical", 0)
+		return
 	selected = id
 	refresh()
 

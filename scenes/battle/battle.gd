@@ -882,12 +882,12 @@ func _float_text(card: TroopCard, text: String, color: Color, font_size: int) ->
 	var label := Label.new()
 	label.z_index = 10
 	label.text = text
-	var settings := Palette.text_settings(font_size, color, Palette.HEAVY_FONT)
-	settings.outline_size = 7
-	settings.outline_color = Color(0.03, 0.02, 0.06, 0.95)
-	settings.shadow_size = 4
-	settings.shadow_color = Color(0, 0, 0, 0.5)
-	label.label_settings = settings
+	var s: LabelSettings = Palette.text_settings(font_size, color, Palette.HEAVY_FONT).duplicate()
+	s.outline_size = 7
+	s.outline_color = Color(0.03, 0.02, 0.06, 0.95)
+	s.shadow_size = 4
+	s.shadow_color = Color(0, 0, 0, 0.5)
+	label.label_settings = s
 	_arena.add_child(label)
 	var label_size := label.get_combined_minimum_size()
 	label.pivot_offset = label_size / 2

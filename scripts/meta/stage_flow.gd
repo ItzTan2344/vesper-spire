@@ -30,6 +30,26 @@ static func owned_troop(
 	save: PlayerSave, id: StringName, catalog: Catalog, slot: StringName = &"", uid := 0
 ) -> TroopData:
 	var owned: PlayerSave.OwnedTroop = save.troops[id]
+	var gear := _equipped_gear(save, owned, catalog, slot, uid)
+	return Leveling.build(
+		catalog.troops[id], owned.level, owned.skill_levels, gear, catalog.balance
+	)
+
+
+## Built stats for an owned troop without duplicating its TroopData or SkillData resources.
+static func owned_stats(save: PlayerSave, id: StringName, catalog: Catalog) -> StatBlock:
+	var owned: PlayerSave.OwnedTroop = save.troops[id]
+	var gear := _equipped_gear(save, owned, catalog)
+	return Leveling.stats_for(catalog.troops[id], owned.level, gear, catalog.balance)
+
+
+static func _equipped_gear(
+	save: PlayerSave,
+	owned: PlayerSave.OwnedTroop,
+	catalog: Catalog,
+	slot: StringName = &"",
+	uid := 0
+) -> Array[GearData]:
 	var gear: Array[GearData] = []
 	for worn_slot: StringName in owned.gear:
 		if worn_slot != slot:
@@ -37,9 +57,7 @@ static func owned_troop(
 			gear.append(Upgrades.gear_piece(save, worn_uid, catalog))
 	if uid:
 		gear.append(Upgrades.gear_piece(save, uid, catalog))
-	return Leveling.build(
-		catalog.troops[id], owned.level, owned.skill_levels, gear, catalog.balance
-	)
+	return gear
 
 
 static func enemy_team(stage: StageData, balance: BalanceData) -> Array[TroopData]:

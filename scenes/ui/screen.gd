@@ -302,7 +302,7 @@ static func owned_card(id: StringName) -> TroopCard:
 	var card := TroopCard.new()
 	card.setup_troop(
 		catalog.troops[id],
-		StageFlow.owned_troop(save, id, catalog).base_stats,
+		StageFlow.owned_stats(save, id, catalog),
 		owned.level,
 		owned.stars,
 		catalog.balance.max_stars

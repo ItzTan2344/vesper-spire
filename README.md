@@ -27,8 +27,7 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 ## Run from source on Windows
 
 1. Install the standard build of [Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/).
-2. Clone this repo and open `project.godot` in Godot.
-3. Press **F5**.
+2. Clone this repo and run `tools/play.bat` (or open `project.godot` in Godot and press **F5**).
 
 ## Development
 

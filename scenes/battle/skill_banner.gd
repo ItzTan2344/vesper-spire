@@ -113,9 +113,7 @@ func _make_text(troop: TroopData, skill_name: String) -> VBoxContainer:
 
 	var caster_label := Label.new()
 	caster_label.text = troop.display_name.to_upper()
-	var sub_font := FontVariation.new()
-	sub_font.base_font = Palette.HEAVY_FONT
-	sub_font.spacing_glyph = 2
+	var sub_font := Palette.spaced_font(Palette.HEAVY_FONT, 2)
 	caster_label.label_settings = Palette.text_settings(12, _tint.lightened(0.45), sub_font)
 	caster_label.horizontal_alignment = align
 	caster_label.mouse_filter = MOUSE_FILTER_IGNORE
@@ -123,7 +121,7 @@ func _make_text(troop: TroopData, skill_name: String) -> VBoxContainer:
 
 	var title := Label.new()
 	title.text = skill_name.to_upper()
-	var settings := Palette.title_settings(26, Palette.TEXT)
+	var settings: LabelSettings = Palette.title_settings(26, Palette.TEXT).duplicate()
 	settings.outline_size = 5
 	settings.outline_color = Color(0.03, 0.02, 0.08, 0.95)
 	title.label_settings = settings

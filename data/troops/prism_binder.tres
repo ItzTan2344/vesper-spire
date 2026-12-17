@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
 [ext_resource type="Resource" path="res://data/domains/cinder_prism.tres" id="7_dom"]
-[ext_resource type="Texture2D" path="res://assets/cards/portraits/prism_binder.svg" id="art_img"]
 
 [sub_resource type="Resource" id="Resource_stats"]
 script = ExtResource("1_stat")
@@ -85,7 +84,7 @@ family = &"prism_wardens"
 element = &"fire"
 rarity = &"rare"
 role = &"attacker"
-art = ExtResource("art_img")
+art_path = "res://assets/cards/portraits/prism_binder.svg"
 base_stats = SubResource("Resource_stats")
 skill_1 = SubResource("Resource_skill1")
 skill_2 = SubResource("Resource_skill2")

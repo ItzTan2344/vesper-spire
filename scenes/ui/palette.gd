@@ -58,6 +58,10 @@ const DISPLAY_FONT: Font = preload("res://assets/fonts/display.tres")
 const BOLD_FONT: Font = preload("res://assets/fonts/BarlowSemiCondensed-Bold.ttf")
 const HEAVY_FONT: Font = preload("res://assets/fonts/BarlowSemiCondensed-ExtraBold.ttf")
 
+static var _title_cache := {}
+static var _text_cache := {}
+static var _spaced_font_cache := {}
+
 
 static func element(id: StringName) -> Color:
 	return ELEMENTS.get(id, MUTED)
@@ -67,8 +71,24 @@ static func rarity(id: StringName) -> Color:
 	return RARITIES.get(id, MUTED)
 
 
+## A cached FontVariation with extra glyph spacing (shared across cards and banners).
+static func spaced_font(base: Font, spacing: int) -> FontVariation:
+	var key := [base, spacing]
+	if _spaced_font_cache.has(key):
+		return _spaced_font_cache[key]
+	var variation := FontVariation.new()
+	variation.base_font = base
+	variation.spacing_glyph = spacing
+	_spaced_font_cache[key] = variation
+	return variation
+
+
 ## A Label in the display font, with an outline and a soft shadow for titles.
+## Returned resource is shared; duplicate() it before mutating.
 static func title_settings(font_size: int, color := GOLD) -> LabelSettings:
+	var key := [font_size, color]
+	if _title_cache.has(key):
+		return _title_cache[key]
 	var settings := LabelSettings.new()
 	settings.font = DISPLAY_FONT
 	settings.font_size = font_size
@@ -79,14 +99,20 @@ static func title_settings(font_size: int, color := GOLD) -> LabelSettings:
 	settings.shadow_size = 6
 	settings.shadow_color = Color(0, 0, 0, 0.45)
 	settings.shadow_offset = Vector2(0, 3)
+	_title_cache[key] = settings
 	return settings
 
 
+## Returned resource is shared; duplicate() it before mutating.
 static func text_settings(font_size: int, color := TEXT, font: Font = BOLD_FONT) -> LabelSettings:
+	var key := [font_size, color, font]
+	if _text_cache.has(key):
+		return _text_cache[key]
 	var settings := LabelSettings.new()
 	settings.font = font
 	settings.font_size = font_size
 	settings.font_color = color
+	_text_cache[key] = settings
 	return settings
 
 

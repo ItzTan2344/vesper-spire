@@ -7,3 +7,4 @@ reports/*
 .claude/settings.local.json
 __pycache__/
 loop/
+*.lnk

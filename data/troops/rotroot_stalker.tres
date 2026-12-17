@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_ubhsc"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="4_oa5vi"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="5_5l8k5"]
-[ext_resource type="Texture2D" path="res://assets/cards/portraits/rotroot_stalker.svg" id="art_img"]
 
 [sub_resource type="Resource" id="Resource_1123c"]
 script = ExtResource("1_ii0ac")
@@ -68,7 +67,7 @@ family = &"hollowborn"
 element = &"nature"
 rarity = &"rare"
 role = &"attacker"
-art = ExtResource("art_img")
+art_path = "res://assets/cards/portraits/rotroot_stalker.svg"
 base_stats = SubResource("Resource_1123c")
 skill_1 = SubResource("Resource_0lbc4")
 skill_2 = SubResource("Resource_4uqtk")

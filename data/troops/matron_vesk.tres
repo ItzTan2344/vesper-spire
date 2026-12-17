@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cppgf"]
 [ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_j1xkj"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_fd2sa"]
-[ext_resource type="Texture2D" path="res://assets/cards/portraits/matron_vesk.svg" id="art_img"]
 
 [sub_resource type="Resource" id="Resource_4t17y"]
 script = ExtResource("1_atvuq")
@@ -78,7 +77,7 @@ family = &"hollowborn"
 element = &"dark"
 rarity = &"legendary"
 role = &"attacker"
-art = ExtResource("art_img")
+art_path = "res://assets/cards/portraits/matron_vesk.svg"
 base_stats = SubResource("Resource_4t17y")
 skill_1 = SubResource("Resource_ws7hr")
 skill_2 = SubResource("Resource_gpka3")

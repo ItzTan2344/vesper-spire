@@ -22,6 +22,9 @@ const STATUS_ICONS := {
 	EffectData.Status.SPD_DOWN: &"spd",
 }
 
+static var _frame_cache := {}
+static var _framed_style_cache := {}
+
 var max_hp := 1
 var hp := 0
 var troop: TroopData
@@ -206,9 +209,7 @@ func _build() -> void:
 	info_margin.add_child(info)
 	_tag_label = Label.new()
 	_tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var tag_font := FontVariation.new()
-	tag_font.base_font = Palette.HEAVY_FONT
-	tag_font.spacing_glyph = 2
+	var tag_font := Palette.spaced_font(Palette.HEAVY_FONT, 2)
 	_tag_label.label_settings = Palette.text_settings(11, Palette.GOLD, tag_font)
 	info.add_child(_tag_label)
 	_name_label = Label.new()
@@ -670,8 +671,8 @@ func _apply_troop(p_troop: TroopData) -> void:
 
 ## Card art: the portrait plus the rarity frame. Without either, the old monogram look stays.
 func _apply_art() -> void:
-	var frame_path := FRAME_PATH % troop.rarity
-	_has_art = troop.art != null and ResourceLoader.exists(frame_path)
+	var frame := _rarity_frame(troop.rarity)
+	_has_art = troop.art != null and frame != null
 	_portrait_material.set_shader_parameter("illustrated", _has_art)
 	_art.material = _portrait_material
 	_shader_rect.visible = not _has_art
@@ -682,13 +683,30 @@ func _apply_art() -> void:
 	if not _has_art:
 		add_theme_stylebox_override("panel", _style)
 		return
-	var frame := load(frame_path) as Texture2D
 	_art.texture = troop.art
 	_frame_top.texture = frame
+	add_theme_stylebox_override("panel", _framed_style(troop.rarity, frame))
+
+
+static func _rarity_frame(rarity: StringName) -> Texture2D:
+	if _frame_cache.has(rarity):
+		return _frame_cache[rarity]
+	var frame_path := FRAME_PATH % rarity
+	var frame: Texture2D = (
+		load(frame_path) as Texture2D if ResourceLoader.exists(frame_path) else null
+	)
+	_frame_cache[rarity] = frame
+	return frame
+
+
+static func _framed_style(rarity: StringName, frame: Texture2D) -> StyleBoxTexture:
+	if _framed_style_cache.has(rarity):
+		return _framed_style_cache[rarity]
 	var framed := StyleBoxTexture.new()
 	framed.texture = frame
 	framed.set_content_margin_all(4)
-	add_theme_stylebox_override("panel", framed)
+	_framed_style_cache[rarity] = framed
+	return framed
 
 
 func _set_stats(atk: int, def: int, spd: int) -> void:
