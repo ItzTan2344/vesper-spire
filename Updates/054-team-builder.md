@@ -1,7 +1,7 @@
-# 053: Team builder
+# 054: Team builder
 
 - **Date:** 2026-12-17
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-17)
 - **Asked by the user:** Make the Team tab clearer and easier to use on a branch from main, then optimize it.
 
 ## Decisions
