@@ -343,6 +343,10 @@ func test_index_shows_every_troop_and_marks_owned() -> void:
 	var screen: Node = runner.scene()
 	var total := GameState.catalog.troops.size()
 	var owned := GameState.save.troops.size()
+	# Cards build a few per frame; the first rows are there at once.
+	var first_rows := screen.find_children("*", "TroopCard", true, false).size()
+	assert_int(first_rows).is_equal(mini(total, screen.CARDS_PER_FRAME))
+	await runner.simulate_frames(ceili(float(total) / screen.CARDS_PER_FRAME))
 	var cards := screen.find_children("*", "TroopCard", true, false)
 	assert_int(cards.size()).is_equal(total)
 	var collected: Label = screen.find_child("Collected", true, false)
@@ -367,7 +371,9 @@ func test_index_shows_every_troop_and_marks_owned() -> void:
 func test_index_tabs_and_family_links() -> void:
 	var runner := scene_runner("res://scenes/index/index.tscn")
 	var screen: Node = runner.scene()
+	var page: Control = screen.get("_troops_page")
 	H.button_starting(screen, "Gear").pressed.emit()
+	assert_bool(page.visible).is_false()
 	assert_str(H.labels(screen)).contains("Drops from: ")
 	H.button_starting(screen, "Status effects").pressed.emit()
 	assert_str(H.labels(screen)).contains("Skips its turns")
@@ -375,6 +381,11 @@ func test_index_tabs_and_family_links() -> void:
 	H.button_starting(screen, "Veil Sage Ihara").pressed.emit()
 	assert_int(screen.get("tab")).is_equal(0)
 	assert_str(screen.get("selected")).is_equal(&"ihara")
+	# Switching tabs keeps the Troops page; a save change rebuilds it.
+	assert_object(screen.get("_troops_page")).is_same(page)
+	assert_bool(page.visible).is_true()
+	GameState.changed.emit()
+	assert_object(screen.get("_troops_page")).is_not_same(page)
 	GameState.save.battles_won = 3
 	H.button_starting(screen, "Records").pressed.emit()
 	var records: GridContainer = screen.find_child("RecordsGrid", true, false)

@@ -26,7 +26,9 @@ var art: Texture2D:
 	get:
 		if not _art_loaded:
 			_art_loaded = true
-			if not art_path.is_empty():
+			if _art_requested:
+				_art = ResourceLoader.load_threaded_get(art_path)
+			elif not art_path.is_empty():
 				_art = load(art_path)
 		return _art
 	set(value):
@@ -34,3 +36,13 @@ var art: Texture2D:
 		_art_loaded = true
 var _art: Texture2D
 var _art_loaded := false
+var _art_requested := false
+
+
+## Starts decoding the portrait on a worker thread; the next `art` read picks it up.
+func request_art() -> void:
+	# The headless dummy renderer's texture table isn't thread-safe; plain lazy load there.
+	if DisplayServer.get_name() == "headless":
+		return
+	if not _art_loaded and not _art_requested and not art_path.is_empty():
+		_art_requested = ResourceLoader.load_threaded_request(art_path) == OK
