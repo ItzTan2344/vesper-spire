@@ -118,6 +118,30 @@ func test_team_search_filters_roster_and_swaps_deployed_troops() -> void:
 	assert_array(GameState.save.team).is_equal([original[1], original[0], original[2], original[3]])
 
 
+func test_team_reuses_filtered_rows_and_cards_during_selection() -> void:
+	var screen := scene_runner("res://scenes/team/team.tscn").scene()
+	var card := screen.find_child("Slot0", true, false) as TroopCard
+	var mist := screen.find_child("Pick_mist_initiate", true, false) as Button
+	var search := screen.find_child("RosterSearch", true, false) as LineEdit
+	search.text = "mist"
+	search.text_changed.emit(search.text)
+	card.pressed.emit()
+	assert_bool(card.selected).is_true()
+	assert_bool(mist.disabled).is_false()
+	H.button_starting(screen, "Cancel").pressed.emit()
+	assert_bool(card.selected).is_false()
+	assert_bool(mist.disabled).is_true()
+	H.button_starting(screen, "Setup").pressed.emit()
+	H.button_starting(screen, "Roster").pressed.emit()
+	assert_object(screen.find_child("Slot0", true, false)).is_same(card)
+	card.pressed.emit()
+	mist.pressed.emit()
+	assert_object(screen.find_child("Pick_mist_initiate", true, false)).is_same(mist)
+	assert_bool(mist.disabled).is_true()
+	assert_str(search.text).is_equal("mist")
+	assert_bool((screen.find_child("Pick_cinder_ghoul", true, false) as Button).visible).is_false()
+
+
 func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
 	for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
 		owned.level = 15
