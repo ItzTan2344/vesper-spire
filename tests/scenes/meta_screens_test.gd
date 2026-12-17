@@ -21,7 +21,7 @@ func test_hub_links_every_screen() -> void:
 		assert_object(H.button_starting(runner.scene(), text)).is_not_null()
 	# Stages leads the menu (open formation slots are buttons too, so skip them).
 	var menu := H.buttons(runner.scene()).filter(
-		func(b: Button) -> bool: return b.name not in ["EmptySlot", "CollectIdle"]
+		func(b: Button) -> bool: return b.name not in ["EmptySlot", "CollectIdle", "QuickFight"]
 	)
 	assert_str(menu[0].text).is_equal("Stages")
 	await runner.simulate_frames(1)

@@ -14,6 +14,35 @@ var _rounds: OptionButton
 var _no_matches: Label
 var _sim: BattleSim
 var _events: Array[BattleEvent] = []
+var _results_overlay: Control
+var _result_panel: Control
+
+
+## Creates, anchors, and attaches a CombatLogPanel to `parent`, keeping `result_panel` shifted
+## clear of the drawer whenever both are visible.
+static func attach(
+	parent: Node, z: int, results_overlay: Control, result_panel: Control
+) -> CombatLogPanel:
+	var panel := CombatLogPanel.new()
+	panel.z_index = z
+	panel.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
+	panel.offset_left = -400
+	panel.offset_right = -16
+	panel.offset_top = 70
+	panel.offset_bottom = -16
+	panel._results_overlay = results_overlay
+	panel._result_panel = result_panel
+	panel.hide()
+	panel.visibility_changed.connect(panel.sync_results_position)
+	parent.add_child(panel)
+	return panel
+
+
+func sync_results_position() -> void:
+	if not is_instance_valid(_results_overlay) or not _results_overlay.visible:
+		return
+	var shift := -180.0 if visible else 0.0
+	_result_panel.position.x = (_results_overlay.size.x - _result_panel.size.x) / 2.0 + shift
 
 
 func _init() -> void:

@@ -76,6 +76,7 @@ var _suggest_rematch_button: Button
 var _troops_button: Button
 var _team_button: Button
 var _log_panel: CombatLogPanel
+var _top_log_button: Button
 ## Events of the current battle that playback has reached. Skip shows the rest at once.
 var _shown_events := 0
 var _skip_button: Button
@@ -201,6 +202,8 @@ func start() -> void:
 	_pause_button.button_pressed = false
 	_pause_button.disabled = false
 	_skip_button.disabled = false
+	if _top_log_button:
+		_top_log_button.show()
 	Screen.clear(_reward_row)
 	_retreat_button.disabled = false
 	_floor = ArenaLayout.make_floor(self, ALLY_GLOW, ENEMY_GLOW)
@@ -614,25 +617,17 @@ func _on_suggest_rematch() -> void:
 ## The Log buttons toggle a panel on the right that fills during playback. It sits above
 ## the results overlay, so it can be read after the battle too.
 func _build_log() -> void:
-	var log_button := Screen.button("Log", toggle_log)
-	log_button.custom_minimum_size.x = 70
-	$TopBar.add_child(log_button)
-	$TopBar.move_child(log_button, _retreat_button.get_index())
+	_top_log_button = Screen.button("Log", toggle_log)
+	_top_log_button.custom_minimum_size.x = 70
+	$TopBar.add_child(_top_log_button)
+	$TopBar.move_child(_top_log_button, _retreat_button.get_index())
 	_skip_button = Screen.button("Skip", skip)
 	_skip_button.custom_minimum_size.x = 70
 	_skip_button.tooltip_text = "Jump to the result. The outcome doesn't change."
 	$TopBar.add_child(_skip_button)
 	$TopBar.move_child(_skip_button, _retreat_button.get_index())
 	_result_btn(_result_actions, "Log", toggle_log, 80).show()
-	_log_panel = CombatLogPanel.new()
-	_log_panel.z_index = _fx_overlay.z_index + 1
-	_log_panel.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
-	_log_panel.offset_left = -400
-	_log_panel.offset_right = -16
-	_log_panel.offset_top = 70
-	_log_panel.offset_bottom = -16
-	_log_panel.hide()
-	add_child(_log_panel)
+	_log_panel = CombatLogPanel.attach(self, _fx_overlay.z_index + 1, _results, _result_panel)
 
 
 func toggle_log() -> void:
@@ -709,6 +704,8 @@ func _finish(won: bool, title: String, detail: String, suggest_rematch := false)
 	_pause_button.button_pressed = false
 	_pause_button.disabled = true
 	_skip_button.disabled = true
+	if _top_log_button:
+		_top_log_button.hide()
 	(%ResultBanner as ResultBanner).show_result(title, won)
 	var tint := Palette.GOLD if won else Color("e8a0a0")
 	_result_title.label_settings = Palette.title_settings(64, tint)
@@ -717,6 +714,7 @@ func _finish(won: bool, title: String, detail: String, suggest_rematch := false)
 	)
 	_result_detail.text = detail
 	_results.show()
+	_log_panel.sync_results_position()
 	_results.modulate.a = 0.0
 	_result_panel.pivot_offset = _result_panel.size / 2
 	_result_panel.scale = Vector2(0.85, 0.85)

@@ -82,3 +82,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 048 | [Player-perspective playthrough](048-player-playthrough.md) | approved (2026-12-16) |
 | 049 | [Defeat-to-rematch flow and encounter art](049-defeat-to-rematch.md) | approved (2026-12-16) |
 | 050 | [Root game launcher, faster startup and UI efficiency](050-play-launcher.md) | approved (2026-12-17) |
+| 052 | [UI and UX polish across all screens](052-ui-ux-polish.md) | approved (2026-12-17) |

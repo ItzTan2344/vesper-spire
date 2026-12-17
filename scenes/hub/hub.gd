@@ -2,6 +2,8 @@ extends Screen
 ## Main menu: the game's title, the current team and big links to every screen.
 
 const TEAM := "res://scenes/team/team.tscn"
+const TROOPS := "res://scenes/troops/troops.tscn"
+const BATTLE := "res://scenes/battle/battle.tscn"
 const LINKS := [
 	["Stages", "res://scenes/stages/stages.tscn", &"atk"],
 	["The Spire", "res://scenes/spire/spire.tscn", &"tower"],
@@ -75,7 +77,13 @@ func refresh() -> void:
 		holder.add_child(caption)
 		var card: Control
 		if id:
-			card = owned_card(id)
+			var troop_card := owned_card(id)
+			troop_card.clickable = true
+			troop_card.tooltip_text = (
+				"Click to inspect or upgrade %s" % GameState.catalog.troops[id].display_name
+			)
+			troop_card.pressed.connect(_open_troop.bind(id))
+			card = troop_card
 		else:
 			card = empty_slot("Add troop", SLOT_HINTS[slot], GameState.change_screen.bind(TEAM))
 		holder.add_child(card)
@@ -103,7 +111,8 @@ func refresh() -> void:
 
 ## A count pill at the tile's right edge. Hovering the tile lists what is ready.
 func _add_badge(tile: Button, notice: Dictionary) -> void:
-	var badge := chip_panel(&"check", str(notice.count), 16, Palette.GOLD)
+	var shown_count := "9+" if notice.count > 9 else str(notice.count)
+	var badge := chip_panel(&"star", shown_count, 15, Palette.GOLD)
 	badge.name = "Badge"
 	badge.mouse_filter = MOUSE_FILTER_IGNORE
 	badge.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE, 14)
@@ -249,6 +258,15 @@ func _campaign_card(
 		bar.value = cleared_count
 		left.add_child(bar)
 
+	var actions := HBoxContainer.new()
+	actions.size_flags_vertical = SIZE_SHRINK_CENTER
+	actions.add_theme_constant_override("separation", 8)
+	if next_stage and StageFlow.has_team(save):
+		var fight_btn := accent_button("Fight", _fight_next.bind(next_stage))
+		fight_btn.name = "QuickFight"
+		fight_btn.custom_minimum_size = Vector2(92, 42)
+		fight_btn.tooltip_text = "Fight %s right away" % next_stage.display_name
+		actions.add_child(fight_btn)
 	var cta := PanelContainer.new()
 	cta.size_flags_vertical = SIZE_SHRINK_CENTER
 	var cta_style := Palette.panel_style(Color(Palette.GOLD, 0.16), Palette.GOLD, 8)
@@ -257,7 +275,8 @@ func _campaign_card(
 	var cta_label := label("Stages ›", 16, Palette.GOLD)
 	cta_label.add_theme_font_override("font", Palette.HEAVY_FONT)
 	cta.add_child(cta_label)
-	outer.add_child(cta)
+	actions.add_child(cta)
+	outer.add_child(actions)
 	return card
 
 
@@ -267,9 +286,15 @@ func _idle_card(save: PlayerSave) -> PanelContainer:
 	var now := Clock.now()
 	var reward := Idle.pending(save, balance, now)
 	var full := Idle.is_full(save, balance, now)
+	var can_claim := Idle.can_claim(save, balance, now)
 	var card := PanelContainer.new()
 	card.name = "IdleCard"
-	var style := Palette.panel_style(Color(Palette.PANEL, 0.9), Palette.LINE, 12, Palette.GOOD)
+	var style := Palette.panel_style(
+		Color(Palette.PANEL, 0.9),
+		Palette.LINE,
+		12,
+		Palette.GOOD if can_claim else Color.TRANSPARENT
+	)
 	style.set_content_margin_all(8)
 	card.add_theme_stylebox_override("panel", style)
 	var potions := Idle.potions_per_hour(save, balance)
@@ -302,3 +327,13 @@ func _idle_card(save: PlayerSave) -> PanelContainer:
 func _collect_idle() -> void:
 	if not Idle.claim(GameState.save, GameState.catalog.balance, Clock.now()).is_empty():
 		GameState.commit()
+
+
+func _open_troop(id: StringName) -> void:
+	GameState.pending_troop_id = id
+	GameState.change_screen(TROOPS)
+
+
+func _fight_next(stage: StageData) -> void:
+	GameState.pending_stage = stage
+	GameState.change_screen(BATTLE)

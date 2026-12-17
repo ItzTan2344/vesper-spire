@@ -37,7 +37,8 @@ func _ready() -> void:
 	_preview.ok_button_text = "Close"
 	_preview.min_size = Vector2i(720, 0)
 	_preview.add_button("Suggest Team", false, "suggest")
-	_preview.add_button("Start Fight", false, "fight")
+	var start_fight_btn := _preview.add_button("Start Fight", false, "fight")
+	start_fight_btn.theme_type_variation = &"AccentButton"
 	_preview.custom_action.connect(_on_preview_action)
 	add_child(_preview)
 	_troop_preview = AcceptDialog.new()
@@ -156,9 +157,15 @@ func _refresh_tabs(save: PlayerSave, catalog: Catalog) -> void:
 
 
 func _scroll_to_row(row: Control) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
 	if not is_instance_valid(row) or not is_instance_valid(_scroll):
 		return
-	_scroll.scroll_vertical = maxi(0, int(row.position.y) - 16)
+	_scroll.scroll_vertical = maxi(0, int(row.position.y) - 8)
 
 
 ## `chance` is the team's estimated win chance, or -1 when there is none to show.
@@ -650,11 +657,15 @@ func preview(stage: StageData) -> void:
 			drops_box.add_child(piece_lbl)
 	box.add_child(panel(drops_box))
 
+	var start_btn: Button = null
 	for child in _preview.find_children("*", "Button", true, false):
 		var btn := child as Button
 		if btn and btn.text == "Start Fight":
 			btn.disabled = not (unlocked and StageFlow.has_team(save) and not _repeating)
+			start_btn = btn
 	_preview.popup_centered()
+	if start_btn and not start_btn.disabled:
+		start_btn.grab_focus.call_deferred()
 
 
 ## Highlights a boss stage's signature foe and previews them as a recruitable ally troop.
