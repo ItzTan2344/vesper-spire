@@ -23,6 +23,7 @@ func test_auto_gear_equips_reports_gains_and_undoes() -> void:
 	GameState.commit()
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	var screen: Node = runner.scene()
+	H.button_starting(screen, "Setup").pressed.emit()
 	var undo: Button = screen.find_child("UndoGear", true, false)
 	assert_bool(undo.disabled).is_true()
 	(screen.find_child("AutoGear", true, false) as Button).pressed.emit()
@@ -38,6 +39,7 @@ func test_auto_gear_equips_reports_gains_and_undoes() -> void:
 func test_auto_gear_says_so_when_nothing_changes() -> void:
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	var screen: Node = runner.scene()
+	H.button_starting(screen, "Setup").pressed.emit()
 	(screen.find_child("AutoGear", true, false) as Button).pressed.emit()
 	var note: Label = screen.find_child("GearNote", true, false)
 	assert_str(note.text).contains("already")
@@ -48,6 +50,7 @@ func test_changing_the_team_drops_the_undo() -> void:
 	GameState.commit()
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	var screen: Node = runner.scene()
+	H.button_starting(screen, "Setup").pressed.emit()
 	screen.auto_gear()
 	assert_bool((screen.find_child("UndoGear", true, false) as Button).disabled).is_false()
 	screen.set_slot(1, &"")

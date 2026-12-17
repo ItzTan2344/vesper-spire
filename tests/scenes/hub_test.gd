@@ -54,15 +54,12 @@ func test_open_formation_slots_invite_adding_a_troop() -> void:
 	# Pressing it heads to the Team screen.
 	var bound: Array = slot.pressed.get_connections()[0].callable.get_bound_arguments()
 	assert_array(bound).is_equal([HUB_SCRIPT.TEAM])
-	# On the Team screen the same slot opens its own troop picker.
+	# On the Team screen the same slot enables roster choices.
 	var team := scene_runner("res://scenes/team/team.tscn")
 	var team_slot: Button = team.scene().find_child("EmptySlot", true, false)
 	team_slot.pressed.emit()
-	var picker: OptionButton = (
-		team_slot.get_parent().find_children("*", "OptionButton", false, false)[0]
-	)
-	assert_bool(picker.get_popup().visible).is_true()
-	picker.get_popup().hide()
+	var pick := team.scene().find_child("Pick_cinder_ghoul", true, false) as Button
+	assert_bool(pick.disabled).is_false()
 
 
 func test_hub_links_to_the_spire() -> void:

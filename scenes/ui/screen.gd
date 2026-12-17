@@ -377,6 +377,7 @@ static func empty_slot(caption: String, hint := "", on_pressed := Callable()) ->
 	plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(plus)
 	var text := label(caption, 16, Palette.TEXT if on_pressed.is_valid() else Palette.MUTED)
+	text.name = "SlotCaption"
 	text.add_theme_font_override("font", Palette.BOLD_FONT)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(text)
