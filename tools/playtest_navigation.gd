@@ -68,10 +68,16 @@ func _walk() -> void:
 				)
 				dialog.get_ok_button().pressed.emit()
 			"Team":
-				var picker: OptionButton = (
-					current_scene.find_children("*", "OptionButton", true, false)[0]
-				)
-				picker.item_selected.emit(picker.item_count - 1)
+				var slot := current_scene.find_child("Slot0", true, false) as Control
+				if not slot:
+					_fail("Missing Front card")
+					return
+				slot.emit_signal("pressed")
+				var pick := current_scene.find_child("Pick_mist_initiate", true, false) as Button
+				if not pick or pick.disabled:
+					_fail("Cannot swap Mist Initiate into Front")
+					return
+				pick.pressed.emit()
 			"Troops":
 				_press("Level up")
 				_press("Star up")

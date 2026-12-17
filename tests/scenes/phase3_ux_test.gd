@@ -79,6 +79,7 @@ func test_troops_multi_level_filters_and_team_badge() -> void:
 func test_team_presets_ui_save_and_load() -> void:
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	var screen: Node = runner.scene()
+	H.button_starting(screen, "Setup").pressed.emit()
 	var original := GameState.save.team.duplicate()
 	assert_bool(H.button_starting(screen, "Preset 1").disabled).is_true()
 	H.button_starting(screen, "Save 1").pressed.emit()
@@ -91,40 +92,30 @@ func test_team_presets_ui_save_and_load() -> void:
 
 func test_team_swaps_two_occupied_slots_and_saves_both_moves() -> void:
 	var screen: Node = scene_runner("res://scenes/team/team.tscn").scene()
-	var picker: OptionButton = screen.find_children("*", "OptionButton", true, false)[3]
 	var original := GameState.save.team.duplicate()
-	var option := -1
-	for index in picker.item_count:
-		if picker.get_item_text(index) == "Swap with Middle A":
-			option = index
-			break
-	assert_int(option).is_greater_equal(0)
-	if option < 0:
-		return
-	picker.select(option)
-	picker.item_selected.emit(option)
+	(screen.find_child("Slot0", true, false) as TroopCard).pressed.emit()
+	(screen.find_child("Slot1", true, false) as TroopCard).pressed.emit()
 	var expected := [original[1], original[0], original[2], original[3]]
 	assert_array(GameState.save.team).is_equal(expected)
 	assert_bool(GameState.load_game()).is_true()
 	assert_array(GameState.save.team).is_equal(expected)
 
 
-func test_team_search_keeps_occupant_and_swaps_and_can_assign_a_match() -> void:
+func test_team_search_filters_roster_and_swaps_deployed_troops() -> void:
 	var screen: Node = scene_runner("res://scenes/team/team.tscn").scene()
-	var search := screen.find_child("RosterSearch", true, false) as LineEdit
-	assert_object(search).is_not_null()
-	if not search:
-		return
-	var front: OptionButton = screen.find_children("*", "OptionButton", true, false)[3]
 	var original := GameState.save.team.duplicate()
-	search.text = "  mIsT "
-	search.text_changed.emit(search.text)
-	assert_str(front.get_item_metadata(front.selected)).is_equal(original[0])
-	assert_str(front.get_item_text(1)).is_equal("Swap with Middle A")
-	assert_int(front.item_count).is_equal(5)
-	front.item_selected.emit(4)
-	assert_str(GameState.save.team[0]).is_equal(original[1])
-	assert_str(GameState.save.team[1]).is_empty()
+	(screen.find_child("Slot0", true, false) as TroopCard).pressed.emit()
+	var search := screen.find_child("RosterSearch", true, false) as LineEdit
+	var front := screen.find_child("Pick_cinder_ghoul", true, false) as Button
+	var mist := screen.find_child("Pick_mist_initiate", true, false) as Button
+	assert_bool(front.visible).is_true()
+	assert_bool(front.disabled).is_true()
+	search.text_changed.emit("  mIsT ")
+	assert_bool(front.visible).is_false()
+	assert_bool(mist.visible).is_true()
+	assert_bool(mist.disabled).is_false()
+	mist.pressed.emit()
+	assert_array(GameState.save.team).is_equal([original[1], original[0], original[2], original[3]])
 
 
 func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
@@ -145,6 +136,7 @@ func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
 func test_team_screen_switches_the_battle_tactic() -> void:
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	await runner.simulate_frames(2)
+	H.button_starting(runner.scene(), "Setup").pressed.emit()
 	var raid: Button = runner.scene().find_child("Tactic_raid", true, false)
 	assert_object(raid).is_not_null()
 	raid.pressed.emit()

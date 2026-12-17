@@ -62,6 +62,7 @@ func _ready() -> void:
 		await _wait(2.5 if entry[0] == "battle" else 0.6)
 		_shot(out, entry[0])
 		if entry[0] == "team":
+			screen.call("show_tab", 2)
 			screen.call("auto_gear")
 			await _wait(0.4)
 			_shot(out, "team_auto_gear")
