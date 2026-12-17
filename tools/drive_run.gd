@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless interactive UI flow driver for tools/drive.py.
 ## Loads a starting screen with a save preset and executes a sequence of steps
-## (click, expect_scene, expect_text, expect_no_text, resize, wait, dump) without a window.
+## without a window. See drive.py --help for supported steps.
 ## Args after --: <start_screen> <preset:fresh|mid|endgame> <step1> [<step2> ...]
 
 const SCREENS := {
@@ -41,8 +41,12 @@ func _run() -> void:
 		quit(2)
 		return
 
+	root.size = root.content_scale_size
 	_apply_preset(preset)
-	change_scene_to_file(start_path)
+	if change_scene_to_file(start_path) != OK:
+		print("DRIVE ERROR: cannot load " + start_path)
+		quit(2)
+		return
 	await scene_changed
 	await process_frame
 	await process_frame
@@ -51,6 +55,10 @@ func _run() -> void:
 	var failed := false
 	for raw_step: String in steps:
 		var res := await _exec_step(raw_step)
+		if raw_step == "dump" or not res["ok"]:
+			res["buttons"] = _visible_buttons()
+			res["labels"] = _visible_labels()
+			res["controls"] = _controls()
 		log_steps.append(res)
 		if not res["ok"]:
 			failed = true
@@ -130,12 +138,12 @@ func _exec_step(raw_step: String) -> Dictionary:
 				await process_frame
 			res = {"step": raw_step, "ok": true, "detail": "%d frame(s)" % frames}
 		"dump":
-			res = {
-				"step": raw_step,
-				"ok": true,
-				"buttons": _visible_buttons(),
-				"labels": _visible_labels(),
-			}
+			res = {"step": raw_step, "ok": true}
+		"tap", "key", "fill":
+			var error := _input_step(op, arg)
+			await process_frame
+			await process_frame
+			res = {"step": raw_step, "ok": error.is_empty(), "detail": error}
 	return res
 
 
@@ -223,4 +231,75 @@ func _visible_labels() -> Array[String]:
 		var lbl := node as Label
 		if lbl and lbl.is_visible_in_tree() and not lbl.text.is_empty():
 			out.append(lbl.text)
+	return out
+
+
+func _input_step(op: String, arg: String) -> String:
+	if op == "key":
+		var code := OS.find_keycode_from_string(arg)
+		if code == KEY_NONE or code == KEY_UNKNOWN:
+			return "unknown key " + arg
+		for down: bool in [true, false]:
+			var key := InputEventKey.new()
+			key.keycode = code
+			key.pressed = down
+			root.push_input(key, true)
+	elif op == "fill":
+		var field := root.gui_get_focus_owner() as LineEdit
+		if not field or not field.editable:
+			return "tap an editable LineEdit first"
+		field.delete_text(0, field.text.length())
+		field.insert_text_at_caret(arg)
+		if field.text != arg:
+			return "field did not accept the requested text"
+	else:
+		var parts := arg.split(",")
+		var point: Vector2
+		if parts.size() == 2 and parts[0].is_valid_int() and parts[1].is_valid_int():
+			point = Vector2(int(parts[0]), int(parts[1]))
+		else:
+			var target := _find_button(arg) as Control
+			if not target and current_scene and arg.is_valid_identifier():
+				target = current_scene.find_child(arg, true, false) as Control
+			if not target or not target.is_visible_in_tree() or arg.is_empty():
+				return "expected x,y, button prefix or visible control name"
+			point = target.get_global_rect().get_center()
+		if not root.get_visible_rect().has_point(point):
+			return "outside viewport"
+		var motion := InputEventMouseMotion.new()
+		motion.position = point
+		motion.global_position = point
+		root.push_input(motion, true)
+		for down: bool in [true, false]:
+			var mouse := InputEventMouseButton.new()
+			mouse.position = point
+			mouse.global_position = point
+			mouse.button_index = MOUSE_BUTTON_LEFT
+			mouse.pressed = down
+			root.push_input(mouse, true)
+	return ""
+
+
+func _controls() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not current_scene:
+		return out
+	for node in current_scene.find_children("*", "Control", true, false):
+		var ctrl := node as Control
+		if not ctrl.is_visible_in_tree() or ctrl.focus_mode == Control.FOCUS_NONE:
+			continue
+		var center := ctrl.get_global_rect().get_center().round()
+		var item := {
+			"path": str(current_scene.get_path_to(ctrl)),
+			"type": ctrl.get_class(),
+			"center": "%d,%d" % [center.x, center.y],
+			"focused": ctrl.has_focus(),
+		}
+		if ctrl is Button:
+			item["text"] = (ctrl as Button).text
+			item["disabled"] = (ctrl as Button).disabled
+		if ctrl is LineEdit:
+			item["text"] = (ctrl as LineEdit).text
+			item["placeholder"] = (ctrl as LineEdit).placeholder_text
+		out.append(item)
 	return out

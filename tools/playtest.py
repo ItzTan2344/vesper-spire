@@ -16,16 +16,6 @@ REPORTS = ROOT / "reports"
 DEFAULT_ENGINE = r"D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe"
 
 
-def hidden_startupinfo():
-    """Windows STARTUPINFO that keeps subprocess windows hidden."""
-    if os.name != "nt":
-        return None
-    si = subprocess.STARTUPINFO()
-    si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    si.wShowWindow = 0  # SW_HIDE
-    return si
-
-
 def godot_command(godot, *args, headless=True, offscreen=False, resolution="1280x720"):
     """A Godot command line for this project: silent audio, headless or off-screen window-shut."""
     if offscreen:
@@ -38,9 +28,13 @@ def godot_command(godot, *args, headless=True, offscreen=False, resolution="1280
 def run_godot(command, env, timeout, expected_output=None, hide_window=False, accepted=(0,)):
     """Runs Godot and returns (exit code, log without colors, engine errors and warnings)."""
     try:
-        result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
-                                text=True, encoding="utf-8", errors="replace",
-                                startupinfo=hidden_startupinfo() if hide_window else None)
+        if hide_window and os.name == "nt":
+            import windows_desktop
+            result = windows_desktop.run(command, ROOT, env, timeout)
+        else:
+            result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, timeout=timeout,
+                                    text=True, encoding="utf-8", errors="replace",
+                                    creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
     except subprocess.TimeoutExpired:
         return 1, "", [f"Godot timed out after {timeout}s: {' '.join(map(str, command))}"]
     except OSError as error:

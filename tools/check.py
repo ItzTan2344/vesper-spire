@@ -44,7 +44,8 @@ def run(command, env=None, timeout=900):
     started = time.monotonic()
     try:
         result = subprocess.run(command, cwd=ROOT, env=env, capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=timeout)
+                                encoding="utf-8", errors="replace", timeout=timeout,
+                                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
         code, log = result.returncode, result.stdout + result.stderr
     except (OSError, subprocess.TimeoutExpired) as error:
         code, log = 1, str(error)

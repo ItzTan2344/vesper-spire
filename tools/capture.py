@@ -7,8 +7,8 @@
   python tools/capture.py bot --seed 0 --out reports/bot_visual
   python tools/capture.py diff reports/before reports/after --out reports/diff --json
 
-Captures run Godot off-screen (--position -32000,-32000, hidden startup, borderless + no-focus,
-silent audio) with disposable user data so the game window stays shut and never steals focus.
+Captures use disposable user data and silent audio. Windows renders on a private desktop.
+Other platforms use off-screen positioning only.
 """
 
 import argparse

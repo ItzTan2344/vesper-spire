@@ -1,6 +1,7 @@
 """Fast pure-Python unit tests for agent tools under tools/."""
 
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -19,6 +20,33 @@ import cleanup  # noqa: E402
 import playtest  # noqa: E402
 import validate  # noqa: E402
 import tool_cache  # noqa: E402
+
+
+@unittest.skipUnless(os.name == "nt", "Win32 desktop isolation")
+class DesktopTest(unittest.TestCase):
+    def test_child_reports_private_desktop_and_exit_status(self):
+        probe = """
+import ctypes as c
+user = c.windll.user32
+user.GetThreadDesktop.restype = c.c_void_p
+desktop = c.c_void_p(user.GetThreadDesktop(c.windll.kernel32.GetCurrentThreadId()))
+name = c.create_unicode_buffer(256)
+assert user.GetUserObjectInformationW(desktop, 2, name, c.sizeof(name), None)
+print(name.value)
+raise SystemExit(7)
+"""
+        code, log, errors = playtest.run_godot(
+            [sys.executable, "-c", probe], os.environ, 10, hide_window=True, accepted=(7,))
+        self.assertEqual((code, errors), (7, []), log)
+        self.assertTrue(log.startswith("Vesper-"), log)
+
+    def test_desktop_error_never_retries_on_active_desktop(self):
+        with patch("windows_desktop.run", side_effect=OSError("desktop denied")), \
+                patch("playtest.subprocess.run") as launch:
+            code, _, errors = playtest.run_godot(["godot"], os.environ, 10, hide_window=True)
+            launch.assert_not_called()
+            self.assertNotEqual(code, 0)
+            self.assertIn("desktop denied", errors[0])
 
 
 class CheckHelpersTest(unittest.TestCase):

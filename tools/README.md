@@ -1,9 +1,9 @@
 # tools/
 
 Run these scripts from the project root with Python 3. Godot runs use disposable user data and
-silent audio (`--audio-driver Dummy`). All development and verification tools keep the window shut:
-pure `--headless` by default, and off-screen (`--position -32000,-32000`, hidden startup, no-focus)
-when pixel rendering is required (`capture.py` and `playtest.py visual`).
+silent audio (`--audio-driver Dummy`). Use headless tools first. On Windows, capture.py, playtest.py visual and bench.py frames
+launch the renderer on a temporary Win32 desktop without switching to it. If desktop creation
+fails the tool stops. Other operating systems only use off-screen positioning and may take focus.
 Install `gdtoolkit==4.5.0` in the Python environment that runs the lint and format checks.
 Set `GODOT_PATH` to override the default Godot 4.7.2 console executable.
 [Default paths](../AGENTS.md#tools)
@@ -23,7 +23,7 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 | `python tools/validate.py content` | Runs refs, then Godot loads all `data/` resources and `scenes/` `.tscn` files and checks catalog links, IDs, stage data, banner rules, Spire tuning, boons and missions. Supports `--json` | ~2 s |
 | `python tools/validate.py save [PATH]` | Checks a save JSON with the game's own loader rules (read-only copy). Supports `--json` | ~1 s |
 | `python tools/ui_audit.py [--screens hub,battle] [--sizes 1280x720,1706x720,1280x960] [--dump] [--json]` | **Headless UI layout auditor.** Loads screens without a window and checks viewport bounds, button overlaps, min-size squeezes and engine errors | ~5 s |
-| `python tools/drive.py --start hub --preset endgame --step "click:..." --step "expect_scene:..."` | **Headless UI flow runner.** Drives button clicks, scene transitions, text assertions, resizes and UI dumps without a window. Supports `--json` | ~2 s |
+| `python tools/drive.py --start hub --preset endgame --step "click:..." --step "expect_scene:..."` | **Headless UI flow runner.** Drives pointer taps, key presses, text entry, scene transitions, assertions, resizes and UI dumps without a window. Supports `--json` | ~2 s |
 | `python tools/game_inspect.py catalog\|battle\|scene ... [--json]` | **Headless inspector.** Queries catalog data, traces a deterministic `BattleSim` (`--stage`, `--team`, `--enemies`, `--seed`, `--trace`), or dumps a scene's live node tree and rects | ~2 s |
 | `python tools/bench.py sim\|scenes\|frames ... [--json]` | **Performance benchmark.** Measures `BattleSim` throughput (`sim`), scene load/first-frame times (`scenes`), and off-screen 4v4 Legendary battle GPU frame times (`frames`) with the window shut | ~3–6 s |
 | `python tools/capture.py screens\|vfx\|bot\|diff ...` | **Window-shut off-screen visual capture & pixel diff.** Targeted screen/aspect captures (`--only`, `--sizes`), VFX captures, bot replays, and `diff` (MAE, RMSE, changed %, diff PNGs) | ~4 s+ |
@@ -40,10 +40,28 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 | `python "tools/stages/scaffold_stage.py" stage\|chapter ...` | Generates valid stage `.tres` or 10-stage chapter skeletons | instant |
 | `python "tools/stages/edit_stage.py" <stage_id> [--level N] [--swap ...] [--ref ...] [--dry-run]` | Safely edits an existing stage `.tres` with resource validation | instant |
 | `python tools/build_theme.py` | Rebuilds `scenes/ui/theme.tres` | instant |
-| `Godot --audio-driver Dummy --path . res://tools/vfx_capture.tscn -- <out dir> [troop_id ...]` | Renders each troop's active skills in the real battle screen, five PNG frames per cast. Opens a window. Default: every troop. `--statuses`, `--passives` or `--battle` (a frame every 0.4 s of a Legendary battle) render those instead | ~1.5 s per skill |
 
 Run Godot `--import` once in a fresh checkout or worktree before validate.py or smoke.
 check.py and verify.py do this for you. Raw test commands are in the tests guide. [tests/](../tests/README.md)
+
+## Test a UI flow without a window
+
+```powershell
+python tools/drive.py --step dump --json
+python tools/drive.py --step tap:Team --step expect_scene:team --step tap:RosterSearch --step fill:mist --step key:Tab --step dump
+python tools/drive.py --step resize:1280x720 --step tap:1086,125 --step expect_scene:stages
+```
+
+The driver starts at the project viewport size. Use `tap` with the first enabled button matching a
+label prefix, a control name or logical x,y coordinates. It sends events through Godot hit testing.
+Follow taps with assertions because overlays or clipping can intercept them. The older `click` emits
+a signal directly. `key` sends a single key to the viewport. `fill:` clears a focused LineEdit.
+No OS keyboard, pointer or clipboard is used. Dumps and failed steps include visible focusable
+controls with centers, disabled state and current focus (*). JSON includes node paths and labels.
+Full verification exercises Team search, Back and keyboard navigation in the smoke-input step.
+
+For pixels use `python tools/capture.py screens --only hub` or
+`python tools/capture.py vfx --troops cinder_ghoul`. Running a scene directly bypasses isolation.
 
 ## Fast feedback while editing
 

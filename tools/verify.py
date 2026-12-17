@@ -113,6 +113,12 @@ def main():
         nav_future = None
         if not args.fast and not args.changed:
             nav_future = pool.submit(_run_navigation_smoke, args.godot)
+            drive_future = pool.submit(_run_python_step, "smoke-input", [
+                "tools/drive.py", "--godot", args.godot, "--step", "tap:Team",
+                "--step", "expect_scene:team", "--step", "tap:RosterSearch",
+                "--step", "fill:mist", "--step", "key:Tab", "--step", "tap:Back",
+                "--step", "expect_scene:hub", "--step", "key:Enter", "--step", "expect_scene:stages",
+            ])
 
         if not args.fast:
             if args.changed:
@@ -131,10 +137,11 @@ def main():
             _print_step(content_step)
 
         if nav_future is not None:
-            nav_step = nav_future.result()
-            steps.append(nav_step)
-            if not args.json:
-                _print_step(nav_step)
+            for future in (nav_future, drive_future):
+                step = future.result()
+                steps.append(step)
+                if not args.json:
+                    _print_step(step)
 
         for name, future in lint_futures:
             code, log, seconds = future.result()

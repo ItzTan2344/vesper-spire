@@ -4,13 +4,17 @@
     --step "click:The Spire" --step "expect_scene:spire" --step "dump"
 
 Supported --step operations:
-  click:<label_prefix>      click first visible, enabled Button starting with label
+  click:<label_prefix>      emit pressed on first visible, enabled Button starting with label
+  tap:<prefix|node_name>    send pointer events at a button or named control center
+  tap:<x>,<y>               send a pointer click at viewport coordinates from dump
+  key:<name>                press and release a Godot key, e.g. Tab, Enter or Escape
+  fill:<text>               replace focused LineEdit contents (tap the field first)
   expect_scene:<name|path>  assert current scene matches (hub, spire, battle, or res://...)
   expect_text:<substring>   assert substring appears in any visible Label/RichTextLabel/Button
   expect_no_text:<substr>   assert substring does not appear in visible UI text
   resize:<WxH>              resize viewport headlessly
   wait:<frames>             advance N process frames
-  dump                      list visible enabled buttons and labels at this step
+  dump                      list controls, centers and focus (JSON includes labels)
 
 Runs 100% headless (`--headless --audio-driver Dummy`). Exits 0 on pass, 100 on failure.
 """
@@ -64,6 +68,7 @@ def main():
     data["engine_errors"] = errors
     ok = data["ok"] and not errors
 
+    data["ok"] = ok
     if args.json:
         print(json.dumps(data, indent=2))
         return 0 if ok else 100
@@ -73,7 +78,11 @@ def main():
         detail = f" ({step['detail']})" if step.get("detail") else ""
         print(f"  [{status}] {step['step']}{detail}")
         if "buttons" in step:
-            print(f"    buttons: {', '.join(step['buttons'][:12])}")
+            for control in step["controls"]:
+                name = control.get("text") or control.get("placeholder") or control["path"]
+                state = " disabled" if control.get("disabled") else ""
+                focus = "*" if control["focused"] else " "
+                print(f"    {focus} {control['center']} {control['type']} {name}{state}")
     for err in errors:
         print(f"  [engine] {err}")
     print(f"drive: {'ok' if ok else 'FAIL'} (final={data['final_scene']})")
