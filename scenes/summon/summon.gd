@@ -309,6 +309,7 @@ func _spotlight_panel() -> VBoxContainer:
 
 
 func inspect_troop(troop: TroopData) -> void:
+	_close_popups()
 	clear(_preview)
 	_preview.title = troop.display_name
 	var is_owned := GameState.save.troops.has(troop.id)
@@ -382,11 +383,13 @@ func show_rates() -> void:
 		var amount := "<0.01%" if percent > 0.0 and percent < 0.005 else "%.2f%%" % percent
 		row.add_child(label(amount, 17, Palette.MUTED if percent == 0.0 else Palette.TEXT))
 		rows.add_child(row)
+	_close_popups()
 	_rates.popup_centered()
 
 
 ## Opens the banner's pull history, newest first.
 func show_history() -> void:
+	_close_popups()
 	var banner := current_banner()
 	var entries: Array = GameState.save.history.get(String(banner.id), [])
 	_history.title = "%s · last %d summons" % [banner.display_name, entries.size()]
@@ -421,6 +424,12 @@ func show_history() -> void:
 		if counts.has(&"unknown"):
 			summary.add_child(label("Unknown %d" % counts[&"unknown"], 15, Palette.MUTED))
 	_history.popup_centered()
+
+
+func _close_popups() -> void:
+	for win in [_preview, _rates, _history]:
+		if is_instance_valid(win) and win.visible:
+			win.hide()
 
 
 ## One pull: number, a rarity-framed portrait, rarity gems, name, element, result pill, time.

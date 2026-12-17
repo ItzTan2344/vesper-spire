@@ -33,8 +33,9 @@ def sb(id_, bg, border=None, bw=(1, 1, 1, 1), r=8, m=(16, 8, 16, 8), center=True
     for corner in ("top_left", "top_right", "bottom_right", "bottom_left"):
         s.append(f"corner_radius_{corner} = {r}")
     if expand is not None:
-        for side in ("left", "top", "right", "bottom"):
-            s.append(f"expand_margin_{side} = {expand}.0")
+        vals = expand if isinstance(expand, tuple) else (expand, expand, expand, expand)
+        for side, v in zip(("left", "top", "right", "bottom"), vals):
+            s.append(f"expand_margin_{side} = {v}.0")
     if shadow:
         if shadow[0] != SHADOW_DEFAULT:
             s.append(f"shadow_color = Color({shadow[0]})")
@@ -52,7 +53,7 @@ SUBS = [
     sb("accent_pressed", c("b88a30"), c("fff1c2"), (1, 2, 1, 1), 8, m=(16, 9, 16, 7)),
     sb("accent", c("d9a944"), c("6e4a14"), (1, 1, 1, 3), 8, shadow=(c("e9c46a", 0.25), 8, 0)),
     sb("panel", c("151a2c", 0.92), c("2f3858"), (1, 1, 1, 1), 12, m=(14, 12, 14, 12), shadow=(c("000000", 0.35), 8, 4)),
-    sb("btn_disabled", c("12162a"), c("20263f"), (1, 1, 1, 1), 8),
+    sb("btn_disabled", c("141930"), c("2e3758"), (1, 1, 1, 1), 8),
     sb("btn_hover", c("28325e"), c("e9c46a"), (1, 1, 1, 3), 8, shadow=(c("e9c46a", 0.18), 6, 0)),
     sb("btn_pressed", c("3d3016"), c("e9c46a"), (1, 2, 1, 1), 8, m=(16, 9, 16, 7)),
     sb("btn", c("1c2240"), c("3a4470"), (1, 1, 1, 3), 8, shadow=(c("000000", 0.3), 3, 2)),
@@ -76,7 +77,9 @@ content_margin_bottom = 4.0
     sb("tile_pressed", c("3d3016"), c("e9c46a"), (2, 2, 2, 2), 12, m=(18, 14, 18, 14)),
     sb("tile", c("171d36", 0.9), c("3a4470"), (1, 1, 1, 1), 12, m=(18, 14, 18, 14), shadow=(c("000000", 0.35), 8, 4)),
     sb("tooltip", c("0b0d18", 0.95), c("e9c46a", 0.6), (1, 1, 1, 1), 6, m=(10, 6, 10, 6)),
-    sb("window", c("151a2c"), c("e9c46a", 0.7), (2, 30, 2, 2), 10, m=(16, 16, 16, 16), shadow=(c("000000", 0.6), 16, 4)),
+    sb("check_btn", c("1c2240"), c("3a4470"), (1, 1, 1, 1), 8, m=(12, 6, 12, 6)),
+    sb("check_btn_hover", c("28325e"), c("e9c46a"), (1, 1, 1, 1), 8, m=(12, 6, 12, 6)),
+    sb("window", c("141a2e"), c("e9c46a", 0.75), (2, 2, 2, 2), 10, m=(16, 16, 16, 16), shadow=(c("000000", 0.7), 22, 6), expand=(2, 34, 2, 2)),
 ]
 
 
@@ -107,7 +110,7 @@ PROPS = [
     f"Label/colors/font_color = Color({T})",
     'Button/fonts/font = ExtResource("2_bold")',
     *font_colors("Button", T, G),
-    "Button/colors/font_disabled_color = Color(0.55, 0.57, 0.67, 0.5)",
+    "Button/colors/font_disabled_color = Color(0.68, 0.71, 0.82, 0.82)",
     "Button/constants/h_separation = 8",
     *buttons("Button"),
     'AccentButton/base_type = &"Button"',
@@ -144,12 +147,19 @@ PROPS = [
     f"CheckButton/colors/font_pressed_color = Color({T})",
     f"CheckButton/colors/font_hover_pressed_color = Color({G})",
     'CheckButton/styles/focus = SubResource("focus")',
-    *[f'CheckButton/styles/{k} = SubResource("empty")' for k in ("normal", "hover", "pressed", "hover_pressed", "disabled")],
+    'CheckButton/styles/normal = SubResource("check_btn")',
+    'CheckButton/styles/pressed = SubResource("check_btn")',
+    'CheckButton/styles/hover = SubResource("check_btn_hover")',
+    'CheckButton/styles/hover_pressed = SubResource("check_btn_hover")',
+    'CheckButton/styles/disabled = SubResource("btn_disabled")',
     'TooltipPanel/styles/panel = SubResource("tooltip")',
     f"TooltipLabel/colors/font_color = Color({T})",
     'AcceptDialog/styles/panel = SubResource("panel")',
     'Window/styles/embedded_border = SubResource("window")',
     'Window/styles/embedded_unfocused_border = SubResource("window")',
+    "Window/constants/title_height = 34",
+    "Window/constants/close_h_offset = 22",
+    "Window/constants/close_v_offset = 24",
     f"Window/colors/title_color = Color({G})",
     'Window/fonts/title_font = ExtResource("3_display")',
     "Window/font_sizes/title_font_size = 20",

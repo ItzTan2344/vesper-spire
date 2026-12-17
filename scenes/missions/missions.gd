@@ -10,6 +10,13 @@ const KIND_ICONS := {
 	MissionData.Kind.LEVEL_UP: &"xp_potions",
 	MissionData.Kind.SPIRE_FLOORS: &"tower",
 }
+const KIND_DESTINATIONS := {
+	MissionData.Kind.WIN_BATTLES: "res://scenes/stages/stages.tscn",
+	MissionData.Kind.FIGHT_BATTLES: "res://scenes/stages/stages.tscn",
+	MissionData.Kind.SUMMON: "res://scenes/summon/summon.tscn",
+	MissionData.Kind.LEVEL_UP: "res://scenes/troops/troops.tscn",
+	MissionData.Kind.SPIRE_FLOORS: "res://scenes/spire/spire.tscn",
+}
 
 
 func _title() -> String:
@@ -88,10 +95,17 @@ func _mission_row(mission: MissionData, save: PlayerSave) -> Control:
 	info.add_child(label("%d / %d" % [shown, mission.target], 15, Palette.MUTED))
 	row.add_child(_reward_chips(mission.crystals, mission.gold, mission.xp_potions))
 	var action := Missions.can_claim(save, mission)
-	var text := "Claimed" if claimed else ("Claim" if action else "In progress")
-	var claim_button := (
-		accent_button(text, claim.bind(mission)) if action else button(text, _noop, true)
-	)
+	var claim_button: Button
+	if action:
+		claim_button = accent_button("Claim", claim.bind(mission))
+	elif claimed:
+		claim_button = button("Claimed", _noop, true)
+	else:
+		var dest: String = KIND_DESTINATIONS.get(mission.kind, "")
+		if dest:
+			claim_button = button("Go ›", GameState.change_screen.bind(dest))
+		else:
+			claim_button = button("In progress", _noop, true)
 	claim_button.name = "Claim"
 	claim_button.custom_minimum_size = Vector2(140, 48)
 	row.add_child(claim_button)
@@ -143,13 +157,20 @@ func _track(missions: Array[MissionData], save: PlayerSave, catalog: Catalog, da
 	row.add_child(reset)
 	var track := MissionTrack.new()
 	track.size_flags_horizontal = SIZE_EXPAND_FILL
+	var claimed_count := 0
+	var ready_count := 0
 	for mission in missions:
-		var state := MissionTrack.TODO
 		if Missions.is_claimed(save, mission):
-			state = MissionTrack.CLAIMED
+			claimed_count += 1
 		elif Missions.can_claim(save, mission):
-			state = MissionTrack.READY
-		track.states.append(state)
+			ready_count += 1
+	for i in missions.size():
+		if i < claimed_count:
+			track.states.append(MissionTrack.CLAIMED)
+		elif i < claimed_count + ready_count:
+			track.states.append(MissionTrack.READY)
+		else:
+			track.states.append(MissionTrack.TODO)
 	row.add_child(track)
 	var chest := GameIcon.make(&"chest", 44)
 	chest.name = "TrackChest"

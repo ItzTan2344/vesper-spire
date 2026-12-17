@@ -39,6 +39,7 @@ var content: VBoxContainer
 ## Currency id → the Label showing its amount.
 var _currency_labels := {}
 var _backdrop: ColorRect
+var _dialog_scrim: ColorRect
 
 
 func _ready() -> void:
@@ -83,6 +84,18 @@ func _ready() -> void:
 	content.add_theme_constant_override("separation", 12)
 	column.add_child(content)
 
+	_dialog_scrim = ColorRect.new()
+	_dialog_scrim.name = "DialogScrim"
+	_dialog_scrim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_dialog_scrim.color = Color(0.03, 0.04, 0.09, 0.62)
+	_dialog_scrim.mouse_filter = MOUSE_FILTER_STOP
+	_dialog_scrim.z_index = 100
+	_dialog_scrim.visible = false
+	add_child(_dialog_scrim)
+	for child in get_children():
+		_watch_dialog(child)
+	child_entered_tree.connect(_watch_dialog)
+
 	GameState.changed.connect(_on_changed)
 	_on_changed()
 	modulate.a = 0.0
@@ -112,6 +125,28 @@ func _on_changed() -> void:
 	for currency in StageReward.CURRENCIES:
 		_currency_labels[currency].text = _format_amount(save.get(currency))
 	refresh()
+
+
+func _watch_dialog(node: Node) -> void:
+	if not node is Window:
+		return
+	var win := node as Window
+	if not win.visibility_changed.is_connected(_update_dialog_scrim):
+		win.visibility_changed.connect(_update_dialog_scrim)
+	if not win.tree_exiting.is_connected(_update_dialog_scrim):
+		win.tree_exiting.connect(_update_dialog_scrim)
+	_update_dialog_scrim()
+
+
+func _update_dialog_scrim() -> void:
+	if not is_instance_valid(_dialog_scrim):
+		return
+	var any_open := false
+	for child in get_children():
+		if child is Window and not child.is_queued_for_deletion() and (child as Window).visible:
+			any_open = true
+			break
+	_dialog_scrim.visible = any_open
 
 
 ## Full-rect animated background used by every screen and the battle.

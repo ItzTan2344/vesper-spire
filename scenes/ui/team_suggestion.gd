@@ -25,11 +25,11 @@ static func offer(
 	var names := PackedStringArray()
 	for slot in ids.size():
 		var name: String = catalog.troops[ids[slot]].display_name
-		names.append("%s   %s" % [Screen.SLOT_NAMES[slot], name] if rematch else name)
+		names.append("%s   %s" % [Screen.SLOT_NAMES[slot], name])
 	var text := (
 		"%s\n\n%s: %d%% (now %d%%)"
 		% [
-			("\n" if rematch else "  ›  ").join(names),
+			"\n".join(names),
 			"Estimated win chance" if rematch else "Win chance",
 			roundi(result.chance * 100),
 			roundi(result.current * 100),

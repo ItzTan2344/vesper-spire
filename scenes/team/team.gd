@@ -4,6 +4,8 @@ extends Screen
 
 var _roster_search: LineEdit
 var _roster_query := ""
+## Slot index selected for click-to-swap, or -1 when none is selected.
+var _swap_source := -1
 ## Each team troop's gear before the last Auto-Gear, for Undo. Empty when there is nothing to undo.
 var _gear_undo := {}
 var _gear_note := ""
@@ -17,16 +19,21 @@ func refresh() -> void:
 	clear(content)
 	content.add_theme_constant_override("separation", 6)
 	var save := GameState.save
-	content.add_child(
-		label(
-			(
-				"Front is hit first, then the Middles, then Back. Enemies come from the right. "
-				+ "Pick a troop to move it or use Swap to exchange two positions."
-			),
-			17,
-			Palette.MUTED
-		)
+	if _swap_source >= 0 and (_swap_source >= PlayerSave.TEAM_SIZE or not save.team[_swap_source]):
+		_swap_source = -1
+	var hint_text := (
+		"Front is hit first, then the Middles, then Back. "
+		+ "Click any card to swap positions, or pick from the dropdown below each slot."
 	)
+	var hint_color := Palette.MUTED
+	if _swap_source >= 0:
+		var picked_name: String = GameState.catalog.troops[save.team[_swap_source]].display_name
+		hint_text = (
+			"Moving %s (%s) — click another slot to swap or move, or click again to cancel."
+			% [picked_name, SLOT_NAMES[_swap_source]]
+		)
+		hint_color = Palette.GOLD
+	content.add_child(label(hint_text, 16, hint_color))
 	content.add_child(_presets_bar())
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = SIZE_EXPAND_FILL
@@ -45,6 +52,14 @@ func refresh() -> void:
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 10)
 	side.add_child(_gear_box())
+	var tactic_info := label(
+		"%s — %s" % [Tactics.display_name(save.tactic), Tactics.summary(save.tactic)],
+		14,
+		Palette.MUTED
+	)
+	tactic_info.name = "TacticSummary"
+	tactic_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(panel(tactic_info))
 	side.add_child(_bonus_panel())
 	row.add_child(side)
 	if not StageFlow.has_team(save):
@@ -72,9 +87,24 @@ func _slot(slot: int) -> VBoxContainer:
 	var picker := OptionButton.new()
 	var card: Control
 	if id:
-		card = owned_card(id)
+		var troop_card := owned_card(id)
+		troop_card.clickable = true
+		troop_card.selected = _swap_source == slot
+		troop_card.tooltip_text = (
+			"Click to cancel swap"
+			if _swap_source == slot
+			else (
+				"Click to swap with %s" % SLOT_NAMES[_swap_source]
+				if _swap_source >= 0
+				else "Click to swap or move this troop"
+			)
+		)
+		troop_card.pressed.connect(_on_slot_card_pressed.bind(slot))
+		card = troop_card
 	else:
-		card = empty_slot("Add troop", SLOT_HINTS[slot], picker.show_popup)
+		var on_empty := _on_slot_card_pressed.bind(slot) if _swap_source >= 0 else picker.show_popup
+		var empty_title := "Move here" if _swap_source >= 0 else "Add troop"
+		card = empty_slot(empty_title, SLOT_HINTS[slot], on_empty)
 	card.size_flags_horizontal = SIZE_SHRINK_CENTER
 	box.add_child(card)
 	picker.custom_minimum_size.x = 232
@@ -105,6 +135,11 @@ func _fill_slot_picker(query: String, picker: OptionButton, slot: int) -> void:
 	picker.clear()
 	picker.add_item("(empty)")
 	picker.set_item_metadata(0, &"")
+	if id:
+		for other in PlayerSave.TEAM_SIZE:
+			if other != slot and save.team[other]:
+				picker.add_item("Swap with %s" % SLOT_NAMES[other])
+				picker.set_item_metadata(picker.item_count - 1, other)
 	for troop_id: StringName in ids:
 		var troop: TroopData = GameState.catalog.troops[troop_id]
 		if troop_id != id and not needle.is_empty() and not troop.display_name.containsn(needle):
@@ -118,11 +153,6 @@ func _fill_slot_picker(query: String, picker: OptionButton, slot: int) -> void:
 		picker.set_item_metadata(picker.item_count - 1, troop_id)
 		if save.team[slot] == troop_id:
 			picker.select(picker.item_count - 1)
-	if id:
-		for other in PlayerSave.TEAM_SIZE:
-			if other != slot and save.team[other]:
-				picker.add_item("Swap with %s" % SLOT_NAMES[other])
-				picker.set_item_metadata(picker.item_count - 1, other)
 
 
 ## Family counts in the team and which bonuses they turn on.
@@ -273,6 +303,21 @@ func set_slot(slot: int, id: StringName) -> void:
 	GameState.commit()
 
 
+func _on_slot_card_pressed(slot: int) -> void:
+	if _swap_source == slot:
+		_swap_source = -1
+		refresh()
+		return
+	if _swap_source < 0:
+		if GameState.save.team[slot]:
+			_swap_source = slot
+			refresh()
+		return
+	var from := _swap_source
+	_swap_source = -1
+	_swap_slots(from, slot)
+
+
 func _swap_slots(slot: int, other: int) -> void:
 	var save := GameState.save
 	var troop := save.team[slot]
@@ -326,8 +371,8 @@ func _presets_bar() -> HBoxContainer:
 	bar.add_child(_tactic_bar())
 	_roster_search = LineEdit.new()
 	_roster_search.name = "RosterSearch"
-	_roster_search.placeholder_text = "Search owned troops"
-	_roster_search.tooltip_text = "Filter the troop choices in all four slots"
+	_roster_search.placeholder_text = "Filter slot dropdowns..."
+	_roster_search.tooltip_text = "Filter the troop choices in all four slot dropdowns"
 	_roster_search.clear_button_enabled = true
 	_roster_search.size_flags_horizontal = SIZE_EXPAND_FILL
 	_roster_search.text = _roster_query

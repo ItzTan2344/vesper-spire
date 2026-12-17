@@ -120,9 +120,9 @@ func test_team_search_keeps_occupant_and_swaps_and_can_assign_a_match() -> void:
 	search.text = "  mIsT "
 	search.text_changed.emit(search.text)
 	assert_str(front.get_item_metadata(front.selected)).is_equal(original[0])
-	assert_str(front.get_item_text(3)).is_equal("Swap with Middle A")
+	assert_str(front.get_item_text(1)).is_equal("Swap with Middle A")
 	assert_int(front.item_count).is_equal(5)
-	front.item_selected.emit(2)
+	front.item_selected.emit(4)
 	assert_str(GameState.save.team[0]).is_equal(original[1])
 	assert_str(GameState.save.team[1]).is_empty()
 

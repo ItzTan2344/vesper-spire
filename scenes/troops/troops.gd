@@ -13,8 +13,11 @@ var filter_family: StringName = &""
 var filter_element: StringName = &""
 var filter_role: StringName = &""
 var filter_favorites := false
+var filter_query := ""
 
-var _open_info := {}
+var _closed_info := {}
+var _search_edit: LineEdit
+var _grid_holder: ScrollContainer
 var _confirm: ConfirmationDialog
 var _gear_preview: ConfirmationDialog
 var _comparison: AcceptDialog
@@ -42,6 +45,9 @@ func _ready() -> void:
 	_comparison.ok_button_text = "Close"
 	_comparison.min_size = Vector2i(700, 0)
 	add_child(_comparison)
+	if GameState.pending_troop_id:
+		selected = GameState.pending_troop_id
+		GameState.pending_troop_id = &""
 	super()
 
 
@@ -82,34 +88,20 @@ func refresh() -> void:
 	left.custom_minimum_size.x = 500
 	left.add_theme_constant_override("separation", 8)
 	split.add_child(left)
+	_search_edit = LineEdit.new()
+	_search_edit.name = "TroopSearch"
+	_search_edit.placeholder_text = "Search troops by name..."
+	_search_edit.clear_button_enabled = true
+	_search_edit.text = filter_query
+	_search_edit.text_changed.connect(_on_search_changed)
+	left.add_child(_search_edit)
 	left.add_child(_filter_bar(catalog))
 	_list_scroll = ScrollContainer.new()
 	_list_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left.add_child(_list_scroll)
-	if ids.is_empty():
-		var none := label("No troops match the active filters.", 17, Palette.MUTED)
-		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_list_scroll.add_child(none)
-	else:
-		var grid := GridContainer.new()
-		grid.columns = 3
-		grid.add_theme_constant_override("h_separation", 12)
-		grid.add_theme_constant_override("v_separation", 12)
-		var grid_margin := MarginContainer.new()
-		for side in ["left", "top", "right", "bottom"]:
-			grid_margin.add_theme_constant_override("margin_" + side, 8)
-		grid_margin.add_child(grid)
-		_list_scroll.add_child(grid_margin)
-		for id: StringName in ids:
-			var card := owned_card(id)
-			card.set_team_slot(save.team.find(id))
-			card.clickable = true
-			card.selected = id == selected
-			card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
-			grid.add_child(card)
-			_cards[id] = card
-		_list_scroll.set_deferred("scroll_vertical", scroll_position)
+	_grid_holder = _list_scroll
+	_populate_grid(ids, save, scroll_position)
 
 	_details_scroll = ScrollContainer.new()
 	_details_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -166,13 +158,62 @@ func clear_filters() -> void:
 	filter_element = &""
 	filter_role = &""
 	filter_favorites = false
+	filter_query = ""
 	refresh()
 
 
+func _on_search_changed(value: String) -> void:
+	filter_query = value
+	if not is_instance_valid(_grid_holder):
+		return
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var ids := _filtered_sorted_ids(save.troops.keys(), save, catalog)
+	if not ids.is_empty() and not ids.has(selected):
+		selected = ids[0]
+		_last_selected = selected
+		if is_instance_valid(_details):
+			clear(_details)
+			_fill_details(_details, selected)
+			_details_scroll.set_deferred("scroll_vertical", 0)
+	_populate_grid(ids, save, 0)
+
+
+func _populate_grid(ids: Array, save: PlayerSave, scroll_position: int) -> void:
+	clear(_grid_holder)
+	_cards.clear()
+	if ids.is_empty():
+		var none := label("No troops match the active filters.", 17, Palette.MUTED)
+		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_grid_holder.add_child(none)
+		return
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 12)
+	var grid_margin := MarginContainer.new()
+	for side in ["left", "top", "right", "bottom"]:
+		grid_margin.add_theme_constant_override("margin_" + side, 8)
+	grid_margin.add_child(grid)
+	_grid_holder.add_child(grid_margin)
+	for id: StringName in ids:
+		var card := owned_card(id)
+		card.set_team_slot(save.team.find(id))
+		card.clickable = true
+		card.selected = id == selected
+		card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
+		grid.add_child(card)
+		_cards[id] = card
+	_grid_holder.set_deferred("scroll_vertical", scroll_position)
+
+
 func _filtered_sorted_ids(all_ids: Array, save: PlayerSave, catalog: Catalog) -> Array:
+	var needle := filter_query.strip_edges()
 	var ids: Array = []
 	for id: StringName in all_ids:
 		var troop: TroopData = catalog.troops[id]
+		if not needle.is_empty() and not troop.display_name.containsn(needle):
+			continue
 		if filter_favorites and not save.troops[id].favorite:
 			continue
 		if filter_family and troop.family != filter_family:
@@ -241,7 +282,13 @@ func _filter_bar(catalog: Catalog) -> HFlowContainer:
 	favorites.toggle_mode = true
 	favorites.button_pressed = filter_favorites
 	bar.add_child(favorites)
-	if filter_family or filter_element or filter_role or filter_favorites:
+	if (
+		filter_family
+		or filter_element
+		or filter_role
+		or filter_favorites
+		or not filter_query.is_empty()
+	):
 		var reset := button("Reset", clear_filters)
 		reset.custom_minimum_size.y = 32
 		bar.add_child(reset)
@@ -250,7 +297,7 @@ func _filter_bar(catalog: Catalog) -> HFlowContainer:
 
 func _menu_picker(caption: String, items: Array, on_pick: Callable) -> MenuButton:
 	var menu := MenuButton.new()
-	menu.text = caption
+	menu.text = "%s ▾" % caption
 	menu.flat = false
 	menu.custom_minimum_size.y = 32
 	var popup := menu.get_popup()
@@ -357,7 +404,7 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var star_cost := Upgrades.star_cost(owned, balance)
 	var star_text := "Max stars"
 	if not star_cost.is_empty():
-		star_text = "Star up (%d dupes + %d shards)" % [star_cost.dupes, star_cost.shards]
+		star_text = "Star up (%s)" % _format_star_cost(star_cost)
 	var star_button := button(
 		star_text, confirm_star_up.bind(id), not Upgrades.can_star_up(save, id, balance)
 	)
@@ -501,31 +548,42 @@ func _fill_comparison(table: GridContainer, left_id: StringName, right_id: Strin
 		table.add_child(label(right_stats[i], 17, color))
 
 
-## An "i" button that drops the skill's description down inside `holder`.
-## Open skills stay open across refreshes (`_open_info`).
+## An "i" button that toggles the skill's description inside `holder` (visible by default).
+## Collapsed skills stay collapsed across refreshes (`_closed_info`).
 func _info_toggle(holder: VBoxContainer, id: StringName, skill: SkillData) -> Button:
 	var key := "%s/%s" % [id, skill.id]
-	var description := label(SkillText.describe(skill), 16, Palette.MUTED)
+	var description := label(SkillText.describe(skill), 15, Palette.MUTED)
 	description.name = "SkillInfo"
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD
-	description.visible = _open_info.has(key)
+	description.visible = not _closed_info.has(key)
 	holder.add_child(description)
 	var toggle := Button.new()
 	toggle.text = "i"
 	toggle.toggle_mode = true
 	toggle.button_pressed = description.visible
-	toggle.tooltip_text = "Show what this skill does"
+	toggle.tooltip_text = "Toggle skill description"
 	toggle.custom_minimum_size = Vector2(36, 0)
 	toggle.size_flags_vertical = SIZE_SHRINK_CENTER
 	toggle.toggled.connect(
 		func(on: bool) -> void:
 			description.visible = on
 			if on:
-				_open_info[key] = true
+				_closed_info.erase(key)
 			else:
-				_open_info.erase(key)
+				_closed_info[key] = true
 	)
 	return toggle
+
+
+static func _format_star_cost(cost: Dictionary) -> String:
+	var parts := PackedStringArray()
+	var dupes: int = cost.get("dupes", 0)
+	var shards: int = cost.get("shards", 0)
+	if dupes > 0:
+		parts.append("%d dupe%s" % [dupes, "" if dupes == 1 else "s"])
+	if shards > 0:
+		parts.append("%d shard%s" % [shards, "" if shards == 1 else "s"])
+	return " + ".join(parts)
 
 
 ## Duplicates as a big number with a bar toward the next star.
@@ -687,8 +745,8 @@ func set_gear(id: StringName, slot: StringName, uid: int) -> void:
 func confirm_star_up(id: StringName) -> void:
 	var cost := Upgrades.star_cost(GameState.save.troops[id], GameState.catalog.balance)
 	_confirm.dialog_text = (
-		"Spend %d duplicates and %d universal shards to star up %s?"
-		% [cost.dupes, cost.shards, GameState.catalog.troops[id].display_name]
+		"Spend %s to star up %s?"
+		% [_format_star_cost(cost), GameState.catalog.troops[id].display_name]
 	)
 	for connection in _confirm.confirmed.get_connections():
 		_confirm.confirmed.disconnect(connection.callable)

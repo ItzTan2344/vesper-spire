@@ -1,7 +1,7 @@
 # 051: Headless interaction and isolated rendering
 
 - **Date:** 2026-12-17
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-17)
 - **Asked by the user:** Branch off and expand agent tools so work can happen without taking desktop focus.
 
 ## Decisions
@@ -11,7 +11,7 @@
 
 ## Changes
 
-- Branch `update-051-headless` uses a dedicated worktree because another session switched the shared checkout. Reconcile the parallel 051 numbering before merging both branches.
+- Branch `update-051-headless` uses a dedicated worktree because another session switched the shared checkout. The parallel UI polish work was renumbered to 052 during the merge.
 - Updated drive.py and drive_run.gd with viewport taps, keys, focused text replacement, project viewport sizing and control dumps on failure. Full verify.py now exercises these inputs.
 - Added windows_desktop.py for the rendered path shared by capture, visual replay and frame benchmarks through playtest.py. Suppressed console creation for headless commands there and in check.py. Updated capture help and the tool guide.
 - Added test_tools.py checks for the child desktop name, exit status and refusal to fall back when desktop creation fails.

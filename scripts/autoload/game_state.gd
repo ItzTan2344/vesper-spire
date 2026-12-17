@@ -14,6 +14,8 @@ var rng := RandomNumberGenerator.new()
 var pending_stage: StageData
 ## Set by the Index before it opens a source in Stages.
 var pending_stage_preview: StageData
+## Set by the Hub when clicking a deployed troop to inspect it in Troops.
+var pending_troop_id: StringName = &""
 var save_path := SAVE_PATH
 var _blocked_save_path := ""
 var _save_warning: CanvasLayer
