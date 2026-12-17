@@ -18,10 +18,17 @@ const RECORD_ICONS := {
 	"Gear owned": [&"def", Palette.TEXT],
 }
 
+## Troop cards built per frame, so opening the Troops tab never stalls a frame (3 visible rows).
+const CARDS_PER_FRAME := 9
+
 var tab := 0
 var selected: StringName
 
 var _troop_cards := {}
+## The Troops tab page. Kept while switching tabs; rebuilt only when the save changes.
+var _troops_page: Control
+var _troop_grid: GridContainer
+var _pending_cards: Array = []
 var _troop_details_box: VBoxContainer
 var _troop_details_scroll: ScrollContainer
 
@@ -31,13 +38,27 @@ func _title() -> String:
 
 
 func refresh() -> void:
-	clear(content)
+	if _troops_page:
+		_troops_page.queue_free()
+	_troops_page = null
+	_drop_pending_cards()
 	_troop_cards.clear()
 	_troop_details_box = null
 	_troop_details_scroll = null
+	_show_current_tab()
+
+
+func _show_current_tab() -> void:
+	for child in content.get_children():
+		if child != _troops_page:
+			content.remove_child(child)
+			child.queue_free()
+	if _troops_page:
+		_troops_page.visible = tab == 0
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	content.add_child(tabs)
+	content.move_child(tabs, 0)
 	var group := ButtonGroup.new()
 	for i in TABS.size():
 		var tab_button := button(TABS[i], show_tab.bind(i))
@@ -48,7 +69,8 @@ func refresh() -> void:
 		tabs.add_child(tab_button)
 	match tab:
 		0:
-			_troops_tab()
+			if not _troops_page:
+				_troops_tab()
 		1:
 			_gear_tab()
 		2:
@@ -70,12 +92,15 @@ func _ready() -> void:
 
 func show_tab(index: int) -> void:
 	tab = index
-	refresh()
+	_show_current_tab()
 
 
 ## Opens the Troops tab on troop `id`.
 func show_troop(id: StringName) -> void:
-	selected = id
+	if _troops_page:
+		select(id)
+	else:
+		selected = id
 	show_tab(0)
 
 
@@ -96,6 +121,7 @@ func _troops_tab() -> void:
 	split.size_flags_vertical = SIZE_EXPAND_FILL
 	split.add_theme_constant_override("separation", 20)
 	content.add_child(split)
+	_troops_page = split
 	var left := VBoxContainer.new()
 	left.custom_minimum_size.x = 500
 	split.add_child(left)
@@ -113,17 +139,6 @@ func _troops_tab() -> void:
 		margin.add_theme_constant_override("margin_" + side, 8)
 	margin.add_child(grid)
 	list.add_child(margin)
-	for id: StringName in ids:
-		var card := TroopCard.new()
-		var troop: TroopData = catalog.troops[id]
-		card.setup_troop(troop, troop.base_stats, 1, 0, catalog.balance.max_stars)
-		card.clickable = true
-		card.selected = id == selected
-		if not owned.has(id):
-			card.modulate = UNOWNED_FADE
-		card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
-		grid.add_child(card)
-		_troop_cards[id] = card
 
 	_troop_details_box = VBoxContainer.new()
 	_troop_details_box.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -131,15 +146,56 @@ func _troops_tab() -> void:
 	_troop_details_scroll = _scroll(split)
 	_troop_details_scroll.add_child(_troop_details_box)
 	_troop_details(_troop_details_box, catalog.troops[selected], owned.has(selected))
+	_troop_grid = grid
+	_pending_cards = ids
+	for id: StringName in ids:
+		(catalog.troops[id] as TroopData).request_art()
+	_build_troop_cards()
+
+
+func _process(_delta: float) -> void:
+	_build_troop_cards()
+
+
+func _exit_tree() -> void:
+	_drop_pending_cards()
+
+
+## Claims portraits still loading for unbuilt cards, so no thread load is left orphaned.
+func _drop_pending_cards() -> void:
+	for id: StringName in _pending_cards:
+		GameState.catalog.troops[id].get(&"art")
+	_pending_cards = []
+
+
+func _build_troop_cards() -> void:
+	set_process(_troops_page != null and not _pending_cards.is_empty())
+	if not is_processing():
+		return
+	var catalog := GameState.catalog
+	for _i in mini(CARDS_PER_FRAME, _pending_cards.size()):
+		var id: StringName = _pending_cards.pop_front()
+		var card := TroopCard.new()
+		var troop: TroopData = catalog.troops[id]
+		card.setup_troop(troop, troop.base_stats, 1, 0, catalog.balance.max_stars)
+		card.clickable = true
+		card.selected = id == selected
+		if not GameState.save.troops.has(id):
+			card.modulate = UNOWNED_FADE
+		card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
+		_troop_grid.add_child(card)
+		_troop_cards[id] = card
 
 
 func select(id: StringName) -> void:
-	if tab == 0 and _troop_cards.has(id) and is_instance_valid(_troop_details_box):
+	if _troops_page and GameState.catalog.troops.has(id):
 		if _troop_cards.has(selected):
 			(_troop_cards[selected] as TroopCard).selected = false
 		var changed_selection := selected != id
 		selected = id
-		(_troop_cards[selected] as TroopCard).selected = true
+		# Cards still being built pick up `selected` when they appear.
+		if _troop_cards.has(id):
+			(_troop_cards[id] as TroopCard).selected = true
 		clear(_troop_details_box)
 		_troop_details(
 			_troop_details_box,
