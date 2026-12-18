@@ -18,6 +18,7 @@ var _recruits: AcceptDialog
 var _preview: AcceptDialog
 var _troop_preview: AcceptDialog
 var _preview_stage: StageData
+var _preview_from_recruits := false
 var _repeating := false
 var _stop_requested := false
 var _did_initial_scroll := false
@@ -47,6 +48,8 @@ func _ready() -> void:
 	var start_fight_btn := _preview.add_button("Start Fight", false, "fight")
 	start_fight_btn.theme_type_variation = &"AccentButton"
 	_preview.custom_action.connect(_on_preview_action)
+	_preview.confirmed.connect(_return_to_recruits)
+	_preview.canceled.connect(_return_to_recruits)
 	add_child(_preview)
 	_troop_preview = AcceptDialog.new()
 	_troop_preview.name = "BossTroopPreview"
@@ -512,11 +515,18 @@ func show_recruits() -> void:
 
 func _preview_recruit_stage(stage: StageData) -> void:
 	_recruits.hide()
-	preview(stage)
+	preview(stage, true)
 
 
-func preview(stage: StageData) -> void:
+func _return_to_recruits() -> void:
+	if _preview_from_recruits:
+		_recruits.popup_centered.call_deferred(_recruits.min_size)
+
+
+func preview(stage: StageData, from_recruits := false) -> void:
 	_preview_stage = stage
+	_preview_from_recruits = from_recruits
+	_preview.ok_button_text = "Back to Recruits" if from_recruits else "Close"
 	_preview.title = "Preview · %s" % stage.display_name
 	clear(_preview)
 	var save := GameState.save
@@ -869,7 +879,7 @@ func _on_preview_action(action: StringName) -> void:
 	if action == &"suggest" and _preview_stage:
 		var target := _preview_stage
 		_preview.hide()
-		TeamSuggestion.offer(self, target, preview.bind(target))
+		TeamSuggestion.offer(self, target, preview.bind(target, _preview_from_recruits))
 		return
 	if action == &"fight" and _preview_stage:
 		var target := _preview_stage

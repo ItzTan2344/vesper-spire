@@ -1,7 +1,7 @@
 # 060: Collection and campaign improvements
 
 - **Date:** 2026-12-18
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Start the feature loop on a branch from main while two other branches work in parallel. Continue all five iterations in this update before review.
 
 ## Decisions
@@ -32,3 +32,10 @@
 - My defaults for the history dialog. Filter the selected banner's retained pulls by case-insensitive troop name and by rarity. Show matching pulls in their original newest-first order and keep the existing rarity totals.
 - The regression test checks combined filtering, duplicate rows, ordering, resetting the query and banner isolation.
 - Opened History after a ten-pull on a disposable save. Full verification passed with 424 Godot tests and 22 tool tests.
+
+## Iteration 5 — Return to recruit scouting
+
+- My defaults for the final polish pass. Closing a stage preview opened from Campaign Recruits brings the checklist back at the same scroll position. Widened Summon History so long names, rarity, results and dates fit together.
+- Regression coverage checks the scroll position and the normal close action when opening a stage directly. The fresh-save walkthrough also tested Escape and the Back to Recruits button.
+- Inspected muted gear, campaign recruit and summon history dialogs at 1280x720 and 1024x768. Sent a keyboard event to the rendered History window and verified the search removed a nonmatching pull.
+- Final full verification passed with 424 Godot tests, 22 tool tests, lint, formatting, content validation and both smoke checks.

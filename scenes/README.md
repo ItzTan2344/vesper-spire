@@ -7,11 +7,11 @@ belong here. [scripts/](../scripts/README.md)
 | Folder | Screen |
 |---|---|
 | `hub/` | Entry point. Links to Stages, The Spire, Missions, Summon, Troops, Team, Index and Settings, with "ready to do" badges from `Notices` |
-| `stages/` | Chapter tabs, gear drop filter, stage previews (enemies, chapter rules, element matchups, rewards) |
+| `stages/` | Chapter tabs, gear drop filter, stage previews (enemies, chapter rules, element matchups, rewards), and the Campaign Recruits checklist |
 | `battle/` | Plays back a `BattleLog` using `troop_card`, `attack_effect` and `skill_banner`. The `combat_log_panel` filters by round and text. Results use `battle_rewards`, `battle_report` and the title ribbon `result_banner`. The knockout that ends a battle plays `finishing_blow` |
-| `summon/` | Banner tabs (Standard and featured), family focus, odds and Summon History |
+| `summon/` | Banner tabs (Standard and featured), family focus, odds and searchable Summon History with a rarity filter |
 | `team/` | Four formation slots, searchable roster, swaps, Bonuses and Setup (tactics, presets and Auto-Gear with Undo) |
-| `troops/` | Collection, upgrades, gear fitting preview, favorites and side-by-side compare |
+| `troops/` | Collection, filters for affordable upgrades, searchable gear fitting with a stat preview, favorites and side-by-side compare |
 | `index/` | Troops, Gear, Families, Status, Records and Achievements tabs |
 | `spire/` | Tower floor selection on a drawn, clickable tower (`spire_tower`), enemy formation, Ascent boon cards (`boon_card`), the weekly Colossus Trial tab (`trial_panel`) and Suggest Team |
 | `duel/` | Rival Duels: five daily rivals, rank and attempts |

@@ -229,3 +229,11 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Users can now search pulls by name and filter by rarity, export their history, or compare rarity results across multiple banners. Pick search and rarity. Export and cross-banner analysis need scope decisions.
 - [Gacha Tracker](https://gacha-tracker.com/) and [Pull Tracker](https://gachatracker.app/pull-tracker/) show how name and rarity filters help find pulls within banner-specific histories.
 - Shipped banner-local search and rarity filters. The first regression run exposed that programmatic LineEdit insertion in the test did not emit the input signal. Made the test emit the same change as user input, and full verify passed in 114s.
+
+### Iteration 5
+
+- Opened a boss from Campaign Recruits and closed the preview. It took another click to reopen the checklist and the scroll position reset.
+- Users can now return to the same spot in the checklist after scouting a stage, keep several recruit previews open for comparison, or pin a boss from the list. Pick the return path for the final polish pass. Parallel previews and pinned goals need scope decisions.
+- [NN/g scroll guidance](https://www.nngroup.com/articles/saving-scroll-position/) and [Baymard list navigation](https://baymard.com/research-articles/return-same-place) informed preserving the checklist's scroll position across previews.
+- Kept the checklist and its scroll position when returning from a boss preview. Reviewed renders of the three dialogs at 1280x720 and 1024x768. Verified a typed History query in the rendered game. The capture fixture was temporary and restored.
+- Final full verify passed in 158s. All five iterations are ready for review. No feature was reverted. The other branches remained separate. A dry-run merge with auto-improve identified competing entries at the end of the Updates index.

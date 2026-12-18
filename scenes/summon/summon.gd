@@ -22,7 +22,7 @@ func _title() -> String:
 func _ready() -> void:
 	_history = AcceptDialog.new()
 	_history.ok_button_text = "Close"
-	_history.min_size = Vector2i(620, 560)
+	_history.min_size = Vector2i(720, 560)
 	add_child(_history)
 	_rates = AcceptDialog.new()
 	_rates.name = "SummonRates"
