@@ -133,3 +133,23 @@ static func style_hud(screen: Control, ally_glow: Color, enemy_glow: Color) -> v
 		16, enemy_glow.lightened(0.3), Palette.HEAVY_FONT
 	)
 	(screen.get_node("%ResultDetail") as Label).add_theme_font_size_override("font_size", 19)
+
+
+## A big "ROUND N" that swells and fades in the middle of the arena.
+static func round_callout(arena: Control, viewport_width: float, round_num: int) -> void:
+	var label := Label.new()
+	label.text = "ROUND %d" % round_num
+	label.label_settings = Palette.title_settings(54, Color(Palette.GOLD, 0.9))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arena.add_child(label)
+	var label_size := label.get_combined_minimum_size()
+	label.size = label_size
+	label.pivot_offset = label_size / 2
+	label.position = Vector2((viewport_width - label_size.x) / 2, 84)
+	label.modulate.a = 0.0
+	label.scale = Vector2(0.8, 0.8)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "modulate:a", 1.0, 0.12)
+	tween.tween_property(label, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_property(label, "modulate:a", 0.0, 0.25)
+	tween.chain().tween_callback(label.queue_free)

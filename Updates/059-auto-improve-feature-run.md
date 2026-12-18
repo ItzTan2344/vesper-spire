@@ -25,3 +25,16 @@
 - Default (mine): `BattleReplay` (`scenes/battle/battle_replay.gd`) runs saved replays on `BattleScreen` with a `REPLAY ·` header, `Exit` button, `Watch Again` button, and zero save mutations or reward payouts. Results screens of live fights also offer an immediate `Replay` button.
 - Default (mine): `IndexHistoryTab` (`scenes/index/history_tab.gd`) adds a `History` tab to `Index` listing recent battles newest-first with mode and outcome badges, both teams' portraits, and a `Watch` button that returns to the History tab on exit.
 - Tests: `tests/meta/battle_history_test.gd` (4) and `tests/scenes/battle_history_screen_test.gd` (1). Verified live flow with `tools/drive.py` and `tools/ui_audit.py`.
+
+### Iteration 2: Live Battle Unit Inspector
+
+- Before: during a fight or replay, troop cards on the battlefield were non-interactive (`clickable = false`), so players couldn't check an enemy's elite affix, active buffs/debuffs, exact combat stats, or skill cooldowns without leaving battle.
+- Sources: turn-based RPG and auto-battler UX patterns for unit inspection (docked contextual side panel on the opposite side of the clicked unit so it never covers the subject, showing vitals, stats, status pills, and skill cooldowns in under a second).
+- Pitches:
+  - Users can now click any troop card during battle to inspect live HP, stats, active statuses, elite affix, skills, and cooldowns.
+  - Users can now test any team against custom enemy squads in a Skirmish Sandbox.
+  - Users can now claim all completed Daily Missions and the bonus chest in one click.
+- Picked Live Battle Unit Inspector: works in every battle and every Replay, turning passive playback into an interactive tactical readout.
+- Default (mine): `UnitInspector` (`scenes/battle/unit_inspector.gd`) attaches to `BattleScreen` and docks on the right edge when inspecting an ally or the left edge when inspecting an enemy. It updates live on `DAMAGE`, `HEAL`, `STATUS_APPLIED`, `STATUS_EXPIRED`, `SKILL_USED`, and `DEATH` events, highlights the selected `TroopCard`, toggles off on re-click or `×`, and dismisses automatically when results appear.
+- Moved `round_callout` to `ArenaLayout` to keep `battle.gd` under the 1,000-line lint limit.
+- Tests: `tests/scenes/unit_inspector_test.gd` (1). Verified live pointer taps on ally/enemy cards and close button via `tools/drive.py`.

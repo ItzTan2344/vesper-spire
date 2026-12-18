@@ -77,6 +77,7 @@ var _suggest_rematch_button: Button
 var _troops_button: Button
 var _team_button: Button
 var _log_panel: CombatLogPanel
+var _inspector: UnitInspector
 var _top_log_button: Button
 ## Events of the current battle that playback has reached. Skip shows the rest at once.
 var _shown_events := 0
@@ -138,6 +139,7 @@ func _ready() -> void:
 	_build_readability_hud()
 	_domain_fx.setup(self, get_child(0) as ColorRect, _results)
 	_build_log()
+	_inspector = UnitInspector.attach(self, _fx_overlay.z_index + 2)
 	resized.connect(_on_resized)
 	_replay_bundle = BattleReplay.setup_from_state(self)
 	if stage:
@@ -221,12 +223,15 @@ func start() -> void:
 		var card := TroopCard.new()
 		_arena.add_child(card)
 		card.setup(unit)
+		card.clickable = true
+		card.pressed.connect(_inspector.toggle.bind(unit.id))
 		if unit.affix:
 			card.set_elite(unit.affix)
 		card.position = _slot_center(unit) - CARD_SIZE / 2
 		card.home_position = card.position
 		_cards[unit.id] = card
 		_playback_cooldowns[unit.id] = [0, 0]
+	_inspector.reset(sim.units, _cards, _playback_cooldowns)
 	_refresh_readability_hud()
 	_arena.add_child(_marker)
 
@@ -305,7 +310,7 @@ func _show(event: BattleEvent) -> float:
 			if event.round_num > 1:
 				_domain_fx.tick_display_round()
 			_refresh_turn_bar(event.round_num)
-			_round_callout(event.round_num)
+			ArenaLayout.round_callout(_arena, size.x, event.round_num)
 			wait = 0.4
 		BattleEvent.Type.TURN_START:
 			_last_cast_active = false
@@ -390,6 +395,7 @@ func _show(event: BattleEvent) -> float:
 				wait = FinishingBlow.new().play(_fx_overlay, _cards[event.target], sim.winner)
 		BattleEvent.Type.BATTLE_END:
 			_show_result(event.winner)
+	_inspector.on_event(event)
 	return wait
 
 
@@ -746,6 +752,7 @@ func _finish(
 	)
 	_result_detail.text = detail
 	_results.show()
+	_inspector.dismiss()
 	_log_panel.sync_results_position()
 	_results.modulate.a = 0.0
 	_result_panel.pivot_offset = _result_panel.size / 2
@@ -938,26 +945,6 @@ func _callout(card: TroopCard, text: String, accent: Color) -> void:
 	tween.chain().tween_interval(0.55)
 	tween.chain().tween_property(pill, "modulate:a", 0.0, 0.2)
 	tween.chain().tween_callback(pill.queue_free)
-
-
-## A big "ROUND N" that swells and fades in the middle of the arena.
-func _round_callout(round_num: int) -> void:
-	var label := Label.new()
-	label.text = "ROUND %d" % round_num
-	label.label_settings = Palette.title_settings(54, Color(Palette.GOLD, 0.9))
-	label.mouse_filter = MOUSE_FILTER_IGNORE
-	_arena.add_child(label)
-	var label_size := label.get_combined_minimum_size()
-	label.size = label_size
-	label.pivot_offset = label_size / 2
-	label.position = Vector2((size.x - label_size.x) / 2, 84)
-	label.modulate.a = 0.0
-	label.scale = Vector2(0.8, 0.8)
-	var tween := label.create_tween().set_parallel()
-	tween.tween_property(label, "modulate:a", 1.0, 0.12)
-	tween.tween_property(label, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_property(label, "modulate:a", 0.0, 0.25)
-	tween.chain().tween_callback(label.queue_free)
 
 
 func _burst(card: TroopCard, effect: StringName, tint := Color.WHITE) -> void:

@@ -7,6 +7,7 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 
 - Baseline: `9c187da` on `auto-improve` worktree off `main`. `verify.py --fast` passed (import, content, gdlint, gdformat, 22 tool tests).
 - Iteration 1: **Battle History & Replays**. Rewatch the 12 most recent Campaign, Spire, Ascent, Duel, or Colossus Trial fights from a new `History` tab in Index or right from the battle results screen (`Replay` / `Watch Again`), using faithful team/rule/seed snapshots without mutating the save. Tests: `battle_history_test.gd` (4), `battle_history_screen_test.gd` (1).
+- Iteration 2: **Live Battle Unit Inspector**. Click any ally or enemy card during a battle or replay to open a live side panel (docked on the opposite edge) showing live HP, combat stats, active status pills, elite affix, and skills with live cooldowns. Tests: `unit_inspector_test.gd` (1).
 
 ## [Update 041](Updates/041-moon-gate.md)
 
