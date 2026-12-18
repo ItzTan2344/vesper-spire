@@ -9,8 +9,8 @@
 
 [sub_resource type="Resource" id="Resource_e81lm"]
 script = ExtResource("1_wtmod")
-hp = 2363
-atk = 324
+hp = 2210
+atk = 305
 def = 169
 spd = 108
 crit_rate = 0.15

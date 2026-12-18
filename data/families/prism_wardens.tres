@@ -19,7 +19,7 @@ value = 0.1
 script = ExtResource("1_bonus")
 members = 4
 type = 6
-value = 0.1
+value = 0.15
 
 [sub_resource type="Resource" id="Resource_b3"]
 script = ExtResource("1_bonus")
@@ -27,9 +27,15 @@ members = 4
 type = 7
 value = 0.08
 
+[sub_resource type="Resource" id="Resource_b4"]
+script = ExtResource("1_bonus")
+members = 4
+type = 0
+value = 0.17
+
 [resource]
 script = ExtResource("2_family")
 id = &"prism_wardens"
 display_name = "Prism Wardens"
 name_tag = "Prism"
-bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_b0"), SubResource("Resource_b1"), SubResource("Resource_b2"), SubResource("Resource_b3")])
+bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_b0"), SubResource("Resource_b1"), SubResource("Resource_b2"), SubResource("Resource_b3"), SubResource("Resource_b4")])

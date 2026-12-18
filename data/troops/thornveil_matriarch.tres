@@ -8,8 +8,8 @@
 
 [sub_resource type="Resource" id="Resource_wggnl"]
 script = ExtResource("1_ofo2t")
-hp = 4050
-atk = 203
+hp = 3580
+atk = 180
 def = 338
 spd = 92
 crit_rate = 0.1

@@ -19,7 +19,7 @@ value = 15.0
 script = ExtResource("1_bonus")
 members = 4
 type = 3
-value = 0.15
+value = 0.14
 
 [resource]
 script = ExtResource("2_family")

@@ -379,7 +379,7 @@ func _swaps(base: StageData) -> Array[Array]:
 	var result: Array[Array] = []
 	for index in base.enemies.size():
 		var old := base.enemies[index]
-		if old == base.boss_troop:
+		if old == null or old == base.boss_troop:
 			continue
 		for id: StringName in ids:
 			var troop: TroopData = _catalog.troops[id]

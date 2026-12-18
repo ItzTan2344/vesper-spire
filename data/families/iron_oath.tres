@@ -21,9 +21,15 @@ members = 4
 type = 10
 value = 0.25
 
+[sub_resource type="Resource" id="Resource_b3"]
+script = ExtResource("1_bonus")
+members = 4
+type = 0
+value = 0.1
+
 [resource]
 script = ExtResource("2_family")
 id = &"iron_oath"
 display_name = "Iron Oath"
 name_tag = "Iron"
-bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_b0"), SubResource("Resource_b1"), SubResource("Resource_b2")])
+bonuses = Array[ExtResource("1_bonus")]([SubResource("Resource_b0"), SubResource("Resource_b1"), SubResource("Resource_b2"), SubResource("Resource_b3")])

@@ -10,8 +10,8 @@
 
 [sub_resource type="Resource" id="Resource_stats"]
 script = ExtResource("1_stat")
-hp = 2090
-atk = 225
+hp = 1850
+atk = 200
 def = 158
 spd = 114
 crit_rate = 0.1
