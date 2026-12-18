@@ -434,6 +434,23 @@ func show_history() -> void:
 	_history.add_child(box)
 	var summary := HFlowContainer.new()
 	box.add_child(summary)
+	var filters := HBoxContainer.new()
+	box.add_child(filters)
+	var search := LineEdit.new()
+	search.name = "HistorySearch"
+	search.placeholder_text = "Search summoned troops"
+	search.clear_button_enabled = true
+	search.editable = not entries.is_empty()
+	search.size_flags_horizontal = SIZE_EXPAND_FILL
+	filters.add_child(search)
+	var rarity_picker := OptionButton.new()
+	rarity_picker.name = "HistoryRarity"
+	rarity_picker.add_item("All rarities")
+	rarity_picker.disabled = entries.is_empty()
+	filters.add_child(rarity_picker)
+	var empty := label("No matching summons.", 18, Palette.MUTED)
+	empty.hide()
+	box.add_child(empty)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -452,14 +469,39 @@ func show_history() -> void:
 		var troop: TroopData = GameState.catalog.troops.get(StringName(entry.troop))
 		var rarity := troop.rarity if troop else &"unknown"
 		counts[rarity] = counts.get(rarity, 0) + 1
-		rows.add_child(_history_row(entry, troop, bias))
+		var row := _history_row(entry, troop, bias)
+		row.set_meta(&"rarity", rarity)
+		row.set_meta(&"troop_name", troop.display_name if troop else entry.troop)
+		rows.add_child(row)
 	if not entries.is_empty():
 		for rarity: StringName in TroopData.RARITIES:
 			var caption := "%s %d" % [String(rarity).capitalize(), counts.get(rarity, 0)]
 			summary.add_child(chip_panel(&"crystals", caption, 15, Palette.rarity(rarity)))
+			rarity_picker.add_item(String(rarity).capitalize())
+			rarity_picker.set_item_metadata(rarity_picker.item_count - 1, rarity)
 		if counts.has(&"unknown"):
 			summary.add_child(label("Unknown %d" % counts[&"unknown"], 15, Palette.MUTED))
+			rarity_picker.add_item("Unknown")
+			rarity_picker.set_item_metadata(rarity_picker.item_count - 1, &"unknown")
+	var filter := func(_value: Variant) -> void:
+		var query := search.text.strip_edges()
+		var rarity: Variant = rarity_picker.get_selected_metadata()
+		var shown := 0
+		for row: Control in rows.get_children():
+			var name_text: String = row.get_meta(&"troop_name")
+			row.visible = (
+				(rarity == null or row.get_meta(&"rarity") == rarity)
+				and (query.is_empty() or name_text.containsn(query))
+			)
+			shown += int(row.visible)
+		empty.visible = shown == 0
+		scroll.scroll_vertical = 0
+	if not entries.is_empty():
+		search.text_changed.connect(filter)
+		rarity_picker.item_selected.connect(filter)
 	_history.popup_centered()
+	if search.editable:
+		search.grab_focus()
 
 
 func _close_popups() -> void:

@@ -65,3 +65,39 @@ func test_inspecting_a_pull_keeps_the_batch_and_balance() -> void:
 	assert_int(grid.get_child_count()).is_equal(10)
 	assert_int(GameState.save.crystals).is_equal(0)
 	assert_int(GameState.save.total_pulls).is_equal(10)
+
+
+func test_history_filters_by_name_and_rarity_within_the_active_banner() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var cinder := &"cinder_ghoul"
+	var seraph := &"ash_seraph"
+	save.add_history(catalog.banner.id, cinder, "new", 100)
+	save.add_history(catalog.banner.id, seraph, "new", 101)
+	save.add_history(catalog.banner.id, seraph, "dupe", 102)
+	save.add_history(catalog.banners[1].id, cinder, "dupe", 103)
+	var screen: Node = scene_runner("res://scenes/summon/summon.tscn").scene()
+	H.button(screen, "History").pressed.emit()
+	var rows: VBoxContainer = screen.find_child("HistoryRows", true, false)
+	var search: LineEdit = screen.find_child("HistorySearch", true, false)
+	var rarity: OptionButton = screen.find_child("HistoryRarity", true, false)
+	assert_int(rows.get_child_count()).is_equal(3)
+	assert_str(H.labels(rows.get_child(0))).contains("#3")
+	search.text = "cInDeR"
+	search.text_changed.emit(search.text)
+	assert_bool(rows.get_child(0).visible).is_false()
+	assert_bool(rows.get_child(1).visible).is_false()
+	assert_bool(rows.get_child(2).visible).is_true()
+	rarity.select(1 + TroopData.RARITIES.find(catalog.troops[seraph].rarity))
+	rarity.item_selected.emit(rarity.selected)
+	assert_bool(rows.get_child(2).visible).is_false()
+	search.text = ""
+	search.text_changed.emit(search.text)
+	assert_bool(rows.get_child(0).visible).is_true()
+	assert_bool(rows.get_child(1).visible).is_true()
+	assert_bool(rows.get_child(2).visible).is_false()
+	screen.select_banner(1)
+	screen.show_history()
+	rows = screen.find_child("HistoryRows", true, false)
+	assert_int(rows.get_child_count()).is_equal(1)
+	assert_str(H.labels(rows)).contains(catalog.troops[cinder].display_name)

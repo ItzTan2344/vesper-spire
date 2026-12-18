@@ -26,3 +26,9 @@
 - My defaults for Stages. List first-clear boss recruits across chapters, including whether the source is locked and how many shards a recruited boss has toward its next duplicate. Open the existing stage preview from each row.
 - The walkthrough reaches a locked recruit stage from the checklist. A scene test also covers an owned boss with shards and checks that the locked source cannot be started.
 - Full verification passed with 423 Godot tests and 22 tool tests.
+
+## Iteration 4 — Search Summon History
+
+- My defaults for the history dialog. Filter the selected banner's retained pulls by case-insensitive troop name and by rarity. Show matching pulls in their original newest-first order and keep the existing rarity totals.
+- The regression test checks combined filtering, duplicate rows, ordering, resetting the query and banner isolation.
+- Opened History after a ten-pull on a disposable save. Full verification passed with 424 Godot tests and 22 tool tests.

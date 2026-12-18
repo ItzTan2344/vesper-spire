@@ -222,3 +222,10 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Users can now browse all campaign recruits and their shard progress, pin a boss as a Hub goal, or chart the fights and farming needed for a full build. Pick the cross-chapter recruit list. Pinned goals and build-path planning need scope decisions.
 - [Grand Hero Battles](https://new-guide.fire-emblem-heroes.com/en-US/feh-3080.html) and [Arknights Record Restoration](https://arknights.wiki.gg/wiki/Record_Restoration) informed putting recruits and their unlock requirements together.
 - Shipped the Campaign Recruits checklist. Opened a locked source stage from the running game and checked that its formation was visible with Start Fight disabled. Full verify passed in 148s.
+
+### Iteration 4
+
+- Opened History after a ten-pull. The rarity totals showed what was available, but finding the pulls themselves required scanning the list by hand.
+- Users can now search pulls by name and filter by rarity, export their history, or compare rarity results across multiple banners. Pick search and rarity. Export and cross-banner analysis need scope decisions.
+- [Gacha Tracker](https://gacha-tracker.com/) and [Pull Tracker](https://gachatracker.app/pull-tracker/) show how name and rarity filters help find pulls within banner-specific histories.
+- Shipped banner-local search and rarity filters. The first regression run exposed that programmatic LineEdit insertion in the test did not emit the input signal. Made the test emit the same change as user input, and full verify passed in 114s.
