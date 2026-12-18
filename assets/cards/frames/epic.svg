@@ -27,7 +27,6 @@
   <path d="M1 14 14 1h272l13 13v384l-13 13H14L1 398Z M8 15v201h284V15l-7-7H15Z" fill="#101021" fill-rule="evenodd"/>
   <path d="M7 216h286v178l-11 11H18L7 394Z" fill="url(#ink)"/>
   <path d="M4 15 15 4h270l11 11v382l-11 11H15L4 397Z" fill="none" stroke="url(#alloy)" stroke-width="6"/>
-  <path d='M9 13H94 l-5 32H9Z' fill='#0c0f20' opacity='.76'/>
   <use xlink:href="#rail"/>
   <use xlink:href="#edge"/><use xlink:href="#edge" transform="translate(300 0) scale(-1 1)"/>
   <g transform="translate(150 1) scale(1 .72)">

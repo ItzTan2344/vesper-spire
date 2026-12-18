@@ -71,9 +71,13 @@ void fragment() {
 	if (ridge_height > 0.0 && uv.y < horizon) {
 		float far_top = horizon - ridge_height * (0.35 + 0.65 * ridge(uv.x + 0.37, 11.0));
 		float near_top = horizon - ridge_height * 0.6 * (0.25 + 0.75 * ridge(uv.x, 3.0));
+		vec3 sky = col;
 		vec3 far_col = mix(ridge_color.rgb, col, 0.45) + glow_color.rgb * 0.04;
 		col = mix(col, far_col, smoothstep(far_top - 0.002, far_top + 0.002, uv.y));
 		col = mix(col, ridge_color.rgb, smoothstep(near_top - 0.002, near_top + 0.002, uv.y));
+		if (floor_amount == 0.0) {
+			col = mix(col, sky, smoothstep(horizon - 0.045, horizon, uv.y));
+		}
 	}
 
 	if (floor_amount > 0.0 && uv.y <= horizon) {

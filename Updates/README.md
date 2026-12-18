@@ -86,3 +86,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 052 | [UI and UX polish across all screens](052-ui-ux-polish.md) | approved (2026-12-17) |
 | 053 | [Faster Index screen](053-index-tab-performance.md) | approved (2026-12-17) |
 | 054 | [Team builder](054-team-builder.md) | approved (2026-12-17) |
+| 055 | [Troop card rarity gems](055-card-gems.md) | approved (2026-12-18) |

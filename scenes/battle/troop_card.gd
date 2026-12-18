@@ -663,7 +663,7 @@ func _apply_troop(p_troop: TroopData) -> void:
 	_family_icon.kind = troop.family
 	Screen.clear(_gems)
 	for i in Palette.RARITY_GEMS.get(troop.rarity, 1):
-		_gems.add_child(GameIcon.make(&"crystals", 12, _rarity_color))
+		_gems.add_child(GameIcon.make(&"rarity_gem", 12, _rarity_color))
 	_style.set_border_width_all(3 if troop.rarity == &"legendary" else 2)
 	_apply_art()
 	_refresh_border()

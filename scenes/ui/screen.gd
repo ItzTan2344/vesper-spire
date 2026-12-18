@@ -483,7 +483,7 @@ static func hero_header(
 	gems.add_theme_constant_override("separation", 2)
 	gems.position = Vector2(6, 6)
 	for _i in int(Palette.RARITY_GEMS.get(troop.rarity, 1)):
-		gems.add_child(GameIcon.make(&"crystals", 14, rarity_color))
+		gems.add_child(GameIcon.make(&"rarity_gem", 14, rarity_color))
 	stage.add_child(gems)
 
 	var elem_pill := PanelContainer.new()

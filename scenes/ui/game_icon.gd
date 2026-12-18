@@ -20,6 +20,7 @@ const KINDS: Array[StringName] = [
 	&"astral_conclave",
 	&"prism_wardens",
 	&"crystals",
+	&"rarity_gem",
 	&"gold",
 	&"xp_potions",
 	&"universal_shards",
@@ -335,8 +336,10 @@ func _draw() -> void:
 			_poly([_v(0.5, 0.1), _v(0.76, 0.5), _v(0.5, 0.46), _v(0.24, 0.5)], lighter)
 			draw_line(_v(0.5, 0.14), _v(0.5, 0.86), darker, 0.045, true)
 			draw_circle(_v(0.5, 0.5), 0.06, lighter)
-		&"crystals":
+		&"crystals", &"rarity_gem":
 			var gem := [_v(0.5, 0.06), _v(0.85, 0.36), _v(0.5, 0.94), _v(0.15, 0.36)]
+			if kind == &"rarity_gem":
+				draw_polyline(PackedVector2Array(gem + [gem[0]]), Palette.INK, 0.15, true)
 			_poly(gem, c)
 			_poly([_v(0.5, 0.06), _v(0.85, 0.36), _v(0.5, 0.42), _v(0.15, 0.36)], lighter)
 			_poly([_v(0.5, 0.42), _v(0.85, 0.36), _v(0.5, 0.94)], darker.lightened(0.15))
