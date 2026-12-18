@@ -1,7 +1,7 @@
 # 058: Inspect summon results
 
 - **Date:** 2026-12-18
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-18)
 - **Asked by the user:** Continue the loop with comparison screenshots.
 
 ## Decisions
