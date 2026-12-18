@@ -19,6 +19,7 @@ var _closed_info := {}
 var _search_edit: LineEdit
 var _grid_holder: ScrollContainer
 var _confirm: ConfirmationDialog
+var _gear_picker: AcceptDialog
 var _gear_preview: ConfirmationDialog
 var _comparison: AcceptDialog
 var _list_scroll: ScrollContainer
@@ -36,6 +37,11 @@ func _ready() -> void:
 	_confirm = ConfirmationDialog.new()
 	_confirm.title = "Star up"
 	add_child(_confirm)
+	_gear_picker = AcceptDialog.new()
+	_gear_picker.name = "GearPicker"
+	_gear_picker.ok_button_text = "Close"
+	_gear_picker.min_size = Vector2i(700, 460)
+	add_child(_gear_picker)
 	_gear_preview = ConfirmationDialog.new()
 	_gear_preview.name = "GearPreview"
 	add_child(_gear_preview)
@@ -638,54 +644,110 @@ func _star_progress(owned: PlayerSave.OwnedTroop, balance: BalanceData) -> Panel
 
 func _gear_row(id: StringName, slot: StringName) -> HBoxContainer:
 	var save := GameState.save
-	var catalog := GameState.catalog
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	row.add_child(GameIcon.make(SLOT_ICONS[slot], 20))
 	var slot_label := label(String(slot).capitalize(), 17)
 	slot_label.custom_minimum_size.x = 76
 	row.add_child(slot_label)
-	var picker := OptionButton.new()
-	picker.size_flags_horizontal = SIZE_EXPAND_FILL
-	picker.clip_text = true
-	picker.fit_to_longest_item = false
-	picker.add_item("(none)")
-	picker.set_item_metadata(0, 0)
-	var uids: Array = save.gear.keys()
-	uids.sort()
-	for uid: int in uids:
-		var piece: GearData = Upgrades.gear_piece(save, uid, catalog)
-		if piece.slot != slot:
-			continue
-		var wearer := save.gear_owner(uid)
-		var suffix := ""
-		if wearer and wearer != id:
-			suffix = "  (on %s)" % catalog.troops[wearer].display_name
-		var set_tag := " [%s]" % piece.gear_set.display_name if piece.gear_set else ""
-		var plus := (
-			" +%d" % Upgrades.gear_level(save, uid) if Upgrades.gear_level(save, uid) else ""
-		)
-		picker.add_item(
-			(
-				"%s%s%s  T%d  %s%s"
-				% [piece.display_name, plus, set_tag, piece.tier, gear_stats(piece), suffix]
-			)
-		)
-		picker.set_item_metadata(picker.item_count - 1, uid)
-		if save.troops[id].gear.get(slot, 0) == uid:
-			picker.select(picker.item_count - 1)
-	var equipped := picker.selected
-	picker.item_selected.connect(
-		func(index: int) -> void:
-			picker.select(equipped)
-			if index != equipped:
-				_preview_gear(id, slot, picker.get_item_metadata(index))
-	)
-	row.add_child(picker)
 	var worn_uid: int = save.troops[id].gear.get(slot, 0)
+	var caption := "Browse %s" % slot
+	if worn_uid:
+		caption = _gear_caption(worn_uid)
+	var browse := button(caption, _browse_gear.bind(id, slot))
+	browse.name = "%sGear" % String(slot).capitalize()
+	browse.size_flags_horizontal = SIZE_EXPAND_FILL
+	browse.clip_text = true
+	browse.tooltip_text = caption
+	row.add_child(browse)
 	if worn_uid:
 		row.add_child(_enhance_button(worn_uid))
 	return row
+
+
+func _browse_gear(id: StringName, slot: StringName) -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var worn_uid: int = save.troops[id].gear.get(slot, 0)
+	clear(_gear_picker)
+	var body := VBoxContainer.new()
+	_gear_picker.add_child(body)
+
+	var filters := HBoxContainer.new()
+	body.add_child(filters)
+	var search := LineEdit.new()
+	search.name = "GearSearch"
+	search.placeholder_text = "Search gear, stats, sets or wearers"
+	search.clear_button_enabled = true
+	search.size_flags_horizontal = SIZE_EXPAND_FILL
+	filters.add_child(search)
+	var free_only := CheckBox.new()
+	free_only.text = "Unequipped only"
+	filters.add_child(free_only)
+
+	if worn_uid:
+		body.add_child(button("Unequip current %s" % slot, _choose_gear.bind(id, slot, 0)))
+
+	var empty := label("No matching gear.", 17, Palette.MUTED)
+	body.add_child(empty)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	body.add_child(scroll)
+	var options := VBoxContainer.new()
+	options.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(options)
+	var free_buttons: Dictionary[Button, bool] = {}
+	var uids: Array = save.gear.keys()
+	uids.sort()
+	for uid: int in uids:
+		var piece: GearData = catalog.gear[save.gear[uid]]
+		if piece.slot != slot or uid == worn_uid:
+			continue
+		var wearer := save.gear_owner(uid)
+		var caption := _gear_caption(uid)
+		if wearer:
+			caption += "  ·  On %s" % catalog.troops[wearer].display_name
+		var option := button(caption, _choose_gear.bind(id, slot, uid))
+		option.name = "GearCopy%d" % uid
+		option.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		option.clip_text = true
+		option.tooltip_text = caption
+		options.add_child(option)
+		if not wearer:
+			free_buttons[option] = true
+	var filter := func(_value: Variant) -> void:
+		var query := search.text.strip_edges()
+		var has_matches := false
+		for option: Button in options.get_children():
+			option.visible = (
+				(not free_only.button_pressed or option in free_buttons)
+				and (query.is_empty() or option.text.containsn(query))
+			)
+			has_matches = has_matches or option.visible
+		empty.visible = not has_matches
+		scroll.scroll_vertical = 0
+	search.text_changed.connect(filter)
+	free_only.toggled.connect(filter)
+	filter.call(null)
+	_gear_picker.title = "%s · %s gear" % [catalog.troops[id].display_name, slot.capitalize()]
+	_gear_picker.popup_centered(_gear_picker.min_size)
+	search.grab_focus()
+
+
+func _gear_caption(uid: int) -> String:
+	var save := GameState.save
+	var piece := Upgrades.gear_piece(save, uid, GameState.catalog)
+	var level := Upgrades.gear_level(save, uid)
+	var plus := " +%d" % level if level else ""
+	var set_tag := " [%s]" % piece.gear_set.display_name if piece.gear_set else ""
+	return "%s%s%s  T%d  %s" % [piece.display_name, plus, set_tag, piece.tier, gear_stats(piece)]
+
+
+func _choose_gear(id: StringName, slot: StringName, uid: int) -> void:
+	_gear_picker.hide()
+	_preview_gear(id, slot, uid)
 
 
 ## "Enhance" for the worn copy `uid`: shows the next level's cost and spends the Gold on a press.

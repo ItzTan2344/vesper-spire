@@ -125,6 +125,7 @@ func test_troops_preview_and_confirm_gear_changes() -> void:
 	var id := &"mist_initiate"
 	var donor := &"cinder_ghoul"
 	var uid := save.add_gear(&"weapon_t1")
+	var spare_uid := save.add_gear(&"weapon_t1")
 	var armor := save.add_gear(&"armor_t1")
 	Upgrades.equip(save, donor, uid, catalog)
 	Upgrades.equip(save, id, armor, catalog)
@@ -137,31 +138,43 @@ func test_troops_preview_and_confirm_gear_changes() -> void:
 	assert_object(preview).is_not_null()
 	if not preview:
 		return
-	var pickers := runner.scene().find_children("*", "OptionButton", true, false)
-	_choose_option(pickers[0], uid)
+	var picker: AcceptDialog = runner.find_child("GearPicker", true, false)
+	(runner.find_child("WeaponGear", true, false) as Button).pressed.emit()
+	var search: LineEdit = picker.find_child("GearSearch", true, false)
+	var worn: Button = picker.find_child("GearCopy%d" % uid, true, false)
+	var spare: Button = picker.find_child("GearCopy%d" % spare_uid, true, false)
+	assert_bool(worn.visible).is_true()
+	assert_bool(spare.visible).is_true()
+	search.text = catalog.troops[donor].display_name.to_lower()
+	search.text_changed.emit(search.text)
+	assert_bool(worn.visible).is_true()
+	assert_bool(spare.visible).is_false()
+	var unequipped := H.button(picker, "Unequipped only") as CheckBox
+	unequipped.button_pressed = true
+	assert_bool(worn.visible).is_false()
+	assert_bool(spare.visible).is_false()
+	search.text = ""
+	search.text_changed.emit(search.text)
+	assert_bool(spare.visible).is_true()
+	unequipped.button_pressed = false
+	worn.pressed.emit()
+	assert_bool(picker.visible).is_false()
 	assert_bool(preview.visible).is_true()
 	assert_str(preview.dialog_text).contains("HP   %d → %d" % [before, after])
 	assert_str(preview.dialog_text).contains(catalog.troops[donor].display_name)
 	assert_str(save.gear_owner(uid)).is_equal(donor)
 	preview.get_cancel_button().pressed.emit()
 	assert_str(save.gear_owner(uid)).is_equal(donor)
-	_choose_option(pickers[0], uid)
+	(runner.find_child("WeaponGear", true, false) as Button).pressed.emit()
+	(picker.find_child("GearCopy%d" % uid, true, false) as Button).pressed.emit()
 	preview.get_ok_button().pressed.emit()
 	assert_str(save.gear_owner(uid)).is_equal(id)
 	assert_int(StageFlow.owned_troop(save, id, catalog).base_stats.hp).is_equal(after)
-	pickers = runner.scene().find_children("*", "OptionButton", true, false)
-	_choose_option(pickers[0], 0)
+	(runner.find_child("WeaponGear", true, false) as Button).pressed.emit()
+	H.button(picker, "Unequip current weapon").pressed.emit()
 	assert_str(preview.dialog_text).contains("HP   %d → %d" % [after, before])
 	preview.get_ok_button().pressed.emit()
 	assert_str(save.gear_owner(uid)).is_empty()
-
-
-func _choose_option(picker: OptionButton, value: Variant) -> void:
-	for i in picker.item_count:
-		if picker.get_item_metadata(i) == value:
-			picker.item_selected.emit(i)
-			return
-	fail("Missing picker option %s" % value)
 
 
 func test_stages_actions_and_currencies_fit_at_1280() -> void:

@@ -199,3 +199,12 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Iteration 2. The same ten pulls showed five new recruits and five duplicates. The result bar now counts both and shows any crystal refunds. The original preview pushed Close below the screen. Kept a scrollable preview with explicit base stats and visible Close. Verified by muted capture and a headless click, Close and return to Featured troops.
 - Screenshots are local in reports/058before, reports/058after and reports/058final. Restored the temporary capture fixture. Stop at inspection. Comparing builds would involve team and gear decisions.
 - Full verify passed in 96s after formatting. 421 game tests and 22 tool tests passed.
+
+## [Update 060](Updates/060-searchable-gear-fitting.md)
+
+- Started from main at 9c187da in the isolated roster-improve worktree. The cold import initially reported missing font cache files while generating them. All 421 baseline Godot cases, 22 tool tests, content, lint, format and smoke checks passed. Headless play entered Troops on a disposable save and found a flat dropdown for each gear slot.
+- Users can now find a gear copy by name, set, stat or wearer. Users could filter the entire troop roster by what it has equipped. Users could save complete equipment loadouts.
+- Picked searchable gear fitting. It answers the lookup problem where players equip gear. Roster-wide equipment queries and saved loadouts need user decisions on scope.
+- [RAID fitting room](https://forum.plarium.com/en/raid-shadow-legends/843_news/294_update-3-30-highlight/) describes combining filters with a stat preview. [Epic Seven equipment filter](https://epic7x.com/9-1-update-patch-new-exclusive-equipments-qol-changes-and-serene-purity-adin/) describes hiding equipped pieces.
+- Iteration 1. Shipped the slot-specific gear picker with case-insensitive search, a filter for unequipped copies, and the existing stat preview and confirmation. Reviewed muted renders at 1280x720 and 1024x768. No feature reverted.
+- The headless equip and unequip walkthrough and full verification passed. The full gate ran in 135s with 421 Godot tests and 22 tool tests. Update 060 is ready for approval before the next iteration.
