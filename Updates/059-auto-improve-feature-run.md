@@ -1,7 +1,7 @@
 # 059: Auto-improve feature run
 
 - **Date:** 2026-12-18
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Follow `loop/loop-v2.md` and improve the game in ways I like, branching off `main`.
 
 ## Decisions
@@ -64,3 +64,9 @@
 - Default (mine): `BattleReport.attach_side_tabs` adds `Your Team` and `Enemies` toggle buttons above `ReportRows`, and `BattleReport.fill` prepends a `Total: X dmg · Y healed · Z KOs` summary row for the selected side.
 - Default (mine): `BattleScreen._turn_chip` now opens `UnitInspector` on left-click. Moved `callout` to `ArenaLayout` to keep `battle.gd` comfortably under the 1,000-line limit.
 - Tests: `tests/scenes/battle_report_toggle_test.gd` (1). Verified live `Enemies` / `Your Team` toggling via `tools/drive.py`.
+
+### Iteration 5: Missions Claim All, docs & full verification
+
+- Polish & QoL: added `Missions.claim_all` (`scripts/meta/missions.gd`) and a `Claim All` button on the Daily Missions progress track (`scenes/missions/missions.gd`) when any reward is ready to collect, claiming all finished missions and the all-done bonus in one click.
+- Docs: updated `scripts/README.md`, `scenes/README.md`, `IMPROVE_LOG.md`, and `Updates/README.md`.
+- Tests: added `test_claim_all_collects_every_ready_mission_and_bonus` in `tests/meta/missions_test.gd`. Ran `tools/ui_audit.py` across `index,battle,duel,missions` and full `python tools/verify.py`.

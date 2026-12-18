@@ -10,6 +10,12 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Iteration 2: **Live Battle Unit Inspector**. Click any ally or enemy card during a battle or replay to open a live side panel (docked on the opposite edge) showing live HP, combat stats, active status pills, elite affix, and skills with live cooldowns. Tests: `unit_inspector_test.gd` (1).
 - Iteration 3: **Practice Skirmish Sandbox**. New `Practice` tab in Rival Duels (always unlocked) to build any custom 4-troop enemy squad at any level with any Omen, run an instant `Sim ×20` win-rate check, or fight live with zero stakes and zero save mutation. Tests: `skirmish_test.gd` (2), `skirmish_screen_test.gd` (1).
 - Iteration 4: **Two-Sided Battle Report & Clickable Turn-Order Chips**. Toggle between `Your Team` and `Enemies` in the post-battle Combat Report (with team totals for damage, healing, and KOs), and click any portrait in the live Turn-Order Bar to open the Unit Inspector. Tests: `battle_report_toggle_test.gd` (1).
+- Iteration 5: **Missions Claim All, docs & full verification**. Added `Missions.claim_all` and a one-click `Claim All` button on the Daily Missions header, updated folder guides, and ran full `ui_audit.py` + `verify.py`.
+
+### Ideas from 059
+- A Hub "better gear available" badge from a dry run of `Upgrades.auto_gear`.
+- Skirmish "New Seed" button on the skirmish results screen (in addition to `Watch Again` on the same seed).
+- Export/copy a Battle Replay seed or Combat Log round to clipboard.
 
 ## [Update 041](Updates/041-moon-gate.md)
 

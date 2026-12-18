@@ -52,8 +52,13 @@ static func attach_side_tabs(box: VBoxContainer, on_pick: Callable) -> HBoxConta
 	row.add_child(allies)
 	row.add_child(enemies)
 	var parent := box.get_parent()
+	var insert_at := box.get_index()
 	parent.add_child(row)
-	parent.move_child(row, box.get_index())
+	parent.move_child(row, insert_at)
+	var summary := Screen.label("", 13, Palette.MUTED)
+	summary.name = "ReportSideSummary"
+	parent.add_child(summary)
+	parent.move_child(summary, insert_at + 1)
 	return row
 
 
@@ -71,24 +76,17 @@ static func fill(
 			total_heal += stats.healing[unit.id]
 			total_kos += stats.kos[unit.id]
 			scale = maxi(scale, maxi(stats.damage[unit.id], stats.healing[unit.id]))
-	var summary := (
-		Screen
-		. label(
-			(
-				"Total: %s dmg · %s healed · %d KO%s"
-				% [
-					Screen._format_amount(total_dmg),
-					Screen._format_amount(total_heal),
-					total_kos,
-					"" if total_kos == 1 else "s",
-				]
-			),
-			13,
-			Palette.MUTED
+	var summary := box.get_parent().get_node_or_null("ReportSideSummary") as Label
+	if summary:
+		summary.text = (
+			"Total: %s dmg · %s healed · %d KO%s"
+			% [
+				Screen._format_amount(total_dmg),
+				Screen._format_amount(total_heal),
+				total_kos,
+				"" if total_kos == 1 else "s",
+			]
 		)
-	)
-	summary.name = "ReportSideSummary"
-	box.add_child(summary)
 	var lines := stats.report(side)
 	var mvp := stats.mvp(side)
 	var i := 0

@@ -87,6 +87,19 @@ static func claimable(save: PlayerSave, catalog: Catalog, day: int) -> int:
 	return count + int(can_claim_bonus(save, catalog, day))
 
 
+## Collects every finished mission and, if unlocked, the all-done bonus. Returns how many paid.
+static func claim_all(save: PlayerSave, catalog: Catalog, day: int) -> int:
+	if save.daily_day != day:
+		return 0
+	var claimed := 0
+	for mission in for_day(save, catalog, day):
+		if claim(save, mission, catalog):
+			claimed += 1
+	if claim_bonus(save, catalog, day):
+		claimed += 1
+	return claimed
+
+
 static func _key(kind: MissionData.Kind) -> String:
 	return MissionData.Kind.keys()[kind]
 

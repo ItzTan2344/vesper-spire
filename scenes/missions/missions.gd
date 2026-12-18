@@ -59,6 +59,15 @@ func claim_bonus() -> void:
 		GameState.commit()
 
 
+func claim_all() -> void:
+	if _refresh_if_new_day():
+		return
+	var save := GameState.save
+	if Missions.claim_all(save, GameState.catalog, save.daily_day) > 0:
+		Sfx.play(&"victory")
+		GameState.commit()
+
+
 func _refresh_if_new_day() -> bool:
 	if GameState.save.daily_day == Clock.today():
 		return false
@@ -181,6 +190,13 @@ func _track(missions: Array[MissionData], save: PlayerSave, catalog: Catalog, da
 	chest.tooltip_text = "All done bonus: +%d crystals" % catalog.balance.daily_bonus_crystals
 	chest.mouse_filter = MOUSE_FILTER_PASS
 	row.add_child(chest)
+	var ready := Missions.claimable(save, catalog, day)
+	if ready > 0:
+		var all_btn := accent_button("Claim All", claim_all)
+		all_btn.name = "ClaimAll"
+		all_btn.custom_minimum_size = Vector2(124, 42)
+		all_btn.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(all_btn)
 	return panel(row)
 
 

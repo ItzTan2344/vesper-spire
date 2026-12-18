@@ -107,3 +107,20 @@ func test_daily_state_round_trips_and_old_saves_load() -> void:
 	for key in ["daily_day", "daily_base", "daily_claimed", "daily_bonus"]:
 		old.erase(key)
 	assert_int(PlayerSave.from_dict(old).daily_day).is_equal(0)
+
+
+func test_claim_all_collects_every_ready_mission_and_bonus() -> void:
+	var todays := Missions.for_day(save, catalog, DAY)
+	# Satisfy every counter so all daily missions are complete.
+	save.battles_won += 20
+	save.battles_lost += 20
+	save.total_pulls += 20
+	save.spire_best += 20
+	for id: StringName in save.troops:
+		save.troops[id].level += 20
+	var crystals_before := save.crystals
+	var claimed := Missions.claim_all(save, catalog, DAY)
+	assert_int(claimed).is_equal(todays.size() + 1)
+	assert_bool(save.daily_bonus).is_true()
+	assert_int(save.crystals).is_greater(crystals_before)
+	assert_int(Missions.claim_all(save, catalog, DAY)).is_equal(0)

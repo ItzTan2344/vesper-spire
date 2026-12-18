@@ -39,17 +39,17 @@ func test_report_toggles_between_allies_and_enemies_and_shows_totals() -> void:
 		. filter(func(u: BattleUnit) -> bool: return u.side == BattleSim.DEFENDER)
 		. size()
 	)
-	# 1 summary row + 1 row per unit.
-	assert_int(rows.get_child_count()).is_equal(ally_count + 1)
-	assert_str((rows.get_node("ReportSideSummary") as Label).text).contains("Total:")
+	var summary: Label = battle.find_child("ReportSideSummary", true, false)
+	assert_int(rows.get_child_count()).is_equal(ally_count)
+	assert_str(summary.text).contains("Total:")
 
 	var enemies_tab: Button = battle.find_child("ReportEnemiesTab", true, false)
 	assert_object(enemies_tab).is_not_null()
 	enemies_tab.pressed.emit()
-	assert_int(rows.get_child_count()).is_equal(enemy_count + 1)
-	assert_str((rows.get_node("ReportSideSummary") as Label).text).contains("Total:")
+	assert_int(rows.get_child_count()).is_equal(enemy_count)
+	assert_str(summary.text).contains("Total:")
 
 	var allies_tab: Button = battle.find_child("ReportAlliesTab", true, false)
 	allies_tab.pressed.emit()
-	assert_int(rows.get_child_count()).is_equal(ally_count + 1)
+	assert_int(rows.get_child_count()).is_equal(ally_count)
 	await runner.simulate_frames(2)
