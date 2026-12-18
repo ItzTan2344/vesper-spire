@@ -114,6 +114,8 @@ var history := {}
 var tactic: StringName = &""
 ## Ids of earned achievements the player has already seen in the Index.
 var achievements_seen: Array[String] = []
+## Recent battle snapshots for replay (oldest first, at most BattleHistory.MAX_ENTRIES).
+var battle_history: Array[Dictionary] = []
 var volume := 1.0
 var battle_speed := 1.0
 ## Turns off screen shake and hit-stop. Particles stay on.
@@ -254,6 +256,7 @@ func to_dict() -> Dictionary:
 		"history": history,
 		"tactic": String(tactic),
 		"achievements_seen": achievements_seen,
+		"battle_history": battle_history,
 		"volume": volume,
 		"battle_speed": battle_speed,
 		"reduce_effects": reduce_effects,
@@ -329,6 +332,13 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		for id: Variant in seen:
 			if _is_id(id):
 				result.achievements_seen.append(String(id))
+	var saved_battles: Variant = data.get("battle_history", [])
+	if saved_battles is Array:
+		for entry: Variant in saved_battles:
+			if BattleHistory.is_valid_entry(entry):
+				result.battle_history.append(entry)
+		if result.battle_history.size() > BattleHistory.MAX_ENTRIES:
+			result.battle_history = result.battle_history.slice(-BattleHistory.MAX_ENTRIES)
 	result.volume = float(saved_volume)
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects

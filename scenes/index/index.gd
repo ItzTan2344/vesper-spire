@@ -3,8 +3,9 @@ extends Screen
 ## plus the player's lifetime records.
 ## Every troop shows from the start; owned ones are marked (Updates/003-index.md).
 
-const TABS := ["Troops", "Gear", "Families", "Status effects", "Records", "Achievements"]
+const TABS := ["Troops", "Gear", "Families", "Status effects", "Records", "Achievements", "History"]
 const ACHIEVEMENTS_TAB := 5
+const HISTORY_TAB := 6
 const UNOWNED_FADE := Color(1, 1, 1, 0.45)
 const RECORD_ICONS := {
 	"Battles won": [&"atk", Palette.GOOD],
@@ -81,11 +82,16 @@ func _show_current_tab() -> void:
 			_records_tab()
 		5:
 			_achievements_tab()
+		6:
+			IndexHistoryTab.build(content)
 
 
 func _ready() -> void:
-	# Newly earned achievements open their tab first; the Hub badge points here.
-	if Achievements.unseen(GameState.save, GameState.catalog):
+	if GameState.pending_index_tab >= 0 and GameState.pending_index_tab < TABS.size():
+		tab = GameState.pending_index_tab
+		GameState.pending_index_tab = -1
+	elif Achievements.unseen(GameState.save, GameState.catalog):
+		# Newly earned achievements open their tab first; the Hub badge points here.
 		tab = ACHIEVEMENTS_TAB
 	super()
 

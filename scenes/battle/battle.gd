@@ -72,6 +72,7 @@ var _ally_synergy_label: Label
 var _enemy_synergy_label: Label
 var _next_stage_button: Button
 var _retry_button: Button
+var _replay_button: Button
 var _suggest_rematch_button: Button
 var _troops_button: Button
 var _team_button: Button
@@ -80,6 +81,9 @@ var _top_log_button: Button
 ## Events of the current battle that playback has reached. Skip shows the rest at once.
 var _shown_events := 0
 var _skip_button: Button
+var _run_seed := 0
+var _replay_bundle := {}
+var _last_replay := {}
 
 @onready var _arena: Control = %Arena
 @onready var _round_label: Label = %RoundLabel
@@ -113,7 +117,7 @@ func _ready() -> void:
 	_retreat_button.pressed.connect(retreat)
 	_again_button.pressed.connect(_on_again)
 	set_speed(PlayerSave.BATTLE_SPEEDS[0])
-	_style_hud()
+	ArenaLayout.style_hud(self, ALLY_GLOW, ENEMY_GLOW)
 	_build_results_layout()
 	_fx_overlay = Control.new()
 	_fx_overlay.name = "FxOverlay"
@@ -135,23 +139,8 @@ func _ready() -> void:
 	_domain_fx.setup(self, get_child(0) as ColorRect, _results)
 	_build_log()
 	resized.connect(_on_resized)
-	if GameState.pending_stage:
-		stage = GameState.pending_stage
-		GameState.pending_stage = null
-		attackers = StageFlow.player_team(GameState.save, GameState.catalog)
-		defenders = StageFlow.enemy_team(stage, GameState.catalog.balance)
-		_again_button.text = "Continue"
-		set_speed(GameState.save.battle_speed)
-		_stage_label.text = stage.display_name
-		if stage.omen:
-			_stage_label.text += "   ·   Omen: %s" % stage.omen.display_name
-			_stage_label.tooltip_text = SkillText.omen(stage.omen)
-			_stage_label.mouse_filter = MOUSE_FILTER_PASS
-		var chapter := GameState.catalog.chapter_of(stage)
-		if chapter:
-			apply_arena(chapter)
-		if stage.is_boss:
-			get_child(0).material.set_shader_parameter("glow_color", Color("8c2f3a"))
+	_replay_bundle = BattleReplay.setup_from_state(self)
+	if stage:
 		_domain_fx.capture_arena_base()
 	start()
 
@@ -213,16 +202,17 @@ func start() -> void:
 	_marker = GameIcon.make(&"down", 22, Palette.GOLD)
 	_marker.hide()
 
+	_run_seed = battle_seed if battle_seed else randi()
 	sim = BattleSim.new(
 		attackers,
 		defenders,
-		battle_seed if battle_seed else randi(),
+		_run_seed,
 		null,
 		stage.omen if stage else null,
 		stage.affixes if stage else ([] as Array[AffixData]),
 		stage.boons if stage else ([] as Array[FamilyBonus])
 	)
-	sim.tactic = GameState.save.tactic
+	sim.tactic = _replay_bundle.tactic if not _replay_bundle.is_empty() else GameState.save.tactic
 	var events := sim.run()
 	_finisher = FinishingBlow.final_death(sim.units, events)
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
@@ -278,6 +268,9 @@ func retreat() -> void:
 	if _results.visible:
 		return
 	_playback_id += 1
+	if not _replay_bundle.is_empty():
+		BattleReplay.exit_replay()
+		return
 	_finish(false, "Retreated", "Retreating counts as a loss.")
 
 
@@ -567,29 +560,49 @@ func _show_result(winner: int) -> void:
 	Screen.clear(_report_rows)
 	BattleReport.fill(_report_rows, sim.units, stats, BattleSim.ATTACKER)
 	if stage and stage.trial_week:
-		var detail := BattleReport.trial_text(GameState.save, Trial.score(sim.units, sim.events))
+		var points := Trial.score(sim.units, sim.events)
+		var detail := (
+			"Replay · Damage dealt: %s" % Screen._format_amount(points)
+			if not _replay_bundle.is_empty()
+			else BattleReport.trial_text(GameState.save, points)
+		)
 		_finish(
-			true, "Colossus Felled!" if winner == BattleSim.ATTACKER else "Trial Over", detail + mvp
+			true,
+			"Colossus Felled!" if winner == BattleSim.ATTACKER else "Trial Over",
+			detail + mvp,
+			false,
+			points
 		)
 		return
 	if winner == BattleSim.ATTACKER:
 		_finish(true, "Victory!", "Won in round %d.%s" % [sim.round_num, mvp])
 		return
-	var can_rematch := stage != null and stage.can_retry(false)
+	var can_rematch := _replay_bundle.is_empty() and stage != null and stage.can_retry(false)
 	_finish(false, "Defeat", BattleReport.defeat_text(sim, can_rematch) + mvp, can_rematch)
 
 
 func _on_again() -> void:
-	if stage:
-		GameState.change_screen(
-			(
-				DUEL
-				if stage.duel_slot
-				else (SPIRE if stage.spire_floor or stage.trial_week else STAGES)
-			)
-		)
+	if not _replay_bundle.is_empty():
+		BattleReplay.exit_replay()
+	elif stage:
+		GameState.change_screen(BattleReplay.return_screen_for(stage))
 	else:
 		start()
+
+
+func _on_watch_replay() -> void:
+	if not _replay_bundle.is_empty():
+		start()
+		return
+	if _last_replay.is_empty():
+		return
+	var bundle := BattleHistory.build_replay(_last_replay, GameState.catalog)
+	if bundle.is_empty():
+		return
+	GameState.replay_return_screen = BattleReplay.return_screen_for(stage)
+	_replay_bundle = bundle
+	BattleReplay.apply_bundle(self, bundle)
+	start()
 
 
 func _next_unlocked_stage() -> StageData:
@@ -645,6 +658,7 @@ func _build_results_layout() -> void:
 		_result_actions, "Suggest Team", _on_suggest_rematch, 144, true
 	)
 	_retry_button = _result_btn(_result_actions, "Retry", _on_retry, 116)
+	_replay_button = _result_btn(_result_actions, "Replay", _on_watch_replay, 108)
 	_result_actions.move_child(_again_button, _result_actions.get_child_count() - 1)
 	_troops_button = _result_btn(
 		_result_actions, "Troops", GameState.change_screen.bind(TROOPS), 110
@@ -662,15 +676,31 @@ func _result_btn(
 	return btn
 
 
-func _finish(won: bool, title: String, detail: String, suggest_rematch := false) -> void:
+func _finish(
+	won: bool, title: String, detail: String, suggest_rematch := false, trial_score := 0
+) -> void:
 	Screen.clear(_reward_row)
 	if _reward_extras:
 		Screen.clear(_reward_extras)
+	var is_replay := not _replay_bundle.is_empty()
 	var show_rewards := false
-	if stage:
+	_last_replay = {}
+	if stage and not is_replay:
 		var gained := StageFlow.resolve_fight(
 			GameState.save, stage, won, GameState.catalog, GameState.rng
 		)
+		if sim:
+			_last_replay = BattleHistory.record(
+				GameState.save,
+				stage,
+				attackers,
+				defenders,
+				sim,
+				_run_seed,
+				GameState.catalog,
+				Clock.now(),
+				trial_score
+			)
 		GameState.commit()
 		if won and not stage.trial_week:
 			BattleRewards.fill(_reward_row, _reward_extras, gained)
@@ -678,21 +708,23 @@ func _finish(won: bool, title: String, detail: String, suggest_rematch := false)
 	if _rewards_card:
 		_rewards_card.visible = show_rewards
 	_result_panel.custom_minimum_size.x = 760 if show_rewards else 560
-	var next_stage := _next_unlocked_stage() if (stage and won) else null
+	var next_stage := _next_unlocked_stage() if (stage and won and not is_replay) else null
 	_next_stage_button.visible = next_stage != null
 	if next_stage:
 		_next_stage_button.tooltip_text = next_stage.display_name
 		_next_stage_button.text = "Next Floor" if stage.spire_floor else "Next Stage"
-	_retry_button.visible = stage != null and stage.can_retry(won)
+	_retry_button.visible = stage != null and not is_replay and stage.can_retry(won)
 	_retry_button.theme_type_variation = (
-		&"AccentButton" if stage and not won and not suggest_rematch else &""
+		&"AccentButton" if stage and not is_replay and not won and not suggest_rematch else &""
 	)
+	_replay_button.visible = is_replay or not _last_replay.is_empty()
+	_replay_button.text = "Watch Again" if is_replay else "Replay"
 	_suggest_rematch_button.visible = suggest_rematch
-	_troops_button.visible = stage != null
-	_team_button.visible = stage != null
+	_troops_button.visible = stage != null and not is_replay
+	_team_button.visible = stage != null and not is_replay
 	if stage:
 		_again_button.theme_type_variation = (
-			&"AccentButton" if (won and next_stage == null) else &""
+			&"AccentButton" if (is_replay or (won and next_stage == null)) else &""
 		)
 	else:
 		_again_button.theme_type_variation = &"AccentButton"
@@ -825,28 +857,9 @@ func _refresh_readability_hud() -> void:
 				"Omen · %s: %s" % [active_omen.display_name, SkillText.omen(active_omen)]
 			)
 	if _ally_synergy_label:
-		_ally_synergy_label.text = _synergy_summary(BattleSim.ATTACKER)
+		_ally_synergy_label.text = ArenaLayout.synergy_summary(sim, BattleSim.ATTACKER)
 	if _enemy_synergy_label:
-		_enemy_synergy_label.text = _synergy_summary(BattleSim.DEFENDER)
-
-
-func _synergy_summary(side: int) -> String:
-	if not sim:
-		return ""
-	var parts := PackedStringArray()
-	for family in sim.balance.families:
-		var count := 0
-		for unit in sim.units:
-			if unit.side == side and unit.troop.family == family.id:
-				count += 1
-		var active := family.active_bonuses(count)
-		if active.is_empty():
-			continue
-		var bonus_texts := PackedStringArray()
-		for b in active:
-			bonus_texts.append(SkillText.family_bonus(b))
-		parts.append("%s (%d): %s" % [family.display_name, count, ", ".join(bonus_texts)])
-	return "  ·  ".join(parts)
+		_enemy_synergy_label.text = ArenaLayout.synergy_summary(sim, BattleSim.DEFENDER)
 
 
 func _set_active(card: TroopCard) -> void:
@@ -945,20 +958,6 @@ func _round_callout(round_num: int) -> void:
 	tween.tween_property(label, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_property(label, "modulate:a", 0.0, 0.25)
 	tween.chain().tween_callback(label.queue_free)
-
-
-func _style_hud() -> void:
-	_round_label.label_settings = Palette.title_settings(24, Palette.TEXT)
-	_stage_label.label_settings = Palette.title_settings(28)
-	var ally_label: Label = %YourTeamLabel
-	ally_label.label_settings = Palette.text_settings(
-		16, ALLY_GLOW.lightened(0.3), Palette.HEAVY_FONT
-	)
-	var enemy_label: Label = %EnemyLabel
-	enemy_label.label_settings = Palette.text_settings(
-		16, ENEMY_GLOW.lightened(0.3), Palette.HEAVY_FONT
-	)
-	_result_detail.add_theme_font_size_override("font_size", 19)
 
 
 func _burst(card: TroopCard, effect: StringName, tint := Color.WHITE) -> void:

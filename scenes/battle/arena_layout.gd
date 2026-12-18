@@ -100,3 +100,36 @@ static func make_synergy_label(
 	lbl.horizontal_alignment = align
 	lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return lbl
+
+
+static func synergy_summary(sim: BattleSim, side: int) -> String:
+	if not sim:
+		return ""
+	var parts := PackedStringArray()
+	for family in sim.balance.families:
+		var count := 0
+		for unit in sim.units:
+			if unit.side == side and unit.troop.family == family.id:
+				count += 1
+		var active := family.active_bonuses(count)
+		if active.is_empty():
+			continue
+		var bonus_texts := PackedStringArray()
+		for b in active:
+			bonus_texts.append(SkillText.family_bonus(b))
+		parts.append("%s (%d): %s" % [family.display_name, count, ", ".join(bonus_texts)])
+	return "  ·  ".join(parts)
+
+
+static func style_hud(screen: Control, ally_glow: Color, enemy_glow: Color) -> void:
+	(screen.get_node("%RoundLabel") as Label).label_settings = Palette.title_settings(
+		24, Palette.TEXT
+	)
+	(screen.get_node("%StageLabel") as Label).label_settings = Palette.title_settings(28)
+	(screen.get_node("%YourTeamLabel") as Label).label_settings = Palette.text_settings(
+		16, ally_glow.lightened(0.3), Palette.HEAVY_FONT
+	)
+	(screen.get_node("%EnemyLabel") as Label).label_settings = Palette.text_settings(
+		16, enemy_glow.lightened(0.3), Palette.HEAVY_FONT
+	)
+	(screen.get_node("%ResultDetail") as Label).add_theme_font_size_override("font_size", 19)

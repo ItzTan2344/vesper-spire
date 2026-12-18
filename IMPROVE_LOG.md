@@ -3,6 +3,11 @@
 Ideas the feature loop carries from one run to the next. Each run has a numbered update.
 The loop prompts live in `loop/`, which is local only and git-ignored. [Updates index](Updates/README.md)
 
+## [Update 059](Updates/059-auto-improve-feature-run.md)
+
+- Baseline: `9c187da` on `auto-improve` worktree off `main`. `verify.py --fast` passed (import, content, gdlint, gdformat, 22 tool tests).
+- Iteration 1: **Battle History & Replays**. Rewatch the 12 most recent Campaign, Spire, Ascent, Duel, or Colossus Trial fights from a new `History` tab in Index or right from the battle results screen (`Replay` / `Watch Again`), using faithful team/rule/seed snapshots without mutating the save. Tests: `battle_history_test.gd` (4), `battle_history_screen_test.gd` (1).
+
 ## [Update 041](Updates/041-moon-gate.md)
 
 - Started at 79a96ae6f833086ea0043aebf801d49676efdb30 on a clean, fast-forwarded auto-improve branch. Fast verify passed in 13s (import, lint, format, content). Muted capture ran through battle, skip, results and Spire with disposable data. Exhibition had a grid and a blank horizon.

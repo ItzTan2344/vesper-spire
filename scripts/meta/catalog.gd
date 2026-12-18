@@ -25,6 +25,10 @@ var stages: Array[StageData] = []
 var troops := {}
 ## Gear id -> GearData.
 var gear := {}
+## Omen id -> OmenData.
+var omens := {}
+## Affix id -> AffixData.
+var affixes := {}
 
 
 static func load_default() -> Catalog:
@@ -66,6 +70,10 @@ static func load_default() -> Catalog:
 	)
 	for piece: GearData in load_dir("res://data/gear/"):
 		result.gear[piece.id] = piece
+	for omen: OmenData in load_dir("res://data/omens/"):
+		result.omens[omen.id] = omen
+	for affix: AffixData in load_dir("res://data/affixes/"):
+		result.affixes[affix.id] = affix
 	return result
 
 

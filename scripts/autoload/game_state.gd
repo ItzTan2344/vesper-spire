@@ -16,6 +16,12 @@ var pending_stage: StageData
 var pending_stage_preview: StageData
 ## Set by the Hub when clicking a deployed troop to inspect it in Troops.
 var pending_troop_id: StringName = &""
+## Set before opening the Battle screen to play a recorded battle without mutating the save.
+var pending_replay: Dictionary = {}
+## Screen to return to when leaving a replay (defaults to Index).
+var replay_return_screen := ""
+## Optional tab index for the Index screen to open on (-1 = default).
+var pending_index_tab := -1
 var save_path := SAVE_PATH
 var _blocked_save_path := ""
 var _save_warning: CanvasLayer
