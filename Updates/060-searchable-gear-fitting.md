@@ -20,3 +20,9 @@
 
 - My default for the Troops screen. Filter to troops that can level up, star up, or upgrade a skill with current resources. The filter updates after spending and combines with the existing filters.
 - Verified the Level up filter using pointer and keyboard input. The regression test covers eligibility after spending the last duplicate or losing access to XP potions, plus Reset. Full verification passed with 422 Godot tests and 22 tool tests.
+
+## Iteration 3 — Campaign recruit checklist
+
+- My defaults for Stages. List first-clear boss recruits across chapters, including whether the source is locked and how many shards a recruited boss has toward its next duplicate. Open the existing stage preview from each row.
+- The walkthrough reaches a locked recruit stage from the checklist. A scene test also covers an owned boss with shards and checks that the locked source cannot be started.
+- Full verification passed with 423 Godot tests and 22 tool tests.

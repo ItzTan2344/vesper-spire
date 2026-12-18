@@ -215,3 +215,10 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Users can now filter by a specific affordable upgrade, queue upgrades across multiple troops, or compare the resource cost of developing two troops to the same level. Pick the filter. Queued spending and a development planner need scope decisions.
 - [Clash Royale collection filters](https://support.clashroyale.com/hc/en-us/articles/49484924205595-Cards-Decks) and [player discussion of upgrade indicators](https://www.reddit.com/r/ClashRoyale/comments/18m83rl/) informed the action-based filter.
 - Verified and kept. Pointer and keyboard selected Level up. The scene test spends a qualifying duplicate, checks filtering after the last XP potion is unavailable, and restores the full list with Reset. Full verify passed in 125s.
+
+### Iteration 3
+
+- Used a fresh campaign preview. First-clear recruiting and repeat-clear shards were visible only after opening each boss stage.
+- Users can now browse all campaign recruits and their shard progress, pin a boss as a Hub goal, or chart the fights and farming needed for a full build. Pick the cross-chapter recruit list. Pinned goals and build-path planning need scope decisions.
+- [Grand Hero Battles](https://new-guide.fire-emblem-heroes.com/en-US/feh-3080.html) and [Arknights Record Restoration](https://arknights.wiki.gg/wiki/Record_Restoration) informed putting recruits and their unlock requirements together.
+- Shipped the Campaign Recruits checklist. Opened a locked source stage from the running game and checked that its formation was visible with Start Fight disabled. Full verify passed in 148s.
