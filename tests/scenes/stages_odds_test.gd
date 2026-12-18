@@ -163,3 +163,45 @@ func test_first_boss_stage_shows_identity_and_recruitable_troop_preview() -> voi
 	await get_tree().process_frame
 	assert_bool(preview_dlg.visible).is_true()
 	preview_dlg.hide()
+
+
+func test_campaign_recruits_show_shard_progress_and_open_the_source() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var bosses := catalog.stages.filter(
+		func(stage: StageData) -> bool: return stage.boss_troop != null
+	)
+	var first: StageData = bosses.front()
+	var later: StageData = bosses.back()
+	Upgrades.add_troop(save, first.boss_troop.id, catalog.balance)
+	save.troops[first.boss_troop.id].boss_shards = 2
+	var runner := scene_runner("res://scenes/stages/stages.tscn")
+	var screen: Node = runner.scene()
+	H.button(screen, "Campaign Recruits").pressed.emit()
+	await runner.simulate_frames(3)
+	var recruits: AcceptDialog = screen.find_child("CampaignRecruits", true, false)
+	assert_bool(recruits.visible).is_true()
+	var first_row := recruits.find_child(String(first.id), true, false)
+	var last_row := recruits.find_child(String(later.id), true, false)
+	assert_str(H.labels(first_row)).contains(first.boss_troop.display_name)
+	assert_str(H.labels(first_row)).contains("2/%d shards" % catalog.balance.boss_shards_per_dupe)
+	assert_str(H.labels(last_row)).contains("Locked")
+	var scroll: ScrollContainer = recruits.find_children("*", "ScrollContainer", false, false)[0]
+	scroll.scroll_vertical = 100
+	assert_int(scroll.scroll_vertical).is_equal(100)
+	H.button(last_row, "Preview Stage").pressed.emit()
+	assert_bool(recruits.visible).is_false()
+	assert_object(screen.get("_preview_stage")).is_same(later)
+	assert_bool(H.button(screen.get("_preview"), "Start Fight").disabled).is_true()
+	var preview: AcceptDialog = screen.get("_preview")
+	assert_str(preview.ok_button_text).is_equal("Back to Recruits")
+	preview.get_ok_button().pressed.emit()
+	await runner.simulate_frames(3)
+	assert_bool(recruits.visible).is_true()
+	assert_int(scroll.scroll_vertical).is_equal(100)
+	recruits.hide()
+	screen.preview(first)
+	assert_str(preview.ok_button_text).is_equal("Close")
+	preview.get_ok_button().pressed.emit()
+	await runner.simulate_frames(3)
+	assert_bool(recruits.visible).is_false()

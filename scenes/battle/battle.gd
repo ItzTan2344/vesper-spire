@@ -705,9 +705,7 @@ func _finish(
 	var show_rewards := false
 	_last_replay = {}
 	if stage and not is_replay:
-		var gained := StageFlow.resolve_fight(
-			GameState.save, stage, won, GameState.catalog, GameState.rng
-		)
+		# An Ascent defeat clears the boons needed for replay.
 		if sim:
 			_last_replay = BattleHistory.record(
 				GameState.save,
@@ -720,6 +718,9 @@ func _finish(
 				Clock.now(),
 				trial_score
 			)
+		var gained := StageFlow.resolve_fight(
+			GameState.save, stage, won, GameState.catalog, GameState.rng
+		)
 		GameState.commit()
 		if won and not stage.trial_week:
 			BattleRewards.fill(_reward_row, _reward_extras, gained)

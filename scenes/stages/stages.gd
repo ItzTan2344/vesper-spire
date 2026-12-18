@@ -14,9 +14,11 @@ var _list: VBoxContainer
 var _repeat_label: Label
 var _stop_button: Button
 var _results: AcceptDialog
+var _recruits: AcceptDialog
 var _preview: AcceptDialog
 var _troop_preview: AcceptDialog
 var _preview_stage: StageData
+var _preview_from_recruits := false
 var _repeating := false
 var _stop_requested := false
 var _did_initial_scroll := false
@@ -32,6 +34,12 @@ func _ready() -> void:
 	_results.ok_button_text = "Collect"
 	_results.min_size = Vector2i(580, 0)
 	add_child(_results)
+	_recruits = AcceptDialog.new()
+	_recruits.name = "CampaignRecruits"
+	_recruits.title = "Campaign recruits"
+	_recruits.ok_button_text = "Close"
+	_recruits.min_size = Vector2i(680, 460)
+	add_child(_recruits)
 	_preview = AcceptDialog.new()
 	_preview.title = "Stage preview"
 	_preview.ok_button_text = "Close"
@@ -40,6 +48,8 @@ func _ready() -> void:
 	var start_fight_btn := _preview.add_button("Start Fight", false, "fight")
 	start_fight_btn.theme_type_variation = &"AccentButton"
 	_preview.custom_action.connect(_on_preview_action)
+	_preview.confirmed.connect(_return_to_recruits)
+	_preview.canceled.connect(_return_to_recruits)
 	add_child(_preview)
 	_troop_preview = AcceptDialog.new()
 	_troop_preview.name = "BossTroopPreview"
@@ -432,6 +442,7 @@ func _build_layout() -> void:
 			refresh()
 	)
 	controls.add_child(_gear_filter)
+	controls.add_child(button("Campaign Recruits", show_recruits))
 	_banner_slot = VBoxContainer.new()
 	content.add_child(_banner_slot)
 	_scroll = ScrollContainer.new()
@@ -456,8 +467,66 @@ func _build_layout() -> void:
 	bottom.add_child(_stop_button)
 
 
-func preview(stage: StageData) -> void:
+func show_recruits() -> void:
+	clear(_recruits)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	_recruits.add_child(scroll)
+	var rows := VBoxContainer.new()
+	rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(rows)
+	var save := GameState.save
+	var catalog := GameState.catalog
+	for i in catalog.stages.size():
+		var stage := catalog.stages[i]
+		var boss := stage.boss_troop
+		if not boss:
+			continue
+		var row := HBoxContainer.new()
+		row.name = stage.id
+		row.add_theme_constant_override("separation", 10)
+		var image := portrait(boss)
+		image.custom_minimum_size = Vector2(64, 52)
+		row.add_child(image)
+		var details := VBoxContainer.new()
+		details.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(details)
+		details.add_child(label(boss.display_name, 19, Palette.rarity(boss.rarity)))
+		details.add_child(label(stage.display_name, 15, Palette.MUTED))
+		var owned: PlayerSave.OwnedTroop = save.troops.get(boss.id)
+		var status := "Recruit on first clear"
+		if owned:
+			status = "Recruited"
+			if stage.troop_shards > 0:
+				status += (
+					"  |  %d/%d shards (+%d per clear)"
+					% [owned.boss_shards, catalog.balance.boss_shards_per_dupe, stage.troop_shards]
+				)
+		elif not StageFlow.is_unlocked(save, catalog.stages, i):
+			status = "Locked  |  Recruit on first clear"
+		details.add_child(label(status, 15, Palette.GOOD if owned else Palette.MUTED))
+		var inspect := button("Preview Stage", _preview_recruit_stage.bind(stage))
+		inspect.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(inspect)
+		rows.add_child(panel(row))
+	_recruits.popup_centered(_recruits.min_size)
+
+
+func _preview_recruit_stage(stage: StageData) -> void:
+	_recruits.hide()
+	preview(stage, true)
+
+
+func _return_to_recruits() -> void:
+	if _preview_from_recruits:
+		_recruits.popup_centered.call_deferred(_recruits.min_size)
+
+
+func preview(stage: StageData, from_recruits := false) -> void:
 	_preview_stage = stage
+	_preview_from_recruits = from_recruits
+	_preview.ok_button_text = "Back to Recruits" if from_recruits else "Close"
 	_preview.title = "Preview · %s" % stage.display_name
 	clear(_preview)
 	var save := GameState.save
@@ -810,7 +879,7 @@ func _on_preview_action(action: StringName) -> void:
 	if action == &"suggest" and _preview_stage:
 		var target := _preview_stage
 		_preview.hide()
-		TeamSuggestion.offer(self, target, preview.bind(target))
+		TeamSuggestion.offer(self, target, preview.bind(target, _preview_from_recruits))
 		return
 	if action == &"fight" and _preview_stage:
 		var target := _preview_stage

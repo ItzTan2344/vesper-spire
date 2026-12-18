@@ -55,3 +55,17 @@ func test_finishing_a_stage_records_history_and_replays_without_mutating_save() 
 	assert_int(GameState.save.gold).is_equal(gold_before)
 	assert_bool(replay.get_node("%RewardsCard").visible).is_false()
 	await replay_runner.simulate_frames(2)
+
+
+func test_ascent_defeat_records_boons_before_the_run_ends() -> void:
+	var save := GameState.save
+	Ascent.start(save, 11)
+	var boon := String(GameState.catalog.boons[0].id)
+	save.ascent_boons.append(boon)
+	GameState.pending_stage = Ascent.stage(save, GameState.catalog)
+	var runner := scene_runner("res://scenes/battle/battle.tscn")
+	var battle: BattleScreen = runner.scene()
+	battle.start()
+	battle._show_result(BattleSim.DEFENDER)
+	assert_bool(Ascent.is_running(save)).is_false()
+	assert_array(save.battle_history.back().boons).contains_exactly([boon])

@@ -213,3 +213,41 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Iteration 2. The same ten pulls showed five new recruits and five duplicates. The result bar now counts both and shows any crystal refunds. The original preview pushed Close below the screen. Kept a scrollable preview with explicit base stats and visible Close. Verified by muted capture and a headless click, Close and return to Featured troops.
 - Screenshots are local in reports/058before, reports/058after and reports/058final. Restored the temporary capture fixture. Stop at inspection. Comparing builds would involve team and gear decisions.
 - Full verify passed in 96s after formatting. 421 game tests and 22 tool tests passed.
+
+## [Update 060](Updates/060-searchable-gear-fitting.md)
+
+- Started from main at 9c187da in the isolated roster-improve worktree. The cold import initially reported missing font cache files while generating them. All 421 baseline Godot cases, 22 tool tests, content, lint, format and smoke checks passed. Headless play entered Troops on a disposable save and found a flat dropdown for each gear slot.
+- Users can now find a gear copy by name, set, stat or wearer. Users could filter the entire troop roster by what it has equipped. Users could save complete equipment loadouts.
+- Picked searchable gear fitting. It answers the lookup problem where players equip gear. Roster-wide equipment queries and saved loadouts need user decisions on scope.
+- [RAID fitting room](https://forum.plarium.com/en/raid-shadow-legends/843_news/294_update-3-30-highlight/) describes combining filters with a stat preview. [Epic Seven equipment filter](https://epic7x.com/9-1-update-patch-new-exclusive-equipments-qol-changes-and-serene-purity-adin/) describes hiding equipped pieces.
+- Iteration 1. Shipped the slot-specific gear picker with case-insensitive search, a filter for unequipped copies, and the existing stat preview and confirmation. Reviewed muted renders at 1280x720 and 1024x768. No feature reverted.
+- The headless equip and unequip walkthrough and full verification passed. The full gate ran in 135s with 421 Godot tests and 22 tool tests. The user asked to continue all the remaining iterations in Update 060.
+
+### Iteration 2
+
+- Used Troops on the 74-unit disposable roster. Upgrade costs and eligibility were only visible once a troop was selected.
+- Users can now filter by a specific affordable upgrade, queue upgrades across multiple troops, or compare the resource cost of developing two troops to the same level. Pick the filter. Queued spending and a development planner need scope decisions.
+- [Clash Royale collection filters](https://support.clashroyale.com/hc/en-us/articles/49484924205595-Cards-Decks) and [player discussion of upgrade indicators](https://www.reddit.com/r/ClashRoyale/comments/18m83rl/) informed the action-based filter.
+- Verified and kept. Pointer and keyboard selected Level up. The scene test spends a qualifying duplicate, checks filtering after the last XP potion is unavailable, and restores the full list with Reset. Full verify passed in 125s.
+
+### Iteration 3
+
+- Used a fresh campaign preview. First-clear recruiting and repeat-clear shards were visible only after opening each boss stage.
+- Users can now browse all campaign recruits and their shard progress, pin a boss as a Hub goal, or chart the fights and farming needed for a full build. Pick the cross-chapter recruit list. Pinned goals and build-path planning need scope decisions.
+- [Grand Hero Battles](https://new-guide.fire-emblem-heroes.com/en-US/feh-3080.html) and [Arknights Record Restoration](https://arknights.wiki.gg/wiki/Record_Restoration) informed putting recruits and their unlock requirements together.
+- Shipped the Campaign Recruits checklist. Opened a locked source stage from the running game and checked that its formation was visible with Start Fight disabled. Full verify passed in 148s.
+
+### Iteration 4
+
+- Opened History after a ten-pull. The rarity totals showed what was available, but finding the pulls themselves required scanning the list by hand.
+- Users can now search pulls by name and filter by rarity, export their history, or compare rarity results across multiple banners. Pick search and rarity. Export and cross-banner analysis need scope decisions.
+- [Gacha Tracker](https://gacha-tracker.com/) and [Pull Tracker](https://gachatracker.app/pull-tracker/) show how name and rarity filters help find pulls within banner-specific histories.
+- Shipped banner-local search and rarity filters. The first regression run exposed that programmatic LineEdit insertion in the test did not emit the input signal. Made the test emit the same change as user input, and full verify passed in 114s.
+
+### Iteration 5
+
+- Opened a boss from Campaign Recruits and closed the preview. It took another click to reopen the checklist and the scroll position reset.
+- Users can now return to the same spot in the checklist after scouting a stage, keep several recruit previews open for comparison, or pin a boss from the list. Pick the return path for the final polish pass. Parallel previews and pinned goals need scope decisions.
+- [NN/g scroll guidance](https://www.nngroup.com/articles/saving-scroll-position/) and [Baymard list navigation](https://baymard.com/research-articles/return-same-place) informed preserving the checklist's scroll position across previews.
+- Kept the checklist and its scroll position when returning from a boss preview. Reviewed renders of the three dialogs at 1280x720 and 1024x768. Verified a typed History query in the rendered game. The capture fixture was temporary and restored.
+- Final full verify passed in 158s. All five iterations are ready for review. No feature was reverted. The other branches remained separate. A dry-run merge with auto-improve identified competing entries at the end of the Updates index.
