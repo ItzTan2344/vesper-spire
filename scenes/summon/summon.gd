@@ -81,8 +81,27 @@ func refresh() -> void:
 		var bar := HBoxContainer.new()
 		bar.add_theme_constant_override("separation", 10)
 		var res_title := heading("Pull Results", 24, Palette.GOLD)
-		res_title.size_flags_horizontal = SIZE_EXPAND_FILL
 		bar.add_child(res_title)
+		var counts := {}
+		for pull_result in _last:
+			var kind: String = pull_result.result
+			counts[kind] = counts.get(kind, 0) + 1
+		for kind: String in RESULT_TEXT:
+			if not counts.has(kind):
+				continue
+			var caption := "%d new" % counts[kind]
+			if kind == "dupe":
+				caption = "%d duplicate%s" % [counts[kind], "" if counts[kind] == 1 else "s"]
+			elif kind == "crystals":
+				caption = (
+					"+%s crystals"
+					% _format_amount(counts[kind] * GameState.catalog.balance.spare_dupe_crystals)
+				)
+			bar.add_child(label(caption, 17, RESULT_COLORS[kind]))
+		var hint := label("Click any card to inspect", 14, Palette.MUTED)
+		hint.size_flags_horizontal = SIZE_EXPAND_FILL
+		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		bar.add_child(hint)
 		bar.add_child(button("Featured troops", _show_spotlight))
 		results.add_child(bar)
 		var grid := GridContainer.new()
@@ -100,7 +119,7 @@ func _banner_panel() -> PanelContainer:
 	var save := GameState.save
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 392
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 11)
 	var frame := panel(box, Palette.rarity(&"legendary"))
 	frame.size_flags_vertical = SIZE_SHRINK_BEGIN
 
@@ -166,7 +185,16 @@ func _banner_panel() -> PanelContainer:
 	pity.show_percentage = false
 	pity.max_value = banner.pity
 	pity.value = pity_count
-	box.add_child(pity)
+	var progress := HBoxContainer.new()
+	pity.size_flags_horizontal = SIZE_EXPAND_FILL
+	pity.size_flags_vertical = SIZE_SHRINK_CENTER
+	progress.add_child(pity)
+	var gap := left * banner.cost - save.crystals
+	var budget := "Guarantee covered"
+	if gap > 0:
+		budget = "%s %s short" % [_format_amount(gap), "crystal" if gap == 1 else "crystals"]
+	progress.add_child(label(budget, 15, Palette.TEXT))
+	box.add_child(progress)
 
 	if not banner.featured_family:
 		box.add_child(_focus_picker(banner, save))
@@ -185,7 +213,10 @@ func _banner_panel() -> PanelContainer:
 		var column := VBoxContainer.new()
 		column.size_flags_horizontal = SIZE_EXPAND_FILL
 		column.add_child(pull_button)
-		var price := chip_panel(&"crystals", _format_amount(cost), 15)
+		var caption := _format_amount(cost)
+		if pull_button.disabled:
+			caption += "  (%s short)" % _format_amount(cost - save.crystals)
+		var price := chip_panel(&"crystals", caption, 15)
 		price.size_flags_horizontal = SIZE_SHRINK_CENTER
 		column.add_child(price)
 		buttons.add_child(column)
@@ -315,7 +346,11 @@ func inspect_troop(troop: TroopData) -> void:
 	var is_owned := GameState.save.troops.has(troop.id)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
-	_preview.add_child(box)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	_preview.add_child(scroll)
 	var status := chip_panel(
 		&"check" if is_owned else &"lock",
 		"Owned" if is_owned else "Not owned yet",
@@ -323,6 +358,7 @@ func inspect_troop(troop: TroopData) -> void:
 		Palette.GOOD if is_owned else Palette.MUTED
 	)
 	box.add_child(hero_header(troop, [status]))
+	box.add_child(heading("Base stats", 20))
 	box.add_child(panel(stat_grid(troop.base_stats)))
 	var skills := VBoxContainer.new()
 	skills.add_theme_constant_override("separation", 6)
@@ -342,7 +378,7 @@ func inspect_troop(troop: TroopData) -> void:
 		desc.autowrap_mode = TextServer.AUTOWRAP_WORD
 		skills.add_child(desc)
 	box.add_child(panel(skills))
-	_preview.popup_centered()
+	_preview.popup_centered(Vector2i(720, 600))
 
 
 func show_rates() -> void:
@@ -493,6 +529,8 @@ func _result_cell(result: Dictionary, index: int) -> VBoxContainer:
 	var cell := VBoxContainer.new()
 	cell.add_theme_constant_override("separation", 2)
 	var card := owned_card(troop.id) if GameState.save.troops.has(troop.id) else TroopCard.new()
+	card.clickable = true
+	card.pressed.connect(inspect_troop.bind(troop))
 	cell.add_child(card)
 	var tag := label(RESULT_TEXT[result.result], 15, RESULT_COLORS[result.result])
 	tag.add_theme_font_override("font", Palette.HEAVY_FONT)

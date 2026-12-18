@@ -177,5 +177,25 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - A Repeat summary that says how many fights were lost (015 candidate).
 - ~~Mark active-team troops in the Troops list and preserve detail scroll position after upgrades.~~ Done in Update 019. [Troops and Team changes](Updates/019-playthrough-improvements.md#phase-3-my-defaults-for-uxqol-implementation-2026-11-30)
 
-- Show the missing crystal amount for an unaffordable summon.
+- ~~Show the missing crystal amount for an unaffordable summon.~~ Done in 057.
 - Show the summon history retention limit in the History dialog.
+
+## [Update 057](Updates/057-summon-planning.md)
+
+- Started on auto-improve from main 9c19bca. Full baseline passed in 64s. The separate checkout needed a second import for its font cache, then fast verification passed in 7s.
+- Drove a fresh ten-pull. Returning to the buttons leaves the player doing arithmetic. [GOV.UK](https://design-system.service.gov.uk/components/button/) warns about confusing disabled buttons. [Player account](https://www.reddit.com/r/WhereWindsMeet/comments/1q99zhd/my_reality_check_in_gacha_draw/) illustrates why the worst case matters.
+- Three pitches. Users can now see exactly how far their crystals go, plan a route through missions to fund a guarantee, or preview an entire season of pulls across banners. The last two need user decisions on scope. Choose the first now that three banners have separate counters.
+- Compare the same 350-crystal save before and after. Read the remaining cost of ten pulls and of reaching the guarantee without arithmetic.
+- Iteration 1. At 350 crystals the old screen showed the 1,000 price and 50-pull guarantee. Now it also reports 650 and 4,650 short respectively. Muted 1280x720 captures in reports/before350 and reports/after350 used the same temporary fixture, since restored. Discarded an inline layout that clipped the rightmost card. The progress bar is shorter to fit the budget. All three Summon audit sizes passed.
+- Replayed ten pulls, switched to Astral and back on a disposable save. Tested one crystal short, exact coverage and independent banner counters. Moved the passing test to the dedicated banner suite after lint flagged the general suite method limit.
+- Stop here. The selected question is answered on the banner itself. Mission routing and future banner planning need user decisions before expanding scope.
+- Full verification passed in 63s with 420 game cases and 22 tool tests.
+
+## [Update 058](Updates/058-summon-results.md)
+
+- Continue from 928a1bc, full verification green (420 game cases and 22 tool tests). A headless click on the first result after a ten-pull did nothing. [NN/g](https://www.nngroup.com/articles/ten-usability-heuristics/) recommends consistent interactions and keeping needed information visible.
+- Users can now inspect a pull in place, compare all new recruits against their team, or replay the last battle with every possible new lineup. The latter two need user decisions. Pick inspection and a quick count of what changed.
+- Repeat a seed 58 ten-pull on a fresh disposable save. Check that opening and closing the first card preserves all ten results and spends nothing.
+- Iteration 2. The same ten pulls showed five new recruits and five duplicates. The result bar now counts both and shows any crystal refunds. The original preview pushed Close below the screen. Kept a scrollable preview with explicit base stats and visible Close. Verified by muted capture and a headless click, Close and return to Featured troops.
+- Screenshots are local in reports/058before, reports/058after and reports/058final. Restored the temporary capture fixture. Stop at inspection. Comparing builds would involve team and gear decisions.
+- Full verify passed in 96s after formatting. 421 game tests and 22 tool tests passed.
