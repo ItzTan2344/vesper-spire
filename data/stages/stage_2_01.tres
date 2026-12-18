@@ -7,11 +7,11 @@
 [ext_resource type="Resource" path="res://data/troops/iron_banneret.tres" id="r2"]
 [ext_resource type="Resource" path="res://data/troops/ash_chanter.tres" id="r3"]
 [ext_resource type="Resource" path="res://data/troops/tide_corsair.tres" id="r4"]
-[ext_resource type="Resource" path="res://data/troops/drowned_maw.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/troops/gale_herald.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/troops/ember_seal_weaver.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/troops/prefect_lumen.tres" id="r7"]
-[ext_resource type="Resource" path="res://data/gear/armor_t2.tres" id="r8"]
-[ext_resource type="Resource" path="res://data/omens/low_tide.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/omens/low_tide.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/gear/armor_t2.tres" id="r9"]
 
 [resource]
 script = ExtResource("stage")
@@ -19,10 +19,10 @@ id = &"stage_2_01"
 display_name = "2-1 Saltwind Pier"
 level = 34
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
-omen = ExtResource("r9")
+omen = ExtResource("r8")
 gold = 1460
 crystals = 5
 first_clear_crystals = 100
 xp_potions = 12
-gear_drops = Array[ExtResource("gear")]([ExtResource("r8")])
+gear_drops = Array[ExtResource("gear")]([ExtResource("r9")])
 reference_team = Array[ExtResource("troop")]([ExtResource("r5"), ExtResource("r4"), ExtResource("r6"), ExtResource("r7")])

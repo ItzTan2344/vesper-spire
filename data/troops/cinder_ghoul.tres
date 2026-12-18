@@ -8,8 +8,8 @@
 
 [sub_resource type="Resource" id="Resource_g4ie0"]
 script = ExtResource("1_7guwy")
-hp = 2600
-atk = 185
+hp = 2470
+atk = 175
 def = 190
 spd = 100
 crit_rate = 0.15

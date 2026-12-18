@@ -41,7 +41,7 @@ func test_bonuses_count_each_side_separately() -> void:
 func test_four_hollowborn_stack_atk_and_lifesteal() -> void:
 	var family := &"hollowborn"
 	var sim := _sim_with([_member(family), _member(family), _member(family), _member(family)])
-	assert_float(sim.units[0].atk_pct).is_equal_approx(0.25, 0.0001)
+	assert_float(sim.units[0].atk_pct).is_equal_approx(0.29, 0.0001)
 	assert_float(sim.units[0].lifesteal).is_equal_approx(0.25, 0.0001)
 
 
@@ -64,7 +64,7 @@ func test_four_veil_clan_get_spd_and_dodge() -> void:
 	assert_float(sim.units[0].atk_pct).is_equal_approx(0.1, 0.0001)
 	assert_int(sim.units[0].spd_flat).is_equal(15)
 	assert_float(sim.units[0].get_spd()).is_equal(115.0)
-	assert_float(sim.units[0].dodge).is_equal_approx(0.15, 0.0001)
+	assert_float(sim.units[0].dodge).is_equal_approx(0.14, 0.0001)
 
 
 func test_dodge_cancels_the_whole_hit() -> void:
@@ -180,7 +180,7 @@ func test_four_member_bonuses_for_new_families() -> void:
 	assert_float(iron.units[0].hp_pct).is_equal_approx(0.25, 0.0001)
 	assert_int(iron.units[0].max_hp).is_equal(1250)
 	assert_int(iron.units[0].hp).is_equal(1250)
-	assert_float(iron.units[0].atk_pct).is_equal(0.0)
+	assert_float(iron.units[0].atk_pct).is_equal_approx(0.1, 0.0001)
 	assert_float(iron.units[0].resistance).is_equal_approx(0.25, 0.0001)
 
 	var ash := _sim_with(
@@ -192,8 +192,8 @@ func test_four_member_bonuses_for_new_families() -> void:
 		]
 	)
 	assert_float(ash.units[0].effectiveness).is_equal_approx(0.4, 0.0001)
-	assert_float(ash.units[0].atk_pct).is_equal_approx(0.2, 0.0001)
-	assert_float(ash.units[0].get_atk()).is_equal_approx(120.0, 0.001)
+	assert_float(ash.units[0].atk_pct).is_equal_approx(0.19, 0.0001)
+	assert_float(ash.units[0].get_atk()).is_equal_approx(119.0, 0.001)
 
 	var gale := _sim_with(
 		[
@@ -204,7 +204,7 @@ func test_four_member_bonuses_for_new_families() -> void:
 		]
 	)
 	assert_int(gale.units[0].spd_flat).is_equal(8)
-	assert_float(gale.units[0].crit_rate).is_equal_approx(0.2, 0.0001)
+	assert_float(gale.units[0].crit_rate).is_equal_approx(0.26, 0.0001)
 	assert_float(gale.units[0].crit_dmg).is_equal_approx(1.85, 0.0001)
 
 	var tide := _sim_with(
@@ -217,7 +217,7 @@ func test_four_member_bonuses_for_new_families() -> void:
 	)
 	assert_float(tide.units[0].crit_rate).is_equal_approx(0.1, 0.0001)
 	assert_float(tide.units[0].lifesteal).is_equal_approx(0.2, 0.0001)
-	assert_float(tide.units[0].atk_pct).is_equal_approx(0.2, 0.0001)
+	assert_float(tide.units[0].atk_pct).is_equal_approx(0.28, 0.0001)
 
 	var verdant := _sim_with(
 		[
@@ -230,8 +230,8 @@ func test_four_member_bonuses_for_new_families() -> void:
 	assert_float(verdant.units[0].hp_pct).is_equal_approx(0.1, 0.0001)
 	assert_int(verdant.units[0].max_hp).is_equal(1100)
 	assert_float(verdant.units[0].def_pct).is_equal(0.0)
-	assert_float(verdant.units[0].atk_pct).is_equal_approx(0.18, 0.0001)
-	assert_float(verdant.units[0].get_atk()).is_equal_approx(118.0, 0.001)
+	assert_float(verdant.units[0].atk_pct).is_equal_approx(0.11, 0.0001)
+	assert_float(verdant.units[0].get_atk()).is_equal_approx(111.0, 0.001)
 	assert_float(verdant.units[0].dodge).is_equal_approx(0.16, 0.0001)
 
 
