@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#111738"/>
+    <stop offset=".6" stop-color="#2d4c7a"/>
+    <stop offset="1" stop-color="#121a33"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#9ce8c2"/>
+    <stop offset=".5" stop-color="#3a7d72"/>
+    <stop offset="1" stop-color="#17253d"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#dcffeb"/>
+    <stop offset="1" stop-color="#5ccf6e"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#dcffeb"/>
+    <stop offset=".3" stop-color="#5ccf6e" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#5ccf6e" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="208" cy="60" r="86" fill="url(#aura)"/>
+<circle cx="208" cy="60" r="36" fill="url(#light)"/>
+<circle cx="205" cy="29" r="1.5" fill="#dcffeb"/>
+<circle cx="252" cy="91" r="0.8" fill="#dcffeb"/>
+<circle cx="173" cy="105" r="0.8" fill="#dcffeb"/>
+<circle cx="76" cy="75" r="1.5" fill="#dcffeb"/>
+<circle cx="15" cy="133" r="0.8" fill="#dcffeb"/>
+<circle cx="152" cy="25" r="0.8" fill="#dcffeb"/>
+<circle cx="163" cy="129" r="1.5" fill="#dcffeb"/>
+<circle cx="156" cy="59" r="0.8" fill="#dcffeb"/>
+<circle cx="185" cy="77" r="0.8" fill="#dcffeb"/>
+<circle cx="142" cy="49" r="1.5" fill="#dcffeb"/>
+<circle cx="243" cy="113" r="0.8" fill="#dcffeb"/>
+<!-- Bamboo reeds -->
+<path d="M28 190V28M46 190V44M246 190V36M262 190V56" stroke="#182c42" stroke-width="5"/>
+<path d="M28 70l22-14M46 98l-20-12M246 82l-24-12M262 108l-22-10" stroke="#285958" stroke-width="3"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#10172b"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#2a5d5e"/>
+<!-- Flowing shinobi cloak -->
+<path d="M72 202L96 106 136 82 174 104 196 202 152 186 126 204Z" fill="#1d2f52" stroke="#101023" stroke-width="2.6"/>
+<path d="M104 106l32 54 28-52 14 30-18 52-28 10-24-28Z" fill="url(#hide)"/>
+<!-- Scarf -->
+<path d="M104 92q32 14 66-2l26 24-18 14-28-22-46 6Z" fill="#4f9e82" stroke="#101023" stroke-width="2.4"/>
+<!-- Head & Veil mask -->
+<path d="M112 62q22-24 46 0l-4 28-18 10-20-10Z" fill="#f5c9a8" stroke="#101023" stroke-width="2.6"/>
+<path d="M110 74h50l-6 18-18 8-20-8Z" fill="#1d2f52" stroke="#101023" stroke-width="2.4"/>
+<path d="M110 58q24-28 52 2l-8 8-14-10-16 8-14-2Z" fill="#17223b" stroke="#101023" stroke-width="2.6"/>
+<path d="M122 68h10M142 68h10" stroke="#101023" stroke-width="2.6"/>
+<!-- Jade reed flute & wind notes -->
+<path d="M138 86l74-16" stroke="#5ccf6e" stroke-width="5.5"/>
+<path d="M138 86l74-16" stroke="#dcffeb" stroke-width="1.8"/>
+<path d="M188 60q16-14 34-4M204 44q14-10 30 0" fill="none" stroke="#9ce8c2" stroke-width="2.2"/>
+</svg>

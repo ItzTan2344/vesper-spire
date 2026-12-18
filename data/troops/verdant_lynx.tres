@@ -1,0 +1,102 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_eff"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2180
+atk = 250
+def = 162
+spd = 116
+crit_rate = 0.24
+crit_dmg = 1.5
+effectiveness = 0.1
+resistance = 0.06
+
+[sub_resource type="Resource" id="Resource_p_eff1"]
+script = ExtResource("3_eff")
+type = 1
+multiplier = 0.7
+
+[sub_resource type="Resource" id="Resource_p_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.2
+status = 6
+duration = 2
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"wild_renewal"
+display_name = "Wild Renewal"
+target_type = 5
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_p_eff1"), SubResource("Resource_p_eff2")])
+trigger = 4
+
+[sub_resource type="Resource" id="Resource_s1_bcond1"]
+script = ExtResource("4_cond")
+type = 0
+family = &"verdant_pact"
+
+[sub_resource type="Resource" id="Resource_s1_eff1"]
+script = ExtResource("3_eff")
+multiplier = 1.85
+bonus_condition = SubResource("Resource_s1_bcond1")
+bonus_mult = 1.2
+
+[sub_resource type="Resource" id="Resource_s1_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.2
+status = 5
+duration = 2
+chance = 0.55
+
+[sub_resource type="Resource" id="Resource_skill1"]
+script = ExtResource("5_skill")
+id = &"nightshade_pounce"
+display_name = "Nightshade Pounce"
+cooldown = 3
+target_type = 3
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s1_eff1"), SubResource("Resource_s1_eff2")])
+
+[sub_resource type="Resource" id="Resource_s2_eff1"]
+script = ExtResource("3_eff")
+multiplier = 1.05
+
+[sub_resource type="Resource" id="Resource_s2_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.2
+status = 7
+duration = 2
+chance = 0.55
+
+[sub_resource type="Resource" id="Resource_skill2"]
+script = ExtResource("5_skill")
+id = &"spore_rush"
+display_name = "Spore Rush"
+cooldown = 4
+target_type = 2
+target_count = 2
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s2_eff1"), SubResource("Resource_s2_eff2")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"verdant_lynx"
+display_name = "Verdant Nightshade Lynx"
+family = &"verdant_pact"
+element = &"dark"
+rarity = &"rare"
+role = &"attacker"
+art_path = "res://assets/cards/portraits/verdant_lynx.svg"
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_skill1")
+skill_2 = SubResource("Resource_skill2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

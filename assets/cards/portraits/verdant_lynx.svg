@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#131026"/>
+    <stop offset=".6" stop-color="#373a6e"/>
+    <stop offset="1" stop-color="#101221"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#b59cff"/>
+    <stop offset=".5" stop-color="#3d6b59"/>
+    <stop offset="1" stop-color="#171c2b"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#d9ffd6"/>
+    <stop offset="1" stop-color="#6cc858"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#d9ffd6"/>
+    <stop offset=".3" stop-color="#6cc858" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#6cc858" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="94" cy="62" r="86" fill="url(#aura)"/>
+<circle cx="94" cy="62" r="36" fill="url(#light)"/>
+<circle cx="61" cy="67" r="1.5" fill="#d9ffd6"/>
+<circle cx="270" cy="135" r="0.8" fill="#d9ffd6"/>
+<circle cx="137" cy="17" r="0.8" fill="#d9ffd6"/>
+<circle cx="148" cy="121" r="1.5" fill="#d9ffd6"/>
+<circle cx="141" cy="51" r="0.8" fill="#d9ffd6"/>
+<circle cx="170" cy="69" r="0.8" fill="#d9ffd6"/>
+<circle cx="127" cy="41" r="1.5" fill="#d9ffd6"/>
+<circle cx="228" cy="105" r="0.8" fill="#d9ffd6"/>
+<circle cx="41" cy="115" r="0.8" fill="#d9ffd6"/>
+<circle cx="160" cy="93" r="1.5" fill="#d9ffd6"/>
+<circle cx="207" cy="25" r="0.8" fill="#d9ffd6"/>
+<circle cx="128" cy="39" r="0.8" fill="#d9ffd6"/>
+<path d="M0 166l38-44 26 28 48-34 52 44 64-46 56 52v42H0Z" fill="#151b2e"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#0e1321"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#2f574b"/>
+<!-- Sleek shadow-lynx silhouette -->
+<path d="M74 196q10-64 56-86l46-8q34 12 42 54l16 40-44-12-28 16-42-16Z" fill="#232442" stroke="#101023" stroke-width="2.8"/>
+<path d="M104 124l38 42 42-34 12 34-26 22-46-10Z" fill="url(#hide)"/>
+<!-- Lynx head & tufted ears -->
+<path d="M114 68l-10-32 26 20h24l26-20-10 32 6 24-34 16-34-16Z" fill="#2e2d52" stroke="#101023" stroke-width="2.8"/>
+<path d="M124 74l12 4-10 4ZM160 74l-12 4 10 4Z" fill="#7dff8a"/>
+<path d="M138 86l4 4 4-4" fill="none" stroke="#b59cff" stroke-width="2"/>
+<!-- Nightshade blossoms & claw slash -->
+<circle cx="96" cy="116" r="8" fill="#a970ff" stroke="#101023" stroke-width="2"/>
+<circle cx="188" cy="118" r="8" fill="#a970ff" stroke="#101023" stroke-width="2"/>
+<path d="M44 134l44-24M52 148l44-24" stroke="#7dff8a" stroke-width="3"/>
+</svg>

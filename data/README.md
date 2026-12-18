@@ -7,7 +7,7 @@ these numbers in scripts.
 | Path | What it holds | How it's loaded |
 |---|---|---|
 | `balance.tres` | Global numbers: damage formula, element chart, leveling and upgrade costs, starting resources | Directly |
-| `troops/` | 56 troops. Skills are sub-resources inside each troop file | Every file in the folder |
+| `troops/` | 74 troops. Skills are sub-resources inside each troop file | Every file in the folder |
 | `gear/` | 12 pieces (weapon, armor, charm × tiers 1–4) | Every file in the folder |
 | `gear_sets/` | 4 tier sets with 2- and 3-piece bonuses | Through gear |
 | `families/` | 10 families and their 2- and 4-troop bonuses | Listed in `balance.tres` |

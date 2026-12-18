@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#171224"/>
+    <stop offset=".6" stop-color="#5c3932"/>
+    <stop offset="1" stop-color="#140e1a"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#e8b474"/>
+    <stop offset=".5" stop-color="#7a3e2e"/>
+    <stop offset="1" stop-color="#24131c"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#e8ffd4"/>
+    <stop offset="1" stop-color="#ff7c3d"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#e8ffd4"/>
+    <stop offset=".3" stop-color="#ff7c3d" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#ff7c3d" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="142" cy="64" r="110" fill="url(#aura)"/>
+<circle cx="142" cy="64" r="46" fill="url(#light)"/>
+<circle cx="7" cy="65" r="1.5" fill="#e8ffd4"/>
+<circle cx="108" cy="129" r="0.8" fill="#e8ffd4"/>
+<circle cx="191" cy="19" r="0.8" fill="#e8ffd4"/>
+<circle cx="40" cy="117" r="1.5" fill="#e8ffd4"/>
+<circle cx="87" cy="49" r="0.8" fill="#e8ffd4"/>
+<circle cx="8" cy="63" r="0.8" fill="#e8ffd4"/>
+<circle cx="181" cy="43" r="1.5" fill="#e8ffd4"/>
+<circle cx="120" cy="101" r="0.8" fill="#e8ffd4"/>
+<circle cx="257" cy="123" r="0.8" fill="#e8ffd4"/>
+<circle cx="268" cy="97" r="1.5" fill="#e8ffd4"/>
+<circle cx="261" cy="27" r="0.8" fill="#e8ffd4"/>
+<circle cx="20" cy="35" r="0.8" fill="#e8ffd4"/>
+<path d="M20 166V54l16-20 16 20v112ZM232 166V54l16-20 16 20v112Z" fill="#24141d"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#120d17"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#5c3329"/>
+<!-- Briar & ember mantle -->
+<path d="M62 202L88 102 142 78 196 102 222 202Z" fill="#2e181f" stroke="#101023" stroke-width="2.8"/>
+<path d="M98 100l44 64 44-64 14 34-22 56-36 10-36-28Z" fill="url(#hide)"/>
+<!-- Horned mitre crown -->
+<path d="M114 78L128 24L142 52L156 24L170 78Z" fill="#d46a3b" stroke="#101023" stroke-width="2.6"/>
+<path d="M122 68h40l-6 22-14 8-14-8Z" fill="#f0d2b4" stroke="#101023" stroke-width="2.4"/>
+<path d="M129 74h8M147 74h8" stroke="#101023" stroke-width="2.6"/>
+<!-- Pyre crosier staff -->
+<path d="M212 198V58q0-24-22-24-16 0-16 14" fill="none" stroke="#6b3d2e" stroke-width="6"/>
+<circle cx="192" cy="54" r="24" fill="url(#aura)"/>
+<path d="M192 38l8 16-8 14-8-14Z" fill="#7dff8a" stroke="#101023" stroke-width="2"/>
+<!-- Briar vines & embers -->
+<path d="M74 142q68-22 136 8" fill="none" stroke="#5ccf6e" stroke-width="2.8"/>
+<circle cx="94" cy="134" r="3" fill="#ff7c3d"/><circle cx="190" cy="144" r="3" fill="#ff7c3d"/>
+</svg>

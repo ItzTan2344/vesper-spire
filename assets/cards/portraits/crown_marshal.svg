@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#1f1a38"/>
+    <stop offset=".6" stop-color="#785a68"/>
+    <stop offset="1" stop-color="#1a152e"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#fff0c4"/>
+    <stop offset=".5" stop-color="#b88a4a"/>
+    <stop offset="1" stop-color="#2b2038"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#fffbe0"/>
+    <stop offset="1" stop-color="#ffd75e"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#fffbe0"/>
+    <stop offset=".3" stop-color="#ffd75e" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#ffd75e" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="142" cy="66" r="100" fill="url(#aura)"/>
+<circle cx="142" cy="66" r="42" fill="url(#light)"/>
+<circle cx="235" cy="59" r="1.5" fill="#fffbe0"/>
+<circle cx="12" cy="111" r="0.8" fill="#fffbe0"/>
+<circle cx="203" cy="135" r="0.8" fill="#fffbe0"/>
+<circle cx="106" cy="105" r="1.5" fill="#fffbe0"/>
+<circle cx="45" cy="33" r="0.8" fill="#fffbe0"/>
+<circle cx="182" cy="55" r="0.8" fill="#fffbe0"/>
+<circle cx="193" cy="29" r="1.5" fill="#fffbe0"/>
+<circle cx="186" cy="89" r="0.8" fill="#fffbe0"/>
+<circle cx="215" cy="107" r="0.8" fill="#fffbe0"/>
+<circle cx="172" cy="79" r="1.5" fill="#fffbe0"/>
+<path d="M12 166V90l18-24 18 24v76ZM236 166V90l18-24 18 24v76Z" fill="#2a203b"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#141226"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#7a5e44"/>
+<!-- Regal plate & cape -->
+<path d="M68 202L92 98 142 78 192 98 214 202Z" fill="#3a2852" stroke="#101023" stroke-width="2.6"/>
+<path d="M98 102l44-16 44 16-12 86-32 14-32-14Z" fill="url(#hide)" stroke="#101023" stroke-width="2.6"/>
+<!-- Plumed helm -->
+<path d="M116 74q26-36 52 0l-4 22-22 10-22-10Z" fill="#e8dcc0" stroke="#101023" stroke-width="2.6"/>
+<path d="M124 72h36l-6 12h-24Z" fill="#101023"/>
+<path d="M142 42q22-24 44-8-14 10-10 24-18-8-34-16Z" fill="#ffd75e" stroke="#101023" stroke-width="2.4"/>
+<!-- Gilded crown kite shield -->
+<path d="M52 104l34-12 34 12-6 58-28 28-28-28Z" fill="#2d3b6b" stroke="#101023" stroke-width="2.8"/>
+<path d="M59 109l27-9 27 9-5 49-22 22-22-22Z" fill="none" stroke="#ffd75e" stroke-width="2.6"/>
+<path d="M72 138l6-14 8 8 8-8 6 14Z" fill="#ffd75e"/>
+<!-- Ceremonial gavel-mace -->
+<path d="M214 190V78" stroke="#8a6234" stroke-width="6"/>
+<rect x="196" y="64" width="36" height="20" rx="4" fill="#ffd75e" stroke="#101023" stroke-width="2.6"/>
+</svg>

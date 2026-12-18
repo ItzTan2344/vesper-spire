@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#151933"/>
+    <stop offset=".6" stop-color="#405c82"/>
+    <stop offset="1" stop-color="#14182b"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#f5c293"/>
+    <stop offset=".5" stop-color="#3ca8d6"/>
+    <stop offset="1" stop-color="#1a2a47"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#fff0cc"/>
+    <stop offset="1" stop-color="#ff7a3d"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#fff0cc"/>
+    <stop offset=".3" stop-color="#ff7a3d" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="92" cy="60" r="81" fill="url(#aura)"/>
+<circle cx="92" cy="60" r="34" fill="url(#light)"/>
+<circle cx="35" cy="119" r="1.5" fill="#fff0cc"/>
+<circle cx="262" cy="101" r="0.8" fill="#fff0cc"/>
+<circle cx="93" cy="25" r="0.8" fill="#fff0cc"/>
+<circle cx="176" cy="45" r="1.5" fill="#fff0cc"/>
+<circle cx="25" cy="13" r="0.8" fill="#fff0cc"/>
+<circle cx="72" cy="75" r="0.8" fill="#fff0cc"/>
+<circle cx="263" cy="99" r="1.5" fill="#fff0cc"/>
+<circle cx="166" cy="69" r="0.8" fill="#fff0cc"/>
+<circle cx="105" cy="127" r="0.8" fill="#fff0cc"/>
+<circle cx="242" cy="19" r="1.5" fill="#fff0cc"/>
+<!-- Ship mast & rigging -->
+<path d="M44 170V24M24 54h42" stroke="#1e2d4a" stroke-width="5"/>
+<path d="M44 26L14 156M44 26L78 156" stroke="#2d446b" stroke-width="1.5"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#101729"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#2a567a"/>
+<!-- Corsair coat -->
+<path d="M80 202L98 104 138 84 178 104 196 202Z" fill="#213859" stroke="#101023" stroke-width="2.6"/>
+<path d="M108 102l30 56 30-56 12 34-16 52-26 10-26-26Z" fill="url(#hide)"/>
+<!-- Tricorn hat & head -->
+<path d="M116 64q22-22 44 0l-4 26-18 10-18-10Z" fill="#f0c19e" stroke="#101023" stroke-width="2.6"/>
+<path d="M96 58q42-34 84 0l-14 10-56 0Z" fill="#1b2640" stroke="#101023" stroke-width="2.6"/>
+<path d="M118 58h40" stroke="#e9c46a" stroke-width="2.5"/>
+<!-- Blunderbuss & fiery muzzle flash -->
+<path d="M156 126l68-14 8 16-72 12Z" fill="#59413b" stroke="#101023" stroke-width="2.6"/>
+<path d="M214 110l18-6 6 24-18 2Z" fill="#e9c46a" stroke="#101023" stroke-width="2.4"/>
+<circle cx="242" cy="112" r="24" fill="url(#aura)"/>
+<path d="M236 112l24-14-8 14 14 10-24 2Z" fill="#ff7a3d" stroke="#101023" stroke-width="2"/>
+</svg>

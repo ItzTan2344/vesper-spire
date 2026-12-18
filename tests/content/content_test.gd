@@ -80,10 +80,10 @@ func _check_troop_refs(troops: Array[TroopData], catalog: Catalog) -> void:
 			assert_object(catalog.troops.get(troop.id)).is_same(troop)
 
 
-## 5 per family, plus the Chapter 2 bosses (Update 012) for Iron Oath, Tide Syndicate and Ash Choir.
+## 7 per non-Prism family (5 for Prism), plus Chapter 2–3 bosses.
 func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 	var troops := Catalog.load_dir("res://data/troops/")
-	assert_int(troops.size()).is_equal(56)
+	assert_int(troops.size()).is_equal(74)
 	# Chapter 1 bosses are each family's fifth troop; later chapters add extra bosses.
 	var extra_bosses := {}
 	for chapter in Catalog.load_default().chapters.slice(1):
@@ -97,7 +97,8 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 	var ids := {}
 	for family in balance.families:
 		var members := troops.filter(func(t: TroopData) -> bool: return t.family == family.id)
-		assert_int(members.size()).is_equal(5 + extra_bosses.get(family.id, 0))
+		var base_count := 5 if family.id == &"prism_wardens" else 7
+		assert_int(members.size()).is_equal(base_count + extra_bosses.get(family.id, 0))
 	for troop: TroopData in troops:
 		ids[troop.id] = true
 		assert_object(troop.skill_1).is_not_null()
@@ -106,7 +107,7 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 		assert_object(troop.passive).is_not_null()
 		assert_int(troop.passive.trigger).is_not_equal(SkillData.Trigger.NONE)
 		assert_bool(balance.element_chart.has(troop.element)).is_true()
-	assert_int(ids.size()).is_equal(56)
+	assert_int(ids.size()).is_equal(74)
 
 
 ## Element counts stay within 1 of each other (later bosses fill in the elements).

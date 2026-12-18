@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#101e33"/>
+    <stop offset=".6" stop-color="#2b6e78"/>
+    <stop offset="1" stop-color="#101c2b"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#b2f5d8"/>
+    <stop offset=".5" stop-color="#3b9c87"/>
+    <stop offset="1" stop-color="#16303d"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#e6fff2"/>
+    <stop offset="1" stop-color="#52c8b0"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#e6fff2"/>
+    <stop offset=".3" stop-color="#52c8b0" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#52c8b0" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="94" cy="58" r="86" fill="url(#aura)"/>
+<circle cx="94" cy="58" r="36" fill="url(#light)"/>
+<circle cx="17" cy="75" r="1.5" fill="#e6fff2"/>
+<circle cx="28" cy="49" r="0.8" fill="#e6fff2"/>
+<circle cx="21" cy="109" r="0.8" fill="#e6fff2"/>
+<circle cx="50" cy="127" r="1.5" fill="#e6fff2"/>
+<circle cx="7" cy="99" r="0.8" fill="#e6fff2"/>
+<circle cx="108" cy="33" r="0.8" fill="#e6fff2"/>
+<circle cx="191" cy="53" r="1.5" fill="#e6fff2"/>
+<circle cx="40" cy="21" r="0.8" fill="#e6fff2"/>
+<circle cx="87" cy="83" r="0.8" fill="#e6fff2"/>
+<circle cx="8" cy="97" r="1.5" fill="#e6fff2"/>
+<path d="M0 166l46-54 38 42 56-24 68 36 76-48v90H0Z" fill="#162d3d"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#101d2b"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#2c6b68"/>
+<!-- Wind cloak -->
+<path d="M76 202L98 106 138 86 178 108 196 202Z" fill="#1f4d57" stroke="#101023" stroke-width="2.6"/>
+<path d="M106 106l32 52 28-50 14 28-16 52-26 10-24-26Z" fill="url(#hide)"/>
+<!-- Head & goggles -->
+<path d="M116 62q22-22 44 0l-4 28-18 10-18-10Z" fill="#f5caa8" stroke="#101023" stroke-width="2.6"/>
+<path d="M112 58q26-28 54 2l-10 10-14-10-18 8-12-4Z" fill="#2a5948" stroke="#101023" stroke-width="2.6"/>
+<circle cx="128" cy="60" r="6" fill="#52c8b0" stroke="#101023" stroke-width="2"/>
+<circle cx="146" cy="60" r="6" fill="#52c8b0" stroke="#101023" stroke-width="2"/>
+<!-- Storm falcon perched on arm -->
+<path d="M188 122l28-36 32-8-20 34 18 18-32-2-14 14Z" fill="#d4f7e8" stroke="#101023" stroke-width="2.6"/>
+<path d="M196 106l12-10 10 6-6 12Z" fill="#2e6b62" stroke="#101023" stroke-width="2.2"/>
+<path d="M214 98l8 3-7 4Z" fill="#ffd75e"/>
+<!-- Wind gusts -->
+<path d="M24 94q42-16 84 4M176 48q44-16 84 4" fill="none" stroke="#b2f5d8" stroke-width="2.2"/>
+</svg>

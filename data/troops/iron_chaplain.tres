@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_eff"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2450
+atk = 212
+def = 195
+spd = 108
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.1
+resistance = 0.15
+
+[sub_resource type="Resource" id="Resource_p_eff1"]
+script = ExtResource("3_eff")
+type = 1
+multiplier = 0.3
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"steadfast_prayer"
+display_name = "Steadfast Prayer"
+target_type = 6
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_p_eff1")])
+trigger = 2
+
+[sub_resource type="Resource" id="Resource_s1_bcond1"]
+script = ExtResource("4_cond")
+type = 1
+family = &"iron_oath"
+
+[sub_resource type="Resource" id="Resource_s1_eff1"]
+script = ExtResource("3_eff")
+type = 1
+multiplier = 0.6
+bonus_condition = SubResource("Resource_s1_bcond1")
+bonus_mult = 1.2
+
+[sub_resource type="Resource" id="Resource_s1_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="Resource_skill1"]
+script = ExtResource("5_skill")
+id = &"oath_mending"
+display_name = "Oath Mending"
+cooldown = 4
+target_type = 7
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s1_eff1"), SubResource("Resource_s1_eff2")])
+
+[sub_resource type="Resource" id="Resource_s2_eff1"]
+script = ExtResource("3_eff")
+multiplier = 1.85
+
+[sub_resource type="Resource" id="Resource_s2_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+status = 3
+duration = 2
+chance = 0.7
+
+[sub_resource type="Resource" id="Resource_skill2"]
+script = ExtResource("5_skill")
+id = &"censer_smash"
+display_name = "Censer Smash"
+cooldown = 3
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s2_eff1"), SubResource("Resource_s2_eff2")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"iron_chaplain"
+display_name = "Iron Vow Chaplain"
+family = &"iron_oath"
+element = &"light"
+rarity = &"rare"
+role = &"healer"
+art_path = "res://assets/cards/portraits/iron_chaplain.svg"
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_skill1")
+skill_2 = SubResource("Resource_skill2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#0c182e"/>
+    <stop offset=".6" stop-color="#225c82"/>
+    <stop offset="1" stop-color="#0c1526"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#a8e3ff"/>
+    <stop offset=".5" stop-color="#2d7ea8"/>
+    <stop offset="1" stop-color="#132940"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#dff9ff"/>
+    <stop offset="1" stop-color="#3ca8d6"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#dff9ff"/>
+    <stop offset=".3" stop-color="#3ca8d6" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#3ca8d6" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="196" cy="58" r="91" fill="url(#aura)"/>
+<circle cx="196" cy="58" r="38" fill="url(#light)"/>
+<circle cx="43" cy="23" r="1.5" fill="#dff9ff"/>
+<circle cx="36" cy="83" r="0.8" fill="#dff9ff"/>
+<circle cx="65" cy="101" r="0.8" fill="#dff9ff"/>
+<circle cx="22" cy="73" r="1.5" fill="#dff9ff"/>
+<circle cx="123" cy="137" r="0.8" fill="#dff9ff"/>
+<circle cx="206" cy="27" r="0.8" fill="#dff9ff"/>
+<circle cx="55" cy="125" r="1.5" fill="#dff9ff"/>
+<circle cx="102" cy="57" r="0.8" fill="#dff9ff"/>
+<circle cx="23" cy="71" r="0.8" fill="#dff9ff"/>
+<circle cx="196" cy="51" r="1.5" fill="#dff9ff"/>
+<circle cx="135" cy="109" r="0.8" fill="#dff9ff"/>
+<path d="M0 144q48-16 96 4t96-6 92 6v60H0Z" fill="#132e47"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#0d1a2e"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#28658a"/>
+<!-- Massive iron anchor -->
+<path d="M216 42v138M194 64h44" stroke="#7c98b5" stroke-width="7"/>
+<path d="M182 146q34 38 68 0" fill="none" stroke="#7c98b5" stroke-width="7"/>
+<circle cx="216" cy="40" r="10" fill="none" stroke="#e9c46a" stroke-width="3.5"/>
+<!-- Hulking armored bosun -->
+<path d="M62 202L84 94 140 74 194 94 214 202Z" fill="#183854" stroke="#101023" stroke-width="2.8"/>
+<path d="M96 96l44 64 44-64 14 38-20 56-38 10-38-28Z" fill="url(#hide)"/>
+<!-- Tentacle pauldrons -->
+<path d="M74 104q-18-18 14-26t34 14l-14 20Z" fill="#3ca8d6" stroke="#101023" stroke-width="2.6"/>
+<path d="M202 104q18-18-14-26t-34 14l14 20Z" fill="#3ca8d6" stroke="#101023" stroke-width="2.6"/>
+<!-- Captain helm & beard -->
+<path d="M114 64q26-30 52 0l-4 28-22 12-22-12Z" fill="#325b7d" stroke="#101023" stroke-width="2.6"/>
+<path d="M124 68h32v9h-32Z" fill="#101023"/>
+<path d="M130 72h8M146 72h8" stroke="#7ee8ff" stroke-width="2.4"/>
+</svg>

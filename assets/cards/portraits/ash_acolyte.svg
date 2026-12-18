@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#1a1024"/>
+    <stop offset=".6" stop-color="#5c2f3e"/>
+    <stop offset="1" stop-color="#140c1a"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#c98b78"/>
+    <stop offset=".5" stop-color="#613345"/>
+    <stop offset="1" stop-color="#1f1224"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#ffd9b8"/>
+    <stop offset="1" stop-color="#e87a48"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#ffd9b8"/>
+    <stop offset=".3" stop-color="#e87a48" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#e87a48" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="96" cy="62" r="81" fill="url(#aura)"/>
+<circle cx="96" cy="62" r="34" fill="url(#light)"/>
+<circle cx="271" cy="17" r="1.5" fill="#ffd9b8"/>
+<circle cx="210" cy="75" r="0.8" fill="#ffd9b8"/>
+<circle cx="77" cy="87" r="0.8" fill="#ffd9b8"/>
+<circle cx="88" cy="61" r="1.5" fill="#ffd9b8"/>
+<circle cx="81" cy="121" r="0.8" fill="#ffd9b8"/>
+<circle cx="110" cy="139" r="0.8" fill="#ffd9b8"/>
+<circle cx="67" cy="111" r="1.5" fill="#ffd9b8"/>
+<circle cx="168" cy="45" r="0.8" fill="#ffd9b8"/>
+<circle cx="251" cy="65" r="0.8" fill="#ffd9b8"/>
+<circle cx="100" cy="33" r="1.5" fill="#ffd9b8"/>
+<path d="M12 164l24-74 22 74ZM224 164l26-84 24 84Z" fill="#211226"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#120c1a"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#4f2735"/>
+<!-- Choir robes -->
+<path d="M82 202L100 102 140 80 180 102 198 202Z" fill="#2a1529" stroke="#101023" stroke-width="2.6"/>
+<path d="M110 100l30 62 30-62 12 34-16 54-26 10-26-26Z" fill="url(#hide)"/>
+<!-- Tall pointed choir hood -->
+<path d="M108 86L140 24L172 86Z" fill="#3a1c30" stroke="#101023" stroke-width="2.6"/>
+<path d="M122 68h36l-6 18h-24Z" fill="#101023"/>
+<circle cx="133" cy="76" r="2.2" fill="#e87a48"/><circle cx="147" cy="76" r="2.2" fill="#e87a48"/>
+<!-- Smoking censer -->
+<path d="M186 116l26 24" stroke="#e87a48" stroke-width="2.4"/>
+<path d="M200 142l14-12 14 12-5 18h-18Z" fill="#e87a48" stroke="#101023" stroke-width="2.4"/>
+<path d="M214 124q-12-22 10-38t-8-34" fill="none" stroke="#c98b78" stroke-width="3" stroke-opacity=".7"/>
+</svg>

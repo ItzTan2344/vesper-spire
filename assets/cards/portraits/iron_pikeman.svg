@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#121a30"/>
+    <stop offset=".6" stop-color="#32587d"/>
+    <stop offset="1" stop-color="#111729"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#cfe2f5"/>
+    <stop offset=".5" stop-color="#5a7c9e"/>
+    <stop offset="1" stop-color="#1c283d"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#e3f7ff"/>
+    <stop offset="1" stop-color="#6ec6ff"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#e3f7ff"/>
+    <stop offset=".3" stop-color="#6ec6ff" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#6ec6ff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="88" cy="66" r="81" fill="url(#aura)"/>
+<circle cx="88" cy="66" r="34" fill="url(#light)"/>
+<circle cx="245" cy="69" r="1.5" fill="#e3f7ff"/>
+<circle cx="202" cy="41" r="0.8" fill="#e3f7ff"/>
+<circle cx="33" cy="95" r="0.8" fill="#e3f7ff"/>
+<circle cx="116" cy="115" r="1.5" fill="#e3f7ff"/>
+<circle cx="235" cy="93" r="0.8" fill="#e3f7ff"/>
+<circle cx="12" cy="15" r="0.8" fill="#e3f7ff"/>
+<circle cx="203" cy="39" r="1.5" fill="#e3f7ff"/>
+<circle cx="106" cy="139" r="0.8" fill="#e3f7ff"/>
+<circle cx="45" cy="67" r="0.8" fill="#e3f7ff"/>
+<circle cx="182" cy="89" r="1.5" fill="#e3f7ff"/>
+<!-- Castle battlements -->
+<path d="M0 162v-34h26v14h24v-14h28v14h28v-14h32v14h30v-14h30v14h28v-14h30v14h28v20Z" fill="#1a263d"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#101626"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#395778"/>
+<!-- Long steel pike -->
+<path d="M206 200L224 22" stroke="#5b6a7d" stroke-width="5.5"/>
+<path d="M224 14l10 28-10 8-10-8Z" fill="#e3f7ff" stroke="#101023" stroke-width="2.4"/>
+<!-- Armored torso -->
+<path d="M88 198L100 104 142 84 184 104 196 198Z" fill="url(#hide)" stroke="#101023" stroke-width="2.6"/>
+<path d="M110 112l32 18 32-18M114 134l28 16 28-16" fill="none" stroke="#e3f7ff" stroke-width="2"/>
+<!-- Sallet helm -->
+<path d="M112 72q30-34 62 0l10 14-76 0Z" fill="#9eb8d4" stroke="#101023" stroke-width="2.6"/>
+<path d="M122 76h40v8h-40Z" fill="#101023"/>
+<path d="M128 79h28" stroke="#6ec6ff" stroke-width="2"/>
+<!-- Buckler shield -->
+<circle cx="86" cy="142" r="34" fill="#3a5d82" stroke="#101023" stroke-width="2.8"/>
+<circle cx="86" cy="142" r="24" fill="none" stroke="#cfe2f5" stroke-width="2.4"/>
+<circle cx="86" cy="142" r="8" fill="#ffd75e" stroke="#101023" stroke-width="2"/>
+</svg>

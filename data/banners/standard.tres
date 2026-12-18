@@ -39,6 +39,22 @@
 [ext_resource type="Resource" path="res://data/troops/verdant_stag.tres" id="3_35"]
 [ext_resource type="Resource" path="res://data/troops/verdant_dryad.tres" id="3_36"]
 [ext_resource type="Resource" path="res://data/troops/verdant_archdruid.tres" id="3_37"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="3_38"]
+[ext_resource type="Resource" path="res://data/troops/mire_reaper.tres" id="3_39"]
+[ext_resource type="Resource" path="res://data/troops/veil_whisper.tres" id="3_40"]
+[ext_resource type="Resource" path="res://data/troops/veil_blade.tres" id="3_41"]
+[ext_resource type="Resource" path="res://data/troops/crown_archivist.tres" id="3_42"]
+[ext_resource type="Resource" path="res://data/troops/crown_marshal.tres" id="3_43"]
+[ext_resource type="Resource" path="res://data/troops/iron_pikeman.tres" id="3_44"]
+[ext_resource type="Resource" path="res://data/troops/iron_chaplain.tres" id="3_45"]
+[ext_resource type="Resource" path="res://data/troops/ash_acolyte.tres" id="3_46"]
+[ext_resource type="Resource" path="res://data/troops/ash_prelate.tres" id="3_47"]
+[ext_resource type="Resource" path="res://data/troops/gale_falconer.tres" id="3_48"]
+[ext_resource type="Resource" path="res://data/troops/gale_outrider.tres" id="3_49"]
+[ext_resource type="Resource" path="res://data/troops/tide_gunner.tres" id="3_50"]
+[ext_resource type="Resource" path="res://data/troops/tide_bosun.tres" id="3_51"]
+[ext_resource type="Resource" path="res://data/troops/verdant_sentinel.tres" id="3_52"]
+[ext_resource type="Resource" path="res://data/troops/verdant_lynx.tres" id="3_53"]
 
 [resource]
 script = ExtResource("1_banner")
@@ -53,4 +69,4 @@ rates = {
 }
 pity = 50
 pity_rarity = &"legendary"
-pool = Array[ExtResource("2_troop")]([ExtResource("3_1"), ExtResource("3_2"), ExtResource("3_3"), ExtResource("3_4"), ExtResource("3_5"), ExtResource("3_6"), ExtResource("3_7"), ExtResource("3_8"), ExtResource("3_9"), ExtResource("3_10"), ExtResource("3_11"), ExtResource("3_12"), ExtResource("3_13"), ExtResource("3_14"), ExtResource("3_15"), ExtResource("3_16"), ExtResource("3_17"), ExtResource("3_18"), ExtResource("3_19"), ExtResource("3_20"), ExtResource("3_21"), ExtResource("3_22"), ExtResource("3_23"), ExtResource("3_24"), ExtResource("3_25"), ExtResource("3_26"), ExtResource("3_27"), ExtResource("3_28"), ExtResource("3_29"), ExtResource("3_30"), ExtResource("3_31"), ExtResource("3_32"), ExtResource("3_33"), ExtResource("3_34"), ExtResource("3_35"), ExtResource("3_36"), ExtResource("3_37")])
+pool = Array[ExtResource("2_troop")]([ExtResource("3_1"), ExtResource("3_2"), ExtResource("3_3"), ExtResource("3_4"), ExtResource("3_5"), ExtResource("3_6"), ExtResource("3_7"), ExtResource("3_8"), ExtResource("3_9"), ExtResource("3_10"), ExtResource("3_11"), ExtResource("3_12"), ExtResource("3_13"), ExtResource("3_14"), ExtResource("3_15"), ExtResource("3_16"), ExtResource("3_17"), ExtResource("3_18"), ExtResource("3_19"), ExtResource("3_20"), ExtResource("3_21"), ExtResource("3_22"), ExtResource("3_23"), ExtResource("3_24"), ExtResource("3_25"), ExtResource("3_26"), ExtResource("3_27"), ExtResource("3_28"), ExtResource("3_29"), ExtResource("3_30"), ExtResource("3_31"), ExtResource("3_32"), ExtResource("3_33"), ExtResource("3_34"), ExtResource("3_35"), ExtResource("3_36"), ExtResource("3_37"), ExtResource("3_38"), ExtResource("3_39"), ExtResource("3_40"), ExtResource("3_41"), ExtResource("3_42"), ExtResource("3_43"), ExtResource("3_44"), ExtResource("3_45"), ExtResource("3_46"), ExtResource("3_47"), ExtResource("3_48"), ExtResource("3_49"), ExtResource("3_50"), ExtResource("3_51"), ExtResource("3_52"), ExtResource("3_53")])

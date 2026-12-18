@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#0e1f24"/>
+    <stop offset=".6" stop-color="#2a694c"/>
+    <stop offset="1" stop-color="#0e1a1f"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#b6f2a6"/>
+    <stop offset=".5" stop-color="#458f56"/>
+    <stop offset="1" stop-color="#183328"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#e8ffd6"/>
+    <stop offset="1" stop-color="#6cc858"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#e8ffd6"/>
+    <stop offset=".3" stop-color="#6cc858" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#6cc858" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="142" cy="66" r="96" fill="url(#aura)"/>
+<circle cx="142" cy="66" r="40" fill="url(#light)"/>
+<circle cx="53" cy="33" r="1.5" fill="#e8ffd6"/>
+<circle cx="226" cy="13" r="0.8" fill="#e8ffd6"/>
+<circle cx="165" cy="71" r="0.8" fill="#e8ffd6"/>
+<circle cx="32" cy="83" r="1.5" fill="#e8ffd6"/>
+<circle cx="43" cy="57" r="0.8" fill="#e8ffd6"/>
+<circle cx="36" cy="117" r="0.8" fill="#e8ffd6"/>
+<circle cx="65" cy="135" r="1.5" fill="#e8ffd6"/>
+<circle cx="22" cy="107" r="0.8" fill="#e8ffd6"/>
+<circle cx="123" cy="41" r="0.8" fill="#e8ffd6"/>
+<circle cx="206" cy="61" r="1.5" fill="#e8ffd6"/>
+<path d="M16 170V60l20-26 18 26v110ZM230 170V60l20-26 18 26v110Z" fill="#132b24"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#0d1c1a"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#2f6b47"/>
+<!-- Antlered oak crown -->
+<path d="M120 58L94 26L108 54L82 42M164 58L190 26L176 54L202 42" fill="none" stroke="#6e4b38" stroke-width="5"/>
+<!-- Bark body -->
+<path d="M76 202L94 98 142 78 190 98 208 202Z" fill="#4f372c" stroke="#101023" stroke-width="2.8"/>
+<path d="M104 102l38 56 38-56 12 36-18 52-32 10-32-24Z" fill="url(#hide)"/>
+<!-- Glowing emerald heart-gem -->
+<path d="M142 110l14 18-14 20-14-20Z" fill="url(#light)" stroke="#101023" stroke-width="2.4"/>
+<!-- Bark face -->
+<path d="M118 64q24-22 48 0l-4 28-20 10-20-10Z" fill="#6e4b38" stroke="#101023" stroke-width="2.6"/>
+<circle cx="132" cy="72" r="3.2" fill="#9ffea6"/><circle cx="152" cy="72" r="3.2" fill="#9ffea6"/>
+<!-- Briar shield -->
+<path d="M48 110l32-12 32 12-6 54-26 24-26-24Z" fill="#2f6b47" stroke="#101023" stroke-width="2.8"/>
+<path d="M58 124l44 26M58 150l44-26" stroke="#b6f2a6" stroke-width="2.4"/>
+</svg>

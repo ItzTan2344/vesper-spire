@@ -74,7 +74,7 @@ func test_boons_make_the_team_stronger_in_the_sim() -> void:
 	)
 	assert_float(boosted.units[0].atk_pct).is_equal(0.25)
 	assert_float(plain.units[0].atk_pct).is_equal(0.0)
-	assert_float(boosted.units[-1].atk_pct).is_equal(0.0)
+	assert_float(boosted.units[-1].atk_pct).is_equal(plain.units[-1].atk_pct)
 
 
 func test_the_ascent_stage_carries_chosen_boons() -> void:

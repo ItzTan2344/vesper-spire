@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_eff"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 2420
+atk = 268
+def = 175
+spd = 114
+crit_rate = 0.25
+crit_dmg = 1.5
+effectiveness = 0.08
+resistance = 0.05
+
+[sub_resource type="Resource" id="Resource_p_eff1"]
+script = ExtResource("3_eff")
+type = 1
+multiplier = 0.75
+
+[sub_resource type="Resource" id="Resource_p_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+status = 2
+duration = 2
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"carrion_feast"
+display_name = "Carrion Feast"
+target_type = 5
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_p_eff1"), SubResource("Resource_p_eff2")])
+trigger = 4
+
+[sub_resource type="Resource" id="Resource_s1_eff1"]
+script = ExtResource("3_eff")
+multiplier = 1.7
+
+[sub_resource type="Resource" id="Resource_s1_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+status = 3
+duration = 2
+chance = 0.6
+
+[sub_resource type="Resource" id="Resource_skill1"]
+script = ExtResource("5_skill")
+id = &"bog_scythe"
+display_name = "Bog Scythe"
+cooldown = 3
+target_type = 4
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s1_eff1"), SubResource("Resource_s1_eff2")])
+
+[sub_resource type="Resource" id="Resource_s2_bcond1"]
+script = ExtResource("4_cond")
+type = 0
+family = &"hollowborn"
+
+[sub_resource type="Resource" id="Resource_s2_eff1"]
+script = ExtResource("3_eff")
+multiplier = 2.0
+bonus_condition = SubResource("Resource_s2_bcond1")
+bonus_mult = 1.2
+
+[sub_resource type="Resource" id="Resource_skill2"]
+script = ExtResource("5_skill")
+id = &"marrow_harvest"
+display_name = "Marrow Harvest"
+cooldown = 3
+target_type = 3
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s2_eff1")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"mire_reaper"
+display_name = "Hollowborn Mire Reaper"
+family = &"hollowborn"
+element = &"dark"
+rarity = &"epic"
+role = &"attacker"
+art_path = "res://assets/cards/portraits/mire_reaper.svg"
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_skill1")
+skill_2 = SubResource("Resource_skill2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

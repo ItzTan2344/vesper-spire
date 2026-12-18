@@ -1,0 +1,90 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="1_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="2_strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="3_eff"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="4_cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="5_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="6_troop"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("1_stat")
+hp = 1800
+atk = 235
+def = 130
+spd = 106
+crit_rate = 0.12
+crit_dmg = 1.5
+effectiveness = 0.15
+resistance = 0.05
+
+[sub_resource type="Resource" id="Resource_p_eff1"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.2
+status = 0
+duration = 2
+chance = 0.55
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("5_skill")
+id = &"smolder_trail"
+display_name = "Smolder Trail"
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_p_eff1")])
+trigger = 2
+
+[sub_resource type="Resource" id="Resource_s1_eff1"]
+script = ExtResource("3_eff")
+multiplier = 1.25
+
+[sub_resource type="Resource" id="Resource_s1_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.2
+status = 7
+duration = 2
+chance = 0.65
+
+[sub_resource type="Resource" id="Resource_skill1"]
+script = ExtResource("5_skill")
+id = &"soot_swell"
+display_name = "Soot Swell"
+cooldown = 3
+target_type = 4
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s1_eff1"), SubResource("Resource_s1_eff2")])
+
+[sub_resource type="Resource" id="Resource_s2_eff1"]
+script = ExtResource("3_eff")
+multiplier = 0.95
+
+[sub_resource type="Resource" id="Resource_s2_eff2"]
+script = ExtResource("3_eff")
+type = 2
+multiplier = 0.25
+status = 5
+duration = 2
+chance = 0.65
+
+[sub_resource type="Resource" id="Resource_skill2"]
+script = ExtResource("5_skill")
+id = &"choking_incense"
+display_name = "Choking Incense"
+cooldown = 4
+target_type = 2
+target_count = 2
+effects = Array[ExtResource("3_eff")]([SubResource("Resource_s2_eff1"), SubResource("Resource_s2_eff2")])
+
+[resource]
+script = ExtResource("6_troop")
+id = &"ash_acolyte"
+display_name = "Ash Censer Acolyte"
+family = &"ash_choir"
+element = &"dark"
+rarity = &"common"
+role = &"controller"
+art_path = "res://assets/cards/portraits/ash_acolyte.svg"
+base_stats = SubResource("Resource_stats")
+skill_1 = SubResource("Resource_skill1")
+skill_2 = SubResource("Resource_skill2")
+basic = ExtResource("2_strike")
+passive = SubResource("Resource_passive")

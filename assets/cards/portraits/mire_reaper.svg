@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#130e24"/>
+    <stop offset=".6" stop-color="#46234a"/>
+    <stop offset="1" stop-color="#120c1c"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#d89aa8"/>
+    <stop offset=".5" stop-color="#6d2f48"/>
+    <stop offset="1" stop-color="#1d1024"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#f7d4ff"/>
+    <stop offset="1" stop-color="#a970ff"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#f7d4ff"/>
+    <stop offset=".3" stop-color="#a970ff" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#a970ff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="196" cy="62" r="81" fill="url(#aura)"/>
+<circle cx="196" cy="62" r="34" fill="url(#light)"/>
+<circle cx="197" cy="125" r="1.5" fill="#f7d4ff"/>
+<circle cx="208" cy="99" r="0.8" fill="#f7d4ff"/>
+<circle cx="201" cy="29" r="0.8" fill="#f7d4ff"/>
+<circle cx="230" cy="47" r="1.5" fill="#f7d4ff"/>
+<circle cx="187" cy="19" r="0.8" fill="#f7d4ff"/>
+<circle cx="18" cy="73" r="0.8" fill="#f7d4ff"/>
+<circle cx="101" cy="93" r="1.5" fill="#f7d4ff"/>
+<circle cx="220" cy="71" r="0.8" fill="#f7d4ff"/>
+<circle cx="267" cy="133" r="0.8" fill="#f7d4ff"/>
+<circle cx="188" cy="17" r="1.5" fill="#f7d4ff"/>
+<circle cx="91" cy="117" r="0.8" fill="#f7d4ff"/>
+<circle cx="30" cy="45" r="0.8" fill="#f7d4ff"/>
+<path d="M0 148q70-12 142 6t142-8v62H0Z" fill="#1b1128"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#100c1b"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#4e2644"/>
+<!-- Sweeping scythe behind -->
+<path d="M48 196L172 34" stroke="#4c3342" stroke-width="6.5"/>
+<path d="M48 196L172 34" stroke="#9e6d82" stroke-width="2"/>
+<path d="M168 38q58-22 86 24-36-10-64 12-16 12-30 22l-8-14q24-18 36-32-12-4-20-12Z" fill="#c7b8e8" stroke="#101023" stroke-width="2.6"/>
+<path d="M174 42q44-14 68 14-28-6-52 8Z" fill="#fff5ff"/>
+<!-- Wraith cloak & pauldrons -->
+<path d="M76 202L96 102 138 78 178 104 202 202 158 184 134 204 106 184Z" fill="#2a142c" stroke="#101023" stroke-width="2.6"/>
+<path d="M106 98l32 64 26-62 16 32-20 56-28 8-26-30Z" fill="url(#hide)"/>
+<path d="M88 106q22-22 48-8l-10 20-34 4Z" fill="#6d2f48" stroke="#101023" stroke-width="2.6"/>
+<path d="M188 106q-22-22-48-8l10 20 34 4Z" fill="#6d2f48" stroke="#101023" stroke-width="2.6"/>
+<!-- Deep cowl and glowing eyes -->
+<path d="M110 78q26-44 56 0l-6 20-44 0Z" fill="#1c0d20" stroke="#101023" stroke-width="2.6"/>
+<path d="M120 74l16-6 16 6-4 18-24 0Z" fill="#101023"/>
+<path d="M126 76l8 3-7 3ZM146 76l-8 3 7 3Z" fill="#ff6e88"/>
+<!-- Bog mist wisps -->
+<path d="M36 168q48-14 96 4t114-8" fill="none" stroke="#a970ff" stroke-width="2.5" stroke-opacity=".6"/>
+</svg>

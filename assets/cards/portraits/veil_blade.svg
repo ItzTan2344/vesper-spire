@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+  <linearGradient id="sky" x2=".1" y2="1">
+    <stop stop-color="#0e1330"/>
+    <stop offset=".6" stop-color="#2f3f8a"/>
+    <stop offset="1" stop-color="#10142b"/>
+  </linearGradient>
+  <linearGradient id="hide" x2=".25" y2="1">
+    <stop stop-color="#a8d8ff"/>
+    <stop offset=".5" stop-color="#4968b8"/>
+    <stop offset="1" stop-color="#171f42"/>
+  </linearGradient>
+  <linearGradient id="light" x2=".25" y2="1">
+    <stop stop-color="#e2f5ff"/>
+    <stop offset="1" stop-color="#3fa2ff"/>
+  </linearGradient>
+  <radialGradient id="aura">
+    <stop stop-color="#e2f5ff"/>
+    <stop offset=".3" stop-color="#3fa2ff" stop-opacity=".6"/>
+    <stop offset="1" stop-color="#3fa2ff" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="94" cy="64" r="91" fill="url(#aura)"/>
+<circle cx="94" cy="64" r="38" fill="url(#light)"/>
+<circle cx="106" cy="58" r="32" fill="#232f6d"/>
+<circle cx="215" cy="39" r="1.5" fill="#e2f5ff"/>
+<circle cx="172" cy="141" r="0.8" fill="#e2f5ff"/>
+<circle cx="273" cy="75" r="0.8" fill="#e2f5ff"/>
+<circle cx="86" cy="85" r="1.5" fill="#e2f5ff"/>
+<circle cx="205" cy="63" r="0.8" fill="#e2f5ff"/>
+<circle cx="252" cy="125" r="0.8" fill="#e2f5ff"/>
+<circle cx="173" cy="139" r="1.5" fill="#e2f5ff"/>
+<circle cx="76" cy="109" r="0.8" fill="#e2f5ff"/>
+<circle cx="15" cy="37" r="0.8" fill="#e2f5ff"/>
+<circle cx="152" cy="59" r="1.5" fill="#e2f5ff"/>
+<circle cx="163" cy="33" r="0.8" fill="#e2f5ff"/>
+<circle cx="156" cy="93" r="0.8" fill="#e2f5ff"/>
+<path d="M0 156l36-22 34 22h42l44-28 42 28h86v52H0Z" fill="#151c3b"/>
+<path d="M0 158l52 12 58-10 64 11 62-12 48-9v58H0Z" fill="#0f142b"/>
+<path d="M0 169l66 9 42-4-58 10ZM184 182l100-27v7l-56 17Z" fill="#32498c"/>
+<!-- Twin crescent blades -->
+<path d="M52 138q-22-46 16-78-10 36 16 64Z" fill="#b8e4ff" stroke="#101023" stroke-width="2.6"/>
+<path d="M228 134q22-46-16-78 10 36-16 64Z" fill="#b8e4ff" stroke="#101023" stroke-width="2.6"/>
+<!-- Dynamic torso -->
+<path d="M84 198L102 104 142 84 182 104 198 198 156 182 138 202 118 182Z" fill="#1f2854" stroke="#101023" stroke-width="2.6"/>
+<path d="M112 102l30 56 26-54 14 28-16 52-24 10-26-26Z" fill="url(#hide)"/>
+<!-- Flowing moonlit sash -->
+<path d="M108 94l68 0 42 36-22 10-34-30-54 4Z" fill="#7d8cf0" stroke="#101023" stroke-width="2.4"/>
+<!-- Head, visor & hair -->
+<path d="M120 60q22-22 44 0l-4 28-18 10-18-10Z" fill="#f2c6a6" stroke="#101023" stroke-width="2.6"/>
+<path d="M118 74h48l-6 16-18 8-18-8Z" fill="#192145" stroke="#101023" stroke-width="2.4"/>
+<path d="M114 58q26-30 58 0l-6 12-16-12-22 8-14-4Z" fill="#2c376e" stroke="#101023" stroke-width="2.6"/>
+<path d="M128 68l9 2-8 2ZM154 68l-9 2 8 2Z" fill="#7ee8ff"/>
+<!-- Water crescent slash arc -->
+<path d="M44 156q96-36 196-8" fill="none" stroke="#7ee8ff" stroke-width="3"/>
+</svg>
