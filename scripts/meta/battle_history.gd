@@ -6,7 +6,7 @@ extends RefCounted
 
 const MAX_ENTRIES := 12
 const STAT_COUNT := 8
-const MODES := ["stage", "spire", "ascent", "duel", "trial"]
+const MODES := ["stage", "spire", "ascent", "duel", "trial", "skirmish"]
 
 
 ## Appends a finished battle snapshot to `save.battle_history` and returns the entry.
@@ -122,6 +122,8 @@ static func mode_label(mode: String) -> String:
 			return "Duel"
 		"trial":
 			return "Trial"
+		"skirmish":
+			return "Skirmish"
 		_:
 			return "Campaign"
 

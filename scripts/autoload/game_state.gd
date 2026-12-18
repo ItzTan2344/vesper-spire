@@ -22,6 +22,8 @@ var pending_replay: Dictionary = {}
 var replay_return_screen := ""
 ## Optional tab index for the Index screen to open on (-1 = default).
 var pending_index_tab := -1
+## Optional tab index for the Rival Duels screen to open on (-1 = default).
+var pending_duel_tab := -1
 var save_path := SAVE_PATH
 var _blocked_save_path := ""
 var _save_warning: CanvasLayer

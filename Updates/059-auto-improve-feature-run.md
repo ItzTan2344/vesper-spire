@@ -38,3 +38,16 @@
 - Default (mine): `UnitInspector` (`scenes/battle/unit_inspector.gd`) attaches to `BattleScreen` and docks on the right edge when inspecting an ally or the left edge when inspecting an enemy. It updates live on `DAMAGE`, `HEAL`, `STATUS_APPLIED`, `STATUS_EXPIRED`, `SKILL_USED`, and `DEATH` events, highlights the selected `TroopCard`, toggles off on re-click or `×`, and dismisses automatically when results appear.
 - Moved `round_callout` to `ArenaLayout` to keep `battle.gd` under the 1,000-line lint limit.
 - Tests: `tests/scenes/unit_inspector_test.gd` (1). Verified live pointer taps on ally/enemy cards and close button via `tools/drive.py`.
+
+### Iteration 3: Practice Skirmish Sandbox (bold change #1)
+
+- Before: players had no way to test team compositions, tactics, or new troops against custom enemy lineups or stage omens without entering a live stage or spending a daily Rival Duel attempt.
+- Sources: Reddit and HoYoLAB turn-based hero-collector discussions on training rooms and mock battles (players praise zero-cost experimentation, customizable enemy lineups/levels/modifiers, and fast simulation benchmarks before risking daily attempts).
+- Pitches:
+  - Users can now test their team against any custom 4-troop enemy squad, level, and Omen in a Practice Skirmish sandbox with an instant 20-fight simulator and live zero-stakes battles.
+  - Users can now claim all completed Daily Missions and the bonus chest in one click.
+  - Users can now see a Hub badge when Auto-Gear would upgrade their team's gear.
+- Picked Practice Skirmish Sandbox: gives players a full theorycrafting lab built directly on `BattleSim` and the Iteration 1 zero-mutation battle runner.
+- Default (mine): `Skirmish` (`scripts/meta/skirmish.gd`, pure) builds custom `StageData`, runs deterministic `Sim ×20` win-rate and average-round benchmarks (`BattleSim.run(false)`), and builds `"skirmish"` entries for `BattleReplay`.
+- Default (mine): `SkirmishPanel` (`scenes/duel/skirmish_panel.gd`) adds a `Practice` tab inside `Rival Duels` (`Daily Rivals` | `Practice`) that is always available even before Daily Rivals unlock. Supports level adjustment (`-5/-1/+1/+5/Match Team`), any catalog Omen, `Mirror My Team` and `Random Squad` presets, 4 enemy formation pickers, `Sim ×20`, and `Fight Skirmish` (runs with `SKIRMISH ·` header and returns to the Practice tab).
+- Tests: `tests/meta/skirmish_test.gd` (2), `tests/scenes/skirmish_screen_test.gd` (1), plus all 4 existing `duel_screen_test.gd` tests. Verified live flow via `tools/drive.py`.

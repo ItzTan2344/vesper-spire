@@ -5,6 +5,21 @@ extends Screen
 const BATTLE := "res://scenes/battle/battle.tscn"
 ## Fewer simulated fights than a stage estimate, since every rival card is estimated on refresh.
 const ODDS_FIGHTS := 8
+const TABS := ["Daily Rivals", "Practice"]
+
+var tab := 0
+
+
+func _ready() -> void:
+	if GameState.pending_duel_tab >= 0 and GameState.pending_duel_tab < TABS.size():
+		tab = GameState.pending_duel_tab
+		GameState.pending_duel_tab = -1
+	super()
+
+
+func show_tab(index: int) -> void:
+	tab = index
+	refresh()
 
 
 func _title() -> String:
@@ -17,6 +32,21 @@ func _backdrop_glow() -> Color:
 
 func refresh() -> void:
 	clear(content)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	content.add_child(tabs)
+	var group := ButtonGroup.new()
+	for i in TABS.size():
+		var tab_btn := button(TABS[i], show_tab.bind(i))
+		tab_btn.name = "%sTab" % TABS[i].replace(" ", "")
+		tab_btn.toggle_mode = true
+		tab_btn.button_group = group
+		tab_btn.button_pressed = i == tab
+		tab_btn.custom_minimum_size.y = 40
+		tabs.add_child(tab_btn)
+	if tab == 1:
+		content.add_child(SkirmishPanel.new())
+		return
 	var save := GameState.save
 	var catalog := GameState.catalog
 	var balance := catalog.balance

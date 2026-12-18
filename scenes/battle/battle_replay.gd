@@ -29,14 +29,14 @@ static func apply_bundle(screen: BattleScreen, bundle: Dictionary) -> void:
 	screen.attackers = bundle.attackers
 	screen.defenders = bundle.defenders
 	screen.battle_seed = bundle.seed
-	_apply_stage_chrome(screen, screen.stage, bundle.chapter, true)
+	var prefix := "SKIRMISH  ·  " if String(bundle.get("mode", "")) == "skirmish" else "REPLAY  ·  "
+	_apply_stage_chrome(screen, screen.stage, bundle.chapter, true, prefix)
 
 
 static func _apply_stage_chrome(
-	screen: BattleScreen, stage: StageData, chapter: ChapterData, is_replay: bool
+	screen: BattleScreen, stage: StageData, chapter: ChapterData, is_replay: bool, prefix := ""
 ) -> void:
 	screen.set_speed(GameState.save.battle_speed)
-	var prefix := "REPLAY  ·  " if is_replay else ""
 	var label: Label = screen.get_node("%StageLabel")
 	label.text = prefix + stage.display_name
 	if stage.omen:
