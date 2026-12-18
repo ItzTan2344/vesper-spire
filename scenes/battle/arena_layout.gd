@@ -153,3 +153,31 @@ static func round_callout(arena: Control, viewport_width: float, round_num: int)
 	tween.tween_property(label, "scale", Vector2.ONE, 0.4).set_ease(Tween.EASE_OUT)
 	tween.chain().tween_property(label, "modulate:a", 0.0, 0.25)
 	tween.chain().tween_callback(label.queue_free)
+
+
+## A pill with a skill or passive name above the card.
+static func callout(arena: Control, card: TroopCard, text: String, accent: Color) -> void:
+	var style := Palette.panel_style(Color(0.04, 0.04, 0.09, 0.92), accent, 14)
+	style.set_border_width_all(2)
+	style.content_margin_top = 5
+	style.content_margin_bottom = 5
+	var pill := PanelContainer.new()
+	pill.add_theme_stylebox_override("panel", style)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var text_label := Label.new()
+	text_label.text = text
+	text_label.label_settings = Palette.text_settings(17, Palette.TEXT, Palette.HEAVY_FONT)
+	pill.add_child(text_label)
+	arena.add_child(pill)
+	var pill_size := pill.get_combined_minimum_size()
+	pill.size = pill_size
+	pill.pivot_offset = pill_size / 2
+	pill.position = card.position + Vector2((TroopCard.SIZE.x - pill_size.x) / 2, -pill_size.y - 6)
+	pill.scale = Vector2(0.6, 0.6)
+	pill.modulate.a = 0.0
+	var tween := pill.create_tween().set_parallel()
+	tween.tween_property(pill, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK)
+	tween.tween_property(pill, "modulate:a", 1.0, 0.1)
+	tween.chain().tween_interval(0.55)
+	tween.chain().tween_property(pill, "modulate:a", 0.0, 0.2)
+	tween.chain().tween_callback(pill.queue_free)

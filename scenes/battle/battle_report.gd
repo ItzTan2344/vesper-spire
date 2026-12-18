@@ -30,15 +30,66 @@ static func defeat_text(sim: BattleSim, suggest_rematch: bool) -> String:
 	return detail
 
 
+## Attaches a "Your Team" / "Enemies" toggle row above `box` and returns it.
+static func attach_side_tabs(box: VBoxContainer, on_pick: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "ReportSideTabs"
+	row.add_theme_constant_override("separation", 6)
+	var group := ButtonGroup.new()
+	var allies := Screen.button("Your Team", on_pick.bind(BattleSim.ATTACKER))
+	allies.name = "ReportAlliesTab"
+	allies.toggle_mode = true
+	allies.button_group = group
+	allies.button_pressed = true
+	allies.custom_minimum_size.y = 32
+	allies.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var enemies := Screen.button("Enemies", on_pick.bind(BattleSim.DEFENDER))
+	enemies.name = "ReportEnemiesTab"
+	enemies.toggle_mode = true
+	enemies.button_group = group
+	enemies.custom_minimum_size.y = 32
+	enemies.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(allies)
+	row.add_child(enemies)
+	var parent := box.get_parent()
+	parent.add_child(row)
+	parent.move_child(row, box.get_index())
+	return row
+
+
 ## One row per unit on `side`, in slot order. Each row's tooltip is its BattleStats.report line.
 static func fill(
 	box: VBoxContainer, units: Array[BattleUnit], stats: BattleStats, side: int
 ) -> void:
-	var lines := stats.report(side)
+	var total_dmg := 0
+	var total_heal := 0
+	var total_kos := 0
 	var scale := 1
 	for unit in units:
 		if unit.side == side:
+			total_dmg += stats.damage[unit.id]
+			total_heal += stats.healing[unit.id]
+			total_kos += stats.kos[unit.id]
 			scale = maxi(scale, maxi(stats.damage[unit.id], stats.healing[unit.id]))
+	var summary := (
+		Screen
+		. label(
+			(
+				"Total: %s dmg · %s healed · %d KO%s"
+				% [
+					Screen._format_amount(total_dmg),
+					Screen._format_amount(total_heal),
+					total_kos,
+					"" if total_kos == 1 else "s",
+				]
+			),
+			13,
+			Palette.MUTED
+		)
+	)
+	summary.name = "ReportSideSummary"
+	box.add_child(summary)
+	var lines := stats.report(side)
 	var mvp := stats.mvp(side)
 	var i := 0
 	for unit in units:

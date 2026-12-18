@@ -51,3 +51,16 @@
 - Default (mine): `Skirmish` (`scripts/meta/skirmish.gd`, pure) builds custom `StageData`, runs deterministic `Sim ×20` win-rate and average-round benchmarks (`BattleSim.run(false)`), and builds `"skirmish"` entries for `BattleReplay`.
 - Default (mine): `SkirmishPanel` (`scenes/duel/skirmish_panel.gd`) adds a `Practice` tab inside `Rival Duels` (`Daily Rivals` | `Practice`) that is always available even before Daily Rivals unlock. Supports level adjustment (`-5/-1/+1/+5/Match Team`), any catalog Omen, `Mirror My Team` and `Random Squad` presets, 4 enemy formation pickers, `Sim ×20`, and `Fight Skirmish` (runs with `SKIRMISH ·` header and returns to the Practice tab).
 - Tests: `tests/meta/skirmish_test.gd` (2), `tests/scenes/skirmish_screen_test.gd` (1), plus all 4 existing `duel_screen_test.gd` tests. Verified live flow via `tools/drive.py`.
+
+### Iteration 4: Two-Sided Battle Report & Clickable Turn-Order Chips
+
+- Before: the post-battle Combat Report only displayed the player's team, leaving players guessing which enemy dealt the most damage, healed, or scored KOs after a close loss. Meanwhile, portraits in the top turn-order bar were hover-only.
+- Sources: turn-based RPG post-battle analytics QoL discussions (players rely on enemy damage/healing breakdowns to diagnose boss wipes and adjust gear/tactics).
+- Pitches:
+  - Users can now toggle between Your Team and Enemies in the post-battle Combat Report (with team-wide damage/healing/KO totals) and click any turn-order portrait during battle to open the Unit Inspector.
+  - Users can now claim all completed Daily Missions and the all-done bonus in one click.
+  - Users can now see a Hub badge on Team when Auto-Gear would upgrade their equipped gear.
+- Picked Two-Sided Battle Report & Clickable Turn-Order Chips: upgrades every fight, replay, and skirmish with full enemy analytics and faster mid-battle inspection.
+- Default (mine): `BattleReport.attach_side_tabs` adds `Your Team` and `Enemies` toggle buttons above `ReportRows`, and `BattleReport.fill` prepends a `Total: X dmg · Y healed · Z KOs` summary row for the selected side.
+- Default (mine): `BattleScreen._turn_chip` now opens `UnitInspector` on left-click. Moved `callout` to `ArenaLayout` to keep `battle.gd` comfortably under the 1,000-line limit.
+- Tests: `tests/scenes/battle_report_toggle_test.gd` (1). Verified live `Enemies` / `Your Team` toggling via `tools/drive.py`.

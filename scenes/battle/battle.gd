@@ -85,6 +85,8 @@ var _skip_button: Button
 var _run_seed := 0
 var _replay_bundle := {}
 var _last_replay := {}
+var _report_stats: BattleStats
+var _report_tabs: HBoxContainer
 
 @onready var _arena: Control = %Arena
 @onready var _round_label: Label = %RoundLabel
@@ -380,7 +382,7 @@ func _show(event: BattleEvent) -> float:
 				return 0.12
 			_last_cast_element = sim.units[event.actor].troop.element
 			_skill_shake_pending = false
-			_callout(_cards[event.actor], passive.display_name, Palette.GOLD)
+			ArenaLayout.callout(_arena, _cards[event.actor], passive.display_name, Palette.GOLD)
 			_show_passive_echo(event, passive.trigger)
 			wait = _animate_cast(event, false)
 		BattleEvent.Type.DEATH:
@@ -424,7 +426,9 @@ func _show_skill(event: BattleEvent) -> float:
 	if not basic:
 		Sfx.play(&"skill", 0.05)
 		if GameState.save.reduce_effects:
-			_callout(card, skill.display_name, Palette.element(unit.troop.element))
+			ArenaLayout.callout(
+				_arena, card, skill.display_name, Palette.element(unit.troop.element)
+			)
 		else:
 			var cast := AttackEffect.cast_time(AttackEffect.delivery_for(skill))
 			var signature := SignatureCutIn.is_signature(unit, skill)
@@ -561,10 +565,11 @@ func _knock_direction(actor_id: int, target_id: int) -> Vector2:
 
 
 func _show_result(winner: int) -> void:
-	var stats := BattleStats.new(sim.units, sim.events)
-	var mvp := BattleReport.mvp_text(sim.units, stats)
-	Screen.clear(_report_rows)
-	BattleReport.fill(_report_rows, sim.units, stats, BattleSim.ATTACKER)
+	_report_stats = BattleStats.new(sim.units, sim.events)
+	var mvp := BattleReport.mvp_text(sim.units, _report_stats)
+	_show_report_side(BattleSim.ATTACKER)
+	if _report_tabs:
+		(_report_tabs.get_node("ReportAlliesTab") as Button).set_pressed_no_signal(true)
 	if stage and stage.trial_week:
 		var points := Trial.score(sim.units, sim.events)
 		var detail := (
@@ -585,6 +590,13 @@ func _show_result(winner: int) -> void:
 		return
 	var can_rematch := _replay_bundle.is_empty() and stage != null and stage.can_retry(false)
 	_finish(false, "Defeat", BattleReport.defeat_text(sim, can_rematch) + mvp, can_rematch)
+
+
+func _show_report_side(side: int) -> void:
+	if sim == null or _report_stats == null:
+		return
+	Screen.clear(_report_rows)
+	BattleReport.fill(_report_rows, sim.units, _report_stats, side)
 
 
 func _on_again() -> void:
@@ -659,6 +671,7 @@ func _build_results_layout() -> void:
 	_rewards_card.add_theme_stylebox_override(
 		"panel", Palette.panel_style(Color(Palette.PANEL, 0.92), Palette.LINE, 12, Palette.GOLD)
 	)
+	_report_tabs = BattleReport.attach_side_tabs(_report_rows, _show_report_side)
 	_next_stage_button = _result_btn(_result_actions, "Next Stage", _on_next_stage, 150, true)
 	_suggest_rematch_button = _result_btn(
 		_result_actions, "Suggest Team", _on_suggest_rematch, 144, true
@@ -788,8 +801,12 @@ func _turn_chip(unit: BattleUnit) -> PanelContainer:
 	chip.name = "Turn%d" % unit.id
 	chip.custom_minimum_size = Vector2(50, 44)
 	chip.pivot_offset = Vector2(25, 22)
-	chip.mouse_filter = MOUSE_FILTER_PASS
-	chip.tooltip_text = "%s (SPD %d)" % [unit.troop.display_name, roundi(unit.get_spd(false))]
+	chip.mouse_filter = MOUSE_FILTER_STOP
+	chip.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	chip.gui_input.connect(_on_turn_chip_input.bind(unit.id))
+	chip.tooltip_text = (
+		"%s (SPD %d) — click to inspect" % [unit.troop.display_name, roundi(unit.get_spd(false))]
+	)
 	var box := Screen.portrait(unit.troop)
 	chip.add_child(box)
 	var elem := GameIcon.make(unit.troop.element, 14)
@@ -798,6 +815,11 @@ func _turn_chip(unit: BattleUnit) -> PanelContainer:
 	elem.mouse_filter = MOUSE_FILTER_IGNORE
 	box.add_child(elem)
 	return chip
+
+
+func _on_turn_chip_input(event: InputEvent, unit_id: int) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_inspector.toggle(unit_id)
 
 
 func _set_turn_bar_active(unit_id: int) -> void:
@@ -917,34 +939,6 @@ func _float_text(card: TroopCard, text: String, color: Color, font_size: int) ->
 	tween.tween_property(label, "position:y", label.position.y - 56, 0.9).set_ease(Tween.EASE_OUT)
 	tween.tween_property(label, "modulate:a", 0.0, 0.35).set_delay(0.55)
 	tween.chain().tween_callback(label.queue_free)
-
-
-## A pill with a skill or passive name above the card.
-func _callout(card: TroopCard, text: String, accent: Color) -> void:
-	var style := Palette.panel_style(Color(0.04, 0.04, 0.09, 0.92), accent, 14)
-	style.set_border_width_all(2)
-	style.content_margin_top = 5
-	style.content_margin_bottom = 5
-	var pill := PanelContainer.new()
-	pill.add_theme_stylebox_override("panel", style)
-	pill.mouse_filter = MOUSE_FILTER_IGNORE
-	var text_label := Label.new()
-	text_label.text = text
-	text_label.label_settings = Palette.text_settings(17, Palette.TEXT, Palette.HEAVY_FONT)
-	pill.add_child(text_label)
-	_arena.add_child(pill)
-	var pill_size := pill.get_combined_minimum_size()
-	pill.size = pill_size
-	pill.pivot_offset = pill_size / 2
-	pill.position = card.position + Vector2((CARD_SIZE.x - pill_size.x) / 2, -pill_size.y - 6)
-	pill.scale = Vector2(0.6, 0.6)
-	pill.modulate.a = 0.0
-	var tween := pill.create_tween().set_parallel()
-	tween.tween_property(pill, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK)
-	tween.tween_property(pill, "modulate:a", 1.0, 0.1)
-	tween.chain().tween_interval(0.55)
-	tween.chain().tween_property(pill, "modulate:a", 0.0, 0.2)
-	tween.chain().tween_callback(pill.queue_free)
 
 
 func _burst(card: TroopCard, effect: StringName, tint := Color.WHITE) -> void:

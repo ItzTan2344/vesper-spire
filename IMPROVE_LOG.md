@@ -9,6 +9,7 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Iteration 1: **Battle History & Replays**. Rewatch the 12 most recent Campaign, Spire, Ascent, Duel, or Colossus Trial fights from a new `History` tab in Index or right from the battle results screen (`Replay` / `Watch Again`), using faithful team/rule/seed snapshots without mutating the save. Tests: `battle_history_test.gd` (4), `battle_history_screen_test.gd` (1).
 - Iteration 2: **Live Battle Unit Inspector**. Click any ally or enemy card during a battle or replay to open a live side panel (docked on the opposite edge) showing live HP, combat stats, active status pills, elite affix, and skills with live cooldowns. Tests: `unit_inspector_test.gd` (1).
 - Iteration 3: **Practice Skirmish Sandbox**. New `Practice` tab in Rival Duels (always unlocked) to build any custom 4-troop enemy squad at any level with any Omen, run an instant `Sim ×20` win-rate check, or fight live with zero stakes and zero save mutation. Tests: `skirmish_test.gd` (2), `skirmish_screen_test.gd` (1).
+- Iteration 4: **Two-Sided Battle Report & Clickable Turn-Order Chips**. Toggle between `Your Team` and `Enemies` in the post-battle Combat Report (with team totals for damage, healing, and KOs), and click any portrait in the live Turn-Order Bar to open the Unit Inspector. Tests: `battle_report_toggle_test.gd` (1).
 
 ## [Update 041](Updates/041-moon-gate.md)
 
