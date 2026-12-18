@@ -90,4 +90,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 056 | [Archetype roster expansion](056-archetype-troops.md) | approved (2026-12-18) |
 | 057 | [Summon crystal planning](057-summon-planning.md) | approved (2026-12-18) |
 | 058 | [Inspect summon results](058-summon-results.md) | approved (2026-12-18) |
-| 060 | [Searchable gear fitting](060-searchable-gear-fitting.md) | done, awaiting user approval |
+| 060 | [Collection and campaign improvements](060-searchable-gear-fitting.md) | in progress |

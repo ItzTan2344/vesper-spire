@@ -7,11 +7,19 @@ const SORT_MODES := [
 	[&"name", "Name"],
 ]
 
+const UPGRADE_MODES := [
+	[&"", "Any troop"],
+	[&"level", "Level up"],
+	[&"star", "Star up"],
+	[&"skill", "Skill up"],
+]
+
 var selected: StringName
 var sort_mode: StringName = &"rarity"
 var filter_family: StringName = &""
 var filter_element: StringName = &""
 var filter_role: StringName = &""
+var filter_upgrade: StringName = &""
 var filter_favorites := false
 var filter_query := ""
 
@@ -159,10 +167,16 @@ func set_role_filter(id: StringName) -> void:
 	refresh()
 
 
+func set_upgrade_filter(id: StringName) -> void:
+	filter_upgrade = id
+	refresh()
+
+
 func clear_filters() -> void:
 	filter_family = &""
 	filter_element = &""
 	filter_role = &""
+	filter_upgrade = &""
 	filter_favorites = false
 	filter_query = ""
 	refresh()
@@ -228,6 +242,8 @@ func _filtered_sorted_ids(all_ids: Array, save: PlayerSave, catalog: Catalog) ->
 			continue
 		if filter_role and troop.role != filter_role:
 			continue
+		if not _matches_upgrade(id, save, catalog):
+			continue
 		ids.append(id)
 	ids.sort_custom(
 		func(a: StringName, b: StringName) -> bool:
@@ -247,6 +263,20 @@ func _filtered_sorted_ids(all_ids: Array, save: PlayerSave, catalog: Catalog) ->
 			return ra > rb or (ra == rb and String(a) < String(b))
 	)
 	return ids
+
+
+func _matches_upgrade(id: StringName, save: PlayerSave, catalog: Catalog) -> bool:
+	match filter_upgrade:
+		&"level":
+			return Upgrades.can_level_up(save, id, catalog.balance)
+		&"star":
+			return Upgrades.can_star_up(save, id, catalog.balance)
+		&"skill":
+			return (
+				Upgrades.can_skill_up(save, id, 0, catalog)
+				or Upgrades.can_skill_up(save, id, 1, catalog)
+			)
+	return true
 
 
 func _filter_bar(catalog: Catalog) -> HFlowContainer:
@@ -288,10 +318,18 @@ func _filter_bar(catalog: Catalog) -> HFlowContainer:
 	favorites.toggle_mode = true
 	favorites.button_pressed = filter_favorites
 	bar.add_child(favorites)
+	var upgrade_text := "Ready for…"
+	for entry: Array in UPGRADE_MODES:
+		if filter_upgrade and entry[0] == filter_upgrade:
+			upgrade_text = "Ready: %s" % entry[1]
+	var upgrade := _menu_picker(upgrade_text, UPGRADE_MODES, set_upgrade_filter)
+	upgrade.name = "UpgradeFilter"
+	bar.add_child(upgrade)
 	if (
 		filter_family
 		or filter_element
 		or filter_role
+		or filter_upgrade
 		or filter_favorites
 		or not filter_query.is_empty()
 	):

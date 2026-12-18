@@ -39,6 +39,31 @@ func test_favorites_filter_uses_saved_marks() -> void:
 	assert_object(H.button(screen, "Add to favorites")).is_not_null()
 
 
+func test_upgrade_filter_tracks_available_star_and_level_upgrades() -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	var mist := &"mist_initiate"
+	var cinder := &"cinder_ghoul"
+	save.universal_shards = 0
+	save.troops[mist].dupes = catalog.balance.star_costs[save.troops[mist].stars]
+	save.troops[cinder].dupes = 0
+	var screen: Node = scene_runner(TROOPS_SCENE).scene()
+	var upgrade: MenuButton = screen.find_child("UpgradeFilter", true, false)
+	upgrade.get_popup().id_pressed.emit(2)
+	assert_str(H.labels(screen.get("_list_scroll"))).contains("Mist Initiate")
+	assert_str(H.labels(screen.get("_list_scroll"))).not_contains("Cinder Ghoul")
+	screen.confirm_star_up(mist)
+	(screen.get("_confirm") as ConfirmationDialog).get_ok_button().pressed.emit()
+	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
+
+	screen.set_upgrade_filter(&"level")
+	save.xp_potions = 0
+	screen.refresh()
+	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
+	H.button(screen, "Reset").pressed.emit()
+	assert_str(H.labels(screen.get("_list_scroll"))).contains("Cinder Ghoul")
+
+
 func test_comparison_shows_both_troops_with_equipped_gear() -> void:
 	var save := GameState.save
 	var catalog := GameState.catalog

@@ -207,4 +207,11 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - Picked searchable gear fitting. It answers the lookup problem where players equip gear. Roster-wide equipment queries and saved loadouts need user decisions on scope.
 - [RAID fitting room](https://forum.plarium.com/en/raid-shadow-legends/843_news/294_update-3-30-highlight/) describes combining filters with a stat preview. [Epic Seven equipment filter](https://epic7x.com/9-1-update-patch-new-exclusive-equipments-qol-changes-and-serene-purity-adin/) describes hiding equipped pieces.
 - Iteration 1. Shipped the slot-specific gear picker with case-insensitive search, a filter for unequipped copies, and the existing stat preview and confirmation. Reviewed muted renders at 1280x720 and 1024x768. No feature reverted.
-- The headless equip and unequip walkthrough and full verification passed. The full gate ran in 135s with 421 Godot tests and 22 tool tests. Update 060 is ready for approval before the next iteration.
+- The headless equip and unequip walkthrough and full verification passed. The full gate ran in 135s with 421 Godot tests and 22 tool tests. The user asked to continue all the remaining iterations in Update 060.
+
+### Iteration 2
+
+- Used Troops on the 74-unit disposable roster. Upgrade costs and eligibility were only visible once a troop was selected.
+- Users can now filter by a specific affordable upgrade, queue upgrades across multiple troops, or compare the resource cost of developing two troops to the same level. Pick the filter. Queued spending and a development planner need scope decisions.
+- [Clash Royale collection filters](https://support.clashroyale.com/hc/en-us/articles/49484924205595-Cards-Decks) and [player discussion of upgrade indicators](https://www.reddit.com/r/ClashRoyale/comments/18m83rl/) informed the action-based filter.
+- Verified and kept. Pointer and keyboard selected Level up. The scene test spends a qualifying duplicate, checks filtering after the last XP potion is unavailable, and restores the full list with Reset. Full verify passed in 125s.
