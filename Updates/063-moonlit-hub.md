@@ -1,7 +1,7 @@
 # 063: Moonlit Hub
 
 - **Date:** 2026-12-19
-- **Status:** in progress
+- **Status:** approved (2026-12-19)
 - **Asked by the user:** Run five loop-v2 iterations on art direction from main, leaving approval until the end.
 
 ## Decisions

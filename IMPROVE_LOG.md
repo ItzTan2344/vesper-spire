@@ -301,5 +301,5 @@ The render still relied on green, gold and grey for route state. [Game Accessibi
 
 ### Review
 
-All five passes retained. No new dependencies, content, save changes or balance changes. Approval pending. The full pre-commit gates for passes 1-4 passed 442, 443, 444 and 445 game tests respectively, plus 22 tool tests each. The last pass adds one route symbol test. Local images are under reports/before and reports/final. Rendered checks used a disposable four-win save. No chapter-4 integration or physical controller session. Check update numbering at merge if chapter-4 also takes 063.
+All five passes approved on 2026-12-19. No new dependencies, content, save changes or balance changes. The full pre-commit gates for passes 1-4 passed 442, 443, 444 and 445 game tests respectively, plus 22 tool tests each. The last pass adds one route symbol test. Local images are under reports/before and reports/final. Rendered checks used a disposable four-win save. No chapter-4 integration or physical controller session. Update 063 was available on main at approval.
 Final gate passed in 105 seconds with 446 game tests, 22 tool tests, import, lint, format, content validation, navigation and input smoke checks.
