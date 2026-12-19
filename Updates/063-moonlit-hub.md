@@ -15,3 +15,4 @@ See IMPROVE_LOG.md for the five trials and sources.
 - 2. Added numbered preview buttons in hub.gd with crossed swords for bosses. Reused pending_stage_preview and the existing locked preview. Tested destinations in hub_test.gd.
   Scoped meta_screens_test.gd to the actual menu after adding route controls.
 - 3. Added a crescent track, rounded-up remaining minutes and live rewards in hub.gd. Used the existing cap and claim rules. Added a clock test in hub_test.gd.
+- 4. Added an enemy grid to hub.gd using shared portrait art and existing element matchup logic. Scout opens the full preview. Added progression coverage to hub_test.gd.

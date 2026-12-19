@@ -281,3 +281,12 @@ A zero-minute cache looked the same as one that was about to fill, and waiting o
 - Users can now preview the next stage's rate increase. Deferred to avoid competing with the route.
 - Users can now compare a full cache with current wallet totals. Deferred for space.
 - Kept the live clock. Fixed an out-of-scope balance reference during capture. The rendered empty cache reads 8h 00m to full. A simulated tick covers reaching full and enabling collection.
+
+### 4. Opposing formation
+
+The team row left enough space for a second, miniature lineup. The [formation guide](https://gachazone.com/afk-arena-team-building-guide/) highlights how knowing opposing heroes informs placement.
+- Users can now see the next enemy portraits beside their own team and inspect the matchup. Picked to inform Quick Fight.
+- Users can now see skill ranges over their formation. Deferred because targeting can change mid-battle.
+- Users can now see an illustrated family banner behind matching allies. Deferred to avoid obscuring the cards.
+- Kept. Capture showed three portraits and an empty fourth slot beside the team. Tested the next encounter and all-clear state.
+- Replaced a nested test lambda after formatting triggered a Godot parse error. The replacement checks the actual slot order.

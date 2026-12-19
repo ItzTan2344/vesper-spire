@@ -131,3 +131,19 @@ func test_cache_clock_updates_without_reopening_hub() -> void:
 	timer.timeout.emit()
 	assert_str(H.labels(card)).contains("FULL")
 	assert_bool(_tile(card, "Collect").disabled).is_false()
+
+
+func test_opposition_tracks_next_fight_and_retires_after_campaign() -> void:
+	var stages := GameState.catalog.stages
+	GameState.save.cleared[stages[0].id] = true
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var foes := runner.scene().find_child("Opposition", true, false) as Control
+	var frames := foes.find_children("*", "PanelContainer", true, false)
+	for i in stages[1].enemies.size():
+		var enemy := stages[1].enemies[i]
+		if enemy:
+			assert_str(frames[i].tooltip_text).contains(enemy.display_name)
+	for stage in stages:
+		GameState.save.cleared[stage.id] = true
+	runner.scene().refresh()
+	assert_object(runner.scene().find_child("Opposition", true, false)).is_null()

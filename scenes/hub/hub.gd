@@ -106,6 +106,9 @@ func refresh() -> void:
 		holder.add_child(card)
 		team.add_child(holder)
 
+	if next_stage:
+		team.add_child(_opposition(next_stage))
+
 	var menu := VBoxContainer.new()
 	menu.name = "HubMenu"
 	menu.custom_minimum_size.x = 340
@@ -125,6 +128,42 @@ func refresh() -> void:
 	quit.custom_minimum_size.y = 40
 	menu.add_child(quit)
 	menu.get_child(0).grab_focus.call_deferred()
+
+
+func _opposition(stage: StageData) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.name = "Opposition"
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 4)
+	var title := label("NEXT ENEMIES", 13, Palette.BAD)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = SIZE_SHRINK_CENTER
+	column.add_child(grid)
+	var team := StageFlow.player_team(GameState.save, GameState.catalog)
+	for i in stage.enemies.size():
+		var enemy := stage.enemies[i]
+		var frame := PanelContainer.new()
+		frame.custom_minimum_size = Vector2(91, 76)
+		grid.add_child(frame)
+		if not enemy:
+			frame.modulate.a = 0.2
+			continue
+		var rim := Palette.panel_style(Palette.INK, Palette.element(enemy.element), 4)
+		rim.set_content_margin_all(2)
+		frame.add_theme_stylebox_override("panel", rim)
+		frame.add_child(portrait(enemy))
+		var versus := StageFlow.matchup(team, enemy, GameState.catalog.balance)
+		frame.tooltip_text = "%s  /  %s" % [SLOT_NAMES[i], enemy.display_name]
+		for ally: TroopData in versus.strong:
+			frame.tooltip_text += "\nStrong against this foe: " + ally.display_name
+		for ally: TroopData in versus.threatened:
+			frame.tooltip_text += "\nThreatens: " + ally.display_name
+	var scout := button("Scout", _scout.bind(stage))
+	column.add_child(scout)
+	return column
 
 
 ## A count pill at the tile's right edge. Hovering the tile lists what is ready.
