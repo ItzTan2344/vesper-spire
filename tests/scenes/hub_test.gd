@@ -120,3 +120,14 @@ func test_route_offers_each_stage_including_locked_boss() -> void:
 		assert_array(stop.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
 			[stage]
 		)
+
+
+func test_cache_clock_updates_without_reopening_hub() -> void:
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var card := runner.scene().find_child("IdleCard", true, false) as Control
+	assert_str(H.labels(card)).contains("to full")
+	GameState.save.idle_since = Clock.now() - GameState.catalog.balance.idle_cap_hours * 3600
+	var timer: Timer = card.find_child("CacheClock", true, false)
+	timer.timeout.emit()
+	assert_str(H.labels(card)).contains("FULL")
+	assert_bool(_tile(card, "Collect").disabled).is_false()

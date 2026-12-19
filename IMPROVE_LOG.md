@@ -273,3 +273,11 @@ The filled strip showed four wins but gave no way to scout the boss. [Level sele
 - Users can now cycle chapter posters on the Hub. Deferred to preserve the current goal.
 - Kept. The four-win render marks cleared, current and future encounters and three boss stops. Tested each destination and retained the existing progress value.
 - The first gate mistook the new numbered controls for menu entries. Scoped the menu order test to HubMenu, retaining order and focus assertions.
+
+### 3. Cache moon clock
+
+A zero-minute cache looked the same as one that was about to fill, and waiting on the Hub left the row stale. [AFK Journey players asking when rewards stop](https://www.reddit.com/r/AFKJourney/comments/1kiybbk) suggested putting the cap directly on screen.
+- Users can now watch the moon advance to the cache limit and see time left. Picked to answer when to collect.
+- Users can now preview the next stage's rate increase. Deferred to avoid competing with the route.
+- Users can now compare a full cache with current wallet totals. Deferred for space.
+- Kept the live clock. Fixed an out-of-scope balance reference during capture. The rendered empty cache reads 8h 00m to full. A simulated tick covers reaching full and enabling collection.

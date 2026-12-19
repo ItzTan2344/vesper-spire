@@ -322,18 +322,10 @@ func _campaign_card(
 ## The idle cache: what has piled up while away, with a Collect button. One compact row.
 func _idle_card(save: PlayerSave) -> PanelContainer:
 	var balance := GameState.catalog.balance
-	var now := Clock.now()
-	var reward := Idle.pending(save, balance, now)
-	var full := Idle.is_full(save, balance, now)
-	var can_claim := Idle.can_claim(save, balance, now)
+	var cap := balance.idle_cap_hours * 3600
 	var card := PanelContainer.new()
 	card.name = "IdleCard"
-	var style := Palette.panel_style(
-		Color(Palette.PANEL, 0.9),
-		Palette.LINE,
-		12,
-		Palette.GOOD if can_claim else Color.TRANSPARENT
-	)
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.9), Palette.LINE, 12, Color.TRANSPARENT)
 	style.set_content_margin_all(8)
 	card.add_theme_stylebox_override("panel", style)
 	var potions := Idle.potions_per_hour(save, balance)
@@ -349,18 +341,59 @@ func _idle_card(save: PlayerSave) -> PanelContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	card.add_child(row)
-	var title := (
-		"IDLE CACHE FULL" if full else "IDLE CACHE  %s" % Idle.format_duration(reward.seconds)
-	)
-	var caption := label(title, 13, Palette.WARN if full else Palette.MUTED)
-	caption.size_flags_horizontal = SIZE_EXPAND_FILL
+	var caption := label("", 15)
 	row.add_child(caption)
-	row.add_child(chip_panel(&"gold", str(reward.gold), 15))
-	row.add_child(chip_panel(&"xp_potions", str(reward.xp_potions), 15))
-	var collect := button("Collect", _collect_idle, not Idle.can_claim(save, balance, now))
+	var orbit := Control.new()
+	orbit.size_flags_horizontal = SIZE_EXPAND_FILL
+	orbit.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(orbit)
+	var remaining := label("", 15, Palette.GOLD)
+	row.add_child(remaining)
+	var gold := chip_panel(&"gold", "", 15)
+	var potions_chip := chip_panel(&"xp_potions", "", 15)
+	row.add_child(gold)
+	row.add_child(potions_chip)
+	var collect := button("Collect", _collect_idle)
 	collect.name = "CollectIdle"
 	row.add_child(collect)
+	var timer := Timer.new()
+	timer.name = "CacheClock"
+	timer.wait_time = 1.0
+	timer.autostart = true
+	orbit.add_child(timer)
+	var tick := func() -> void:
+		var now := Clock.now()
+		var reward := Idle.pending(save, balance, now)
+		var seconds: int = reward.seconds
+		caption.text = "IDLE CACHE  " + Idle.format_duration(seconds)
+		remaining.text = (
+			"FULL" if seconds >= cap else "%s to full" % Idle.format_duration(cap - seconds + 59)
+		)
+		gold.get_meta(&"label").text = str(reward.gold)
+		potions_chip.get_meta(&"label").text = str(reward.xp_potions)
+		collect.disabled = not Idle.can_claim(save, balance, now)
+		style.border_color = Palette.LINE if collect.disabled else Palette.GOOD
+		orbit.queue_redraw()
+	timer.timeout.connect(tick)
+	tick.call()
+	orbit.draw.connect(_draw_clock.bind(orbit, save, cap))
 	return card
+
+
+func _draw_clock(orbit: Control, save: PlayerSave, cap: int) -> void:
+	var start := Vector2(10, orbit.size.y / 2)
+	var end := Vector2(orbit.size.x - 10, start.y)
+	var phase := Idle.seconds(save, GameState.catalog.balance, Clock.now()) / float(maxi(1, cap))
+	var moon := start.lerp(end, phase)
+	orbit.draw_line(start, end, Palette.LINE, 2)
+	orbit.draw_line(start, moon, Palette.GOLD, 2)
+	for i in 9:
+		var point := start.lerp(end, i / 8.0)
+		orbit.draw_circle(point, 3, Palette.GOLD if i / 8.0 <= phase else Palette.MUTED)
+	orbit.draw_circle(moon, 10, Color(Palette.GOLD, 0.18))
+	orbit.draw_circle(moon, 7, Palette.GOLD, true, -1, true)
+	if phase < 1:
+		orbit.draw_circle(moon + Vector2(3, -2), 6, Palette.PANEL, true, -1, true)
 
 
 func _collect_idle() -> void:
