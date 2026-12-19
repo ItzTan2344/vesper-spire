@@ -88,3 +88,13 @@ func test_the_spire_tile_flags_an_unchallenged_colossus() -> void:
 	assert_dict(Notices.for_save(save, catalog)).contains_keys(["The Spire"])
 	Trial.record(save, 10)
 	assert_dict(Notices.for_save(save, catalog)).not_contains_keys(["The Spire"])
+
+
+func test_rotation_follows_text_order() -> void:
+	var ids: Array[String] = []
+	for troop: TroopData in catalog.troops.values():
+		if troop.rarity == &"legendary":
+			ids.append(String(troop.id))
+	ids.sort()
+	for week in ids.size():
+		assert_str(Trial.boss(catalog, week).id).is_equal(ids[week])

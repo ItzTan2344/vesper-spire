@@ -47,6 +47,7 @@ var sim: BattleSim
 var stage: StageData
 
 var _cards := {}
+var _playback_units: Array[BattleUnit] = []
 var _active: TroopCard
 var _playback_id := 0
 var _shake_tween: Tween
@@ -190,6 +191,8 @@ func start() -> void:
 	_last_cast_element = &""
 	_skill_shake_pending = false
 	_results.hide()
+	_report_stats = null
+	Screen.clear(_report_rows)
 	_log_panel.clear()
 	_shown_events = 0
 	_pause_button.button_pressed = false
@@ -221,7 +224,10 @@ func start() -> void:
 	_finisher = FinishingBlow.final_death(sim.units, events)
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
 	Screen.clear(_turn_bar)
-	for unit in sim.units:
+	_playback_units.clear()
+	for original in sim.units:
+		var unit := original.playback_copy()
+		_playback_units.append(unit)
 		var card := TroopCard.new()
 		_arena.add_child(card)
 		card.setup(unit)
@@ -233,7 +239,7 @@ func start() -> void:
 		card.home_position = card.position
 		_cards[unit.id] = card
 		_playback_cooldowns[unit.id] = [0, 0]
-	_inspector.reset(sim.units, _cards, _playback_cooldowns)
+	_inspector.reset(_playback_units, _cards, _playback_cooldowns)
 	_refresh_readability_hud()
 	_arena.add_child(_marker)
 
@@ -259,6 +265,7 @@ func skip() -> void:
 	for event in sim.events.slice(_shown_events):
 		_log_panel.add(sim, event)
 	_shown_events = sim.events.size()
+	_show_domain_stats(sim.active_domain, sim.domain_side)
 	_round_label.text = "Round %d / %d" % [sim.round_num, sim.balance.round_cap]
 	for unit in sim.units:
 		var card: TroopCard = _cards[unit.id]
@@ -269,6 +276,12 @@ func skip() -> void:
 			card.die()
 			_style_turn_chip(unit.id)
 	_show_result(sim.winner)
+
+
+func _show_domain_stats(domain: DomainData, side: int) -> void:
+	BattleSim.apply_domain_bonuses(_playback_units, domain, side)
+	for unit in _playback_units:
+		_cards[unit.id].set_battle_stats(unit)
 
 
 func retreat() -> void:
@@ -354,12 +367,14 @@ func _show(event: BattleEvent) -> float:
 		BattleEvent.Type.DOMAIN_DEPLOYED:
 			var dom: DomainData = sim.domains.get(event.skill_id)
 			if dom:
+				_show_domain_stats(dom, sim.units[event.actor].side)
 				Sfx.play(&"skill", 0.05)
 				_shake(SHAKE_SKILL)
 				wait = _domain_fx.on_deployed(
 					dom, sim.units[event.actor], event.amount, event.status == 1, _fx_overlay
 				)
 		BattleEvent.Type.DOMAIN_EXPIRED:
+			_show_domain_stats(null, -1)
 			_domain_fx.on_expired()
 		BattleEvent.Type.TURN_SKIPPED:
 			_float_text(_cards[event.actor], "Stunned", STATUS_COLOR, 20)
@@ -416,7 +431,8 @@ func _show_skill(event: BattleEvent) -> float:
 	if _playback_cooldowns.has(unit.id):
 		var cds: Array = _playback_cooldowns[unit.id]
 		if cast_idx >= 0 and skill.cooldown > 0:
-			cds[cast_idx] = maxi(1, skill.cooldown - unit.cooldown_reduction)
+			var reduction := _playback_units[unit.id].cooldown_reduction
+			cds[cast_idx] = maxi(1, skill.cooldown - reduction)
 		for i in cds.size():
 			cds[i] = maxi(0, cds[i] - 1)
 		card.set_cooldowns(cds[0], cds[1])
@@ -568,14 +584,13 @@ func _show_result(winner: int) -> void:
 	_report_stats = BattleStats.new(sim.units, sim.events)
 	var mvp := BattleReport.mvp_text(sim.units, _report_stats)
 	_show_report_side(BattleSim.ATTACKER)
-	if _report_tabs:
-		(_report_tabs.get_node("ReportAlliesTab") as Button).set_pressed_no_signal(true)
+	(_report_tabs.get_node("ReportAlliesTab") as Button).set_pressed_no_signal(true)
 	if stage and stage.trial_week:
 		var points := Trial.score(sim.units, sim.events)
 		var detail := (
 			"Replay · Damage dealt: %s" % Screen._format_amount(points)
 			if not _replay_bundle.is_empty()
-			else BattleReport.trial_text(GameState.save, points)
+			else BattleReport.trial_text(GameState.save, points, stage.trial_week)
 		)
 		_finish(
 			true,
@@ -635,6 +650,9 @@ func _on_next_stage() -> void:
 
 
 func _on_retry() -> void:
+	if stage and stage.trial_week and stage.trial_week != Ascent.week_now():
+		stage = Trial.stage_for(GameState.catalog)
+		_stage_label.text = stage.display_name
 	if stage:
 		attackers = StageFlow.player_team(GameState.save, GameState.catalog)
 		defenders = StageFlow.enemy_team(stage, GameState.catalog.balance)
@@ -704,9 +722,10 @@ func _finish(
 	var is_replay := not _replay_bundle.is_empty()
 	var show_rewards := false
 	_last_replay = {}
+	_report_tabs.visible = _report_stats != null
 	if stage and not is_replay:
 		# An Ascent defeat clears the boons needed for replay.
-		if sim:
+		if _report_stats != null:
 			_last_replay = BattleHistory.record(
 				GameState.save,
 				stage,
@@ -718,6 +737,7 @@ func _finish(
 				Clock.now(),
 				trial_score
 			)
+		Missions.sync(GameState.save, Clock.today())
 		var gained := StageFlow.resolve_fight(
 			GameState.save, stage, won, GameState.catalog, GameState.rng
 		)
@@ -790,7 +810,7 @@ func _refresh_turn_bar(round_num: int) -> void:
 	_turn_bar.add_child(Screen.label("Round %d:" % round_num, 18, Palette.TEXT))
 	for event in sim.events:
 		if event.round_num == round_num and event.type == BattleEvent.Type.TURN_START:
-			var unit := sim.units[event.actor]
+			var unit := _playback_units[event.actor]
 			var chip := _turn_chip(unit)
 			_turn_bar.add_child(chip)
 			_turn_chips[unit.id] = chip

@@ -30,6 +30,8 @@ func test_auto_gear_equips_reports_gains_and_undoes() -> void:
 	assert_str(save.gear_owner(better)).is_not_empty()
 	var note: Label = screen.find_child("GearNote", true, false)
 	assert_str(note.text).contains("ATK")
+	screen.auto_gear()
+	assert_bool((screen.find_child("UndoGear", true, false) as Button).disabled).is_false()
 	(screen.find_child("UndoGear", true, false) as Button).pressed.emit()
 	assert_str(save.gear_owner(old)).is_equal(front)
 	assert_str(save.gear_owner(better)).is_empty()

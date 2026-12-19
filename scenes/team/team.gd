@@ -383,7 +383,6 @@ func auto_gear() -> void:
 			snapshot[id] = save.troops[id].gear.duplicate()
 	var changed := Upgrades.auto_gear(save, GameState.catalog)
 	if changed == 0:
-		_gear_undo = {}
 		_gear_note = "Your team already wears the best gear it can."
 		refresh()
 		return
@@ -481,7 +480,7 @@ func _setup_panel() -> VBoxContainer:
 	box.add_theme_constant_override("separation", 12)
 	var tactic := VBoxContainer.new()
 	tactic.add_child(_tactic_bar())
-	var summary := label(Tactics.summary(save.tactic), 16, Palette.MUTED)
+	var summary := label(Tactics.summary(save.tactic, catalog.balance), 16, Palette.MUTED)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tactic.add_child(summary)
 	box.add_child(panel(tactic))
@@ -520,7 +519,7 @@ func _setup_panel() -> VBoxContainer:
 func _tactic_bar() -> HBoxContainer:
 	var bar := HBoxContainer.new()
 	bar.name = "TacticBar"
-	bar.tooltip_text = Tactics.summary(GameState.save.tactic)
+	bar.tooltip_text = Tactics.summary(GameState.save.tactic, GameState.catalog.balance)
 	bar.add_theme_constant_override("separation", 8)
 	var caption := label("Tactic:", 16, Palette.GOLD)
 	caption.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -529,7 +528,7 @@ func _tactic_bar() -> HBoxContainer:
 		var choice := button(Tactics.display_name(id), set_tactic.bind(id))
 		choice.name = "Tactic_%s" % (id if id else &"vanguard")
 		choice.custom_minimum_size = Vector2(98, 34)
-		choice.tooltip_text = Tactics.summary(id)
+		choice.tooltip_text = Tactics.summary(id, GameState.catalog.balance)
 		if id == GameState.save.tactic:
 			choice.theme_type_variation = &"AccentButton"
 		bar.add_child(choice)

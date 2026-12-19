@@ -67,6 +67,17 @@ func snapshot_bonuses() -> void:
 	}
 
 
+## Playback must not read a Territory still active at the end of the simulation.
+func playback_copy() -> BattleUnit:
+	var copy := BattleUnit.new(id, side, slot, troop)
+	copy.affix = affix
+	copy.max_hp = max_hp
+	copy.hp = max_hp
+	copy._base_bonus_snapshot = _base_bonus_snapshot
+	copy.restore_base_bonuses()
+	return copy
+
+
 func restore_base_bonuses() -> void:
 	for field: StringName in _base_bonus_snapshot:
 		set(field, _base_bonus_snapshot[field])

@@ -158,7 +158,7 @@ func _load_save_file(source: String) -> bool:
 
 
 func _has_valid_content(loaded: PlayerSave) -> bool:
-	if not _has_valid_focus(loaded.focus_family):
+	if loaded.troops.is_empty() or not _has_valid_focus(loaded.focus_family):
 		return false
 	for gear_id: StringName in loaded.gear.values():
 		if not catalog.gear.has(gear_id):

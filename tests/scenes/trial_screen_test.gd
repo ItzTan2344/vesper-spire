@@ -51,3 +51,19 @@ func test_a_trial_fight_records_its_score_and_shows_no_rewards() -> void:
 	assert_str(battle.get_node("%ResultTitle").text).is_equal("Trial Over")
 	assert_str(battle.get_node("%ResultDetail").text).contains("New all-time record!")
 	await runner.simulate_frames(3)
+
+
+func test_last_weeks_trial_only_updates_all_time_and_retry_refreshes() -> void:
+	var week := Ascent.week_now()
+	Trial.record(GameState.save, 1, week)
+	GameState.pending_stage = Trial.stage_for(GameState.catalog, week - 1)
+	var battle: BattleScreen = auto_free(load("res://scenes/battle/battle.tscn").instantiate())
+	battle.battle_seed = 7
+	add_child(battle)
+	battle.skip()
+	assert_int(GameState.save.trial_record).is_greater(1)
+	assert_int(Trial.best_this_week(GameState.save)).is_equal(1)
+	battle._on_retry()
+	assert_int(battle.stage.trial_week).is_equal(week)
+	assert_str(battle.defenders[0].id).is_equal(Trial.boss(GameState.catalog).id)
+	battle.retreat()

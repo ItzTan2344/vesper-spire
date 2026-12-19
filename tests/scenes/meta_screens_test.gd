@@ -29,9 +29,11 @@ func test_hub_links_every_screen() -> void:
 
 
 func test_summon_x10_shows_10_results() -> void:
+	Missions.sync(GameState.save, Clock.today() - 1)
 	var runner := scene_runner("res://scenes/summon/summon.tscn")
 	H.button_starting(runner.scene(), "Summon ×10").pressed.emit()
 	assert_int(GameState.save.crystals).is_equal(0)
+	assert_int(GameState.save.daily_base.SUMMON).is_equal(0)
 	assert_str(runner.scene().get("_currency_labels")[&"crystals"].text).is_equal("0")
 	var grid: GridContainer = runner.scene().find_children("*", "GridContainer", true, false)[0]
 	assert_int(grid.get_child_count()).is_equal(10)
@@ -98,7 +100,9 @@ func test_troops_level_up_button() -> void:
 	var runner := scene_runner("res://scenes/troops/troops.tscn")
 	var screen: Node = runner.scene()
 	screen.select(&"cinder_ghoul")
+	Missions.sync(GameState.save, Clock.today() - 1)
 	H.button_starting(screen, "Level up").pressed.emit()
+	assert_int(GameState.save.daily_base.LEVEL_UP).is_equal(0)
 	assert_int(GameState.save.troops[&"cinder_ghoul"].level).is_equal(2)
 	assert_bool(H.button_starting(screen, "Star up").disabled).is_true()
 	var owned: PlayerSave.OwnedTroop = GameState.save.troops[&"cinder_ghoul"]
@@ -164,6 +168,7 @@ func test_troops_preview_and_confirm_gear_changes() -> void:
 	assert_str(preview.dialog_text).contains(catalog.troops[donor].display_name)
 	assert_str(save.gear_owner(uid)).is_equal(donor)
 	preview.get_cancel_button().pressed.emit()
+	await runner.simulate_frames(1)
 	assert_str(save.gear_owner(uid)).is_equal(donor)
 	(runner.find_child("WeaponGear", true, false) as Button).pressed.emit()
 	(picker.find_child("GearCopy%d" % uid, true, false) as Button).pressed.emit()
@@ -278,8 +283,10 @@ func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
 	)
 	var last_stage_repeat: Button = repeat_buttons.back()
 	var gold := GameState.save.gold
+	Missions.sync(GameState.save, Clock.today() - 1)
 	last_stage_repeat.pressed.emit()
 	await runner.simulate_frames(3)
+	assert_int(GameState.save.daily_base.FIGHT_BATTLES).is_equal(0)
 	assert_str(screen.get("_repeat_label").text).contains("0 wins")
 	assert_bool(screen.get("_results").visible).is_true()
 	assert_bool(H.chip_texts(screen.get("_results")).is_empty()).is_true()

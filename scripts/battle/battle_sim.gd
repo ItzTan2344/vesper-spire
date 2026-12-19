@@ -119,7 +119,7 @@ func _apply_family_bonuses() -> void:
 		unit.snapshot_bonuses()
 
 
-func _add_bonus(unit: BattleUnit, bonus: FamilyBonus) -> void:
+static func _add_bonus(unit: BattleUnit, bonus: FamilyBonus) -> void:
 	var field := bonus.unit_field()
 	if bonus.is_percent():
 		unit.set(field, unit.get(field) + bonus.value)
@@ -397,7 +397,7 @@ func _deploy_domain(domain: DomainData, caster: BattleUnit) -> void:
 	domain_side = caster.side
 	domain_rounds = maxi(1, domain.duration)
 	domains[domain.id] = domain
-	_sync_domain_bonuses()
+	apply_domain_bonuses(units, active_domain, domain_side)
 	if _record_events:
 		var event := _emit(BattleEvent.Type.DOMAIN_DEPLOYED)
 		event.actor = caster.id
@@ -414,20 +414,16 @@ func _tick_domain() -> void:
 		var expired := active_domain
 		active_domain = null
 		domain_side = -1
-		_sync_domain_bonuses()
+		apply_domain_bonuses(units, active_domain, domain_side)
 		if _record_events:
 			_emit(BattleEvent.Type.DOMAIN_EXPIRED).skill_id = expired.id
 
 
-func _sync_domain_bonuses() -> void:
-	for unit in units:
+static func apply_domain_bonuses(team: Array[BattleUnit], domain: DomainData, side: int) -> void:
+	for unit in team:
 		unit.restore_base_bonuses()
-		if active_domain:
-			var bonuses: Array[FamilyBonus] = (
-				active_domain.ally_bonuses
-				if unit.side == domain_side
-				else active_domain.enemy_bonuses
-			)
+		if domain:
+			var bonuses := domain.ally_bonuses if unit.side == side else domain.enemy_bonuses
 			for bonus in bonuses:
 				_add_bonus(unit, bonus)
 

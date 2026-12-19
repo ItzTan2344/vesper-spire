@@ -88,7 +88,13 @@ func on_event(event: BattleEvent) -> void:
 			list.erase(event.status)
 		BattleEvent.Type.DEATH:
 			_statuses[event.target] = []
-	if visible and (event.target == inspected_id or event.actor == inspected_id):
+	var territory_changed := (
+		event.type in [BattleEvent.Type.DOMAIN_DEPLOYED, BattleEvent.Type.DOMAIN_EXPIRED]
+	)
+	if (
+		visible
+		and (territory_changed or event.target == inspected_id or event.actor == inspected_id)
+	):
 		_rebuild()
 
 

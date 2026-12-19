@@ -915,6 +915,7 @@ func repeat(stage: StageData, count: int) -> void:
 			break
 		var save := GameState.save
 		var won := StageFlow.simulate(save, stage, GameState.catalog, GameState.rng.randi())
+		Missions.sync(GameState.save, Clock.today())
 		var gained := StageFlow.resolve(save, stage, won, GameState.catalog, GameState.rng)
 		if not won:
 			lost = true

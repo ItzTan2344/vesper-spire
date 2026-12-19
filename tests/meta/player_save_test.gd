@@ -190,16 +190,16 @@ func test_save_failure_preserves_last_good_file() -> void:
 
 
 func test_load_recovers_previous_save_after_interrupted_replace(
-	corrupt_primary: bool, _test_parameters := [[false], [true]]
+	primary: String, _test_parameters := [[""], ["corrupt"], ["{}"]]
 ) -> void:
 	var state := _state()
 	state.new_game()
 	state.save.gold = 4321
 	state.commit()
 	assert_int(DirAccess.rename_absolute(TEST_PATH, TEST_PATH + ".previous")).is_equal(OK)
-	if corrupt_primary:
+	if primary:
 		var file := FileAccess.open(TEST_PATH, FileAccess.WRITE)
-		file.store_string("corrupt")
+		file.store_string(primary)
 		file.close()
 	state.save = null
 	assert_bool(state.load_game()).is_true()
@@ -207,8 +207,8 @@ func test_load_recovers_previous_save_after_interrupted_replace(
 	if state.save == null:
 		return
 	assert_int(state.save.gold).is_equal(4321)
-	if corrupt_primary:
-		assert_str(FileAccess.get_file_as_string(TEST_PATH + ".bak")).is_equal("corrupt")
+	if primary:
+		assert_str(FileAccess.get_file_as_string(TEST_PATH + ".bak")).is_equal(primary)
 	assert_bool(state.save_game()).is_true()
 	assert_bool(FileAccess.file_exists(TEST_PATH)).is_true()
 	state.save = null

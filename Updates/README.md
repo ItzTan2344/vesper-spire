@@ -15,7 +15,7 @@ Make the file when the work starts, and keep it current until the user approves 
 # NNN: Title
 
 - **Date:** YYYY-MM-DD
-- **Status:** planned / in progress / done, awaiting user approval / approved (YYYY-MM-DD)
+- **Status:** planned / in progress / approved (2026-12-19) / approved (YYYY-MM-DD)
 - **Asked by the user:** what the user asked for, in a sentence or two.
 
 ## Decisions
@@ -93,3 +93,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 059 | [Auto-improve feature run](059-auto-improve-feature-run.md) | approved (2026-12-18) |
 | 060 | [Collection and campaign improvements](060-searchable-gear-fitting.md) | approved (2026-12-18) |
 | 061 | [Troop and comp balance pass](061-troop-comp-balance.md) | approved (2026-12-18) |
+| 062 | [Deep game review](062-deep-review.md) | approved (2026-12-19) |

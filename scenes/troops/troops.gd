@@ -416,7 +416,7 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var p5 := Upgrades.level_up_preview(save, id, 5, balance)
 	var x5_button := button(
 		"×5" if p5.levels == 5 or p5.levels == 0 else "+%d" % p5.levels,
-		_do_many.bind(Upgrades.level_up_many.bind(save, id, 5, balance)),
+		_do.bind(Upgrades.level_up_many.bind(save, id, 5, balance)),
 		p5.levels == 0
 	)
 	x5_button.custom_minimum_size = Vector2(64, 48)
@@ -435,7 +435,7 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var pmax := Upgrades.level_up_preview(save, id, -1, balance)
 	var max_button := button(
 		"Max (+%d)" % pmax.levels if pmax.levels > 0 else "Max",
-		_do_many.bind(Upgrades.level_up_many.bind(save, id, -1, balance)),
+		_do.bind(Upgrades.level_up_many.bind(save, id, -1, balance)),
 		pmax.levels == 0
 	)
 	max_button.custom_minimum_size = Vector2(96, 48)
@@ -857,12 +857,7 @@ func confirm_star_up(id: StringName) -> void:
 
 
 func _do(action: Callable) -> void:
+	Missions.sync(GameState.save, Clock.today())
 	if action.call():
-		Sfx.play(&"upgrade")
-		GameState.commit()
-
-
-func _do_many(action: Callable) -> void:
-	if action.call() > 0:
 		Sfx.play(&"upgrade")
 		GameState.commit()

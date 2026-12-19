@@ -10,7 +10,7 @@ static func boss(catalog: Catalog, week := Ascent.week_now()) -> TroopData:
 	var ids := catalog.troops.keys().filter(
 		func(id: StringName) -> bool: return catalog.troops[id].rarity == &"legendary"
 	)
-	ids.sort()
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return catalog.troops[ids[posmod(week, ids.size())]]
 
 
@@ -57,9 +57,13 @@ static func days_left(today := Clock.today()) -> int:
 
 
 ## Records a finished attempt. Returns true if it beat this week's best.
-static func record(save: PlayerSave, points: int, week := Ascent.week_now()) -> bool:
-	sync(save, week)
+static func record(
+	save: PlayerSave, points: int, week := Ascent.week_now(), encounter_week := week
+) -> bool:
 	save.trial_record = maxi(save.trial_record, points)
+	if encounter_week != week:
+		return false
+	sync(save, week)
 	if points <= save.trial_best:
 		return false
 	save.trial_best = points

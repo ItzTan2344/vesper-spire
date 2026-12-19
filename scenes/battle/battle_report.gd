@@ -205,11 +205,17 @@ static func mvp_text(units: Array[BattleUnit], stats: BattleStats) -> String:
 
 
 ## Records a Colossus Trial score and describes it against the week's best and the record.
-static func trial_text(save: PlayerSave, points: int) -> String:
+static func trial_text(save: PlayerSave, points: int, encounter_week: int) -> String:
 	var record_before := save.trial_record
-	var best := Trial.record(save, points)
+	var week := Ascent.week_now()
+	var best := Trial.record(save, points, week, encounter_week)
 	var text := "Damage dealt: %s" % Screen._format_amount(points)
-	if best and points > record_before:
+	if encounter_week != week:
+		text += "\nTrial week ended. This score does not count toward the new week."
+		if points > record_before:
+			text += "\nNew all-time record!"
+		return text
+	if points > record_before:
 		return text + "\nNew all-time record!"
 	if best:
 		return text + "\nNew best this week!"

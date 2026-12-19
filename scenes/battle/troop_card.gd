@@ -284,12 +284,9 @@ func _build() -> void:
 
 
 ## Battle mode: live HP, statuses and the active highlight.
-## Stats are the battle-start values, with family bonuses and without statuses.
 func setup(unit: BattleUnit) -> void:
 	_apply_troop(unit.troop)
-	_set_stats(
-		roundi(unit.get_atk(false)), roundi(unit.get_def(false)), roundi(unit.get_spd(false))
-	)
+	set_battle_stats(unit)
 	_star_row.hide()
 	_team_badge.hide()
 	_cooldown_row.show()
@@ -298,6 +295,12 @@ func setup(unit: BattleUnit) -> void:
 	max_hp = unit.max_hp
 	_hp_bar.show()
 	set_hp(max_hp)  # The sim has already run, so unit.hp is the final HP.
+
+
+func set_battle_stats(unit: BattleUnit) -> void:
+	_set_stats(
+		roundi(unit.get_atk(false)), roundi(unit.get_def(false)), roundi(unit.get_spd(false))
+	)
 
 
 ## Collection mode: level and stars instead of HP.

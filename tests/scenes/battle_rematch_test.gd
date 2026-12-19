@@ -51,3 +51,47 @@ func test_misty_ford_defeat_can_rematch_with_a_reviewed_team() -> void:
 	assert_str(battle.sim.units[0].troop.id).is_equal(save.team[0])
 	battle.retreat()
 	assert_bool(suggest.visible).is_false()
+	battle._show_report_side(BattleSim.DEFENDER)
+	assert_int(battle.get_node("%ReportRows").get_child_count()).is_equal(0)
+	assert_bool(battle.find_child("ReportEnemiesTab", true, false).is_visible_in_tree()).is_false()
+
+
+func test_retreat_does_not_record_a_simulated_win() -> void:
+	H.use_test_save(REMATCH_SAVE)
+	GameState.pending_stage = GameState.catalog.stages[0]
+	var battle: BattleScreen = auto_free(load(BATTLE_SCENE).instantiate())
+	battle.battle_seed = 7
+	add_child(battle)
+	assert_int(battle.sim.winner).is_equal(BattleSim.ATTACKER)
+	Missions.sync(GameState.save, Clock.today() - 1)
+	battle.retreat()
+	assert_int(GameState.save.battles_lost).is_equal(1)
+	assert_int(GameState.save.daily_base.FIGHT_BATTLES).is_equal(0)
+	assert_array(GameState.save.battle_history).is_empty()
+	assert_bool(battle._replay_button.visible).is_false()
+
+
+func test_territory_stats_follow_playback() -> void:
+	H.use_test_save(REMATCH_SAVE)
+	var battle: BattleScreen = auto_free(load(BATTLE_SCENE).instantiate())
+	var binder: TroopData = GameState.catalog.troops[&"prism_binder"]
+	battle.attackers = [binder]
+	battle.defenders = [GameState.catalog.troops[&"mist_initiate"]]
+	battle.battle_seed = 8
+	add_child(battle)
+	var card: TroopCard = battle._cards[0]
+	var atk: Label = card._stat_labels[&"atk"]
+	battle._inspector.inspect(0)
+	var inspected: BattleUnit = battle._inspector._units[0]
+	assert_int(roundi(inspected.get_atk(false))).is_equal(binder.base_stats.atk)
+	assert_str(atk.text).is_equal(str(binder.base_stats.atk))
+	for event in battle.sim.events:
+		if event.type == BattleEvent.Type.DOMAIN_DEPLOYED:
+			battle._show(event)
+			break
+	assert_int(roundi(inspected.get_atk(false))).is_greater(binder.base_stats.atk)
+	assert_str(atk.text).is_equal(str(roundi(inspected.get_atk(false))))
+	var expired := BattleEvent.new(BattleEvent.Type.DOMAIN_EXPIRED, 2)
+	battle._show(expired)
+	assert_str(atk.text).is_equal(str(binder.base_stats.atk))
+	battle.retreat()

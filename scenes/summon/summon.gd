@@ -597,6 +597,7 @@ func _result_cell(result: Dictionary, index: int) -> VBoxContainer:
 
 
 func pull(count: int) -> void:
+	Missions.sync(GameState.save, Clock.today())
 	_last = Summon.pull(GameState.save, GameState.catalog, count, GameState.rng, current_banner())
 	var legendary := _last.any(
 		func(result: Dictionary) -> bool: return result.troop.rarity == &"legendary"
