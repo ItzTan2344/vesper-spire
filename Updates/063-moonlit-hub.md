@@ -12,3 +12,5 @@ The user delegated visual choices. I chose one connected pass on the Hub, preser
 
 See IMPROVE_LOG.md for the five trials and sources.
 - 1. Added a drawn Spire entrance and best-floor caption in hub.gd and spire_vista.gd. Added a record and destination test in hub_test.gd.
+- 2. Added numbered preview buttons in hub.gd with crossed swords for bosses. Reused pending_stage_preview and the existing locked preview. Tested destinations in hub_test.gd.
+  Scoped meta_screens_test.gd to the actual menu after adding route controls.

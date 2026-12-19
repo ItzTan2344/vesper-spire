@@ -264,3 +264,12 @@ The rendered title left half the header empty. [Players discussing evolving menu
 - Users can now see a rotating title illustration for each family. Deferred to avoid arbitrary rotation.
 
 - Kept the skyline. Shifted the moon left after the first capture showed a roof under the caption. The cold baseline passed 441 game and 22 tool tests but reported missing imported fonts. A warm --fast rerun passed after Godot populated its cache.
+
+### 2. Chapter route
+
+The filled strip showed four wins but gave no way to scout the boss. [Level selection manual, p. 7](https://www.nintendo.com/eu/media/downloads/games_8/emanuals/game_boy_advance_8/Manual_GameBoyAdvance_MarioVsDonkeyKong_EN_DE_FR_ES_IT.pdf#page=7) suggested giving each fight a distinct target.
+- Users can now scout every fight from a numbered route. Picked because it also shows where the boss falls.
+- Users can now see an enemy faction flag on the campaign panel. Deferred for mixed encounters.
+- Users can now cycle chapter posters on the Hub. Deferred to preserve the current goal.
+- Kept. The four-win render marks cleared, current and future encounters and three boss stops. Tested each destination and retained the existing progress value.
+- The first gate mistook the new numbered controls for menu entries. Scoped the menu order test to HubMenu, retaining order and focus assertions.

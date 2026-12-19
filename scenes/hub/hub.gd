@@ -37,7 +37,7 @@ func refresh() -> void:
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
 	left.alignment = BoxContainer.ALIGNMENT_CENTER
-	left.add_theme_constant_override("separation", 12)
+	left.add_theme_constant_override("separation", 9)
 	row.add_child(left)
 
 	var brand := VBoxContainer.new()
@@ -107,6 +107,7 @@ func refresh() -> void:
 		team.add_child(holder)
 
 	var menu := VBoxContainer.new()
+	menu.name = "HubMenu"
 	menu.custom_minimum_size.x = 340
 	menu.alignment = BoxContainer.ALIGNMENT_CENTER
 	menu.add_theme_constant_override("separation", 8)
@@ -217,7 +218,7 @@ func _campaign_card(
 
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 6)
+	left.add_theme_constant_override("separation", 3)
 	outer.add_child(left)
 
 	var top_row := HBoxContainer.new()
@@ -265,14 +266,35 @@ func _campaign_card(
 	if chapter and not chapter.stages.is_empty():
 		var bar := ProgressBar.new()
 		bar.name = "ChapterProgress"
-		bar.custom_minimum_size.y = 7
+		bar.custom_minimum_size.y = 4
 		bar.show_percentage = false
 		bar.max_value = chapter.stages.size()
-		var cleared_count := 0
-		for s in chapter.stages:
-			if save.cleared.has(s.id):
-				cleared_count += 1
-		bar.value = cleared_count
+		var route := HBoxContainer.new()
+		left.add_child(route)
+		for i in chapter.stages.size():
+			var stage := chapter.stages[i]
+			var cleared := save.cleared.has(stage.id)
+			if cleared:
+				bar.value += 1
+			var stop := button(str(i + 1), _scout.bind(stage))
+			stop.name = "Scout_" + str(stage.id)
+			stop.size_flags_horizontal = SIZE_EXPAND_FILL
+			stop.add_theme_font_size_override("font_size", 15)
+			var tint := Palette.GOOD if cleared else Palette.MUTED
+			if stage == next_stage:
+				tint = Palette.GOLD
+			var style := Palette.panel_style(Color(tint, 0.14), tint, 5)
+			style.set_content_margin_all(1)
+			stop.add_theme_stylebox_override("normal", style)
+			var lit := Palette.panel_style(Palette.PANEL_HI, Palette.TEXT, 5)
+			lit.set_content_margin_all(1)
+			for state in ["hover", "pressed", "hover_pressed"]:
+				stop.add_theme_stylebox_override(state, lit)
+			stop.add_theme_color_override("font_color", tint)
+			stop.tooltip_text = "Preview %s" % stage.display_name
+			if stage.is_boss:
+				with_icon(stop, &"swords", 15)
+			route.add_child(stop)
 		left.add_child(bar)
 
 	var actions := HBoxContainer.new()
@@ -349,6 +371,11 @@ func _collect_idle() -> void:
 func _open_troop(id: StringName) -> void:
 	GameState.pending_troop_id = id
 	GameState.change_screen(TROOPS)
+
+
+func _scout(stage: StageData) -> void:
+	GameState.pending_stage_preview = stage
+	GameState.change_screen(LINKS[0][1])
 
 
 func _fight_next(stage: StageData) -> void:

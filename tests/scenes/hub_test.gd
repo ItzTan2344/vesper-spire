@@ -109,3 +109,14 @@ func test_vista_shows_spire_record_and_opens_tower() -> void:
 	assert_array(vista.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
 		[HUB_SCRIPT.LINKS[1][1]]
 	)
+
+
+func test_route_offers_each_stage_including_locked_boss() -> void:
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	for stage in GameState.catalog.chapters[0].stages:
+		var stop: Button = runner.scene().find_child("Scout_" + str(stage.id), true, false)
+		assert_bool(stop.disabled).is_false()
+		assert_str(stop.tooltip_text).contains(stage.display_name)
+		assert_array(stop.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
+			[stage]
+		)
