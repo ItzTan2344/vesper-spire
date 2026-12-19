@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="strike"]
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="eff"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="cond"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="troop"]
+
+[sub_resource type="Resource" id="stats"]
+script = ExtResource("stat")
+hp = 3300
+atk = 215
+def = 210
+spd = 98
+crit_rate = 0.1
+crit_dmg = 1.5
+effectiveness = 0.3
+resistance = 0.35
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("eff")
+type = 0
+multiplier = 0.8
+
+[sub_resource type="Resource" id="e2"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.2
+status = 5
+duration = 2
+chance = 0.5
+
+[sub_resource type="Resource" id="skill_1"]
+script = ExtResource("skill")
+id = &"barrow_toll"
+display_name = "Barrow Toll"
+cooldown = 3
+target_type = 1
+effects = Array[ExtResource("eff")]([SubResource("e1"), SubResource("e2")])
+
+[sub_resource type="Resource" id="e3"]
+script = ExtResource("eff")
+type = 2
+multiplier = 0.2
+status = 4
+duration = 2
+
+[sub_resource type="Resource" id="e4"]
+script = ExtResource("eff")
+type = 1
+multiplier = 0.4
+
+[sub_resource type="Resource" id="skill_2"]
+script = ExtResource("skill")
+id = &"grave_bulwark"
+display_name = "Grave Bulwark"
+cooldown = 4
+target_type = 7
+effects = Array[ExtResource("eff")]([SubResource("e3"), SubResource("e4")])
+
+[sub_resource type="Resource" id="e5"]
+script = ExtResource("eff")
+type = 1
+multiplier = 0.15
+
+[sub_resource type="Resource" id="passive"]
+script = ExtResource("skill")
+id = &"unquiet_rest"
+display_name = "Unquiet Rest"
+target_type = 5
+effects = Array[ExtResource("eff")]([SubResource("e5")])
+trigger = 5
+
+[resource]
+script = ExtResource("troop")
+id = &"gravewarden_osric"
+display_name = "Hollowborn Gravewarden Osric"
+family = &"hollowborn"
+element = &"dark"
+rarity = &"legendary"
+role = &"tank"
+art_path = "res://assets/cards/portraits/gravewarden_osric.svg"
+base_stats = SubResource("stats")
+skill_1 = SubResource("skill_1")
+skill_2 = SubResource("skill_2")
+basic = ExtResource("strike")
+passive = SubResource("passive")

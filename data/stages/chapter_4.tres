@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ChapterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/chapter_data.gd" id="chapter"]
+[ext_resource type="Script" path="res://scripts/resources/stage_data.gd" id="stage"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_01.tres" id="s1"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_02.tres" id="s2"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_03.tres" id="s3"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_04.tres" id="s4"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_05.tres" id="s5"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_06.tres" id="s6"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_07.tres" id="s7"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_08.tres" id="s8"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_09.tres" id="s9"]
+[ext_resource type="Resource" path="res://data/stages/stage_4_10.tres" id="s10"]
+
+[resource]
+script = ExtResource("chapter")
+id = &"chapter_4"
+display_name = "Chapter 4: The Starfall Reliquary"
+arena_top = Color(0.08, 0.07, 0.16, 1)
+arena_bottom = Color(0.03, 0.03, 0.08, 1)
+arena_glow = Color(0.52, 0.42, 0.85, 1)
+arena_floor = Color(0.07, 0.06, 0.13, 1)
+arena_ridge = Color(0.05, 0.04, 0.1, 1)
+arena_ridge_height = 0.16
+arena_ridge_sharpness = 0.6
+arena_ridge_scale = 4.0
+stages = Array[ExtResource("stage")]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3"), ExtResource("s4"), ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9"), ExtResource("s10")])

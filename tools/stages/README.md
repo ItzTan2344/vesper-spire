@@ -38,7 +38,7 @@ Chapter creation checks all resources and destination conflicts before writing t
    - Every chapter: **3.0–8.0** overall mean repeat clears, **boss mean >= normal mean**, **0 stalls**.
 3. **Content invariants** (`tests/content/content_test.gd`):
    - 10 stages per chapter; bosses on slots 4, 7, 10 with `boss_troop` present in `enemies`.
-   - Strictly ascending levels across all chapters. Current finales are Lv30, Lv64 and Lv87, as recorded in `FINAL_LEVELS`.
+   - Strictly ascending levels across all chapters. Current finales are Lv30, Lv64, Lv87 and Lv155, as recorded in `FINAL_LEVELS`.
    - Non-empty `gear_drops`, four enemy slots and four reference team slots. The first stage uses three starters and one empty slot per side. Reference teams exclude Legendaries.
    - Omens belong to Chapter 2 and Elite affixes to Chapter 3. Tier 4 gear drops from every Chapter 3 stage and from Chapter 2 bosses.
 

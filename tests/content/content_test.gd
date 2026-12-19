@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 const CHAPTER := "res://data/stages/chapter_1.tres"
 const BOSS_STAGES := [4, 7, 10]
 ## Each chapter's last stage level, in play order.
-const FINAL_LEVELS: Array[int] = [30, 64, 87]
+const FINAL_LEVELS: Array[int] = [30, 64, 87, 155]
 
 
 func test_all_content_resources_load() -> void:
@@ -83,7 +83,7 @@ func _check_troop_refs(troops: Array[TroopData], catalog: Catalog) -> void:
 ## 7 per non-Prism family (5 for Prism), plus Chapter 2–3 bosses.
 func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 	var troops := Catalog.load_dir("res://data/troops/")
-	assert_int(troops.size()).is_equal(74)
+	assert_int(troops.size()).is_equal(77)
 	# Chapter 1 bosses are each family's fifth troop; later chapters add extra bosses.
 	var extra_bosses := {}
 	for chapter in Catalog.load_default().chapters.slice(1):
@@ -107,7 +107,7 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 		assert_object(troop.passive).is_not_null()
 		assert_int(troop.passive.trigger).is_not_equal(SkillData.Trigger.NONE)
 		assert_bool(balance.element_chart.has(troop.element)).is_true()
-	assert_int(ids.size()).is_equal(74)
+	assert_int(ids.size()).is_equal(77)
 
 
 ## Element counts stay within 1 of each other (later bosses fill in the elements).
@@ -192,15 +192,16 @@ func test_omens_only_in_chapter_2_and_affixes_only_in_chapter_3() -> void:
 				assert_array(elites).override_failure_message(message).is_empty()
 
 
-## Tier 4 drops from Chapter 2 bosses and from every Chapter 3 stage.
-func test_tier_4_gear_drops_from_chapter_2_bosses_and_chapter_3() -> void:
+## Tier 4 drops from Chapter 2 bosses and from every stage from Chapter 3 on.
+func test_tier_4_gear_drops_from_chapter_2_bosses_and_chapter_3_on() -> void:
 	var catalog := Catalog.load_default()
-	for stage in catalog.stages:
-		var tier_4 := stage.gear_drops.any(func(p: GearData) -> bool: return p.tier == 4)
-		if catalog.chapters[2].stages.has(stage):
-			assert_bool(tier_4).override_failure_message(str(stage.id)).is_true()
-		elif tier_4:
-			assert_bool(stage.is_boss and catalog.chapters[1].stages.has(stage)).is_true()
+	for c in catalog.chapters.size():
+		for stage in catalog.chapters[c].stages:
+			var tier_4 := stage.gear_drops.any(func(p: GearData) -> bool: return p.tier == 4)
+			if c >= 2:
+				assert_bool(tier_4).override_failure_message(str(stage.id)).is_true()
+			elif tier_4:
+				assert_bool(stage.is_boss and c == 1).is_true()
 
 
 func test_reference_teams_have_no_legendaries() -> void:
