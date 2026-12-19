@@ -147,3 +147,13 @@ func test_opposition_tracks_next_fight_and_retires_after_campaign() -> void:
 		GameState.save.cleared[stage.id] = true
 	runner.scene().refresh()
 	assert_object(runner.scene().find_child("Opposition", true, false)).is_null()
+
+
+func test_route_uses_distinct_symbols_without_color() -> void:
+	GameState.save.cleared[GameState.catalog.stages[0].id] = true
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var marks := runner.scene().find_children("RouteMark", "Control", true, false)
+	assert_int(marks.size()).is_equal(GameState.catalog.chapters[0].stages.size())
+	assert_array([marks[0].kind, marks[1].kind, marks[2].kind]).is_equal(
+		[&"check", &"banner", &"lock"]
+	)

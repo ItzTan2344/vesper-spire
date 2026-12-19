@@ -16,3 +16,4 @@ See IMPROVE_LOG.md for the five trials and sources.
   Scoped meta_screens_test.gd to the actual menu after adding route controls.
 - 3. Added a crescent track, rounded-up remaining minutes and live rewards in hub.gd. Used the existing cap and claim rules. Added a clock test in hub_test.gd.
 - 4. Added an enemy grid to hub.gd using shared portrait art and existing element matchup logic. Scout opens the full preview. Added progression coverage to hub_test.gd.
+- 5. Added check, banner and lock symbols in hub.gd, refined the moonlit tower, centered Scout and added symbol coverage in hub_test.gd. Reviewed 4:3, 16:9 and ultrawide captures. All five passes kept for user review.

@@ -162,6 +162,8 @@ func _opposition(stage: StageData) -> VBoxContainer:
 		for ally: TroopData in versus.threatened:
 			frame.tooltip_text += "\nThreatens: " + ally.display_name
 	var scout := button("Scout", _scout.bind(stage))
+	scout.custom_minimum_size.x = 186
+	scout.size_flags_horizontal = SIZE_SHRINK_CENTER
 	column.add_child(scout)
 	return column
 
@@ -332,7 +334,16 @@ func _campaign_card(
 			stop.add_theme_color_override("font_color", tint)
 			stop.tooltip_text = "Preview %s" % stage.display_name
 			if stage.is_boss:
-				with_icon(stop, &"swords", 15)
+				var boss := GameIcon.make(&"swords", 14)
+				boss.set_anchors_preset(PRESET_CENTER_LEFT)
+				boss.position = Vector2(3, -7)
+				stop.add_child(boss)
+			var kind := &"check" if cleared else (&"banner" if stage == next_stage else &"lock")
+			var mark := GameIcon.make(kind, 12, tint)
+			mark.name = "RouteMark"
+			mark.set_anchors_preset(PRESET_CENTER_RIGHT)
+			mark.position = Vector2(-16, -6)
+			stop.add_child(mark)
 			route.add_child(stop)
 		left.add_child(bar)
 

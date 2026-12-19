@@ -290,3 +290,16 @@ The team row left enough space for a second, miniature lineup. The [formation gu
 - Users can now see an illustrated family banner behind matching allies. Deferred to avoid obscuring the cards.
 - Kept. Capture showed three portraits and an empty fourth slot beside the team. Tested the next encounter and all-clear state.
 - Replaced a nested test lambda after formatting triggered a Godot parse error. The replacement checks the actual slot order.
+
+### 5. Route legibility and illustration polish
+
+The render still relied on green, gold and grey for route state. [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/) recommends a second cue.
+- Users can now distinguish stops by symbol. Picked to make the route readable without color.
+- Users can now enlarge the whole route on hover. Deferred to avoid moving targets.
+- Users can now toggle a monochrome Hub. Deferred as a separate settings decision.
+- Kept. Corrected icon offsets after the first 4:3 capture. Reviewed final 1024x768, 1280x720 and 1680x720 renders with the three status symbols, revised tower lighting and centered Scout button.
+
+### Review
+
+All five passes retained. No new dependencies, content, save changes or balance changes. Approval pending. The full pre-commit gates for passes 1-4 passed 442, 443, 444 and 445 game tests respectively, plus 22 tool tests each. The last pass adds one route symbol test. Local images are under reports/before and reports/final. Rendered checks used a disposable four-win save. No chapter-4 integration or physical controller session. Check update numbering at merge if chapter-4 also takes 063.
+Final gate passed in 105 seconds with 446 game tests, 22 tool tests, import, lint, format, content validation, navigation and input smoke checks.
