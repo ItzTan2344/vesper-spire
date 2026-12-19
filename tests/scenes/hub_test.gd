@@ -99,3 +99,61 @@ func test_every_hub_destination_has_its_own_drawn_icon() -> void:
 		assert_bool(GameIcon.KINDS.has(link[2])).is_true()
 		assert_bool(seen.has(link[2])).override_failure_message("%s repeats" % link[2]).is_false()
 		seen[link[2]] = true
+
+
+func test_vista_shows_spire_record_and_opens_tower() -> void:
+	GameState.save.spire_best = 17
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var vista: BaseButton = runner.scene().find_child("SpireVista", true, false)
+	assert_str(H.labels(vista)).contains("Best floor  17")
+	assert_array(vista.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
+		[HUB_SCRIPT.LINKS[1][1]]
+	)
+
+
+func test_route_offers_each_stage_including_locked_boss() -> void:
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	for stage in GameState.catalog.chapters[0].stages:
+		var stop: Button = runner.scene().find_child("Scout_" + str(stage.id), true, false)
+		assert_bool(stop.disabled).is_false()
+		assert_str(stop.tooltip_text).contains(stage.display_name)
+		assert_array(stop.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
+			[stage]
+		)
+
+
+func test_cache_clock_updates_without_reopening_hub() -> void:
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var card := runner.scene().find_child("IdleCard", true, false) as Control
+	assert_str(H.labels(card)).contains("to full")
+	GameState.save.idle_since = Clock.now() - GameState.catalog.balance.idle_cap_hours * 3600
+	var timer: Timer = card.find_child("CacheClock", true, false)
+	timer.timeout.emit()
+	assert_str(H.labels(card)).contains("FULL")
+	assert_bool(_tile(card, "Collect").disabled).is_false()
+
+
+func test_opposition_tracks_next_fight_and_retires_after_campaign() -> void:
+	var stages := GameState.catalog.stages
+	GameState.save.cleared[stages[0].id] = true
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var foes := runner.scene().find_child("Opposition", true, false) as Control
+	var frames := foes.find_children("*", "PanelContainer", true, false)
+	for i in stages[1].enemies.size():
+		var enemy := stages[1].enemies[i]
+		if enemy:
+			assert_str(frames[i].tooltip_text).contains(enemy.display_name)
+	for stage in stages:
+		GameState.save.cleared[stage.id] = true
+	runner.scene().refresh()
+	assert_object(runner.scene().find_child("Opposition", true, false)).is_null()
+
+
+func test_route_uses_distinct_symbols_without_color() -> void:
+	GameState.save.cleared[GameState.catalog.stages[0].id] = true
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var marks := runner.scene().find_children("RouteMark", "Control", true, false)
+	assert_int(marks.size()).is_equal(GameState.catalog.chapters[0].stages.size())
+	assert_array([marks[0].kind, marks[1].kind, marks[2].kind]).is_equal(
+		[&"check", &"banner", &"lock"]
+	)

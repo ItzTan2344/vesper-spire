@@ -251,3 +251,55 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - [NN/g scroll guidance](https://www.nngroup.com/articles/saving-scroll-position/) and [Baymard list navigation](https://baymard.com/research-articles/return-same-place) informed preserving the checklist's scroll position across previews.
 - Kept the checklist and its scroll position when returning from a boss preview. Reviewed renders of the three dialogs at 1280x720 and 1024x768. Verified a typed History query in the rendered game. The capture fixture was temporary and restored.
 - Final full verify passed in 158s. All five iterations are ready for review. No feature was reverted. The other branches remained separate. A dry-run merge with auto-improve identified competing entries at the end of the Updates index.
+
+## 2026-12-19 - Moonlit Hub (063)
+
+Local art-direction worktree from main 6d1eea2. The auto-improve checkout was occupied. Full baseline and per-commit gate use python tools/verify.py. Muted isolated captures use python tools/capture.py screens --only hub.
+
+### 1. Spire by moonlight
+
+The rendered title left half the header empty. [Players discussing evolving menus](https://www.reddit.com/r/gaming/comments/1cpfd9s) liked seeing their progress reflected on return.
+- Users can now enter the Spire through a skyline showing their record. Picked for the vacant header and persistent goal.
+- Users can now see their last boss in the sky. Deferred to keep the skyline legible.
+- Users can now see a rotating title illustration for each family. Deferred to avoid arbitrary rotation.
+
+- Kept the skyline. Shifted the moon left after the first capture showed a roof under the caption. The cold baseline passed 441 game and 22 tool tests but reported missing imported fonts. A warm --fast rerun passed after Godot populated its cache.
+
+### 2. Chapter route
+
+The filled strip showed four wins but gave no way to scout the boss. [Level selection manual, p. 7](https://www.nintendo.com/eu/media/downloads/games_8/emanuals/game_boy_advance_8/Manual_GameBoyAdvance_MarioVsDonkeyKong_EN_DE_FR_ES_IT.pdf#page=7) suggested giving each fight a distinct target.
+- Users can now scout every fight from a numbered route. Picked because it also shows where the boss falls.
+- Users can now see an enemy faction flag on the campaign panel. Deferred for mixed encounters.
+- Users can now cycle chapter posters on the Hub. Deferred to preserve the current goal.
+- Kept. The four-win render marks cleared, current and future encounters and three boss stops. Tested each destination and retained the existing progress value.
+- The first gate mistook the new numbered controls for menu entries. Scoped the menu order test to HubMenu, retaining order and focus assertions.
+
+### 3. Cache moon clock
+
+A zero-minute cache looked the same as one that was about to fill, and waiting on the Hub left the row stale. [AFK Journey players asking when rewards stop](https://www.reddit.com/r/AFKJourney/comments/1kiybbk) suggested putting the cap directly on screen.
+- Users can now watch the moon advance to the cache limit and see time left. Picked to answer when to collect.
+- Users can now preview the next stage's rate increase. Deferred to avoid competing with the route.
+- Users can now compare a full cache with current wallet totals. Deferred for space.
+- Kept the live clock. Fixed an out-of-scope balance reference during capture. The rendered empty cache reads 8h 00m to full. A simulated tick covers reaching full and enabling collection.
+
+### 4. Opposing formation
+
+The team row left enough space for a second, miniature lineup. The [formation guide](https://gachazone.com/afk-arena-team-building-guide/) highlights how knowing opposing heroes informs placement.
+- Users can now see the next enemy portraits beside their own team and inspect the matchup. Picked to inform Quick Fight.
+- Users can now see skill ranges over their formation. Deferred because targeting can change mid-battle.
+- Users can now see an illustrated family banner behind matching allies. Deferred to avoid obscuring the cards.
+- Kept. Capture showed three portraits and an empty fourth slot beside the team. Tested the next encounter and all-clear state.
+- Replaced a nested test lambda after formatting triggered a Godot parse error. The replacement checks the actual slot order.
+
+### 5. Route legibility and illustration polish
+
+The render still relied on green, gold and grey for route state. [Game Accessibility Guidelines](https://gameaccessibilityguidelines.com/basic/) recommends a second cue.
+- Users can now distinguish stops by symbol. Picked to make the route readable without color.
+- Users can now enlarge the whole route on hover. Deferred to avoid moving targets.
+- Users can now toggle a monochrome Hub. Deferred as a separate settings decision.
+- Kept. Corrected icon offsets after the first 4:3 capture. Reviewed final 1024x768, 1280x720 and 1680x720 renders with the three status symbols, revised tower lighting and centered Scout button.
+
+### Review
+
+All five passes approved on 2026-12-19. No new dependencies, content, save changes or balance changes. The full pre-commit gates for passes 1-4 passed 442, 443, 444 and 445 game tests respectively, plus 22 tool tests each. The last pass adds one route symbol test. Local images are under reports/before and reports/final. Rendered checks used a disposable four-win save. No chapter-4 integration or physical controller session. Update 063 was available on main at approval.
+Final gate passed in 105 seconds with 446 game tests, 22 tool tests, import, lint, format, content validation, navigation and input smoke checks.

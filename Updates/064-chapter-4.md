@@ -1,7 +1,7 @@
-# 063: Chapter 4, The Starfall Reliquary
+# 064: Chapter 4, The Starfall Reliquary
 
 - **Date:** 2026-12-19
-- **Status:** in progress
+- **Status:** approved (2026-12-19)
 - **Asked by the user:** Make a new chapter 4 for the campaign. It should use some less popular team comps and slowly introduce the archetypes added since chapter 3. Work on a branch off `main` to avoid overlap with another agent.
 
 ## Decisions

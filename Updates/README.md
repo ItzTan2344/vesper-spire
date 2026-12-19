@@ -94,4 +94,5 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 060 | [Collection and campaign improvements](060-searchable-gear-fitting.md) | approved (2026-12-18) |
 | 061 | [Troop and comp balance pass](061-troop-comp-balance.md) | approved (2026-12-18) |
 | 062 | [Deep game review](062-deep-review.md) | approved (2026-12-19) |
-| 063 | [Chapter 4: The Starfall Reliquary](063-chapter-4.md) | in progress |
+| 063 | [Moonlit Hub](063-moonlit-hub.md) | approved (2026-12-19) |
+| 064 | [Chapter 4: The Starfall Reliquary](064-chapter-4.md) | approved (2026-12-19) |
