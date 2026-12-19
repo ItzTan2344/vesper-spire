@@ -99,3 +99,13 @@ func test_every_hub_destination_has_its_own_drawn_icon() -> void:
 		assert_bool(GameIcon.KINDS.has(link[2])).is_true()
 		assert_bool(seen.has(link[2])).override_failure_message("%s repeats" % link[2]).is_false()
 		seen[link[2]] = true
+
+
+func test_vista_shows_spire_record_and_opens_tower() -> void:
+	GameState.save.spire_best = 17
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	var vista: BaseButton = runner.scene().find_child("SpireVista", true, false)
+	assert_str(H.labels(vista)).contains("Best floor  17")
+	assert_array(vista.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
+		[HUB_SCRIPT.LINKS[1][1]]
+	)

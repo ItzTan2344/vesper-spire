@@ -44,7 +44,24 @@ func refresh() -> void:
 	brand.add_theme_constant_override("separation", 2)
 	brand.add_child(heading("Vesper Spire", 76))
 	brand.add_child(label("Summon. Build your four. Watch them clash.", 20, Palette.MUTED))
-	left.add_child(brand)
+	var masthead := HBoxContainer.new()
+	left.add_child(masthead)
+	masthead.add_child(brand)
+	var vista := preload("res://scenes/hub/spire_vista.gd").new()
+	vista.name = "SpireVista"
+	vista.size_flags_horizontal = SIZE_EXPAND_FILL
+	vista.tooltip_text = "Enter The Spire"
+	vista.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	vista.pressed.connect(GameState.change_screen.bind(LINKS[1][1]))
+	masthead.add_child(vista)
+	var record := label(
+		"Best floor  %d" % save.spire_best if save.spire_best else "Climb the Spire",
+		16,
+		Palette.GOLD
+	)
+	record.mouse_filter = MOUSE_FILTER_IGNORE
+	record.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT, PRESET_MODE_MINSIZE, 8)
+	vista.add_child(record)
 
 	left.add_child(_campaign_card(save, chapter, next_stage))
 	left.add_child(_idle_card(save))

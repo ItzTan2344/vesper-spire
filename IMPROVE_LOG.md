@@ -251,3 +251,16 @@ The loop prompts live in `loop/`, which is local only and git-ignored. [Updates 
 - [NN/g scroll guidance](https://www.nngroup.com/articles/saving-scroll-position/) and [Baymard list navigation](https://baymard.com/research-articles/return-same-place) informed preserving the checklist's scroll position across previews.
 - Kept the checklist and its scroll position when returning from a boss preview. Reviewed renders of the three dialogs at 1280x720 and 1024x768. Verified a typed History query in the rendered game. The capture fixture was temporary and restored.
 - Final full verify passed in 158s. All five iterations are ready for review. No feature was reverted. The other branches remained separate. A dry-run merge with auto-improve identified competing entries at the end of the Updates index.
+
+## 2026-12-19 - Moonlit Hub (063)
+
+Local art-direction worktree from main 6d1eea2. The auto-improve checkout was occupied. Full baseline and per-commit gate use python tools/verify.py. Muted isolated captures use python tools/capture.py screens --only hub.
+
+### 1. Spire by moonlight
+
+The rendered title left half the header empty. [Players discussing evolving menus](https://www.reddit.com/r/gaming/comments/1cpfd9s) liked seeing their progress reflected on return.
+- Users can now enter the Spire through a skyline showing their record. Picked for the vacant header and persistent goal.
+- Users can now see their last boss in the sky. Deferred to keep the skyline legible.
+- Users can now see a rotating title illustration for each family. Deferred to avoid arbitrary rotation.
+
+- Kept the skyline. Shifted the moon left after the first capture showed a roof under the caption. The cold baseline passed 441 game and 22 tool tests but reported missing imported fonts. A warm --fast rerun passed after Godot populated its cache.
