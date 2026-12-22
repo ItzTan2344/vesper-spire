@@ -3,7 +3,7 @@ extends Button
 ## A flat battle control. With a glyph it draws the icon and keeps `text` as its hidden name,
 ## for the tooltip and screen readers.
 
-enum Glyph { NONE, PAUSE, SKIP, LOG, LEAVE }
+enum Glyph { NONE, PAUSE, SKIP, LOG, MENU }
 
 @export var glyph := Glyph.NONE
 
@@ -58,8 +58,6 @@ func _draw() -> void:
 		ink = Color(Palette.TEXT, 0.35)
 	elif button_pressed:
 		ink = Palette.GOLD
-	elif glyph == Glyph.LEAVE and is_hovered():
-		ink = Palette.BAD.lightened(0.3)
 	var c := (size / 2).round()
 	match glyph:
 		Glyph.PAUSE when button_pressed:
@@ -75,14 +73,11 @@ func _draw() -> void:
 			for row in [-6, 0, 6]:
 				draw_circle(c + Vector2(-8, row), 1.6, ink, true, -1.0, true)
 				draw_line(c + Vector2(-4, row), c + Vector2(9, row), ink, 2.0, true)
-		Glyph.LEAVE:
-			var frame := PackedVector2Array(
-				[Vector2(0, -8), Vector2(-8, -8), Vector2(-8, 8), Vector2(0, 8)]
-			)
-			draw_polyline(Transform2D(0.0, c) * frame, ink, 2.0, true)
-			draw_line(c + Vector2(-3, 0), c + Vector2(9, 0), ink, 2.0, true)
-			var head := PackedVector2Array([Vector2(5, -4), Vector2(9, 0), Vector2(5, 4)])
-			draw_polyline(Transform2D(0.0, c) * head, ink, 2.0, true)
+		Glyph.MENU:
+			draw_arc(c, 5.0, 0.0, TAU, 24, ink, 3.0, true)
+			for i in 8:
+				var spoke := Vector2.from_angle(i * TAU / 8.0)
+				draw_line(c + spoke * 5.5, c + spoke * 9.0, ink, 3.0, true)
 
 
 func _triangle(center: Vector2, half: float, ink: Color) -> void:

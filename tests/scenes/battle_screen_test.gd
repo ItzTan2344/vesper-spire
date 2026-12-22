@@ -65,7 +65,7 @@ func test_retreat_stops_playback() -> void:
 	battle.retreat()
 	await runner.simulate_frames(200)
 	assert_str(battle.get_node("%ResultTitle").text).is_equal("Retreated")
-	assert_bool(battle.get_node("%RetreatButton").disabled).is_true()
+	assert_bool(battle.get_node("%MenuButton").disabled).is_true()
 
 
 func test_speed_buttons_set_time_scale() -> void:
@@ -388,8 +388,8 @@ func test_pause_and_speed_controls_clear_round_banner_at_1280() -> void:
 			. is_false()
 		)
 	# Icon controls keep a readable name, and the strip stays small over the scenery.
-	var retreat := _top_bar_button(battle, "Retreat")
-	assert_str(retreat.get_tooltip()).is_equal("Retreat. Counts as a loss.")
+	var menu := _top_bar_button(battle, "Menu")
+	assert_str(menu.get_tooltip()).starts_with("Menu. Settings and Retreat.")
 	assert_float((battle.get_node("%Controls") as Control).size.x).is_less(300.0)
 
 

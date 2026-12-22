@@ -44,6 +44,7 @@ const SIGNATURE_STRETCH := 1.6
 var sim: BattleSim
 ## Set when the battle comes from the Stages screen. Rewards are applied when it ends.
 var stage: StageData
+var menu: BattleMenu
 
 var _cards := {}
 var _playback_units: Array[BattleUnit] = []
@@ -92,7 +93,7 @@ var _report_tabs: HBoxContainer
 @onready var _pause_button: Button = %PauseButton
 @onready var _skip_button: Button = %SkipButton
 @onready var _top_log_button: Button = %LogButton
-@onready var _retreat_button: Button = %RetreatButton
+@onready var _menu_button: Button = %MenuButton
 @onready var _results: Control = %Results
 @onready var _result_title: Label = %ResultTitle
 @onready var _result_detail: Label = %ResultDetail
@@ -119,7 +120,6 @@ func _ready() -> void:
 	)
 	_skip_button.pressed.connect(skip)
 	_top_log_button.pressed.connect(toggle_log)
-	_retreat_button.pressed.connect(retreat)
 	_again_button.pressed.connect(_on_again)
 	set_speed(PlayerSave.BATTLE_SPEEDS[0])
 	ArenaLayout.style_hud(self, ALLY_GLOW, ENEMY_GLOW)
@@ -144,6 +144,9 @@ func _ready() -> void:
 	_domain_fx.setup(self, get_child(0) as ColorRect, _results)
 	_build_log()
 	_inspector = UnitInspector.attach(self, _fx_overlay.z_index + 2)
+	menu = BattleMenu.attach(self, _fx_overlay.z_index + 3, _results, _log_panel, _inspector)
+	menu.effects_toggled.connect(_refresh_card_effects)
+	_menu_button.pressed.connect(menu.open)
 	resized.connect(_on_resized)
 	_replay_bundle = BattleReplay.setup_from_state(self)
 	if stage:
@@ -160,6 +163,11 @@ func apply_arena(chapter: ChapterData) -> void:
 func _exit_tree() -> void:
 	_playback_id += 1
 	Engine.time_scale = 1.0
+
+
+func _refresh_card_effects() -> void:
+	for card: TroopCard in _cards.values():
+		card.refresh_effects()
 
 
 func set_speed(value: float) -> void:
@@ -201,7 +209,7 @@ func start() -> void:
 	_skip_button.disabled = false
 	_top_log_button.show()
 	Screen.clear(_reward_row)
-	_retreat_button.disabled = false
+	_menu_button.disabled = false
 	_floor = ArenaLayout.make_floor(self, ALLY_GLOW, ENEMY_GLOW)
 	_arena.add_child(_floor)
 	_domain_fx.attach_floor(_arena, _floor)
@@ -244,7 +252,7 @@ func start() -> void:
 	_arena.add_child(_marker)
 
 	for event in events:
-		while playback_id == _playback_id and _pause_button.button_pressed:
+		while playback_id == _playback_id and (_pause_button.button_pressed or menu.visible):
 			await get_tree().process_frame
 		if playback_id != _playback_id:
 			return
@@ -546,7 +554,7 @@ func _show_damage(event: BattleEvent) -> float:
 		hit_tint = Palette.element(_last_cast_element)
 	if event.status == EffectData.Status.BURN:
 		card.play_hit_recoil(Vector2(0.0, 0.45), false, BURN_COLOR)
-		card.flare_burn()
+		card.aura.flare()
 	else:
 		var knock := _knock_direction(event.actor, event.target)
 		card.play_hit_recoil(knock, event.crit or _last_cast_active, hit_tint)
@@ -764,7 +772,8 @@ func _finish(
 	if _fx_overlay:
 		Screen.clear(_fx_overlay)
 	_set_active(null)
-	_retreat_button.disabled = true
+	_menu_button.disabled = true
+	menu.hide()
 	_pause_button.button_pressed = false
 	_pause_button.disabled = true
 	_skip_button.disabled = true

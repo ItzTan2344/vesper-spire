@@ -1,7 +1,7 @@
 class_name StatusAura
 extends Control
 ## Lasting looped visuals on a battle card for each status it carries (Updates 035, 068).
-## Fire, ward, cracks and frost are painted by status_aura.gdshader; everything that moves as
+## Fire, armor, cracks and frost are painted by status_aura.gdshader; everything that moves as
 ## a separate object is drawn here. The StatusSeal badges stay the exact readout.
 
 const SHADER := preload("res://assets/shaders/status_aura.gdshader")
@@ -9,7 +9,7 @@ const MARGIN := 48.0
 ## Shader weight for each status painted by the shader.
 const SHADER_PARAMS := {
 	EffectData.Status.BURN: &"burn",
-	EffectData.Status.DEF_UP: &"guard",
+	EffectData.Status.DEF_UP: &"armor",
 	EffectData.Status.DEF_DOWN: &"cracks",
 	EffectData.Status.SPD_DOWN: &"frost",
 }

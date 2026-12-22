@@ -8,7 +8,7 @@ belong here. [scripts/](../scripts/README.md)
 |---|---|
 | `hub/` | Entry point. Links to Stages, The Spire, Missions, Summon, Troops, Team, Index and Settings, with "ready to do" badges from `Notices` |
 | `stages/` | Chapter tabs, gear drop filter, stage previews (enemies, chapter rules, element matchups, rewards), and the Campaign Recruits checklist |
-| `battle/` | Plays back a `BattleLog` using `troop_card`, `attack_effect` and `skill_banner`. Clicking a card or turn chip opens `unit_inspector`. The top-right controls are `hud_button`s: icons that keep their `text` as a hidden name. The `combat_log_panel` filters by round and text. Results use `battle_rewards`, `battle_report` (Your Team / Enemies toggle), `battle_replay` and the title ribbon `result_banner`. The knockout that ends a battle plays `finishing_blow` |
+| `battle/` | Plays back a `BattleLog` using `troop_card`, `attack_effect` and `skill_banner`. Clicking a card or turn chip opens `unit_inspector`. The gear (or Esc) opens `battle_menu`: Resume, settings and Retreat. The top-right controls are `hud_button`s: icons that keep their `text` as a hidden name. The `combat_log_panel` filters by round and text. Results use `battle_rewards`, `battle_report` (Your Team / Enemies toggle), `battle_replay` and the title ribbon `result_banner`. The knockout that ends a battle plays `finishing_blow` |
 | `summon/` | Banner tabs (Standard and featured), family focus, odds and searchable Summon History with a rarity filter |
 | `team/` | Four formation slots, searchable roster, swaps, Bonuses and Setup (tactics, presets and Auto-Gear with Undo) |
 | `troops/` | Collection, filters for affordable upgrades, searchable gear fitting with a stat preview, favorites and side-by-side compare |
@@ -17,7 +17,7 @@ belong here. [scripts/](../scripts/README.md)
 | `duel/` | Rival Duels: five daily rivals, rank and attempts, plus the Practice Skirmish sandbox (`skirmish_panel`) |
 | `missions/` | Daily Missions with a progress track (`mission_track`), Claim / Claim All buttons and the all-done bonus |
 | `settings/` | Volume, default battle speed, Reduce Effects, reset save |
-| `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, top bar, `content`), `Palette`, `GameIcon`, `StatusSeal` (status effect emblem), and `theme.tres` |
+| `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, top bar, `content`), `Palette`, `GameIcon`, `StatusSeal` (status effect emblem), `SettingRows` (settings shared with the battle menu), and `theme.tres` |
 
 ## Rules
 

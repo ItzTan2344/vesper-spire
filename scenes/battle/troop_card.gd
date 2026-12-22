@@ -20,6 +20,7 @@ static var _framed_style_cache := {}
 var max_hp := 1
 var hp := 0
 var troop: TroopData
+var aura: StatusAura
 var home_position := Vector2.ZERO
 var clickable := false:
 	set(value):
@@ -53,7 +54,6 @@ var _element_icon: GameIcon
 var _family_icon: GameIcon
 var _corner_label: Label
 var _statuses: HBoxContainer
-var _aura: StatusAura
 var _skull: GameIcon
 var _tag_label: Label
 var _name_label: Label
@@ -178,8 +178,8 @@ func _build() -> void:
 	_statuses.offset_right = -4
 	_statuses.mouse_filter = MOUSE_FILTER_IGNORE
 	portrait.add_child(_statuses)
-	_aura = StatusAura.new()
-	_aura.attach(self)
+	aura = StatusAura.new()
+	aura.attach(self)
 	_skull = GameIcon.make(&"skull", 0, Color(0.85, 0.85, 0.9, 0.9))
 	_fill(_skull)
 	_skull.offset_top = 22
@@ -582,19 +582,22 @@ func add_status(status: int) -> void:
 		Tween.TRANS_BACK
 	)
 	if not GameState.save.reduce_effects:
-		_aura.add(status)
+		aura.add(status)
 		_stamp(status)
 
 
 func remove_status(status: int) -> void:
-	_aura.remove(status)
+	aura.remove(status)
 	_drop_badge(status)
 	_fit_statuses()
 
 
-## Burn ticks make the card's fire surge.
-func flare_burn() -> void:
-	_aura.flare()
+## Matches the lasting visuals to Reduce Effects when it changes mid-battle.
+func refresh_effects() -> void:
+	aura.clear()
+	if not GameState.save.reduce_effects:
+		for seal: StatusSeal in _statuses.get_children():
+			aura.add(seal.status)
 
 
 func _drop_badge(status: int) -> void:
@@ -633,7 +636,7 @@ func _stamp(status: int) -> void:
 
 func clear_statuses() -> void:
 	Screen.clear(_statuses)
-	_aura.clear()
+	aura.clear()
 
 
 func _gui_input(event: InputEvent) -> void:

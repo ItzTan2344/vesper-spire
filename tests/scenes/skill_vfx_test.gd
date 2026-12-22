@@ -54,7 +54,7 @@ func test_status_aura_follows_card_statuses_and_reduce_effects() -> void:
 	var card: TroopCard = auto_free(TroopCard.new())
 	add_child(card)
 	card.setup_troop(troop, troop.base_stats, 1, 1, 5)
-	var aura: StatusAura = card.get("_aura")
+	var aura: StatusAura = card.aura
 	var reduce := GameState.save.reduce_effects
 	GameState.save.reduce_effects = false
 	card.add_status(EffectData.Status.BURN)
@@ -87,7 +87,7 @@ func test_status_seals_fit_the_card_and_the_aura_fades_out() -> void:
 	var row: HBoxContainer = card.get("_statuses")
 	assert_int(row.get_child_count()).is_equal(EffectData.Status.size())
 	assert_float(row.get_combined_minimum_size().x).is_less_equal(TroopCard.STATUS_ROW)
-	var aura: StatusAura = card.get("_aura")
+	var aura: StatusAura = card.aura
 	for status: int in EffectData.Status.values():
 		card.remove_status(status)
 	assert_int(row.get_child_count()).is_equal(0)

@@ -157,18 +157,18 @@ text = "Log"
 script = ExtResource("6_hud")
 glyph = 3
 
-[node name="LeaveDivider" type="ColorRect" parent="TopBar/Controls/Row"]
+[node name="MenuDivider" type="ColorRect" parent="TopBar/Controls/Row"]
 custom_minimum_size = Vector2(1, 18)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 color = Color(0.925, 0.902, 0.839, 0.22)
 
-[node name="RetreatButton" type="Button" parent="TopBar/Controls/Row"]
+[node name="MenuButton" type="Button" parent="TopBar/Controls/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Counts as a loss."
-text = "Retreat"
+tooltip_text = "Settings and Retreat. Pauses the battle. (Esc)"
+text = "Menu"
 script = ExtResource("6_hud")
 glyph = 4
 

@@ -8,7 +8,7 @@ uniform float margin = 48.0;
 uniform float time = 0.0;
 uniform float seed = 0.0;
 uniform float burn = 0.0;
-uniform float guard = 0.0;
+uniform float armor = 0.0;
 uniform float cracks = 0.0;
 uniform float frost = 0.0;
 
@@ -115,23 +115,31 @@ void fragment() {
 		layer(result, vec3(1.0, 0.42, 0.45), (1.0 - smoothstep(0.3, 1.3, width)) * depth * inside * off_bar * pulse, 0.4);
 	}
 
-	if (guard > 0.0) {
-		// A hex-woven ward floating just off the card, with a glint travelling across it.
-		vec2 h = p / 13.0;
-		vec2 r = vec2(1.0, 1.7320508);
-		vec2 a = mod(h, r) - r * 0.5;
-		vec2 b = mod(h - r * 0.5, r) - r * 0.5;
-		vec2 g = abs(dot(a, a) < dot(b, b) ? a : b);
-		float hex = smoothstep(0.42, 0.48, max(g.x, dot(g, vec2(0.5, 0.8660254))));
-		float shell = edge - 8.0;
-		float sweep = fract((p.x * 0.6 + p.y) / 420.0 - time * 0.35);
-		float glint = pow(max(0.0, 1.0 - abs(sweep - 0.5) * 5.0), 2.0);
-		float web = hex * smoothstep(-17.0, -1.0, shell) * step(shell, 0.0);
-		vec3 ward = vec3(0.4, 0.75, 1.0);
-		layer(result, ward, guard * smoothstep(-13.0, 0.0, shell) * step(shell, 0.0) * 0.22, 0.6);
-		layer(result, ward, guard * web * (0.3 + glint * 0.7), 0.7);
-		layer(result, ward, guard * exp(-abs(shell) * 0.35) * (0.4 + glint * 0.4), 1.0);
-		layer(result, vec3(0.85, 0.96, 1.0), guard * (1.0 - smoothstep(0.6, 1.8, abs(shell))) * (0.6 + glint * 0.4), 0.3);
+	if (armor > 0.0) {
+		// Riveted steel clamps onto the corners and sides. Plates slide in from outside.
+		vec2 q = card * 0.5 - abs(p - card * 0.5) + (1.0 - armor) * 14.0;
+		float lo = min(q.x, q.y);
+		float hi = max(q.x, q.y);
+		float along = abs(p.y - card.y * 0.5);
+		float plate = max(max(-8.0 - lo, lo - 4.0), hi + lo * 0.6 - 46.0);
+		plate = min(plate, max(-8.0 - lo, (q.x + q.y - 12.0) * 0.7));
+		plate = max(plate, (-9.0 - q.x - q.y) * 0.7);
+		plate = min(plate, max(max(-7.0 - q.x, q.x - 4.0), along + q.x * 0.6 - 15.0));
+		float show = armor * off_bar;
+		layer(result, vec3(0.01, 0.015, 0.04), (1.0 - smoothstep(0.0, 5.0, plate)) * show * 0.7, 0.0);
+		float solid = 1.0 - smoothstep(-0.7, 0.3, plate);
+		float brushed = noise(vec2(p.x * 0.12 + p.y * 0.5, p.y * 0.9 - p.x * 0.3));
+		vec3 steel = mix(vec3(0.27, 0.36, 0.52), vec3(0.5, 0.62, 0.8), brushed * 0.5 + 0.5 - p.y / card.y * 0.4);
+		vec2 slope = vec2(dFdx(plate), dFdy(plate));
+		float lit = dot(slope / max(length(slope), 0.001), vec2(-0.55, -0.83));
+		steel = mix(steel, lit > 0.0 ? vec3(0.86, 0.94, 1.0) : vec3(0.12, 0.17, 0.29), smoothstep(-2.6, -1.4, plate) * 0.85);
+		float sweep = abs(fract((p.x * 0.7 + p.y) / 380.0 - time * 0.3) - 0.5);
+		steel += vec3(0.5, 0.6, 0.7) * pow(max(0.0, 1.0 - sweep * 9.0), 2.0);
+		float rivet = min(length(q + 2.0), length(vec2(lo + 2.5, hi - 36.0)));
+		rivet = min(rivet, length(vec2(q.x + 1.5, along - 8.0)));
+		steel = mix(steel, vec3(0.1, 0.14, 0.24), 1.0 - smoothstep(2.0, 2.9, rivet));
+		steel = mix(steel, vec3(0.88, 0.95, 1.0), 1.0 - smoothstep(1.0, 1.9, rivet));
+		layer(result, steel, solid * show, 0.0);
 	}
 
 	if (burn > 0.0) {

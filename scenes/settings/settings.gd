@@ -32,45 +32,11 @@ func refresh() -> void:
 	center.add_child(column)
 
 	var audio := _section(column, "Sound")
-	var volume_row := HBoxContainer.new()
-	volume_row.add_theme_constant_override("separation", 14)
-	audio.add_child(volume_row)
-	volume_row.add_child(_row_label("Volume"))
-	var slider := HSlider.new()
-	slider.size_flags_horizontal = SIZE_EXPAND_FILL
-	slider.max_value = 1.0
-	slider.step = 0.05
-	slider.value = save.volume
-	slider.size_flags_vertical = SIZE_SHRINK_CENTER
-	slider.value_changed.connect(set_volume)
-	volume_row.add_child(slider)
-	var percent := label("%d%%" % roundi(save.volume * 100), 18, Palette.GOLD)
-	percent.custom_minimum_size.x = 52
-	percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	slider.value_changed.connect(
-		func(value: float) -> void: percent.text = "%d%%" % roundi(value * 100)
-	)
-	volume_row.add_child(percent)
+	audio.add_child(SettingRows.volume(set_volume))
 
 	var battle := _section(column, "Battle")
-	var speed_row := HBoxContainer.new()
-	speed_row.add_theme_constant_override("separation", 8)
-	battle.add_child(speed_row)
-	speed_row.add_child(_row_label("Default speed"))
-	var speed_group := ButtonGroup.new()
-	for speed: float in PlayerSave.BATTLE_SPEEDS:
-		var speed_button := button("%dx" % speed, set_speed.bind(speed))
-		speed_button.toggle_mode = true
-		speed_button.button_group = speed_group
-		speed_button.custom_minimum_size.x = 64
-		speed_button.set_pressed_no_signal(is_equal_approx(save.battle_speed, speed))
-		speed_row.add_child(speed_button)
-	var reduce := CheckButton.new()
-	reduce.text = "Reduce effects (no screen shake or hit-stop)"
-	reduce.size_flags_horizontal = SIZE_SHRINK_BEGIN
-	reduce.set_pressed_no_signal(save.reduce_effects)
-	reduce.toggled.connect(set_reduce_effects)
-	battle.add_child(reduce)
+	battle.add_child(SettingRows.speed(SettingRows.save_speed))
+	battle.add_child(SettingRows.reduce_effects(SettingRows.save_reduce_effects))
 
 	var data := _section(column, "Save data")
 	var reset := button("Reset save...", _confirm.popup_centered)
@@ -99,28 +65,10 @@ func _section(parent: Control, title: String, accent := Palette.GOLD) -> VBoxCon
 	return box
 
 
-func _row_label(text: String) -> Label:
-	var result := label(text, 18)
-	result.custom_minimum_size.x = 150
-	return result
-
-
 func set_volume(value: float) -> void:
-	GameState.save.volume = value
-	GameState.apply_volume()
 	_setting_volume = true
-	GameState.commit()
+	SettingRows.save_volume(value)
 	_setting_volume = false
-
-
-func set_speed(value: float) -> void:
-	GameState.save.battle_speed = value
-	GameState.commit()
-
-
-func set_reduce_effects(value: bool) -> void:
-	GameState.save.reduce_effects = value
-	GameState.commit()
 
 
 func cheat(property: String, amount: int) -> void:

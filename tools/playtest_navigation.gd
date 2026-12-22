@@ -91,7 +91,7 @@ func _walk() -> void:
 				await _walk_index()
 			"Stages":
 				await _navigate("Fight", "battle")
-				for action in ["1x", "2x", "3x", "Retreat"]:
+				for action in ["1x", "2x", "3x", "Menu", "Retreat"]:
 					_press(action)
 				await _navigate("Continue", "stages")
 		if failed:
