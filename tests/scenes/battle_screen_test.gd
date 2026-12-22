@@ -52,7 +52,7 @@ func test_defeat_shows_how_much_enemy_hp_was_left() -> void:
 	battle.set_speed(40.0)
 	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
 	var left := ceili(BattleStats.hp_left(battle.sim.units, BattleSim.DEFENDER) * 100.0)
-	battle.call("_show_result", BattleSim.DEFENDER)
+	battle.get("_results").show_result(BattleSim.DEFENDER)
 	assert_str(battle.get_node("%ResultTitle").text).is_equal("Defeat")
 	assert_str(battle.get_node("%ResultDetail").text).contains("Enemies had %d%% HP left." % left)
 
@@ -84,7 +84,7 @@ func test_playback_stops_when_battle_leaves_the_tree() -> void:
 	add_child(battle)
 	remove_child(battle)
 	await get_tree().create_timer(0.5).timeout
-	assert_object(battle.get("_active")).is_null()
+	assert_object(battle.get("_fx").active).is_null()
 
 
 func test_play_again_discards_the_previous_fights_effects() -> void:
@@ -226,23 +226,21 @@ func test_cast_marks_each_logged_target_and_respects_reduce_effects() -> void:
 	var reduce := GameState.save.reduce_effects
 	GameState.save.reduce_effects = false
 	var before := arena.get_child_count()
-	battle.call("_animate_cast", event, false)
+	battle.get("_fx").animate_cast(event, false)
 	assert_int(arena.get_child_count()).is_equal(before + 3)
-	assert_int(arena.get_child(before).get("shape")).is_equal(BattleScreen.AttackEffect.Shape.WARD)
-	assert_int(arena.get_child(before + 1).get("shape")).is_equal(
-		BattleScreen.AttackEffect.Shape.BOLT
-	)
+	assert_int(arena.get_child(before).get("shape")).is_equal(BattleFx.AttackEffect.Shape.WARD)
+	assert_int(arena.get_child(before + 1).get("shape")).is_equal(BattleFx.AttackEffect.Shape.BOLT)
 	assert_bool(arena.get_child(before).get("show_cast_seal")).is_true()
 	assert_bool(arena.get_child(before + 1).get("show_cast_seal")).is_false()
 	event.type = BattleEvent.Type.PASSIVE_TRIGGERED
-	battle.call("_animate_cast", event, false)
+	battle.get("_fx").animate_cast(event, false)
 	assert_bool(arena.get_child(-1).get("active_skill")).is_false()
 	event.type = BattleEvent.Type.SKILL_USED
-	battle.call("_animate_cast", event, true)
+	battle.get("_fx").animate_cast(event, true)
 	assert_bool(arena.get_child(-1).get("active_skill")).is_false()
 	before = arena.get_child_count()
 	GameState.save.reduce_effects = true
-	battle.call("_animate_cast", event, true)
+	battle.get("_fx").animate_cast(event, true)
 	assert_int(arena.get_child_count()).is_equal(before)
 	GameState.save.reduce_effects = reduce
 

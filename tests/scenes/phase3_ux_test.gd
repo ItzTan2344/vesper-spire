@@ -150,7 +150,7 @@ func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
 	var battle: BattleScreen = runner.scene()
 	battle.set_speed(40.0)
 	await assert_signal(battle).wait_until(60000).is_emitted("playback_finished")
-	assert_bool(battle.get("_rewards_card").visible).is_true()
+	assert_bool(battle.get_node("%RewardsCard").visible).is_true()
 	assert_bool(H.button_starting(battle, "Next Stage").visible).is_true()
 	assert_bool(H.button_starting(battle, "Retry").visible).is_true()
 	assert_bool(H.button_starting(battle, "Troops").visible).is_true()

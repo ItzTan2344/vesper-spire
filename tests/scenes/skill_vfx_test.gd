@@ -10,7 +10,7 @@ func after_test() -> void:
 
 ## Update 035: an active skill's target type picks how its effect travels.
 func test_active_skill_delivery_follows_target_type() -> void:
-	var effect_script := BattleScreen.AttackEffect
+	var effect_script := BattleFx.AttackEffect
 	var skill := SkillData.new()
 	var expected := {
 		SkillData.TargetType.ENEMY: effect_script.Delivery.STRIKE,
@@ -40,7 +40,7 @@ func test_active_skill_delivery_follows_target_type() -> void:
 	event.skill_id = storm.id
 	event.targets.assign([4, 5, 6])
 	var before := arena.get_child_count()
-	var wait: float = battle.call("_animate_cast", event, false)
+	var wait: float = battle.get("_fx").animate_cast(event, false)
 	assert_float(wait).is_equal(effect_script.cast_time(effect_script.Delivery.STORM))
 	for i in 3:
 		var effect: Node = arena.get_child(before + i)
@@ -114,10 +114,10 @@ func test_legendary_skill_2_plays_the_signature_cut_in() -> void:
 	event.targets.assign([4])
 	var wait: float = battle.call("_show_skill", event)
 	assert_object(fx_overlay.get_child(0)).is_instanceof(SignatureCutIn)
-	var base := BattleScreen.AttackEffect.cast_time(
-		BattleScreen.AttackEffect.delivery_for(unit.troop.skill_2)
+	var base := BattleFx.AttackEffect.cast_time(
+		BattleFx.AttackEffect.delivery_for(unit.troop.skill_2)
 	)
-	assert_float(wait).is_equal_approx(base * BattleScreen.SIGNATURE_STRETCH, 0.001)
+	assert_float(wait).is_equal_approx(base * BattleFx.SIGNATURE_STRETCH, 0.001)
 	unit.troop.rarity = &"epic"
 	battle.call("_show_skill", event)
 	assert_object(fx_overlay.get_child(0)).is_not_instanceof(SignatureCutIn)
@@ -134,17 +134,17 @@ func test_passive_trigger_draws_an_echo_from_its_source() -> void:
 	var event := BattleEvent.new(BattleEvent.Type.PASSIVE_TRIGGERED, 1)
 	event.actor = 0
 	event.target = 4
-	battle.call("_show_passive_echo", event, SkillData.Trigger.ON_HIT)
+	battle.get("_fx").show_passive_echo(event, SkillData.Trigger.ON_HIT)
 	var echo: PassiveEcho = arena.get_child(-1)
 	assert_int(echo.trigger).is_equal(SkillData.Trigger.ON_HIT)
-	assert_vector(echo.origin).is_equal(battle.call("_slot_center", battle.sim.units[4]))
-	assert_vector(echo.destination).is_equal(battle.call("_slot_center", battle.sim.units[0]))
+	assert_vector(echo.origin).is_equal(battle.slot_center(battle.sim.units[4]))
+	assert_vector(echo.destination).is_equal(battle.slot_center(battle.sim.units[0]))
 	event.target = -1
-	battle.call("_show_passive_echo", event, SkillData.Trigger.BATTLE_START)
+	battle.get("_fx").show_passive_echo(event, SkillData.Trigger.BATTLE_START)
 	echo = arena.get_child(-1)
 	assert_vector(echo.origin).is_equal(echo.destination)
 	var before := arena.get_child_count()
 	GameState.save.reduce_effects = true
-	battle.call("_show_passive_echo", event, SkillData.Trigger.ON_KILL)
+	battle.get("_fx").show_passive_echo(event, SkillData.Trigger.ON_KILL)
 	assert_int(arena.get_child_count()).is_equal(before)
 	GameState.save.reduce_effects = reduce

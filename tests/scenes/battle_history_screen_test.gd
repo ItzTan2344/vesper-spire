@@ -66,6 +66,6 @@ func test_ascent_defeat_records_boons_before_the_run_ends() -> void:
 	var runner := scene_runner("res://scenes/battle/battle.tscn")
 	var battle: BattleScreen = runner.scene()
 	battle.start()
-	battle._show_result(BattleSim.DEFENDER)
+	battle._results.show_result(BattleSim.DEFENDER)
 	assert_bool(Ascent.is_running(save)).is_false()
 	assert_array(save.battle_history.back().boons).contains_exactly([boon])

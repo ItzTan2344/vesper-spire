@@ -51,7 +51,7 @@ func test_misty_ford_defeat_can_rematch_with_a_reviewed_team() -> void:
 	assert_str(battle.sim.units[0].troop.id).is_equal(save.team[0])
 	battle.retreat()
 	assert_bool(suggest.visible).is_false()
-	battle._show_report_side(BattleSim.DEFENDER)
+	battle._results.show_report_side(BattleSim.DEFENDER)
 	assert_int(battle.get_node("%ReportRows").get_child_count()).is_equal(0)
 	assert_bool(battle.find_child("ReportEnemiesTab", true, false).is_visible_in_tree()).is_false()
 
@@ -68,7 +68,7 @@ func test_retreat_does_not_record_a_simulated_win() -> void:
 	assert_int(GameState.save.battles_lost).is_equal(1)
 	assert_int(GameState.save.daily_base.FIGHT_BATTLES).is_equal(0)
 	assert_array(GameState.save.battle_history).is_empty()
-	assert_bool(battle._replay_button.visible).is_false()
+	assert_bool(battle._results._replay_button.visible).is_false()
 
 
 func test_territory_stats_follow_playback() -> void:

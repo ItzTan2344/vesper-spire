@@ -1,6 +1,7 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
+[ext_resource type="Script" path="res://scenes/battle/battle_results.gd" id="1_results"]
 [ext_resource type="Script" path="res://scenes/battle/result_banner.gd" id="5_banner"]
 [ext_resource type="Script" path="res://scenes/battle/hud_button.gd" id="6_hud"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="2_troop"]
@@ -199,6 +200,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_results")
 
 [node name="Dim" type="ColorRect" parent="Results"]
 layout_mode = 1

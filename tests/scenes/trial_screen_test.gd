@@ -63,7 +63,7 @@ func test_last_weeks_trial_only_updates_all_time_and_retry_refreshes() -> void:
 	battle.skip()
 	assert_int(GameState.save.trial_record).is_greater(1)
 	assert_int(Trial.best_this_week(GameState.save)).is_equal(1)
-	battle._on_retry()
+	battle._results._on_retry()
 	assert_int(battle.stage.trial_week).is_equal(week)
 	assert_str(battle.defenders[0].id).is_equal(Trial.boss(GameState.catalog).id)
 	battle.retreat()

@@ -99,7 +99,7 @@ func _capture_statuses(out: String, all: Array, passives: bool) -> void:
 			var event := BattleEvent.new(BattleEvent.Type.PASSIVE_TRIGGERED, 1)
 			event.actor = echo[0]
 			event.target = echo[1]
-			screen.call("_show_passive_echo", event, echo[2])
+			screen.get("_fx").show_passive_echo(event, echo[2])
 		for i in 3:
 			await _wait(0.12)
 			get_viewport().get_texture().get_image().save_png(out.path_join("passives_%d.png" % i))

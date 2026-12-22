@@ -22,14 +22,14 @@ func test_hit_stop_freezes_the_arena_unless_effects_are_reduced() -> void:
 	var arena: Control = battle.get_node("%Arena")
 
 	GameState.save.reduce_effects = false
-	assert_float(battle.call("_hit_stop")).is_greater(0.0)
+	assert_float(battle.get("_fx").hit_stop()).is_greater(0.0)
 	assert_int(arena.process_mode).is_equal(Node.PROCESS_MODE_DISABLED)
 	await runner.simulate_frames(10, 20)
 	assert_int(arena.process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
 
 	GameState.save.reduce_effects = true
-	assert_float(battle.call("_hit_stop")).is_equal(0.0)
-	battle.call("_shake", 10.0)
+	assert_float(battle.get("_fx").hit_stop()).is_equal(0.0)
+	battle.get("_fx").shake(10.0)
 	await runner.simulate_frames(5)
 	assert_int(arena.process_mode).is_equal(Node.PROCESS_MODE_INHERIT)
 	assert_vector(arena.position).is_equal(Vector2.ZERO)
