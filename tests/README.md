@@ -5,7 +5,7 @@ Headless gdUnit4 6.2.3 suites (`addons/gdUnit4`). Files are `**/*_test.gd` and e
 
 | Folder | Covers | Helper |
 |---|---|---|
-| `battle/` | `scripts/battle/`: sim, targeting, damage, statuses, triggers, omens, affixes, turn order | `troop_factory.gd` builds troops in code, so tests don't depend on content files |
+| `battle/` | `scripts/battle/`: sim, targeting, damage, statuses, triggers, omens, affixes, domains, tactics, turn order | `troop_factory.gd` builds troops in code, so tests don't depend on content files |
 | `meta/` | `scripts/meta/`: save, summon, leveling, upgrades, stage flow, records, notices, playtest bot | `meta_helpers.gd` (fresh saves) |
 | `content/` | The real `data/`: content invariants, stage reference bands, fresh-account pacing | |
 | `scenes/` | Screens and battle playback. Also run by the smoke playtest | `scene_helpers.gd` (preload as `H`): test save setup and restore, button, label and chip lookups |

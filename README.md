@@ -6,15 +6,15 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 
 ## What you can play
 
-- **Campaign.** Fight through 30 stages across three chapters, with bosses, Stage Omens and Elite affixes. Preview enemy formations and element matchups, find stages by gear drop, and repeat cleared stages for rewards.
-- **The Spire.** Clear stage **1-10** to unlock two modes. **Tower** is an endless climb with a boss every five floors and direct access to unlocked floors. In **Ascent**, start at floor one and choose a boon after every third floor. A defeat ends the run.
+- **Campaign.** Fight through 40 stages across four chapters, with bosses, Stage Omens and Elite affixes. Preview enemy formations and element matchups, find stages by gear drop, and repeat cleared stages for rewards.
+- **The Spire.** Clear stage **1-10** to unlock three modes. **Tower** is an endless climb with a boss every five floors and direct access to unlocked floors. In **Ascent**, start at floor one and choose a boon after every third floor. A defeat ends the run. The **Colossus Trial** is a weekly score challenge against one oversized Legendary boss.
 - **Rival Duels.** Five rival teams a day, each stronger, for crystals, gold and a rating that sets your rank. Five attempts a day.
 - **Idle cache.** Gold and XP potions pile up while you are away (up to 8 hours) and wait on the Hub.
 - **Daily Missions.** Earn crystals, gold and XP potions by completing daily objectives.
 
 ## Building and testing a squad
 
-- **Collect and upgrade.** The roster has 51 original troops across nine families and five elements. The Standard Banner offers family focus, and the Astral Conclave Banner rates up its exclusive star-mage troops. Each banner shows individual pull odds and summon history and keeps its own pity. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
+- **Collect and upgrade.** The game has 77 original troops across ten families and five elements. You can summon 65 of them; the other 12 are stage bosses. The Standard Banner offers family focus, and the Astral Conclave and Prism Wardens banners rate up their own exclusive troops. Each banner shows individual pull odds and summon history and keeps its own pity. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
 - **Battle Tactics.** Pick Vanguard, Execute (weakest first, at a damage cost) or Raid (back row first) on the Team screen. Odds and Suggest Team follow the choice.
 - **Gear Forge.** Spend Gold to enhance worn gear up to +5 from the Troops screen.
 - **Plan your formation.** Field two or four troops from a family to gain its bonuses. Search your roster, compare troops side by side, and save three team presets. **Suggest Team** simulates lineups against the selected stage or floor. The Index shows troop recruitment sources, gear drops, status effects, and lifetime records.
@@ -53,6 +53,7 @@ Each folder has a README with details.
 | [`assets/`](assets/README.md) | Card art, fonts, shaders, VFX and SFX |
 | [`tests/`](tests/README.md) | gdUnit4 suites |
 | [`tools/`](tools/README.md) | Verify, playtest, sim and tuning scripts |
+| [`.agents/`](.agents/README.md) | Godot skill guides for AI coding agents |
 | [`Updates/`](Updates/README.md) | Design log. Each numbered update overrides the ones before it |
 | [`IMPROVE_LOG.md`](IMPROVE_LOG.md) | Ideas the self-improvement loop carries between runs |
 | `docs/images/` | README screenshots |

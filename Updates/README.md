@@ -15,7 +15,7 @@ Make the file when the work starts, and keep it current until the user approves 
 # NNN: Title
 
 - **Date:** YYYY-MM-DD
-- **Status:** planned / in progress / approved (2026-12-19) / approved (YYYY-MM-DD)
+- **Status:** planned / in progress / done, awaiting user approval / approved (YYYY-MM-DD)
 - **Asked by the user:** what the user asked for, in a sentence or two.
 
 ## Decisions
@@ -96,3 +96,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 062 | [Deep game review](062-deep-review.md) | approved (2026-12-19) |
 | 063 | [Moonlit Hub](063-moonlit-hub.md) | approved (2026-12-19) |
 | 064 | [Chapter 4: The Starfall Reliquary](064-chapter-4.md) | approved (2026-12-19) |
+| 065 | [Godot skills for every agent](065-shared-godot-skills.md) | approved (2026-12-22) |

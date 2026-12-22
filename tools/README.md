@@ -14,10 +14,10 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 
 | Command | What it does | Time |
 |---|---|---|
-| `python tools/verify.py` | **The gate before a commit.** Runs import, sharded gdUnit4 tests, gdlint, gdformat, refs + content/scene validation, navigation smoke, and Python tool tests in parallel. Supports `--fast`, `--changed`, `--json` | ~1 min |
+| `python tools/verify.py` | **The gate before a commit.** Runs import, sharded gdUnit4 tests, gdlint, gdformat, refs + content/scene validation, navigation smoke, and Python tool tests in parallel. Supports `--fast`, `--changed`, `--json` | ~2 min |
 | `python tools/verify.py --fast` | Import, lint, format, refs, content/scene validation and tool tests (skips gdUnit4 and smoke) | ~3 s warm |
 | `python tools/verify.py --changed` | Targeted gdUnit4 suites for current git changes + lint, format, content and tool tests | varies |
-| `python tools/check.py` | Import, sharded gdUnit4 tests, gdlint, gdformat (scripts, tests, scenes, tools). Flags engine errors and orphan leaks. Supports `--tests`, `--changed`, `--skip-import`, `--skip-tests`, `--serial`, `--workers`, `--json` | ~1 min |
+| `python tools/check.py` | Import, sharded gdUnit4 tests, gdlint, gdformat (scripts, tests, scenes, tools). Flags engine errors and orphan leaks. Supports `--tests`, `--changed`, `--skip-import`, `--skip-tests`, `--serial`, `--workers`, `--json` | ~2 min |
 | `python tools/check.py --tests res://tests/battle --skip-import` | Fast edit-test loop on one folder/file when no `class_name` or asset changed | ~10 s |
 | `python tools/validate.py refs` | Checks literal `res://` file references in project GDScript, scene, resource and project files. Pure Python. Supports `--json` | <1 s |
 | `python tools/validate.py content` | Runs refs, then Godot loads all `data/` resources and `scenes/` `.tscn` files and checks catalog links, IDs, stage data, banner rules, Spire tuning, boons and missions. Supports `--json` | ~2 s |

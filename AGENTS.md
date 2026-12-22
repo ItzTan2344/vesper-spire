@@ -21,7 +21,7 @@ Read the Updates index before doing anything, then the updates it lists. `Update
 - Godot (CLI/headless): `D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe`. The Python tools use it unless `GODOT_PATH` is set.
 - **Gate before every commit: `python tools/verify.py`** (~2.5 min, exit 0 = pass, 100 = failure). `python tools/check.py` runs only import, tests, lint and format. Prefer both to raw Godot commands.
 - **Prefer headless.** If you must open a rendered window, mute it first (`--audio-driver Dummy`). Never play sound out loud on the user's machine.
-- Skills: the GodotPrompter plugin (`godot-prompter@skillsmith`) is enabled at project scope in `.claude/settings.json`.
+- Skills: the GodotPrompter plugin (`godot-prompter@skillsmith`) is enabled at project scope in `.claude/settings.json`. Every other agent uses the copy in `.agents/skills/`: before building a **new** Godot system, load the matching skill. [Skill guide](.agents/README.md)
 - Style: the official [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html), with static typing everywhere.
 
 ## Folder guides

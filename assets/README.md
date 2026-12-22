@@ -5,8 +5,9 @@ Only CC0 or permissively licensed assets. Record anything that needs credit in
 
 | Folder | What it holds |
 |---|---|
-| `cards/portraits/` | 74 original SVG troop portraits, referenced by the troop `.tres` files. Cards fall back to a monogram without art |
+| `cards/portraits/` | 77 original SVG troop portraits, referenced by the troop `.tres` files. Cards fall back to a monogram without art |
 | `cards/frames/` | Four rarity frames |
+| `moon_gate.svg` | Moon gate drawn behind the battle arena |
 | `fonts/` | Grenze (titles), Barlow Semi Condensed (UI), `display.tres`. SIL OFL |
 | `shaders/` | `backdrop.gdshader` (screen and arena skies), `portrait.gdshader` |
 | `vfx/` | Battle hit, crit, heal and burst particles |

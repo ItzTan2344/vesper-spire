@@ -40,7 +40,7 @@ Chapter creation checks all resources and destination conflicts before writing t
    - 10 stages per chapter; bosses on slots 4, 7, 10 with `boss_troop` present in `enemies`.
    - Strictly ascending levels across all chapters. Current finales are Lv30, Lv64, Lv87 and Lv155, as recorded in `FINAL_LEVELS`.
    - Non-empty `gear_drops`, four enemy slots and four reference team slots. The first stage uses three starters and one empty slot per side. Reference teams exclude Legendaries.
-   - Omens belong to Chapter 2 and Elite affixes to Chapter 3. Tier 4 gear drops from every Chapter 3 stage and from Chapter 2 bosses.
+   - Omens belong to Chapter 2 and Elite affixes to Chapter 3. Tier 4 gear drops from Chapter 2 bosses and from every stage from Chapter 3 on.
 
 ---
 
@@ -85,15 +85,15 @@ Chapter creation checks all resources and destination conflicts before writing t
    ```powershell
    # Single stage:
    python "tools/stages/scaffold_stage.py" stage `
-     --id stage_4_01 --name "4-1 Ashen Crossing" --level 88 `
+     --id stage_5_01 --name "5-1 Ashen Crossing" --level 156 `
      --enemies iron_warden,gale_lancer,ash_canticle,tide_corsair `
      --ref iron_warden,hexwright_corvin,verdant_dryad,prefect_lumen `
      --gear weapon_t4 --dry-run
 
    # Full 10-stage chapter (optionally pass --bosses b4,b7,b10 to replace the default bosses):
    python "tools/stages/scaffold_stage.py" chapter `
-     --number 4 --name "Chapter 4: The Sunken Crown" `
-     --start-level 88 --end-level 106 --dry-run
+     --number 5 --name "Chapter 5: The Sunken Crown" `
+     --start-level 156 --end-level 174 --dry-run
    ```
    Remove `--dry-run` to write files (pass `--force` to overwrite).
 2. **Register a new chapter** in:
