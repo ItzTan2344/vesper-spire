@@ -8,21 +8,23 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 
 - **Campaign.** Fight through 40 stages across four chapters, with bosses, Stage Omens and Elite affixes. Preview enemy formations and element matchups, find stages by gear drop, and repeat cleared stages for rewards.
 - **The Spire.** Clear stage **1-10** to unlock three modes. **Tower** is an endless climb with a boss every five floors and direct access to unlocked floors. In **Ascent**, start at floor one and choose a boon after every third floor. A defeat ends the run. The **Colossus Trial** is a weekly score challenge against one oversized Legendary boss.
-- **Rival Duels.** Five rival teams a day, each stronger, for crystals, gold and a rating that sets your rank. Five attempts a day.
+- **Rival Duels.** Clear five stages to unlock. Five rival teams a day, each stronger, for crystals, gold and a rating that sets your rank. Five attempts a day.
 - **Idle cache.** Gold and XP potions pile up while you are away (up to 8 hours) and wait on the Hub.
 - **Daily Missions.** Earn crystals, gold and XP potions by completing daily objectives.
+- **Achievements.** 30 long-term milestones across every mode, tracked in the Index.
 
 ## Building and testing a squad
 
 - **Collect and upgrade.** The game has 77 original troops across ten families and five elements. You can summon 65 of them; the other 12 are stage bosses. The Standard Banner offers family focus, and the Astral Conclave and Prism Wardens banners rate up their own exclusive troops. Each banner shows individual pull odds and summon history and keeps its own pity. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
 - **Battle Tactics.** Pick Vanguard, Execute (weakest first, at a damage cost) or Raid (back row first) on the Team screen. Odds and Suggest Team follow the choice.
 - **Gear Forge.** Spend Gold to enhance worn gear up to +5 from the Troops screen.
+- **Territories.** Prism Wardens skills claim the battlefield for a few rounds, strengthening their side. Only one Territory holds at a time, so a new cast replaces the old one.
 - **Plan your formation.** Field two or four troops from a family to gain its bonuses. Search your roster, compare troops side by side, and save three team presets. **Suggest Team** simulates lineups against the selected stage or floor. The Index shows troop recruitment sources, gear drops, status effects, and lifetime records.
 - **Review the fight.** Pause, skip, or play battles at 1×, 2× or 3× speed. Filter the Combat Log by round and text, then check individual troop contributions in the results screen.
 
-| Troops | Spire Tower |
-|---|---|
-| ![Ash Choir Seraph's portrait, stats and upgrades on the Troops screen](docs/images/troops.png) | ![Tower floor 10 showing its boss formation, rewards and floor jump control](docs/images/spire-tower.png) |
+| Hub | Troops | Spire Tower |
+|---|---|---|
+| ![Hub with the next battle, idle cache, current team and links to every mode](docs/images/hub.png) | ![Ash Choir Seraph's portrait, stats and upgrades on the Troops screen](docs/images/troops.png) | ![Tower floor 10 showing the tower, boss formation, rewards and floor jump control](docs/images/spire-tower.png) |
 
 ## Run from source on Windows
 
