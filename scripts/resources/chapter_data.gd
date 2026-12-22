@@ -7,6 +7,10 @@ extends Resource
 @export var stages: Array[StageData] = []
 
 @export_group("Arena")
+## Scenery on the horizon. Empty uses the moon gate.
+@export var arena_scenery: Texture2D
+## The ground under the troops.
+@export_enum("Stone dais", "Pier deck", "Stone circle", "Star-glass") var arena_floor_style := 0
 ## Sky gradient and the glow that tints fog and floor lines.
 @export var arena_top := Color(0.07, 0.08, 0.16)
 @export var arena_bottom := Color(0.03, 0.035, 0.07)

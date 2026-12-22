@@ -12,11 +12,14 @@
 [ext_resource type="Resource" path="res://data/stages/stage_4_08.tres" id="s8"]
 [ext_resource type="Resource" path="res://data/stages/stage_4_09.tres" id="s9"]
 [ext_resource type="Resource" path="res://data/stages/stage_4_10.tres" id="s10"]
+[ext_resource type="Texture2D" path="res://assets/starfall_reliquary.svg" id="scenery"]
 
 [resource]
 script = ExtResource("chapter")
 id = &"chapter_4"
 display_name = "Chapter 4: The Starfall Reliquary"
+arena_scenery = ExtResource("scenery")
+arena_floor_style = 3
 arena_top = Color(0.08, 0.07, 0.16, 1)
 arena_bottom = Color(0.03, 0.03, 0.08, 1)
 arena_glow = Color(0.52, 0.42, 0.85, 1)

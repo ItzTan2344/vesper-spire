@@ -1,7 +1,8 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/battle/battle.gd" id="1_battle"]
 [ext_resource type="Script" path="res://scenes/battle/result_banner.gd" id="5_banner"]
+[ext_resource type="Script" path="res://scenes/battle/hud_button.gd" id="6_hud"]
 [ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="2_troop"]
 [ext_resource type="Resource" path="res://data/troops/cinder_ghoul.tres" id="3_a0"]
 [ext_resource type="Resource" path="res://data/troops/rotroot_stalker.tres" id="3_a1"]
@@ -78,62 +79,109 @@ theme_override_constants/separation = 5
 
 [node name="StageLabel" type="Label" parent="TopBar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
+size_flags_vertical = 4
 text = "Exhibition"
+vertical_alignment = 1
 
 [node name="Spacer" type="Control" parent="TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Speed1" type="Button" parent="TopBar"]
+[node name="Controls" type="PanelContainer" parent="TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Row" type="HBoxContainer" parent="TopBar/Controls"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Speed1" type="Button" parent="TopBar/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Play at 1x speed"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_speed")
 text = "1x"
+script = ExtResource("6_hud")
 
-[node name="Speed2" type="Button" parent="TopBar"]
+[node name="Speed2" type="Button" parent="TopBar/Controls/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
+tooltip_text = "Play at 2x speed"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_speed")
 text = "2x"
+script = ExtResource("6_hud")
 
-[node name="Speed3" type="Button" parent="TopBar"]
+[node name="Speed3" type="Button" parent="TopBar/Controls/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
+tooltip_text = "Play at 3x speed"
 toggle_mode = true
 button_group = SubResource("ButtonGroup_speed")
 text = "3x"
+script = ExtResource("6_hud")
 
-[node name="PauseButton" type="Button" parent="TopBar"]
+[node name="SpeedDivider" type="ColorRect" parent="TopBar/Controls/Row"]
+custom_minimum_size = Vector2(1, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.925, 0.902, 0.839, 0.22)
+
+[node name="PauseButton" type="Button" parent="TopBar/Controls/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(78, 0)
 layout_mode = 2
 tooltip_text = "Let the current animation finish, then hold playback."
 toggle_mode = true
 text = "Pause"
+script = ExtResource("6_hud")
+glyph = 1
 
-[node name="RetreatButton" type="Button" parent="TopBar"]
+[node name="SkipButton" type="Button" parent="TopBar/Controls/Row"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(92, 0)
 layout_mode = 2
+tooltip_text = "Jump to the result. The outcome doesn't change."
+text = "Skip"
+script = ExtResource("6_hud")
+glyph = 2
+
+[node name="LogButton" type="Button" parent="TopBar/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Read every hit so far."
+text = "Log"
+script = ExtResource("6_hud")
+glyph = 3
+
+[node name="LeaveDivider" type="ColorRect" parent="TopBar/Controls/Row"]
+custom_minimum_size = Vector2(1, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.925, 0.902, 0.839, 0.22)
+
+[node name="RetreatButton" type="Button" parent="TopBar/Controls/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Counts as a loss."
 text = "Retreat"
+script = ExtResource("6_hud")
+glyph = 4
 
 [node name="RoundBanner" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -90.0
-offset_top = 14.0
-offset_right = 90.0
-offset_bottom = 60.0
+offset_left = -76.0
+offset_top = 18.0
+offset_right = 76.0
+offset_bottom = 56.0
 grow_horizontal = 2
-theme_type_variation = &"ChipPanel"
 
 [node name="RoundLabel" type="Label" parent="RoundBanner"]
 unique_name_in_owner = true

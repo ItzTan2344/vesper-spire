@@ -370,11 +370,12 @@ func test_pause_and_speed_controls_clear_round_banner_at_1280() -> void:
 	viewport.add_child(battle)
 	add_child(auto_free(viewport))
 	var stage_label: Label = battle.get_node("%StageLabel")
-	stage_label.text = "2-7 The Drowned Exchange   ·   Omen: Undertow"
+	stage_label.text = "SKIRMISH  ·  2-7 The Drowned Exchange   ·   Omen: Undertow"
 	_top_bar_button(battle, "Pause").button_pressed = true
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var banner: Control = battle.get_node("RoundBanner")
+	assert_bool(stage_label.get_global_rect().intersects(banner.get_global_rect())).is_false()
 	for caption: String in ["1x", "2x", "3x", "Resume"]:
 		var control := _top_bar_button(battle, caption)
 		var bounds := control.get_global_rect()
@@ -386,6 +387,10 @@ func test_pause_and_speed_controls_clear_round_banner_at_1280() -> void:
 			)
 			. is_false()
 		)
+	# Icon controls keep a readable name, and the strip stays small over the scenery.
+	var retreat := _top_bar_button(battle, "Retreat")
+	assert_str(retreat.get_tooltip()).is_equal("Retreat. Counts as a loss.")
+	assert_float((battle.get_node("%Controls") as Control).size.x).is_less(300.0)
 
 
 func test_pause_holds_playback_until_resumed() -> void:
@@ -482,7 +487,7 @@ func test_skip_does_nothing_once_results_show() -> void:
 
 
 func _top_bar_button(battle: BattleScreen, text: String) -> Button:
-	for child in battle.get_node("TopBar").get_children():
-		if child is Button and child.text == text:
+	for child: Button in battle.get_node("TopBar").find_children("*", "Button", true, false):
+		if child.text == text:
 			return child
 	return null

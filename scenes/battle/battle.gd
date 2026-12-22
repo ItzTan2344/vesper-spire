@@ -79,10 +79,8 @@ var _troops_button: Button
 var _team_button: Button
 var _log_panel: CombatLogPanel
 var _inspector: UnitInspector
-var _top_log_button: Button
 ## Events of the current battle that playback has reached. Skip shows the rest at once.
 var _shown_events := 0
-var _skip_button: Button
 var _run_seed := 0
 var _replay_bundle := {}
 var _last_replay := {}
@@ -93,6 +91,8 @@ var _report_tabs: HBoxContainer
 @onready var _round_label: Label = %RoundLabel
 @onready var _speed_buttons: Array[Button] = [%Speed1, %Speed2, %Speed3]
 @onready var _pause_button: Button = %PauseButton
+@onready var _skip_button: Button = %SkipButton
+@onready var _top_log_button: Button = %LogButton
 @onready var _retreat_button: Button = %RetreatButton
 @onready var _results: Control = %Results
 @onready var _result_title: Label = %ResultTitle
@@ -118,6 +118,8 @@ func _ready() -> void:
 	_pause_button.toggled.connect(
 		func(paused: bool) -> void: _pause_button.text = "Resume" if paused else "Pause"
 	)
+	_skip_button.pressed.connect(skip)
+	_top_log_button.pressed.connect(toggle_log)
 	_retreat_button.pressed.connect(retreat)
 	_again_button.pressed.connect(_on_again)
 	set_speed(PlayerSave.BATTLE_SPEEDS[0])
@@ -198,8 +200,7 @@ func start() -> void:
 	_pause_button.button_pressed = false
 	_pause_button.disabled = false
 	_skip_button.disabled = false
-	if _top_log_button:
-		_top_log_button.show()
+	_top_log_button.show()
 	Screen.clear(_reward_row)
 	_retreat_button.disabled = false
 	_floor = ArenaLayout.make_floor(self, ALLY_GLOW, ENEMY_GLOW)
@@ -666,15 +667,6 @@ func _on_suggest_rematch() -> void:
 ## The Log buttons toggle a panel on the right that fills during playback. It sits above
 ## the results overlay, so it can be read after the battle too.
 func _build_log() -> void:
-	_top_log_button = Screen.button("Log", toggle_log)
-	_top_log_button.custom_minimum_size.x = 70
-	$TopBar.add_child(_top_log_button)
-	$TopBar.move_child(_top_log_button, _retreat_button.get_index())
-	_skip_button = Screen.button("Skip", skip)
-	_skip_button.custom_minimum_size.x = 70
-	_skip_button.tooltip_text = "Jump to the result. The outcome doesn't change."
-	$TopBar.add_child(_skip_button)
-	$TopBar.move_child(_skip_button, _retreat_button.get_index())
 	_result_btn(_result_actions, "Log", toggle_log, 80).show()
 	_log_panel = CombatLogPanel.attach(self, _fx_overlay.z_index + 1, _results, _result_panel)
 
@@ -776,8 +768,7 @@ func _finish(
 	_pause_button.button_pressed = false
 	_pause_button.disabled = true
 	_skip_button.disabled = true
-	if _top_log_button:
-		_top_log_button.hide()
+	_top_log_button.hide()
 	(%ResultBanner as ResultBanner).show_result(title, won)
 	var tint := Palette.GOLD if won else Color("e8a0a0")
 	_result_title.label_settings = Palette.title_settings(64, tint)

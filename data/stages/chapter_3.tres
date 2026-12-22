@@ -12,11 +12,14 @@
 [ext_resource type="Resource" path="res://data/stages/stage_3_08.tres" id="s8"]
 [ext_resource type="Resource" path="res://data/stages/stage_3_09.tres" id="s9"]
 [ext_resource type="Resource" path="res://data/stages/stage_3_10.tres" id="s10"]
+[ext_resource type="Texture2D" path="res://assets/windmoor_wilds.svg" id="scenery"]
 
 [resource]
 script = ExtResource("chapter")
 id = &"chapter_3"
 display_name = "Chapter 3: The Windmoor Wilds"
+arena_scenery = ExtResource("scenery")
+arena_floor_style = 2
 arena_top = Color(0.1, 0.1, 0.13, 1)
 arena_bottom = Color(0.04, 0.06, 0.04, 1)
 arena_glow = Color(0.54, 0.46, 0.22, 1)

@@ -50,7 +50,9 @@ static func _apply_stage_chrome(
 	var again: Button = screen.get_node("%AgainButton")
 	again.text = "Back" if is_replay else "Continue"
 	var retreat_btn: Button = screen.get_node("%RetreatButton")
-	retreat_btn.text = "Exit" if is_replay else "Retreat"
+	if is_replay:
+		retreat_btn.text = "Exit"
+		retreat_btn.tooltip_text = "Back to where you opened the replay."
 
 
 static func return_screen_for(stage: StageData) -> String:

@@ -2,6 +2,7 @@ class_name ArenaLayout
 extends RefCounted
 ## Responsive battle arena math: centered formation slots, floor pads and bottom synergy labels.
 
+const MOON_GATE := preload("res://assets/moon_gate.svg")
 const BASE_SIZE := Vector2(1280.0, 720.0)
 ## Card centers for the attacker's slots (Front, Mid A, Mid B, Back). The defender mirrors them.
 const SLOT_CENTERS := [Vector2(520, 404), Vector2(330, 274), Vector2(330, 534), Vector2(132, 404)]
@@ -10,17 +11,19 @@ const SLOT_CENTERS := [Vector2(520, 404), Vector2(330, 274), Vector2(330, 534), 
 static func make_backdrop() -> ColorRect:
 	var sky := Screen.backdrop(Color("4a3a8c"), 1.0)
 	var mat := sky.material as ShaderMaterial
-	mat.set_shader_parameter("city", preload("res://assets/moon_gate.svg"))
+	mat.set_shader_parameter("city", MOON_GATE)
 	return sky
 
 
-## Paints the backdrop with a chapter's sky, floor and skyline.
+## Paints the backdrop with a chapter's scenery, sky, floor and skyline.
 static func apply_arena(backdrop: ColorRect, chapter: ChapterData) -> void:
 	var mat: ShaderMaterial = backdrop.material
+	mat.set_shader_parameter("city", chapter.arena_scenery if chapter.arena_scenery else MOON_GATE)
 	mat.set_shader_parameter("top_color", chapter.arena_top)
 	mat.set_shader_parameter("bottom_color", chapter.arena_bottom)
 	mat.set_shader_parameter("glow_color", chapter.arena_glow)
 	mat.set_shader_parameter("floor_color", chapter.arena_floor)
+	mat.set_shader_parameter("floor_style", chapter.arena_floor_style)
 	mat.set_shader_parameter("ridge_color", chapter.arena_ridge)
 	mat.set_shader_parameter("ridge_height", chapter.arena_ridge_height)
 	mat.set_shader_parameter("ridge_sharpness", chapter.arena_ridge_sharpness)
@@ -122,10 +125,17 @@ static func synergy_summary(sim: BattleSim, side: int) -> String:
 
 
 static func style_hud(screen: Control, ally_glow: Color, enemy_glow: Color) -> void:
+	for panel: PanelContainer in [screen.get_node("%Controls"), screen.get_node("RoundBanner")]:
+		panel.add_theme_stylebox_override("panel", HudButton.glass())
 	(screen.get_node("%RoundLabel") as Label).label_settings = Palette.title_settings(
-		24, Palette.TEXT
+		20, Palette.TEXT
 	)
-	(screen.get_node("%StageLabel") as Label).label_settings = Palette.title_settings(28)
+	var stage_label: Label = screen.get_node("%StageLabel")
+	stage_label.label_settings = Palette.title_settings(20)
+	var stage_glass := HudButton.glass()
+	stage_glass.content_margin_left = 18
+	stage_glass.content_margin_right = 18
+	stage_label.add_theme_stylebox_override("normal", stage_glass)
 	(screen.get_node("%YourTeamLabel") as Label).label_settings = Palette.text_settings(
 		16, ally_glow.lightened(0.3), Palette.HEAVY_FONT
 	)

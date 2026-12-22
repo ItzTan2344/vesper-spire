@@ -12,11 +12,14 @@
 [ext_resource type="Resource" path="res://data/stages/stage_2_08.tres" id="s8"]
 [ext_resource type="Resource" path="res://data/stages/stage_2_09.tres" id="s9"]
 [ext_resource type="Resource" path="res://data/stages/stage_2_10.tres" id="s10"]
+[ext_resource type="Texture2D" path="res://assets/saltglass_coast.svg" id="scenery"]
 
 [resource]
 script = ExtResource("chapter")
 id = &"chapter_2"
 display_name = "Chapter 2: The Saltglass Coast"
+arena_scenery = ExtResource("scenery")
+arena_floor_style = 1
 arena_top = Color(0.04, 0.11, 0.17, 1)
 arena_bottom = Color(0.02, 0.05, 0.07, 1)
 arena_glow = Color(0.18, 0.56, 0.63, 1)
