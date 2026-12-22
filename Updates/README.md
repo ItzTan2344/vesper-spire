@@ -97,3 +97,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 063 | [Moonlit Hub](063-moonlit-hub.md) | approved (2026-12-19) |
 | 064 | [Chapter 4: The Starfall Reliquary](064-chapter-4.md) | approved (2026-12-19) |
 | 065 | [Godot skills for every agent](065-shared-godot-skills.md) | approved (2026-12-22) |
+| 066 | [Chapter solver](066-chapter-solver.md) | approved (2026-12-22) |

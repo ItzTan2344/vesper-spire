@@ -77,6 +77,33 @@ def parse_stage_tres(path):
     }
 
 
+def render(data):
+    return build_stage_tres(
+        data["id"],
+        data["display_name"],
+        data["level"],
+        data["enemies"],
+        data["reference_team"],
+        data["gear_drops"],
+        data["gold"],
+        is_boss=data["is_boss"],
+        boss_troop=data["boss_troop"],
+        omen=data["omen"],
+        affixes=data["affixes"] or None,
+        xp_potions=data["xp_potions"],
+        crystals=data["crystals"],
+        first_clear_crystals=data["first_clear_crystals"],
+        troop_shards=data["troop_shards"],
+        universal_shards=data["universal_shards"],
+    )
+
+
+def update_stage(stage_id, **changes):
+    path = DATA / "stages" / f"{stage_id}.tres"
+    content = render({**parse_stage_tres(path), **changes})
+    path.write_text(content, encoding="utf-8")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(
@@ -139,24 +166,7 @@ def main():
     if args.gear:
         data["gear_drops"] = [x.strip() for x in args.gear.split(",") if x.strip()]
 
-    content = build_stage_tres(
-        data["id"],
-        data["display_name"],
-        data["level"],
-        data["enemies"],
-        data["reference_team"],
-        data["gear_drops"],
-        data["gold"],
-        is_boss=data["is_boss"],
-        boss_troop=data["boss_troop"],
-        omen=data["omen"],
-        affixes=data["affixes"] or None,
-        xp_potions=data["xp_potions"],
-        crystals=data["crystals"],
-        first_clear_crystals=data["first_clear_crystals"],
-        troop_shards=data["troop_shards"],
-        universal_shards=data["universal_shards"],
-    )
+    content = render(data)
     if args.dry_run:
         print(f"# {path.relative_to(ROOT)}\n{content}")
         return 0

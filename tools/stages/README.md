@@ -9,6 +9,26 @@ every remaining fight cannot put it in band. Reported matches still use the full
 `find_ref.py` retains its initial `--screen` filter. Use `--screen 200 --seeds 200` to evaluate every candidate on all 200 seeds.
 Chapter creation checks all resources and destination conflicts before writing the first file.
 
+## Start here: `tune.py solve`
+
+Design the lineups, then let the solver do the balancing. Don't steer levels, swaps and reference teams by hand.
+
+```powershell
+python tools/stages/tune.py solve --chapter 5                      # run in the background, takes minutes
+python tools/stages/tune.py apply                                  # write the solved stages
+python tools/stages/tune.py solve --chapter 5 --from stage_5_07    # after redesigning 5-7, keep 5-1 to 5-6
+```
+
+- It plays the pacing gate's own 24 accounts and seeds through the chapter. For each stage it picks a level. If no level works it tries single enemy swaps, up to three in a row. Then it finds an in-band reference team. The accounts that cleared the chosen version go on to the next stage.
+- It never replaces the boss, and never edits data. `apply` writes levels, enemies and reference teams up to the first unsolved stage. Rewards, names, omens and affixes stay yours.
+- Replacement enemies come from the families already in the chapter. Pass `--pool` with family or troop ids to choose them yourself.
+- Levels rise by at most 5 per stage, 15 on the finale and 40 on the chapter's first stage. `--max-step` changes the 5, and the finale gets three times that.
+- Its targets are tighter than the gates: 2.4–4.5 mean repeats on normal stages, 4.5–8.0 on bosses, and 2 points inside each reference band. Solved stages keep a margin for later balance changes.
+- Live progress is in `.godot/agent-cache/solve.log`. Accounts at the chapter entrance are saved, so later runs skip the earlier chapters.
+- `apply` refuses while a solve is running or was cut short. Don't start `verify.py` during a solve either: an import needs both engine slots and will wait for it.
+- `FAIL PACE` means no lineup it tried paces well. `FAIL REF` means no non-Legendary team lands in band. `STALLS` with many teams at their star level cap means players lack shards, so raise `universal_shards` rather than changing enemies. Redesign that stage and rerun with `--from`.
+- After applying, still run `tune.py audit --chapter N` and `tune.py pacing`. They are the real gates.
+
 ## Repeated simulations
 
 - `python tools/stages/sim.py stage_01 stage_10 stage_3_07 --seeds 200 --json` runs several stages in one Godot launch. Shared options apply to every stage. JSON returns an ordered array for multiple stages and the original object for one. Invalid input fails the batch.
@@ -19,6 +39,7 @@ Chapter creation checks all resources and destination conflicts before writing t
 
 | Tool | What it does | Mode | Exit codes |
 |---|---|---|---|
+| `tune.py solve` / `apply` (+ `solve_run.gd`) | **Balances a whole chapter in one run:** level, enemy swaps and reference team per stage, in play order. | Headless Godot | `0` solved, `100` unsolved stage, `2` bad input |
 | `tune.py` (+ `tune_run.gd`) | Balances stages against **both** difficulty gates: reference band (`audit` / `<stage_id>`) and fresh-account repeat clears (`pacing`). Supports `--json`. | Headless Godot | `0` ok, `100` gate failed, `2` bad input |
 | `sim.py` (+ `sim_run.gd`) | Fast single-stage simulator: reference win rate, custom `--team` / `--ref`, enemy `--swap`, `--search`, and `--json`. | Headless Godot | `0` ok, `2` bad input |
 | `find_ref.py` (+ `find_ref_run.gd`) | Screens non-Legendary single-slot swaps (`0..seeds-1`) to find clean in-band reference teams. Supports `--level`, `--swap`, `--pool`, `--json`. | Headless Godot | `0` ok, `2` bad input |
@@ -47,6 +68,8 @@ Chapter creation checks all resources and destination conflicts before writing t
 ## Agent Workflows
 
 ### A. Tuning Existing Stages / Chapters
+
+Use `solve` for a chapter or a run of stages. Use the steps below to adjust a single stage by hand.
 
 1. **Audit all reference bands in one boot:**
    ```powershell
@@ -96,16 +119,24 @@ Chapter creation checks all resources and destination conflicts before writing t
      --start-level 156 --end-level 174 --dry-run
    ```
    Remove `--dry-run` to write files (pass `--force` to overwrite).
-2. **Register a new chapter** in:
-   - Nothing in the catalog: it loads every `chapter_N.tres` in number order. [catalog.gd](../../scripts/meta/catalog.gd)
-   - `FINAL_LEVELS` and any chapter-specific mechanic rules in the content tests. [content_test.gd](../../tests/content/content_test.gd)
-3. **Import and validate** (`python tools/verify.py --fast`), then run Workflow A (`tune.py audit --chapter N`, `tune.py pacing`, `edit_stage.py`, `find_ref.py`) until both gates pass.
+   Bosses from Chapter 2 on must be **new** boss-only Legendaries. A summonable troop used as a boss drops out of the summon pool and fails the content tests. Create the three troops first and pass them with `--bosses`.
+2. **Set the chapter's rules in** [content_test.gd](../../tests/content/content_test.gd): `FINAL_LEVELS`, the roster count if troops were added, and any chapter mechanic. The catalog finds `chapter_N.tres` by itself.
+3. **Check the content rules before balancing (~10 s).** They cover boss rules, troop names, level order and gear, and are cheap to fix now:
+   ```powershell
+   python tools/verify.py --fast
+   python tools/check.py --skip-import --tests res://tests/content/content_test.gd
+   ```
+4. **Design all ten lineups** with `edit_stage.py --enemies`. Late-game accounts field four starred Legendaries, so in Chapter 4 normal stages needed one or two Legendaries: all-Common and Rare lineups were cleared first try. In a Chapter 5 trial the opposite held. Players were already at the Lv 80 cap, one Legendary was the most a normal stage could carry, and one finale boss stalled most accounts even beside Commons. When every swap in `solve.log` shows a pace near 30, the boss is the wall: weaken or replace it and rerun `--from` that stage.
+5. **Balance:** `tune.py solve --chapter N`, `tune.py apply`, then set `FINAL_LEVELS` to the new finale level.
+6. **Confirm:** `tune.py audit --chapter N`, `tune.py pacing`, then `python tools/verify.py`.
 
 ---
 
 ## Quick CLI Reference
 
 - **`tune.py`**:
+  - `tune.py solve --chapter N [--from STAGE] [--pool P] [--max-step 5]`
+  - `tune.py apply`
   - `tune.py audit [--chapter N] [--seeds 200] [--json]`
   - `tune.py pacing [--through-chapter N] [--accounts 24] [--json]`
   - `tune.py <stage_id> [--swap OLD=NEW ...] [--level N] [--ref a,b,c,d] [--sweep L1,L2,...] [--search --pool P] [--top 15] [--seeds N] [--proxy-seeds N] [--accounts N] [--json]`

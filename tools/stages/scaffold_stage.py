@@ -3,6 +3,7 @@
 Follows the project's content_test.gd conventions:
   - Bosses on stages 4, 7, 10 (with boss_troop, troop_shards=5, universal_shards=1, first_clear=250)
   - Strictly ascending levels, standard Gold (+160/stage) and XP potion (1 + level // 3) curves
+  - 1 universal shard per clear on every stage from Chapter 4 on
   - Valid ext_resource paths checked against res://data/
 
 Usage:
@@ -264,6 +265,8 @@ def main():
             args.base_gold + (i - 1) * 160,
             is_boss=is_boss,
             boss_troop=boss_troop,
+            # Update 064: without shards, late accounts sit at their star level cap and stall.
+            universal_shards=1 if is_boss or args.number >= 4 else 0,
         )
         out = DATA / "stages" / f"{sid}.tres"
         if args.dry_run:
@@ -281,7 +284,8 @@ def main():
         for out, content in outputs.items():
             out.write_text(content, encoding="utf-8")
             print(f"Wrote {out.relative_to(ROOT)}")
-        print("Next: register chapter in scripts/meta/catalog.gd and FINAL_LEVELS in tests/content/content_test.gd.")
+        print("Next: add the finale level to FINAL_LEVELS in tests/content/content_test.gd, then")
+        print("follow workflow B in tools/stages/README.md (content test first, then tune.py solve).")
     return 0
 
 

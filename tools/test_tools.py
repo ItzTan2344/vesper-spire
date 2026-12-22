@@ -1,6 +1,7 @@
 """Fast pure-Python unit tests for agent tools under tools/."""
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -291,6 +292,29 @@ class StageToolsTest(unittest.TestCase):
                     scaffold.main()
             self.assertEqual(list(stages.iterdir()), [existing])
             self.assertEqual(existing.read_text(), "keep")
+
+    def test_apply_writes_solved_stages_and_stops_at_the_first_unsolved(self):
+        from stages import tune
+
+        team = "iron_warden,prism_warden,hexwright_corvin,iron_banneret"
+        row = {"enemies": "ash_canticle,ash_seraph,astral_seer,mire_reaper", "ref_team": team}
+        with tempfile.TemporaryDirectory() as tmp:
+            solution = Path(tmp) / "solution.json"
+            solution.write_text(json.dumps([{**row, "stage": "stage_4_01", "level": 120, "ok": True},
+                                            {**row, "stage": "stage_4_02", "level": 121, "ok": False}]))
+            with patch.object(Path, "write_text") as write, patch("builtins.print"):
+                trace = Path(tmp) / "solve.log"
+                open(trace, "w").close()
+                with self.assertRaisesRegex(SystemExit, "still running"):
+                    tune.apply_solution(solution, trace)
+                with open(trace, "w") as log:
+                    log.write("finished\n")
+                self.assertEqual(tune.apply_solution(solution, trace), 100)
+        write.assert_called_once()
+        content = write.call_args.args[0]
+        self.assertIn("level = 120", content)
+        self.assertIn("mire_reaper", content)
+        self.assertIn("universal_shards = 1", content)  # untouched fields survive
 
 
 class CleanupTest(unittest.TestCase):

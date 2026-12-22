@@ -79,13 +79,14 @@ static func clear_stage(
 	catalog: Catalog,
 	index: int,
 	battle_rng: RandomNumberGenerator,
-	reward_rng: RandomNumberGenerator
+	reward_rng: RandomNumberGenerator,
+	max_attempts := MAX_ATTEMPTS
 ) -> int:
 	var stage := catalog.stages[index]
 	var foes := StageFlow.enemy_team(stage, catalog.balance)
 	var repeats := 0
 	prepare_team(save, catalog, reward_rng)
-	for _attempt in MAX_ATTEMPTS:
+	for _attempt in max_attempts:
 		var team := StageFlow.player_team(save, catalog)
 		if StageFlow.simulate(save, stage, catalog, battle_rng.randi(), team, foes):
 			StageFlow.resolve(save, stage, true, catalog, reward_rng)
