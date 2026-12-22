@@ -75,6 +75,27 @@ func test_status_aura_follows_card_statuses_and_reduce_effects() -> void:
 	GameState.save.reduce_effects = reduce
 
 
+func test_status_seals_fit_the_card_and_the_aura_fades_out() -> void:
+	var troop: TroopData = Catalog.load_default().troops[&"ihara"]
+	var card: TroopCard = auto_free(TroopCard.new())
+	add_child(card)
+	card.setup_troop(troop, troop.base_stats, 1, 1, 5)
+	var reduce := GameState.save.reduce_effects
+	GameState.save.reduce_effects = false
+	for status: int in EffectData.Status.values():
+		card.add_status(status)
+	var row: HBoxContainer = card.get("_statuses")
+	assert_int(row.get_child_count()).is_equal(EffectData.Status.size())
+	assert_float(row.get_combined_minimum_size().x).is_less_equal(TroopCard.STATUS_ROW)
+	var aura: StatusAura = card.get("_aura")
+	for status: int in EffectData.Status.values():
+		card.remove_status(status)
+	assert_int(row.get_child_count()).is_equal(0)
+	aura._process(1.0)
+	assert_bool(aura.is_processing()).is_false()
+	GameState.save.reduce_effects = reduce
+
+
 func test_legendary_skill_2_plays_the_signature_cut_in() -> void:
 	var runner := scene_runner(BATTLE_SCENE)
 	var battle: BattleScreen = runner.scene()

@@ -10,17 +10,9 @@ const SIZE := Vector2(150, 206)
 const PORTRAIT_SHADER := preload("res://assets/shaders/portrait.gdshader")
 const FRAME_PATH := "res://assets/cards/frames/%s.svg"
 const ACTIVE_BORDER := Palette.GOLD
-## Status -> GameIcon kind. Buff/debuff arrows come from EffectData.status_sign.
-const STATUS_ICONS := {
-	EffectData.Status.BURN: &"fire",
-	EffectData.Status.STUN: &"star",
-	EffectData.Status.ATK_UP: &"atk",
-	EffectData.Status.ATK_DOWN: &"atk",
-	EffectData.Status.DEF_UP: &"def",
-	EffectData.Status.DEF_DOWN: &"def",
-	EffectData.Status.SPD_UP: &"spd",
-	EffectData.Status.SPD_DOWN: &"spd",
-}
+## Status seal size, and the width they may fill beside the family icon.
+const STATUS_PX := 25.0
+const STATUS_ROW := 110.0
 
 static var _frame_cache := {}
 static var _framed_style_cache := {}
@@ -181,13 +173,13 @@ func _build() -> void:
 	_statuses.add_theme_constant_override("separation", 2)
 	_statuses.alignment = BoxContainer.ALIGNMENT_END
 	_statuses.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	_statuses.offset_top = -22
+	_statuses.offset_top = -STATUS_PX - 4
 	_statuses.offset_bottom = -3
 	_statuses.offset_right = -4
 	_statuses.mouse_filter = MOUSE_FILTER_IGNORE
 	portrait.add_child(_statuses)
 	_aura = StatusAura.new()
-	add_child(_aura)
+	_aura.attach(self)
 	_skull = GameIcon.make(&"skull", 0, Color(0.85, 0.85, 0.9, 0.9))
 	_fill(_skull)
 	_skull.offset_top = 22
@@ -580,35 +572,63 @@ func _reset_motion() -> void:
 
 
 func add_status(status: int) -> void:
-	remove_status(status)
-	var direction := EffectData.status_sign(status)
-	var arrow := &"up" if direction > 0 else (&"down" if direction < 0 else &"")
-	var badge := PanelContainer.new()
+	_drop_badge(status)
+	var badge := StatusSeal.make(status, STATUS_PX)
 	badge.name = "Status%d" % status
-	var tint := (
-		Palette.GOOD if direction > 0 else (Palette.BAD if direction < 0 else Color("f5b041"))
-	)
-	badge.add_theme_stylebox_override("panel", _round_style(Color(0, 0, 0, 0.7), tint, 2))
-	badge.mouse_filter = MOUSE_FILTER_IGNORE
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 0)
-	badge.add_child(row)
-	row.add_child(GameIcon.make(STATUS_ICONS.get(status, &"star"), 13))
-	if arrow:
-		row.add_child(GameIcon.make(arrow, 9, tint))
 	_statuses.add_child(badge)
+	_fit_statuses()
+	badge.scale = Vector2.ONE * 1.8
+	badge.create_tween().tween_property(badge, "scale", Vector2.ONE, 0.25).set_trans(
+		Tween.TRANS_BACK
+	)
 	if not GameState.save.reduce_effects:
 		_aura.add(status)
-	badge.scale = Vector2(1.6, 1.6)
-	badge.create_tween().tween_property(badge, "scale", Vector2.ONE, 0.2)
+		_stamp(status)
 
 
 func remove_status(status: int) -> void:
 	_aura.remove(status)
+	_drop_badge(status)
+	_fit_statuses()
+
+
+## Burn ticks make the card's fire surge.
+func flare_burn() -> void:
+	_aura.flare()
+
+
+func _drop_badge(status: int) -> void:
 	var badge := _statuses.get_node_or_null("Status%d" % status)
 	if badge:
 		_statuses.remove_child(badge)
 		badge.queue_free()
+
+
+## Overlaps the seals once they would run into the family icon.
+func _fit_statuses() -> void:
+	var count := _statuses.get_child_count()
+	var gap := 2
+	if count > 1:
+		gap = mini(gap, floori((STATUS_ROW - count * STATUS_PX) / (count - 1)))
+	_statuses.add_theme_constant_override("separation", gap)
+
+
+## The seal slams onto the portrait as the status lands, below the floating numbers.
+func _stamp(status: int) -> void:
+	var stamp := StatusSeal.make(status, 46)
+	_statuses.get_parent().add_child(stamp)
+	stamp.position = Vector2((SIZE.x - 8 - stamp.size.x) / 2, 54)
+	stamp.scale = Vector2.ONE * 1.7
+	stamp.modulate.a = 0.0
+	var tween := stamp.create_tween()
+	tween.tween_property(stamp, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(
+		Tween.EASE_OUT
+	)
+	tween.parallel().tween_property(stamp, "modulate:a", 0.95, 0.08)
+	tween.tween_interval(0.22)
+	tween.tween_property(stamp, "modulate:a", 0.0, 0.22)
+	tween.parallel().tween_property(stamp, "scale", Vector2.ONE * 0.6, 0.22)
+	tween.tween_callback(stamp.queue_free)
 
 
 func clear_statuses() -> void:

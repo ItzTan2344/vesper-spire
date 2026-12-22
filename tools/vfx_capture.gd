@@ -114,7 +114,7 @@ func _capture_statuses(out: String, all: Array, passives: bool) -> void:
 		4: [st.DEF_DOWN],
 		5: [st.ATK_DOWN, st.BURN],
 		6: [st.SPD_DOWN, st.STUN],
-		7: [st.DEF_UP],
+		7: [st.ATK_DOWN],
 	}
 	for id: int in plan:
 		for status: int in plan[id]:

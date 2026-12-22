@@ -436,20 +436,9 @@ func _status_section(
 		var card_row := HBoxContainer.new()
 		card_row.add_theme_constant_override("separation", 12)
 
-		var badge := PanelContainer.new()
+		var badge := StatusSeal.make(status, 48)
 		badge.name = "StatusBadge"
-		badge.custom_minimum_size = Vector2(46, 46)
 		badge.size_flags_vertical = SIZE_SHRINK_CENTER
-		var bstyle := Palette.panel_style(Color(accent, 0.16), Color(accent, 0.75), 10)
-		bstyle.set_border_width_all(2)
-		bstyle.set_content_margin_all(6)
-		bstyle.shadow_size = 0
-		badge.add_theme_stylebox_override("panel", bstyle)
-		var icon_kind: StringName = TroopCard.STATUS_ICONS.get(status, &"star")
-		var icon := GameIcon.make(icon_kind, 26, accent)
-		icon.size_flags_horizontal = SIZE_SHRINK_CENTER
-		icon.size_flags_vertical = SIZE_SHRINK_CENTER
-		badge.add_child(icon)
 		card_row.add_child(badge)
 
 		var text_col := VBoxContainer.new()

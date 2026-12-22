@@ -5,6 +5,7 @@ Read the Updates index before doing anything, then the updates it lists. `Update
 ## Working rules
 - **Never spawn subagents, delegates or child agents in any form unless the user asks.** If a task seems to need them, explain why and wait for approval first.
 - Work **one update at a time**. Every piece of work gets its own numbered file in `Updates/` (format in `Updates/README.md`), and goes in the README index. Don't start the next update until the user approves the current one.
+- When another agent is using the checkout, work in a git worktree at `D:\vesper_spire-<branch>`. After its branch is merged, remove the worktree with `git worktree remove` and delete the local branch. Leave no files behind.
 - If you need a design decision `Updates/` doesn't cover, don't invent one silently. Record each new decision in the current update file. How to settle it depends on size:
   - **Small tasks** (tweaks, fixes, one screen or script, small content): pick a sensible default, note it in the current update file, and tell the user afterwards. Don't ask.
   - **Small-to-medium tasks** (a contained feature inside an existing system, or a choice with limited gameplay impact): ask the user a short direct question.

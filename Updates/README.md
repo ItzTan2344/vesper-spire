@@ -99,3 +99,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 065 | [Godot skills for every agent](065-shared-godot-skills.md) | approved (2026-12-22) |
 | 066 | [Chapter solver](066-chapter-solver.md) | approved (2026-12-22) |
 | 067 | [GitHub overview refresh and chapter scenery](067-github-overview-refresh.md) | approved (2026-12-22) |
+| 068 | [Status effect visuals](068-status-effect-visuals.md) | approved (2026-12-22) |

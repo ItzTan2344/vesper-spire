@@ -17,7 +17,7 @@ belong here. [scripts/](../scripts/README.md)
 | `duel/` | Rival Duels: five daily rivals, rank and attempts, plus the Practice Skirmish sandbox (`skirmish_panel`) |
 | `missions/` | Daily Missions with a progress track (`mission_track`), Claim / Claim All buttons and the all-done bonus |
 | `settings/` | Volume, default battle speed, Reduce Effects, reset save |
-| `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, top bar, `content`), `Palette`, `GameIcon`, and `theme.tres` |
+| `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, top bar, `content`), `Palette`, `GameIcon`, `StatusSeal` (status effect emblem), and `theme.tres` |
 
 ## Rules
 

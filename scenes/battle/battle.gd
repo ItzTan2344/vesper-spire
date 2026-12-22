@@ -15,7 +15,6 @@ const STRONG_COLOR := Color("ff9f43")
 const WEAK_COLOR := Color("aab7b8")
 const CRIT_COLOR := Color("f4d03f")
 const HEAL_COLOR := Color("58d68d")
-const STATUS_COLOR := Color("af7ac5")
 const STAGES := "res://scenes/stages/stages.tscn"
 const SPIRE := "res://scenes/spire/spire.tscn"
 const DUEL := "res://scenes/duel/duel.tscn"
@@ -353,7 +352,7 @@ func _show(event: BattleEvent) -> float:
 			wait = 0.12
 		BattleEvent.Type.STATUS_APPLIED:
 			var status_name := SkillText.status_name(event.status)
-			_float_text(_cards[event.target], status_name, STATUS_COLOR, 20)
+			_float_text(_cards[event.target], status_name, StatusSeal.tint(event.status), 22)
 			_cards[event.target].add_status(event.status)
 			if EffectData.status_sign(event.status) > 0:
 				_cards[event.target].play_support_glow(Palette.GOOD)
@@ -378,7 +377,7 @@ func _show(event: BattleEvent) -> float:
 			_show_domain_stats(null, -1)
 			_domain_fx.on_expired()
 		BattleEvent.Type.TURN_SKIPPED:
-			_float_text(_cards[event.actor], "Stunned", STATUS_COLOR, 20)
+			_float_text(_cards[event.actor], "Stunned", StatusSeal.tint(EffectData.Status.STUN), 22)
 			wait = 0.3
 		BattleEvent.Type.PASSIVE_TRIGGERED:
 			var passive := sim.units[event.actor].troop.passive
@@ -547,6 +546,7 @@ func _show_damage(event: BattleEvent) -> float:
 		hit_tint = Palette.element(_last_cast_element)
 	if event.status == EffectData.Status.BURN:
 		card.play_hit_recoil(Vector2(0.0, 0.45), false, BURN_COLOR)
+		card.flare_burn()
 	else:
 		var knock := _knock_direction(event.actor, event.target)
 		card.play_hit_recoil(knock, event.crit or _last_cast_active, hit_tint)

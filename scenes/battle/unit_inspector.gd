@@ -240,8 +240,7 @@ func _add_statuses(unit_id: int) -> void:
 	flow.add_theme_constant_override("v_separation", 4)
 	_body.add_child(flow)
 	for status: int in list:
-		var pos := EffectData.status_sign(status) > 0
-		var color := Palette.GOOD if pos else Palette.BAD
+		var color := StatusSeal.tint(status)
 		var pill := PanelContainer.new()
 		var style := Palette.panel_style(Color(color, 0.2), color, 6)
 		style.set_border_width_all(1)
@@ -250,7 +249,11 @@ func _add_statuses(unit_id: int) -> void:
 		style.content_margin_right = 7
 		pill.add_theme_stylebox_override("panel", style)
 		pill.tooltip_text = SkillText.STATUS_INFO[status][1]
-		pill.add_child(Screen.label(SkillText.status_name(status), 12, color.lightened(0.2)))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 5)
+		row.add_child(StatusSeal.make(status, 22))
+		row.add_child(Screen.label(SkillText.status_name(status), 13, color.lightened(0.2)))
+		pill.add_child(row)
 		flow.add_child(pill)
 
 

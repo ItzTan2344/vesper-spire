@@ -95,7 +95,7 @@ func test_index_status_cards_and_records_dashboard() -> void:
 	var runner := scene_runner("res://scenes/index/index.tscn")
 	var screen: Node = runner.scene()
 	screen.show_tab(3)
-	var badges := screen.find_children("StatusBadge", "PanelContainer", true, false)
+	var badges := screen.find_children("StatusBadge", "StatusSeal", true, false)
 	assert_int(badges.size()).is_equal(SkillText.STATUS_INFO.size())
 	assert_str(H.labels(screen)).contains("Buffs")
 	assert_str(H.labels(screen)).contains("Debuffs & Control")

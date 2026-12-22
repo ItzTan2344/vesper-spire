@@ -49,6 +49,7 @@ const KINDS: Array[StringName] = [
 	&"veil",
 	&"ward",
 	&"hex",
+	&"stun",
 ]
 ## Star slots in a row. Stars past this start a new tier that recolors slots from the left.
 const STAR_SLOTS := 6
@@ -75,6 +76,7 @@ const DEFAULT_COLORS := {
 	&"veil": Color("b8a8ff"),
 	&"ward": Color("8fd3ff"),
 	&"hex": Color("c77dff"),
+	&"stun": Color("ffe27a"),
 }
 
 @export var kind: StringName = &"star":
@@ -357,6 +359,13 @@ func _draw() -> void:
 			_poly([_v(0.36, 0.08), _v(0.6, 0.42), _v(0.42, 0.92), _v(0.2, 0.5)], c)
 			_poly([_v(0.68, 0.22), _v(0.86, 0.5), _v(0.68, 0.86), _v(0.54, 0.56)], c.darkened(0.2))
 			_poly([_v(0.36, 0.08), _v(0.6, 0.42), _v(0.4, 0.46)], lighter)
+		&"stun":
+			# A dizzy spiral with a spark at its tail.
+			var spiral := PackedVector2Array()
+			for i in 34:
+				spiral.append(_v(0.46, 0.54) + Vector2.from_angle(i * 0.36) * (0.03 + i * 0.0115))
+			draw_polyline(spiral, c, 0.1, true)
+			_star_shape(_v(0.8, 0.2), 0.2, 0.07, lighter)
 		&"star":
 			_star_shape(_v(0.5, 0.53), 0.48, 0.2, c, color_2)
 		&"lock":
