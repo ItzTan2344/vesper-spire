@@ -139,6 +139,8 @@ func _check_one_banner(banner: BannerData, catalog: Catalog, families: Dictionar
 	var where := banner.resource_path
 	if banner.featured_family and not families.has(banner.featured_family):
 		_problem(where, "unknown featured family '%s'" % banner.featured_family)
+	if banner.featured_family and (banner.featured_share <= 0.0 or banner.featured_share >= 1.0):
+		_problem(where, "featured_share must be between 0 and 1")
 	for rarity: StringName in banner.rates:
 		if StringName(rarity) not in TroopData.RARITIES:
 			_problem(where, "rate for unknown rarity '%s'" % rarity)

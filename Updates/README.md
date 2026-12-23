@@ -102,3 +102,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 068 | [Status effect visuals](068-status-effect-visuals.md) | approved (2026-12-22) |
 | 069 | [DEF armor and battle menu](069-def-armor-battle-menu.md) | approved (2026-12-22) |
 | 070 | [Split the battle screen](070-split-battle-screen.md) | approved (2026-12-22) |
+| 071 | [Featured banner rates and guarantee](071-featured-banner-rates.md) | approved (2026-12-23) |

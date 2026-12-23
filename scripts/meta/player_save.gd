@@ -69,6 +69,8 @@ var team_presets: Array[Array] = []
 var cleared := {}
 ## Banner id -> summons since that banner's last pity-rarity pull. Missing = 0.
 var pity := {}
+## Banner id -> true when that banner's next pity-rarity pull must be featured. Missing = false.
+var featured_due := {}
 ## Lifetime records for the Index's Records tab. Missing in older saves (read as 0).
 var battles_won := 0
 var battles_lost := 0
@@ -246,6 +248,7 @@ func to_dict() -> Dictionary:
 		"team_presets": preset_dicts,
 		"cleared": cleared.keys().map(func(id: StringName) -> String: return String(id)),
 		"pity": pity,
+		"featured_due": featured_due,
 		"ascent_boons": ascent_boons,
 		"ascent_offer": ascent_offer,
 		"daily_base": daily_base,
@@ -313,6 +316,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 			return null
 		result.cleared[StringName(id)] = true
 	if not result._load_pity(data.get("pity", {})):
+		return null
+	if not result._load_featured_due(data.get("featured_due", {})):
 		return null
 	if not result._load_ascent(data) or not result._load_daily(data):
 		return null
@@ -443,6 +448,16 @@ func _load_pity(saved: Variant) -> bool:
 		if not _is_id(banner_id) or not _is_count(saved[banner_id]):
 			return false
 		pity[String(banner_id)] = int(saved[banner_id])
+	return true
+
+
+func _load_featured_due(saved: Variant) -> bool:
+	if not saved is Dictionary:
+		return false
+	for banner_id: Variant in saved:
+		if not _is_id(banner_id) or not saved[banner_id] is bool:
+			return false
+		featured_due[String(banner_id)] = saved[banner_id]
 	return true
 
 

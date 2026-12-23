@@ -16,6 +16,7 @@ func test_round_trip_through_json_keeps_everything() -> void:
 	var catalog := Catalog.load_default()
 	var save := H.new_save(catalog)
 	save.pity = {"standard": 7}
+	save.featured_due = {"astral_conclave": true}
 	save.cleared[&"stage_01"] = true
 	save.volume = 0.5
 	save.reduce_effects = true
@@ -143,6 +144,8 @@ func test_load_rejects_bad_numbers_and_truncated_skill_levels() -> void:
 	assert_object(PlayerSave.from_dict({"gold": -1})).is_null()
 	assert_object(PlayerSave.from_dict({"pity": 2.5})).is_null()
 	assert_object(PlayerSave.from_dict({"pity": {"standard": -1}})).is_null()
+	assert_object(PlayerSave.from_dict({"featured_due": {"astral_conclave": 1}})).is_null()
+	assert_dict(PlayerSave.from_dict({}).featured_due).is_empty()
 	# Saves before Update 039 kept one pity number; it becomes the Standard Banner's.
 	assert_dict(PlayerSave.from_dict({"pity": 12.0}).pity).is_equal({"standard": 12})
 	(

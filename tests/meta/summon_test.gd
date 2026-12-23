@@ -148,8 +148,65 @@ func test_featured_banner_rates_up_its_family_and_ignores_focus() -> void:
 	for result in Summon.pull(save, catalog, 400, H.rng(4), banner):
 		if result.troop.family == banner.featured_family:
 			featured += 1
-	# ×8 weight makes the featured family about half of every rarity tier.
+	# featured_share makes the featured family half of every rarity tier.
 	assert_int(featured).is_between(160, 260)
+
+
+func test_featured_share_holds_in_every_tier() -> void:
+	for banner in catalog.banners:
+		if banner.featured_family == &"":
+			continue
+		var odds := Summon.next_pull_rates(banner, banner.featured_family, 0)
+		var tiers := {}
+		for troop in banner.pool:
+			if troop.family == banner.featured_family:
+				tiers[troop.rarity] = tiers.get(troop.rarity, 0.0) + odds[troop.id]
+		for rarity: StringName in banner.rates:
+			assert_float(tiers[rarity]).is_equal_approx(
+				banner.rates[rarity] * banner.featured_share, 0.0001
+			)
+
+
+func test_a_missed_featured_legendary_guarantees_the_next_one() -> void:
+	var banner := _featured()
+	var key := String(banner.id)
+	var rng := H.rng(11)
+	var due := false
+	var misses := 0
+	for i in 60:
+		save.crystals = banner.cost
+		save.pity[key] = banner.pity - 1
+		var troop: TroopData = Summon.pull(save, catalog, 1, rng, banner)[0].troop
+		var is_featured := troop.family == banner.featured_family
+		if due:
+			assert_bool(is_featured).is_true()
+		due = not is_featured
+		misses += int(due)
+		assert_bool(save.featured_due[key]).is_equal(due)
+	assert_int(misses).is_greater(0)
+
+
+func test_featured_guarantee_shows_in_the_odds_and_survives_other_pulls() -> void:
+	var banner := _featured()
+	var key := String(banner.id)
+	save.featured_due[key] = true
+	var odds := Summon.next_pull_rates(banner, banner.featured_family, banner.pity - 1, true)
+	var featured := 0.0
+	for troop in banner.pool:
+		if troop.family == banner.featured_family:
+			featured += odds[troop.id]
+	assert_float(featured).is_equal_approx(1.0, 0.0001)
+	# A Standard Legendary leaves the featured banner's guarantee alone.
+	save.pity.standard = catalog.banner.pity - 1
+	Summon.pull(save, catalog, 1, H.rng())
+	assert_dict(save.featured_due).is_equal({key: true})
+
+
+func test_focus_on_a_family_outside_the_pool_is_no_rate_up() -> void:
+	save.focus_family = _featured().featured_family
+	assert_str(String(Summon.focus_of(catalog.banner, save))).is_empty()
+	save.focus_family = &"hollowborn"
+	assert_str(String(Summon.focus_of(catalog.banner, save))).is_equal("hollowborn")
 
 
 func test_each_banner_keeps_its_own_pity() -> void:

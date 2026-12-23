@@ -15,4 +15,6 @@ extends Resource
 @export var focus_weight: float = 2.0
 ## A featured banner always rates up this family and ignores the player's focus (&"" = none).
 @export var featured_family: StringName = &""
+## Featured banners: the featured family's share of every rarity tier, between 0 and 1.
+@export var featured_share: float = 0.0
 @export var pool: Array[TroopData] = []

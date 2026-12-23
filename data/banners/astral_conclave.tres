@@ -76,6 +76,6 @@ rates = {
 }
 pity = 50
 pity_rarity = &"legendary"
-focus_weight = 8.0
 featured_family = &"astral_conclave"
+featured_share = 0.5
 pool = Array[ExtResource("2_troop")]([ExtResource("3_1"), ExtResource("3_2"), ExtResource("3_3"), ExtResource("3_4"), ExtResource("3_5"), ExtResource("3_6"), ExtResource("3_7"), ExtResource("3_8"), ExtResource("3_9"), ExtResource("3_10"), ExtResource("3_11"), ExtResource("3_12"), ExtResource("3_13"), ExtResource("3_14"), ExtResource("3_15"), ExtResource("3_16"), ExtResource("3_17"), ExtResource("3_18"), ExtResource("3_19"), ExtResource("3_20"), ExtResource("3_21"), ExtResource("3_22"), ExtResource("3_23"), ExtResource("3_24"), ExtResource("3_25"), ExtResource("3_26"), ExtResource("3_27"), ExtResource("3_28"), ExtResource("3_29"), ExtResource("3_30"), ExtResource("3_31"), ExtResource("3_32"), ExtResource("3_33"), ExtResource("3_34"), ExtResource("3_35"), ExtResource("3_36"), ExtResource("3_37"), ExtResource("3_38"), ExtResource("3_39"), ExtResource("3_40"), ExtResource("3_41"), ExtResource("3_42"), ExtResource("3_43"), ExtResource("3_44"), ExtResource("3_45"), ExtResource("3_46"), ExtResource("3_47"), ExtResource("3_48"), ExtResource("3_49"), ExtResource("3_50"), ExtResource("3_51"), ExtResource("3_52"), ExtResource("3_53"), ExtResource("3_54"), ExtResource("3_55"), ExtResource("3_56"), ExtResource("3_57"), ExtResource("3_58"), ExtResource("3_59"), ExtResource("3_60")])

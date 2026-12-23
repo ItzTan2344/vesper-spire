@@ -19,7 +19,7 @@ these numbers in scripts.
 | `boons/` | 12 Ascent boons (team-wide bonuses for one run, each common, rare or epic) | Every file in the folder |
 | `missions/` | 7 daily missions | Every file in the folder |
 | `achievements/` | 30 lifetime achievements (badges, no rewards) | Every file in the folder |
-| `banners/` | The Standard Banner, plus featured banners (`featured_family` set) for Astral Conclave and Prism Wardens | Standard directly, the rest from the folder |
+| `banners/` | The Standard Banner, plus featured banners (`featured_family` and `featured_share` set) for Astral Conclave and Prism Wardens | Standard directly, the rest from the folder |
 | `skills/` | `strike.tres`, the shared basic attack | Through troops |
 
 ## Changing content

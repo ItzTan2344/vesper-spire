@@ -140,11 +140,12 @@ func _banner_panel() -> PanelContainer:
 	var name_label := heading(banner.display_name, 38)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	art_column.add_child(name_label)
-	var families := GameState.catalog.balance.families
-	if banner.featured_family:
-		families = families.filter(
-			func(family: FamilyData) -> bool: return family.id == banner.featured_family
-		)
+	var families := GameState.catalog.balance.families.filter(
+		func(family: FamilyData) -> bool:
+			if banner.featured_family:
+				return family.id == banner.featured_family
+			return Summon.has_family(banner, family.id)
+	)
 	var sigils := VBoxContainer.new()
 	sigils.add_theme_constant_override("separation", 8)
 	var icon_px := 32.0 if families.size() > 4 else 40.0
@@ -156,11 +157,11 @@ func _banner_panel() -> PanelContainer:
 			sigil_row.add_child(GameIcon.make(families[i].id, icon_px))
 		sigils.add_child(sigil_row)
 	art_column.add_child(sigils)
-	var tagline := "All %d archetypes recruit here" % families.size()
+	var tagline := "%d archetypes recruit here" % families.size()
 	if banner.featured_family:
 		tagline = (
-			"%s ×%d rate-up · exclusive troops"
-			% [family_name(banner.featured_family), roundi(banner.focus_weight)]
+			"%s %d%% rate-up · exclusive troops"
+			% [family_name(banner.featured_family), roundi(banner.featured_share * 100)]
 		)
 	var featured := label(tagline, 16, Palette.TEXT)
 	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -180,6 +181,8 @@ func _banner_panel() -> PanelContainer:
 	if left <= 1:
 		guarantee = "Next summon: guaranteed %s." % rarity_name
 	box.add_child(label(guarantee, 18, Palette.rarity(banner.pity_rarity)))
+	if banner.featured_family:
+		box.add_child(_featured_rule(banner, 15))
 	var pity := ProgressBar.new()
 	pity.custom_minimum_size.y = 10
 	pity.show_percentage = false
@@ -227,6 +230,21 @@ func _banner_panel() -> PanelContainer:
 	return frame
 
 
+## Says whether the banner's next pity-rarity pull is sure to be featured.
+func _featured_rule(banner: BannerData, font_size: int) -> Label:
+	var words := [String(banner.pity_rarity).capitalize(), family_name(banner.featured_family)]
+	var rule: Label
+	if GameState.save.featured_due.get(String(banner.id), false):
+		rule = label("Your next %s is guaranteed %s." % words, font_size, Palette.GOLD)
+	else:
+		rule = label(
+			"If your next %s isn't %s, the one after is." % words, font_size, Palette.MUTED
+		)
+	rule.name = "FeaturedRule"
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD
+	return rule
+
+
 func _focus_picker(banner: BannerData, save: PlayerSave) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -241,6 +259,8 @@ func _focus_picker(banner: BannerData, save: PlayerSave) -> HBoxContainer:
 	picker.select(0)
 	var rate_tag := " (×%d rate)" % roundi(banner.focus_weight)
 	for family: FamilyData in GameState.catalog.balance.families:
+		if not Summon.has_family(banner, family.id):
+			continue
 		picker.add_item(family.display_name + rate_tag)
 		var index := picker.item_count - 1
 		picker.set_item_metadata(index, family.id)
@@ -281,9 +301,10 @@ func _spotlight_panel() -> VBoxContainer:
 	if focus:
 		header.add_child(GameIcon.make(focus, 28))
 		header.add_child(heading("%s Spotlight" % family_name(focus), 26, accent))
-		header.add_child(
-			chip_panel(&"up", "×%d Rate-Up" % roundi(banner.focus_weight), 14, Palette.GOLD)
-		)
+		var rate_up := "×%d Rate-Up" % roundi(banner.focus_weight)
+		if banner.featured_family:
+			rate_up = "%d%% Rate-Up" % roundi(banner.featured_share * 100)
+		header.add_child(chip_panel(&"up", rate_up, 14, Palette.GOLD))
 	else:
 		header.add_child(GameIcon.make(&"crystals", 26, Palette.rarity(&"legendary")))
 		header.add_child(heading("Featured Legendaries", 26, Palette.rarity(&"legendary")))
@@ -387,7 +408,8 @@ func show_rates() -> void:
 	var save := GameState.save
 	var focus_family := Summon.focus_of(banner, save)
 	var pity: int = save.pity.get(String(banner.id), 0)
-	var odds := Summon.next_pull_rates(banner, focus_family, pity)
+	var featured_due: bool = save.featured_due.get(String(banner.id), false)
+	var odds := Summon.next_pull_rates(banner, focus_family, pity, featured_due)
 	var box := VBoxContainer.new()
 	_rates.add_child(box)
 	var focus := family_name(focus_family) if focus_family else "All families"
@@ -395,6 +417,10 @@ func show_rates() -> void:
 	if pity + 1 >= banner.pity:
 		var rarity := String(banner.pity_rarity).capitalize()
 		box.add_child(label("Guaranteed %s" % rarity, 17, Palette.GOLD))
+	if banner.featured_family:
+		var share := roundi(banner.featured_share * 100)
+		box.add_child(label("%s is %d%% of every rarity." % [focus, share], 15, Palette.MUTED))
+		box.add_child(_featured_rule(banner, 15))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

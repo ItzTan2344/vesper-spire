@@ -20,11 +20,29 @@ func test_summon_banner_tabs_switch_to_the_featured_banner() -> void:
 	assert_object(runner.scene().find_child("FocusPicker", true, false)).is_not_null()
 	H.button_starting(runner.scene(), featured.display_name).pressed.emit()
 	assert_object(runner.scene().find_child("FocusPicker", true, false)).is_null()
-	assert_str(H.labels(runner.scene())).contains("Astral Conclave ×8 rate-up")
+	assert_str(H.labels(runner.scene())).contains("Astral Conclave 50% rate-up")
+	var rule: Label = runner.scene().find_child("FeaturedRule", true, false)
+	assert_str(rule.text).contains("the one after is")
+	GameState.save.featured_due[String(featured.id)] = true
+	runner.scene().call("refresh")
+	rule = runner.scene().find_child("FeaturedRule", true, false)
+	assert_str(rule.text).is_equal("Your next Legendary is guaranteed Astral Conclave.")
 	GameState.save.crystals = featured.cost
 	runner.scene().call("refresh")
 	H.button_starting(runner.scene(), "Summon ×1").pressed.emit()
 	assert_int(GameState.save.history.get(String(featured.id), []).size()).is_equal(1)
+
+
+func test_focus_picker_lists_only_families_in_the_pool() -> void:
+	GameState.save.focus_family = &"prism_wardens"
+	var runner := scene_runner("res://scenes/summon/summon.tscn")
+	var picker: OptionButton = runner.scene().find_child("FocusPicker", true, false)
+	assert_int(picker.selected).is_equal(0)
+	assert_int(picker.item_count).is_greater(1)
+	for index in range(1, picker.item_count):
+		var family: StringName = picker.get_item_metadata(index)
+		assert_bool(Summon.has_family(GameState.catalog.banner, family)).is_true()
+	assert_str(H.labels(runner.scene())).contains("Featured Legendaries")
 
 
 func test_summon_budget_tracks_balance_and_banner_pity() -> void:
