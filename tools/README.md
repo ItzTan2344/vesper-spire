@@ -30,7 +30,7 @@ Argument parsing errors return 2. See the stage guide for the individual stage t
 | `python tools/cleanup.py [--apply] [--only reports,cache,scratch,orphans,temp] [--check] [--json]` | **Leftover cleanup.** Dry-run by default; finds and safely removes `reports/` artifacts, `__pycache__`, untracked throwaway scratch scripts, orphan `.uid` files, and stale `godot-*` temp dirs | instant |
 | `python -m unittest discover -s tools -p "test_*.py"` | Fast pure-Python unit tests for agent tools (also run by `verify.py`) | ~2 s |
 | `python tools/playtest.py` | Bot accounts play the whole campaign (4 strategies × 20 seeds). Writes `reports/playtest.md` and `reports/playtest.json`. Use `--first-seed 7 --seeds 1` to replay seed 7 across the four strategies | minutes |
-| `python tools/playtest.py smoke` | Runs the scene test suites and walks the real Hub, battle, results, Back and Quit | ~20 s |
+| `python tools/playtest.py smoke` | Runs the scene test suites and walks the real Hub, battle, results, side menu and Quit | ~20 s |
 | `python tools/playtest.py visual --first-seed 0` | Rendered replay with screenshots in `reports/`. Needs a display | minutes |
 | `python tools/spire_playtest.py [--seeds 8] [--first-seed 0] [--output PATH]` | Bot accounts finish the campaign, then climb the Tower and run Ascents. Writes raw measurements to `reports/spire_playtest.json`. Exit 100 on a campaign stall, but results are still written | minutes |
 | `python tools/boon_sim.py [--team a,b,c,d] [--level N] [--floors 40,50] [--set "id=v1;v2"] [--json]` | Each Ascent boon's win-rate gain over no boon on Spire floors. `--set` tries new bonus values in memory only. Keep the no-boon win rate well below 100% or gains are hidden | ~1 min |
@@ -68,7 +68,7 @@ Follow taps with assertions because overlays or clipping can intercept them. The
 a signal directly. `key` sends a single key to the viewport. `fill:` clears a focused LineEdit.
 No OS keyboard, pointer or clipboard is used. Dumps and failed steps include visible focusable
 controls with centers, disabled state and current focus (*). JSON includes node paths and labels.
-Full verification exercises Team search, Back and keyboard navigation in the smoke-input step.
+Full verification exercises Team search, the side menu and keyboard navigation in the smoke-input step.
 
 For pixels use `python tools/capture.py screens --only hub` or
 `python tools/capture.py vfx --troops cinder_ghoul`. Running a scene directly bypasses isolation.

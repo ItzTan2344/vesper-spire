@@ -45,7 +45,7 @@ func _init() -> void:
 
 func _build() -> void:
 	var note := Screen.label(
-		"Test your team against any custom squad. Zero stakes, no rewards, no attempts spent.",
+		"Test your team against any squad. Practice costs no attempts and pays no rewards.",
 		15,
 		Palette.MUTED
 	)
@@ -54,7 +54,7 @@ func _build() -> void:
 	var controls := HBoxContainer.new()
 	controls.add_theme_constant_override("separation", 10)
 	add_child(controls)
-	controls.add_child(Screen.label("Enemy Level:", 16, Palette.TEXT))
+	controls.add_child(Screen.label("Enemy level", 16, Palette.TEXT))
 	controls.add_child(Screen.button("-5", _adjust_level.bind(-5)))
 	controls.add_child(Screen.button("-1", _adjust_level.bind(-1)))
 	_level_label = Screen.label("", 18, Palette.GOLD)
@@ -64,13 +64,13 @@ func _build() -> void:
 	controls.add_child(_level_label)
 	controls.add_child(Screen.button("+1", _adjust_level.bind(1)))
 	controls.add_child(Screen.button("+5", _adjust_level.bind(5)))
-	controls.add_child(Screen.button("Match Team", _match_team_level))
+	controls.add_child(Screen.button("Match my team", _match_team_level))
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
 	controls.add_child(spacer)
 
-	controls.add_child(Screen.label("Omen:", 16, Palette.TEXT))
+	controls.add_child(Screen.label("Omen", 16, Palette.TEXT))
 	_omen_picker = OptionButton.new()
 	_omen_picker.name = "OmenPicker"
 	_omen_picker.custom_minimum_size = Vector2(210, 38)
@@ -81,16 +81,16 @@ func _build() -> void:
 	_omen_picker.item_selected.connect(_on_omen_selected)
 	controls.add_child(_omen_picker)
 
-	var presets := HBoxContainer.new()
-	presets.add_theme_constant_override("separation", 10)
-	add_child(presets)
-	presets.add_child(Screen.label("Presets:", 15, Palette.MUTED))
-	var mirror := Screen.button("Mirror My Team", _use_mirror)
+	var squad := HBoxContainer.new()
+	squad.add_theme_constant_override("separation", 10)
+	add_child(squad)
+	squad.add_child(Screen.label("Enemy squad", 16))
+	var mirror := Screen.button("Mirror my team", _use_mirror)
 	mirror.name = "MirrorPreset"
-	presets.add_child(mirror)
-	var random_btn := Screen.button("Random Squad", _use_random)
+	squad.add_child(mirror)
+	var random_btn := Screen.button("Random squad", _use_random)
 	random_btn.name = "RandomPreset"
-	presets.add_child(random_btn)
+	squad.add_child(random_btn)
 
 	_slots_row = HBoxContainer.new()
 	_slots_row.add_theme_constant_override("separation", 12)
@@ -100,15 +100,17 @@ func _build() -> void:
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 14)
 	add_child(footer)
-	_sim_label = Screen.label("Run Sim ×20 for an instant win-rate check.", 16, Palette.MUTED)
+	_sim_label = Screen.label(
+		"Simulate %d battles to see your win rate." % SIM_FIGHTS, 16, Palette.MUTED
+	)
 	_sim_label.name = "SimResult"
 	_sim_label.size_flags_horizontal = SIZE_EXPAND_FILL
 	footer.add_child(_sim_label)
-	_sim_button = Screen.button("Sim ×%d" % SIM_FIGHTS, _run_sim)
+	_sim_button = Screen.button("Simulate", _run_sim)
 	_sim_button.name = "SimButton"
 	_sim_button.custom_minimum_size = Vector2(128, 46)
 	footer.add_child(_sim_button)
-	_fight_button = Screen.accent_button("Fight Skirmish", _start_fight)
+	_fight_button = Screen.accent_button("Fight", _start_fight)
 	_fight_button.name = "FightSkirmish"
 	_fight_button.custom_minimum_size = Vector2(168, 46)
 	footer.add_child(_fight_button)
@@ -129,40 +131,38 @@ func _refresh_slots() -> void:
 	_fight_button.disabled = not can_fight
 
 
-func _slot_card(slot: int) -> PanelContainer:
+func _slot_card(slot: int) -> VBoxContainer:
 	var id := enemy_ids[slot]
 	var troop: TroopData = GameState.catalog.troops.get(id) if id else null
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	col.size_flags_horizontal = SIZE_EXPAND_FILL
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_child(Screen.label(Screen.SLOT_NAMES[slot], 14, Palette.GOLD))
+	col.add_theme_constant_override("separation", 10)
+	var place := Screen.heading(Screen.SLOT_NAMES[slot], 20)
+	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(place)
 
-	var portrait_box := CenterContainer.new()
-	portrait_box.custom_minimum_size = Vector2(96, 96)
-	col.add_child(portrait_box)
+	var card: Control
 	if troop:
-		var frame := PanelContainer.new()
-		frame.custom_minimum_size = Vector2(92, 92)
-		var style := Palette.panel_style(Palette.PANEL, Palette.rarity(troop.rarity), 10)
-		style.set_border_width_all(2)
-		style.set_content_margin_all(2)
-		frame.add_theme_stylebox_override("panel", style)
-		frame.add_child(Screen.portrait(troop))
-		portrait_box.add_child(frame)
-		col.add_child(
-			Screen.label(
-				"%s · %s" % [String(troop.element).capitalize(), String(troop.role).capitalize()],
-				12,
-				Palette.MUTED
-			)
-		)
+		var balance := GameState.catalog.balance
+		var stats := Leveling.stats_at(troop.base_stats, enemy_level, balance.growth)
+		var troop_card := TroopCard.new()
+		troop_card.setup_troop(troop, stats, enemy_level, 0, 0)
+		card = troop_card
 	else:
-		portrait_box.add_child(Screen.label("(Empty)", 14, Palette.MUTED))
-		col.add_child(Screen.label("—", 12, Palette.MUTED))
+		var empty := Screen.label("Empty", 18, Palette.MUTED)
+		empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		card = Screen.panel(empty)
+		card.custom_minimum_size = TroopCard.SIZE
+	card.size_flags_horizontal = SIZE_SHRINK_CENTER
+	col.add_child(card)
 
 	var picker := OptionButton.new()
 	picker.name = "EnemySlot_%d" % slot
-	picker.custom_minimum_size.y = 36
+	picker.custom_minimum_size = Vector2(256, 38)
+	picker.size_flags_horizontal = SIZE_SHRINK_CENTER
+	picker.clip_text = true
 	picker.add_item("(Empty)", 0)
 	var selected := 0
 	for i in _sorted_troop_ids.size():
@@ -173,16 +173,12 @@ func _slot_card(slot: int) -> PanelContainer:
 	picker.select(selected)
 	picker.item_selected.connect(_on_slot_picked.bind(slot))
 	col.add_child(picker)
-
-	var accent := Palette.rarity(troop.rarity) if troop else Palette.LINE
-	var card := Screen.panel(col, accent)
-	card.size_flags_horizontal = SIZE_EXPAND_FILL
-	return card
+	return col
 
 
 func _adjust_level(delta: int) -> void:
 	enemy_level = clampi(enemy_level + delta, 1, Skirmish.max_level(GameState.catalog.balance))
-	_sim_label.text = "Level changed — run Sim ×%d to check odds." % SIM_FIGHTS
+	_sim_label.text = "The level changed. Simulate again to see your win rate."
 	_sim_label.add_theme_color_override("font_color", Palette.MUTED)
 	_refresh_slots()
 
@@ -224,7 +220,7 @@ func _run_sim() -> void:
 	)
 	var pct := roundi(float(result.win_rate) * 100.0)
 	_sim_label.text = (
-		"Win rate: %d%% (%d / %d)  ·  Avg %.1f rounds"
+		"Win rate: %d%% (%d / %d), %.1f rounds on average"
 		% [pct, result.wins, result.fights, result.avg_rounds]
 	)
 	_sim_label.add_theme_color_override("font_color", Screen.odds_color(result.win_rate))

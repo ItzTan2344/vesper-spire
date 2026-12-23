@@ -349,47 +349,58 @@ func _gear_tab() -> void:
 	for gear_id: StringName in GameState.save.gear.values():
 		copies[gear_id] = copies.get(gear_id, 0) + 1
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 4  # one row per slot, one column per tier
+	grid.size_flags_horizontal = SIZE_EXPAND_FILL
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	_scroll(content).add_child(grid)
 	for piece: GearData in pieces:
-		var box := VBoxContainer.new()
-		box.custom_minimum_size.x = 380
-		box.add_theme_constant_override("separation", 4)
-		var title := HBoxContainer.new()
-		title.add_theme_constant_override("separation", 8)
-		title.add_child(GameIcon.make(SLOT_ICONS[piece.slot], 22))
-		title.add_child(heading(piece.display_name, 20, Palette.TEXT))
-		box.add_child(title)
-		box.add_child(
-			label("Tier %d %s" % [piece.tier, String(piece.slot).capitalize()], 15, Palette.MUTED)
-		)
-		box.add_child(label(gear_stats(piece), 17, Palette.GOLD))
-		if piece.gear_set:
-			var gs := piece.gear_set
-			var set_text := (
-				"Set: %s  (2pc: %s · 3pc: %s)"
-				% [
-					gs.display_name,
-					stat_bonus_text(gs.bonus_2) if gs.bonus_2 else "",
-					stat_bonus_text(gs.bonus_3) if gs.bonus_3 else "",
-				]
-			)
-			var set_label := label(set_text, 14, Palette.GOOD)
-			set_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-			box.add_child(set_label)
-		var sources := catalog.gear_sources(piece.id)
-		box.add_child(
-			label("Drops from: " + ("nowhere yet" if sources.is_empty() else ""), 15, Palette.MUTED)
-		)
-		var stage_links := HFlowContainer.new()
-		for stage in sources:
-			stage_links.add_child(button(stage.display_name, _open_stage_preview.bind(stage)))
-		box.add_child(stage_links)
-		var have: int = copies.get(piece.id, 0)
-		box.add_child(label("Owned: %d" % have, 15, Palette.GOOD if have else Palette.MUTED))
-		grid.add_child(panel(box))
+		var card := _gear_card(piece, copies.get(piece.id, 0))
+		card.size_flags_horizontal = SIZE_EXPAND_FILL
+		grid.add_child(card)
+
+
+func _gear_card(piece: GearData, owned: int) -> PanelContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	var title := HBoxContainer.new()
+	title.add_theme_constant_override("separation", 8)
+	title.add_child(GameIcon.make(SLOT_ICONS[piece.slot], 26))
+	var piece_name := heading(piece.display_name, 20, Palette.TEXT)
+	piece_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	piece_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_child(piece_name)
+	box.add_child(title)
+	var kind := "Tier %d %s, %d owned" % [piece.tier, piece.slot, owned]
+	box.add_child(label(kind, 15, Palette.GOOD if owned else Palette.MUTED))
+	box.add_child(_wrapped(gear_stats(piece), 18, Palette.GOLD))
+	if piece.gear_set:
+		var gs := piece.gear_set
+		var lines := PackedStringArray([gs.display_name + " set"])
+		if gs.bonus_2:
+			lines.append("2 pieces: %s" % stat_bonus_text(gs.bonus_2))
+		if gs.bonus_3:
+			lines.append("3 pieces: %s" % stat_bonus_text(gs.bonus_3))
+		box.add_child(_wrapped("\n".join(lines), 15, Palette.TEXT))
+	var sources := GameState.catalog.gear_sources(piece.id)
+	box.add_child(
+		label("Drops from: " + ("nowhere yet" if sources.is_empty() else ""), 15, Palette.MUTED)
+	)
+	var stage_links := HFlowContainer.new()
+	for stage in sources:
+		var code := stage.display_name.get_slice(" ", 0)
+		var link := button(code, _open_stage_preview.bind(stage))
+		link.tooltip_text = stage.display_name
+		link.add_theme_font_size_override("font_size", 15)
+		stage_links.add_child(link)
+	box.add_child(stage_links)
+	return panel(box)
+
+
+static func _wrapped(text: String, font_size: int, color: Color) -> Label:
+	var line := label(text, font_size, color)
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return line
 
 
 func _open_stage_preview(stage: StageData) -> void:
@@ -404,32 +415,37 @@ func _families_tab() -> void:
 	column.add_theme_constant_override("separation", 12)
 	_scroll(content).add_child(column)
 	for family: FamilyData in catalog.balance.families:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
 		var box := VBoxContainer.new()
+		box.custom_minimum_size.x = 300
 		box.add_theme_constant_override("separation", 6)
+		row.add_child(box)
 		var title := HBoxContainer.new()
-		title.add_theme_constant_override("separation", 8)
-		title.add_child(GameIcon.make(family.id, 26))
-		title.add_child(heading(family.display_name, 24))
+		title.add_theme_constant_override("separation", 10)
+		title.add_child(GameIcon.make(family.id, 34))
+		title.add_child(heading(family.display_name, 28, Palette.TEXT))
 		box.add_child(title)
-		box.add_child(label("Team bonuses (only family members get them):", 15, Palette.MUTED))
+		box.add_child(label("Team bonuses, for family members only", 15, Palette.MUTED))
 		for bonus in family.bonuses:
-			box.add_child(
-				label("%d members: %s" % [bonus.members, SkillText.family_bonus(bonus)], 17)
-			)
+			var text := "%d members: %s" % [bonus.members, SkillText.family_bonus(bonus)]
+			box.add_child(_wrapped(text, 17, Palette.TEXT))
 		var members := HFlowContainer.new()
-		members.add_theme_constant_override("h_separation", 8)
-		members.add_theme_constant_override("v_separation", 8)
-		box.add_child(members)
+		members.size_flags_horizontal = SIZE_EXPAND_FILL
+		members.add_theme_constant_override("h_separation", 12)
+		members.add_theme_constant_override("v_separation", 10)
+		row.add_child(members)
 		var ids: Array = catalog.troops.keys().filter(
 			func(id: StringName) -> bool: return catalog.troops[id].family == family.id
 		)
 		ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 		for id: StringName in ids:
 			var troop: TroopData = catalog.troops[id]
-			var link := button(troop.display_name, show_troop.bind(id))
-			link.add_theme_color_override("font_color", Palette.rarity(troop.rarity))
+			var link := troop_tile(troop, show_troop.bind(id))
+			link.name = "Member_%s" % id
+			link.tooltip_text = "See %s" % troop.display_name
 			members.add_child(link)
-		column.add_child(panel(box))
+		column.add_child(panel(row))
 
 
 func _status_tab() -> void:
@@ -500,7 +516,7 @@ func _status_section(
 		text_col.add_child(desc)
 		card_row.add_child(text_col)
 
-		var card := panel(card_row, accent)
+		var card := panel(card_row)
 		card.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(card)
 	return section
@@ -549,7 +565,7 @@ func _records_tab() -> void:
 		col.add_child(value)
 		card_row.add_child(col)
 
-		var card := panel(card_row, accent)
+		var card := panel(card_row)
 		card.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(card)
 	page.add_child(grid)

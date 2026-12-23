@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bei0062xmrb8c"
-path="res://.godot/imported/Grenze.ttf-e4cf5709c233cc5b3883687d3392c8a0.fontdata"
+uid="uid://cgnxqh5bswymq"
+path="res://.godot/imported/Almendra-Bold.ttf-5cab283cb9325c27b2c9676200ac2e48.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Grenze.ttf"
-dest_files=["res://.godot/imported/Grenze.ttf-e4cf5709c233cc5b3883687d3392c8a0.fontdata"]
+source_file="res://assets/fonts/Almendra-Bold.ttf"
+dest_files=["res://.godot/imported/Almendra-Bold.ttf-5cab283cb9325c27b2c9676200ac2e48.fontdata"]
 
 [params]
 

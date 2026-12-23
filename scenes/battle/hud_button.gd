@@ -39,7 +39,7 @@ func _get_tooltip(_at_position: Vector2) -> String:
 
 ## The translucent strip behind the controls and the round counter.
 static func glass() -> StyleBoxFlat:
-	var style := Palette.panel_style(Color(0.04, 0.04, 0.09, 0.5), Color(Palette.TEXT, 0.16), 19)
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.85), Palette.LINE, 19)
 	style.shadow_size = 0
 	style.set_content_margin_all(3)
 	return style

@@ -18,25 +18,26 @@ func test_favorites_filter_uses_saved_marks() -> void:
 	var runner := scene_runner(TROOPS_SCENE)
 	var screen: Node = runner.scene()
 	screen.select(&"mist_initiate")
-	var mark := H.button(screen, "Add to favorites")
-	assert_object(mark).is_not_null()
-	if not mark:
-		return
+	var mark: Button = screen.find_child("Favorite", true, false)
+	assert_str(mark.tooltip_text).is_equal("Add to favorites")
 	mark.pressed.emit()
 	assert_bool(GameState.load_game()).is_true()
-	H.button(screen, "Favorites only").pressed.emit()
+	(screen.find_child("Quick_favorite", true, false) as Button).pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("Mist Initiate")
 	assert_str(H.labels(screen.get("_list_scroll"))).not_contains("Cinder Ghoul")
 	screen.set_element_filter(&"fire")
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
 	screen.set_element_filter(&"")
-	H.button(screen, "Remove favorite").pressed.emit()
+	mark = screen.find_child("Favorite", true, false)
+	assert_str(mark.tooltip_text).is_equal("Remove favorite")
+	mark.pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
-	H.button(screen, "Reset").pressed.emit()
+	H.button_starting(screen, "All ").pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("Cinder Ghoul")
 	assert_bool(GameState.load_game()).is_true()
 	screen.refresh()
-	assert_object(H.button(screen, "Add to favorites")).is_not_null()
+	mark = screen.find_child("Favorite", true, false)
+	assert_str(mark.tooltip_text).is_equal("Add to favorites")
 
 
 func test_upgrade_filter_tracks_available_star_and_level_upgrades() -> void:
@@ -48,20 +49,32 @@ func test_upgrade_filter_tracks_available_star_and_level_upgrades() -> void:
 	save.troops[mist].dupes = catalog.balance.star_costs[save.troops[mist].stars]
 	save.troops[cinder].dupes = 0
 	var screen: Node = scene_runner(TROOPS_SCENE).scene()
-	var upgrade: MenuButton = screen.find_child("UpgradeFilter", true, false)
-	upgrade.get_popup().id_pressed.emit(2)
+	(screen.find_child("Quick_star", true, false) as Button).pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("Mist Initiate")
 	assert_str(H.labels(screen.get("_list_scroll"))).not_contains("Cinder Ghoul")
 	screen.confirm_star_up(mist)
 	(screen.get("_confirm") as ConfirmationDialog).get_ok_button().pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
 
-	screen.set_upgrade_filter(&"level")
+	screen.toggle_quick(&"star")
+	screen.toggle_quick(&"level")
 	save.xp_potions = 0
 	screen.refresh()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
-	H.button(screen, "Reset").pressed.emit()
+	H.button_starting(screen, "All ").pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("Cinder Ghoul")
+
+
+func test_quick_filters_combine() -> void:
+	var save := GameState.save
+	save.troops[&"mist_initiate"].favorite = true
+	save.troops[&"cinder_ghoul"].favorite = true
+	save.team = [&"cinder_ghoul", &"", &"", &""] as Array[StringName]
+	var screen: Node = scene_runner(TROOPS_SCENE).scene()
+	screen.toggle_quick(&"favorite")
+	assert_int(screen.find_children("*", "TroopCard", true, false).size()).is_equal(2)
+	screen.toggle_quick(&"team")
+	assert_int(screen.find_children("*", "TroopCard", true, false).size()).is_equal(1)
 
 
 func test_comparison_shows_both_troops_with_equipped_gear() -> void:
@@ -74,7 +87,7 @@ func test_comparison_shows_both_troops_with_equipped_gear() -> void:
 	var source_atk: int = catalog.troops[&"cinder_ghoul"].base_stats.atk
 	var screen: Node = scene_runner(TROOPS_SCENE).scene()
 	screen.select(&"cinder_ghoul")
-	var compare := H.button(screen, "Compare stats")
+	var compare := H.button(screen, "Compare")
 	assert_object(compare).is_not_null()
 	if not compare:
 		return

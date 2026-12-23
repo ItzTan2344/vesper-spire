@@ -3,6 +3,8 @@ extends Node
 ## Run: Godot --path . res://tools/capture.tscn -- <output dir>
 
 const SAVE := "user://capture.json"
+## Filter names for single Index tabs.
+const INDEX_TABS := {"gear": 1, "families": 2, "records": 4}
 const SCREENS := [
 	["hub", "res://scenes/hub/hub.tscn"],
 	["stages", "res://scenes/stages/stages.tscn"],
@@ -62,7 +64,6 @@ func _ready() -> void:
 		await _wait(2.5 if entry[0] == "battle" else 0.6)
 		_shot(out, entry[0])
 		if entry[0] == "team":
-			screen.call("show_tab", 2)
 			screen.call("auto_gear")
 			await _wait(0.4)
 			_shot(out, "team_auto_gear")
@@ -279,6 +280,23 @@ func _capture_draft(out: String, screen: Node) -> void:
 	await _wait(0.4)
 
 
+## Every chapter's road with its first six stages cleared, then leaves the chapter windows open.
+func _capture_roads(out: String, screen: Node) -> void:
+	var save := GameState.save
+	for i in GameState.catalog.chapters.size():
+		for stage in GameState.catalog.chapters[i].stages.slice(0, 6):
+			save.cleared[stage.id] = true
+		if i:
+			for stage in GameState.catalog.chapters[i - 1].stages:
+				save.cleared[stage.id] = true
+		GameState.commit()
+		screen.call("select_chapter", i)
+		await _wait(0.4)
+		_shot(out, "road_%d" % (i + 1))
+	screen.call("show_chapters")
+	await _wait(0.4)
+
+
 func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector2i]) -> void:
 	var multi_size := sizes.size() > 1
 	var lookup := {}
@@ -289,19 +307,38 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 	lookup["draft"] = lookup["duel"]
 	lookup["stairs"] = lookup["spire"]
 	lookup["story"] = lookup["index"]
+	lookup["chapters"] = lookup["stages"]
+	lookup["sealed"] = lookup["spire"]
+	lookup["trial"] = lookup["spire"]
+	lookup["rivals"] = lookup["duel"]
+	lookup["practice"] = lookup["duel"]
+	for index_tab: String in INDEX_TABS:
+		lookup[index_tab] = lookup["index"]
 	for name_token in only:
 		var key := name_token.strip_edges()
 		var path: String = lookup.get(key, key if key.begins_with("res://") else "")
 		if path.is_empty():
 			push_error("Unknown capture screen: " + key)
 			continue
-		if key == "spire":
+		if key in ["spire", "trial"]:
 			GameState.save.cleared[GameState.catalog.spire.unlock_stage.id] = true
 			GameState.save.spire_best = 9
+			GameState.commit()
+		if key == "rivals":
+			for stage in GameState.catalog.stages.slice(
+				0, GameState.catalog.balance.duel_unlock_cleared
+			):
+				GameState.save.cleared[stage.id] = true
 			GameState.commit()
 		var screen: Node = load(path).instantiate()
 		get_tree().root.add_child(screen)
 		await _wait(1.2 if key == "battle" else 0.5)
+		if key == "trial":
+			screen.call("show_trial")
+		if key == "practice":
+			screen.call("show_tab", 1)
+		if key in INDEX_TABS:
+			screen.call("show_tab", INDEX_TABS[key])
 		if key == "stairs":
 			GameState.save.cleared[GameState.catalog.spire.unlock_stage.id] = true
 			Ascent.start(GameState.save, 7)
@@ -325,6 +362,23 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 			await _wait(4.0)
 		if key == "draft":
 			await _capture_draft(out, screen)
+		if key == "team":
+			(screen.find_child("Slot3", true, false) as TroopCard).pressed.emit()
+			await _wait(0.2)
+			_shot(out, "team_slot_chosen")
+			screen.call("refresh")
+		if key == "summon":
+			for i in range(1, GameState.catalog.banners.size()):
+				screen.call("select_banner", i)
+				await _wait(0.3)
+				_shot(out, "summon_banner_%d" % i)
+			screen.call("pull", 10)
+			await _wait(2.5)
+			_shot(out, "summon_results")
+			screen.call("select_banner", 0)
+			await _wait(0.2)
+		if key == "chapters":
+			await _capture_roads(out, screen)
 		if key == "battle_orders":
 			screen.get("_orders").pick(GameState.catalog.order(&"focus_fire"))
 			await _wait(0.4)

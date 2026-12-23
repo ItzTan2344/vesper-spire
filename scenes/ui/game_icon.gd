@@ -32,7 +32,7 @@ const KINDS: Array[StringName] = [
 	&"atk",
 	&"def",
 	&"spd",
-	&"back",
+	&"home",
 	&"skull",
 	&"up",
 	&"down",
@@ -433,10 +433,10 @@ func _draw() -> void:
 				],
 				c
 			)
-		&"back":
-			draw_polyline(
-				PackedVector2Array([_v(0.62, 0.18), _v(0.3, 0.5), _v(0.62, 0.82)]), c, 0.14, true
-			)
+		&"home":
+			_poly([_v(0.5, 0.1), _v(0.95, 0.52), _v(0.05, 0.52)], c)
+			_poly([_v(0.18, 0.5), _v(0.82, 0.5), _v(0.82, 0.9), _v(0.18, 0.9)], c)
+			_poly([_v(0.42, 0.62), _v(0.58, 0.62), _v(0.58, 0.9), _v(0.42, 0.9)], darker)
 		&"cog":
 			var teeth := PackedVector2Array()
 			for i in 32:

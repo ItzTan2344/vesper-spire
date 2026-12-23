@@ -116,8 +116,8 @@ def main():
             drive_future = pool.submit(_run_python_step, "smoke-input", [
                 "tools/drive.py", "--godot", args.godot, "--step", "tap:Team",
                 "--step", "expect_scene:team", "--step", "tap:RosterSearch",
-                "--step", "fill:mist", "--step", "key:Tab", "--step", "tap:Back",
-                "--step", "expect_scene:hub", "--step", "key:Enter", "--step", "expect_scene:stages",
+                "--step", "fill:mist", "--step", "key:Tab", "--step", "tap:Home",
+                "--step", "expect_scene:hub", "--step", "key:Enter", "--step", "expect_scene:battle",
             ])
 
         if not args.fast:

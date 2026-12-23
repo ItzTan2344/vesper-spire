@@ -39,7 +39,9 @@ static func _row(
 	var place := "%s %s" % ["After" if scene.after else "Before", stage.display_name]
 	info.add_child(Screen.label(place, 14, Palette.MUTED))
 	if open and not Story.is_seen(save, scene):
-		row.add_child(Screen.chip_panel(&"star", "New", 14, Palette.GOLD))
+		var fresh := Screen.chip_panel(&"star", "New", 14, Palette.GOLD)
+		fresh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(fresh)
 	var text := "Read"
 	if not open:
 		text = "Not cleared" if scene.after else "Not reached"

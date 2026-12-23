@@ -22,21 +22,27 @@ func _tile(node: Node, text: String) -> Button:
 	return null
 
 
-func test_hub_badges_show_ready_actions() -> void:
+func _status(hub: Node, deck: String) -> String:
+	return (_tile(hub, deck).find_child("Status", true, false) as Label).text
+
+
+func test_decks_show_ready_actions() -> void:
 	GameState.save.crystals = GameState.catalog.banner.cost * 2
 	GameState.commit()
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	var summon := _tile(runner.scene(), "Summon")
-	assert_object(summon.find_child("Badge", true, false)).is_not_null()
-	assert_str(summon.tooltip_text).contains("2 pulls affordable")
-	assert_object(_tile(runner.scene(), "Index").find_child("Badge", true, false)).is_null()
+	var hub := scene_runner("res://scenes/hub/hub.tscn").scene()
+	assert_str(_status(hub, "Summon")).is_equal("2 ready")
+	assert_str(_tile(hub, "Summon").tooltip_text).contains("2 pulls affordable")
+	assert_str(_status(hub, "Index")).is_equal("Nothing new")
 
 
-func test_hub_without_crystals_has_no_summon_badge() -> void:
+func test_quiet_decks_say_what_comes_next() -> void:
 	GameState.save.crystals = 0
 	GameState.commit()
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	assert_object(_tile(runner.scene(), "Summon").find_child("Badge", true, false)).is_null()
+	var hub := scene_runner("res://scenes/hub/hub.tscn").scene()
+	assert_str(_status(hub, "Summon")).contains("Crystals each")
+	assert_str(_status(hub, "The Spire")).is_equal("Clear 1-10")
+	assert_str(_status(hub, "Rival Duels")).starts_with("Clear ")
+	assert_str(_status(hub, "Missions")).starts_with("0 of ")
 
 
 func test_open_formation_slots_invite_adding_a_troop() -> void:
@@ -50,7 +56,7 @@ func test_open_formation_slots_invite_adding_a_troop() -> void:
 	var texts := slot.find_children("*", "Label", true, false).map(
 		func(l: Label) -> String: return l.text
 	)
-	assert_array(texts).contains(["Add troop", Screen.SLOT_HINTS[2]])
+	assert_array(texts).contains(["Add troop", Screen.SLOT_NAMES[2]])
 	# Pressing it heads to the Team screen.
 	var bound: Array = slot.pressed.get_connections()[0].callable.get_bound_arguments()
 	assert_array(bound).is_equal([HUB_SCRIPT.TEAM])
@@ -62,17 +68,24 @@ func test_open_formation_slots_invite_adding_a_troop() -> void:
 	assert_bool(pick.disabled).is_false()
 
 
-func test_hub_links_to_the_spire() -> void:
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	assert_object(_tile(runner.scene(), "The Spire")).is_not_null()
+func test_hub_reaches_every_screen() -> void:
+	var hub := scene_runner("res://scenes/hub/hub.tscn").scene()
+	for link: Array in SideMenu.LINKS:
+		var button := hub.find_child(link[0], true, false) as Button
+		assert_object(button).override_failure_message(link[0]).is_not_null()
+		assert_array(button.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
+			[link[1]]
+		)
 
 
-func test_idle_card_stays_one_compact_row() -> void:
+func test_top_bar_fits_with_large_amounts() -> void:
+	for currency in StageReward.CURRENCIES:
+		GameState.save.set(currency, 9_999_999)
+	GameState.save.idle_since = Clock.now() - 9 * 3600
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	await runner.simulate_frames(3)
-	var card: Control = runner.scene().find_child("IdleCard", true, false)
-	# The Hub's left column has no spare height at 1280x720.
-	assert_float(card.size.y).is_less(60.0)
+	await runner.simulate_frames(2)
+	var bar: Control = runner.scene().top_bar
+	assert_float(bar.get_combined_minimum_size().x).is_less_equal(1232.0)
 
 
 func test_idle_cache_collects_and_refills_from_zero() -> void:
@@ -95,65 +108,40 @@ func test_idle_cache_collects_and_refills_from_zero() -> void:
 
 func test_every_hub_destination_has_its_own_drawn_icon() -> void:
 	var seen := {}
-	for link: Array in HUB_SCRIPT.LINKS:
+	for link: Array in SideMenu.LINKS:
 		assert_bool(GameIcon.KINDS.has(link[2])).is_true()
 		assert_bool(seen.has(link[2])).override_failure_message("%s repeats" % link[2]).is_false()
 		seen[link[2]] = true
 
 
-func test_vista_shows_spire_record_and_opens_tower() -> void:
-	GameState.save.spire_best = 17
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	var vista: BaseButton = runner.scene().find_child("SpireVista", true, false)
-	assert_str(H.labels(vista)).contains("Best floor  17")
-	assert_array(vista.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
-		[HUB_SCRIPT.LINKS[1][1]]
-	)
-
-
-func test_route_offers_each_stage_including_locked_boss() -> void:
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	for stage in GameState.catalog.chapters[0].stages:
-		var stop: Button = runner.scene().find_child("Scout_" + str(stage.id), true, false)
-		assert_bool(stop.disabled).is_false()
-		assert_str(stop.tooltip_text).contains(stage.display_name)
-		assert_array(stop.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
-			[stage]
-		)
-
-
 func test_cache_clock_updates_without_reopening_hub() -> void:
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
 	var card := runner.scene().find_child("IdleCard", true, false) as Control
-	assert_str(H.labels(card)).contains("to full")
+	assert_str(H.labels(card)).contains("fills in")
 	GameState.save.idle_since = Clock.now() - GameState.catalog.balance.idle_cap_hours * 3600
 	var timer: Timer = card.find_child("CacheClock", true, false)
 	timer.timeout.emit()
-	assert_str(H.labels(card)).contains("FULL")
+	assert_str(H.labels(card)).contains("is full")
 	assert_bool(_tile(card, "Collect").disabled).is_false()
 
 
-func test_opposition_tracks_next_fight_and_retires_after_campaign() -> void:
+func test_foe_cards_track_next_fight_and_retire_after_campaign() -> void:
 	var stages := GameState.catalog.stages
 	GameState.save.cleared[stages[0].id] = true
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	var foes := runner.scene().find_child("Opposition", true, false) as Control
-	var frames := foes.find_children("*", "PanelContainer", true, false)
+	var hub := scene_runner("res://scenes/hub/hub.tscn").scene()
 	for i in stages[1].enemies.size():
 		var enemy := stages[1].enemies[i]
+		var card := hub.find_child("Foe%d" % i, true, false) as TroopCard
+		assert_bool(card != null).is_equal(enemy != null)
 		if enemy:
-			assert_str(frames[i].tooltip_text).contains(enemy.display_name)
+			assert_str(card.tooltip_text).contains(enemy.display_name)
+			assert_str(H.labels(card)).contains("Lv %d" % stages[1].level)
+			assert_array(card.pressed.get_connections()[0].callable.get_bound_arguments()).is_equal(
+				[stages[1]]
+			)
 	for stage in stages:
 		GameState.save.cleared[stage.id] = true
-	runner.scene().refresh()
-	assert_object(runner.scene().find_child("Opposition", true, false)).is_null()
-
-
-func test_route_uses_distinct_symbols_without_color() -> void:
-	GameState.save.cleared[GameState.catalog.stages[0].id] = true
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	var marks := runner.scene().find_children("RouteMark", "Control", true, false)
-	assert_int(marks.size()).is_equal(GameState.catalog.chapters[0].stages.size())
-	assert_array([marks[0].kind, marks[1].kind, marks[2].kind]).is_equal(
-		[&"check", &"banner", &"lock"]
-	)
+	hub.refresh()
+	assert_array(hub.find_children("Foe*", "TroopCard", true, false)).is_empty()
+	assert_object(hub.find_child("QuickFight", true, false)).is_null()
+	assert_bool((hub.find_child("Stages", true, false) as Button).disabled).is_false()

@@ -1,9 +1,11 @@
 extends Screen
-## The banner: rates, pity, ×1 / ×10 pulls and the last pull's results, revealed one by one.
+## Banners down the left, the picked one's troops fanned out over a dusk sky, and its guarantee,
+## rates and ×1 / ×10 pulls below. A pull deals its results where the fan was.
 
 const RESULT_TEXT := {"new": "NEW!", "dupe": "Duplicate", "crystals": "+Crystals"}
 const RESULT_COLORS := {"new": Palette.GOLD, "dupe": Palette.MUTED, "crystals": Color("7fd8ff")}
-const PORTRAIT_SHADER := preload("res://assets/shaders/portrait.gdshader")
+const LIST_WIDTH := 216.0
+const BANNER_HEIGHT := 104.0
 
 var _last: Array[Dictionary] = []
 ## The banner on show, by its index in `Catalog.banners`.
@@ -13,6 +15,7 @@ var _rates: AcceptDialog
 var _preview: AcceptDialog
 ## True right after a pull, so only that refresh plays the reveal animation.
 var _reveal := false
+var _sky: DuskSky
 
 
 func _title() -> String:
@@ -53,181 +56,319 @@ func select_banner(index: int) -> void:
 
 
 func refresh() -> void:
+	if not _sky:
+		_sky = add_sky()
+		_sky.left_margin = LIST_WIDTH + 44
 	clear(content)
-	var banners := GameState.catalog.banners
-	if banners.size() > 1:
-		var tabs := HBoxContainer.new()
-		tabs.name = "BannerTabs"
-		tabs.add_theme_constant_override("separation", 10)
-		for i in banners.size():
-			var tab := button(banners[i].display_name, select_banner.bind(i))
-			tab.toggle_mode = true
-			tab.button_pressed = i == _banner_index
-			tabs.add_child(tab)
-		content.add_child(tabs)
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 22)
+	row.add_theme_constant_override("separation", 24)
 	content.add_child(row)
-	row.add_child(_banner_panel())
-
-	var results := VBoxContainer.new()
-	results.size_flags_horizontal = SIZE_EXPAND_FILL
-	results.add_theme_constant_override("separation", 10)
-	row.add_child(results)
-	if _last.is_empty():
-		results.add_child(_spotlight_panel())
-	else:
-		var bar := HBoxContainer.new()
-		bar.add_theme_constant_override("separation", 10)
-		var res_title := heading("Pull Results", 24, Palette.GOLD)
-		bar.add_child(res_title)
-		var counts := {}
-		for pull_result in _last:
-			var kind: String = pull_result.result
-			counts[kind] = counts.get(kind, 0) + 1
-		for kind: String in RESULT_TEXT:
-			if not counts.has(kind):
-				continue
-			var caption := "%d new" % counts[kind]
-			if kind == "dupe":
-				caption = "%d duplicate%s" % [counts[kind], "" if counts[kind] == 1 else "s"]
-			elif kind == "crystals":
-				caption = (
-					"+%s crystals"
-					% _format_amount(counts[kind] * GameState.catalog.balance.spare_dupe_crystals)
-				)
-			bar.add_child(label(caption, 17, RESULT_COLORS[kind]))
-		var hint := label("Click any card to inspect", 14, Palette.MUTED)
-		hint.size_flags_horizontal = SIZE_EXPAND_FILL
-		hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		bar.add_child(hint)
-		bar.add_child(button("Featured troops", _show_spotlight))
-		results.add_child(bar)
-		var grid := GridContainer.new()
-		grid.columns = 5
-		grid.add_theme_constant_override("h_separation", 10)
-		grid.add_theme_constant_override("v_separation", 8)
-		results.add_child(grid)
-		for i in _last.size():
-			grid.add_child(_result_cell(_last[i], i))
+	row.add_child(_banner_list())
+	var stage := VBoxContainer.new()
+	stage.size_flags_horizontal = SIZE_EXPAND_FILL
+	stage.add_theme_constant_override("separation", 8)
+	row.add_child(stage)
+	stage.add_child(_spotlight() if _last.is_empty() else _results())
+	stage.add_child(_controls(not _last.is_empty()))
 	_reveal = false
 
 
-func _banner_panel() -> PanelContainer:
+func _banner_list() -> VBoxContainer:
+	var list := VBoxContainer.new()
+	list.name = "BannerTabs"
+	list.custom_minimum_size.x = LIST_WIDTH
+	list.add_theme_constant_override("separation", 12)
+	for i in GameState.catalog.banners.size():
+		list.add_child(_banner_tile(i))
+	var links := HBoxContainer.new()
+	links.add_theme_constant_override("separation", 8)
+	links.add_child(button("History", show_history))
+	links.add_child(button("Rates", show_rates))
+	for link: Button in links.get_children():
+		link.size_flags_horizontal = SIZE_EXPAND_FILL
+	list.add_child(links)
+	return list
+
+
+## A banner as a button over the art of one of its Legendaries.
+func _banner_tile(index: int) -> Button:
+	var banner := GameState.catalog.banners[index]
+	var is_picked := index == _banner_index
+	var tile := button(banner.display_name, select_banner.bind(index))
+	tile.custom_minimum_size.y = BANNER_HEIGHT
+	tile.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	tile.clip_text = true
+	tile.add_theme_font_override("font", Palette.DISPLAY_FONT)
+	tile.add_theme_font_size_override("font_size", 18)
+	tile.add_theme_color_override("font_color", Palette.GOLD if is_picked else Palette.TEXT)
+	tile.add_theme_color_override("font_outline_color", Palette.INK)
+	tile.add_theme_constant_override("outline_size", 4)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		style.draw_center = false
+		style.border_color = Palette.GOLD if is_picked or state != "normal" else Palette.LINE
+		style.set_border_width_all(3 if is_picked else 2)
+		style.set_corner_radius_all(14)
+		style.content_margin_left = 12
+		style.content_margin_right = 6
+		style.content_margin_top = 44
+		style.content_margin_bottom = 24
+		tile.add_theme_stylebox_override(state, style)
+
+	# Drawn behind the button, so its own text and border stay on top.
+	var mask := Panel.new()
+	mask.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mask.show_behind_parent = true
+	mask.clip_children = CLIP_CHILDREN_AND_DRAW
+	var shape := StyleBoxFlat.new()
+	shape.bg_color = Palette.PANEL
+	shape.set_corner_radius_all(14)
+	mask.add_theme_stylebox_override("panel", shape)
+	tile.add_child(mask)
+	var faces := _spotlight_troops(banner, banner.featured_family)
+	if faces:
+		var art := portrait(faces[0])
+		art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		mask.add_child(art)
+	var shade := TextureRect.new()
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.2, 0.85])
+	gradient.colors = PackedColorArray([Color(Palette.INK, 0.0), Color(Palette.INK, 0.94)])
+	var fill := GradientTexture2D.new()
+	fill.gradient = gradient
+	fill.fill_from = Vector2.ZERO
+	fill.fill_to = Vector2(0, 1)
+	shade.texture = fill
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	mask.add_child(shade)
+
+	var detail := "%d families" % _families(banner).size()
+	if banner.featured_family:
+		detail = "%d%% rate-up" % roundi(banner.featured_share * 100)
+	var line := label(detail, 14, Palette.MUTED)
+	line.set_anchors_preset(PRESET_BOTTOM_LEFT)
+	line.offset_left = 12
+	line.offset_top = -30
+	line.offset_bottom = -9
+	tile.add_child(line)
+	for control: Control in tile.find_children("*", "Control", true, false):
+		control.mouse_filter = MOUSE_FILTER_IGNORE
+	return tile
+
+
+func _families(banner: BannerData) -> Array:
+	return GameState.catalog.balance.families.filter(
+		func(family: FamilyData) -> bool: return Summon.has_family(banner, family.id)
+	)
+
+
+## The focused family's troops, or every Legendary without a focus. Rarest first.
+func _spotlight_troops(banner: BannerData, focus: StringName) -> Array[TroopData]:
+	var troops: Array[TroopData] = []
+	for troop: TroopData in banner.pool:
+		if troop.family == focus if focus else troop.rarity == &"legendary":
+			troops.append(troop)
+	troops.sort_custom(
+		func(a: TroopData, b: TroopData) -> bool:
+			var ra := TroopData.RARITIES.find(a.rarity)
+			var rb := TroopData.RARITIES.find(b.rarity)
+			return ra > rb or (ra == rb and a.display_name < b.display_name)
+	)
+	return troops.slice(0, 10)
+
+
+func _spotlight() -> VBoxContainer:
+	var banner := current_banner()
+	var save := GameState.save
+	var focus := Summon.focus_of(banner, save)
+	var troops := _spotlight_troops(banner, focus)
+	var box := VBoxContainer.new()
+	box.name = "SummonSpotlight"
+	box.size_flags_vertical = SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 2)
+	var title := heading(banner.display_name, 38, Palette.TEXT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	var owned := troops.filter(func(troop: TroopData) -> bool: return save.troops.has(troop.id))
+	var pitch := "Any of these Legendaries can appear."
+	if banner.featured_family:
+		pitch = (
+			"%s %d%% rate-up, exclusive troops."
+			% [family_name(focus), roundi(banner.featured_share * 100)]
+		)
+	elif focus:
+		pitch = "%s ×%d rate-up." % [family_name(focus), roundi(banner.focus_weight)]
+	var line := label("%s You own %d of %d." % [pitch, owned.size(), troops.size()], 17)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	line.add_theme_color_override("font_outline_color", Color(Palette.INK, 0.6))
+	line.add_theme_constant_override("outline_size", 5)
+	box.add_child(line)
+	var fan := CardFan.new()
+	box.add_child(fan)
+	for troop in troops:
+		var card := TroopCard.new()
+		card.setup_troop(troop, troop.base_stats, 1, 0, GameState.catalog.balance.max_stars)
+		card.clickable = true
+		card.pressed.connect(inspect_troop.bind(troop))
+		card.tooltip_text = troop.display_name
+		if not save.troops.has(troop.id):
+			var tag := gold_tag("Unowned")
+			tag.position = Vector2(6, 24)
+			tag.mouse_filter = MOUSE_FILTER_IGNORE
+			# The card is a container and would stretch the tag, so a plain holder takes its place.
+			var holder := Control.new()
+			holder.mouse_filter = MOUSE_FILTER_IGNORE
+			holder.add_child(tag)
+			card.add_child(holder)
+		fan.add_card(card)
+	return box
+
+
+func _results() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.name = "PullResults"
+	box.size_flags_vertical = SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 6)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 14)
+	bar.add_child(heading("Pull results", 26, Palette.TEXT))
+	var counts := {}
+	for pull_result in _last:
+		var kind: String = pull_result.result
+		counts[kind] = counts.get(kind, 0) + 1
+	for kind: String in RESULT_TEXT:
+		if not counts.has(kind):
+			continue
+		var caption := "%d new" % counts[kind]
+		if kind == "dupe":
+			caption = "%d duplicate%s" % [counts[kind], "" if counts[kind] == 1 else "s"]
+		elif kind == "crystals":
+			caption = (
+				"+%s crystals"
+				% _format_amount(counts[kind] * GameState.catalog.balance.spare_dupe_crystals)
+			)
+		bar.add_child(label(caption, 17, RESULT_COLORS[kind]))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
+	bar.add_child(spacer)
+	bar.add_child(button("Back to banner", _show_spotlight))
+	box.add_child(bar)
+	var grid := GridContainer.new()
+	grid.name = "ResultGrid"
+	grid.columns = 5
+	grid.size_flags_horizontal = SIZE_SHRINK_CENTER
+	grid.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 20)
+	grid.add_theme_constant_override("v_separation", 4)
+	box.add_child(grid)
+	for i in _last.size():
+		grid.add_child(_result_cell(_last[i], i))
+	return box
+
+
+## Guarantee, rates and family focus over the two pull buttons. `compact` keeps only the
+## guarantee's text, to leave room for ten results.
+func _controls(compact: bool) -> VBoxContainer:
 	var banner := current_banner()
 	var save := GameState.save
 	var box := VBoxContainer.new()
-	box.custom_minimum_size.x = 392
-	box.add_theme_constant_override("separation", 11)
-	var frame := panel(box, Palette.rarity(&"legendary"))
-	frame.size_flags_vertical = SIZE_SHRINK_BEGIN
+	box.name = "SummonControls"
+	box.add_theme_constant_override("separation", 6 if compact else 16)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 28)
+	box.add_child(row)
+	if not compact:
+		if banner.featured_family:
+			var rule := _featured_rule(banner, 16)
+			rule.custom_minimum_size.x = 250
+			rule.size_flags_vertical = SIZE_SHRINK_CENTER
+			row.add_child(rule)
+		else:
+			row.add_child(_focus_picker(banner, save))
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.add_theme_constant_override("separation", 7)
+	row.add_child(column)
+	column.add_child(_guarantee_line(banner, save))
+	if not compact:
+		var pity := ProgressBar.new()
+		pity.custom_minimum_size.y = 12
+		pity.show_percentage = false
+		pity.max_value = banner.pity
+		pity.value = save.pity.get(String(banner.id), 0)
+		column.add_child(pity)
+		var rates := HBoxContainer.new()
+		rates.name = "Rates"
+		rates.add_theme_constant_override("separation", 18)
+		for rarity: StringName in banner.rates:
+			var text := (
+				"%s %d%%" % [String(rarity).capitalize(), roundi(banner.rates[rarity] * 100)]
+			)
+			rates.add_child(label(text, 16, Palette.rarity(rarity).lightened(0.15)))
+		column.add_child(rates)
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	box.add_child(buttons)
+	buttons.add_child(_pull_button(banner, 1, 1.0, compact))
+	buttons.add_child(_pull_button(banner, 10, 1.4, compact))
+	return box
 
-	var art := ColorRect.new()
-	art.custom_minimum_size = Vector2(0, 210)
-	var shader_mat := ShaderMaterial.new()
-	shader_mat.shader = PORTRAIT_SHADER
-	shader_mat.set_shader_parameter("base_color", Color("7a4cc9"))
-	shader_mat.set_shader_parameter("deep_color", Color("0d0920"))
-	shader_mat.set_shader_parameter("foil", 1.0)
-	shader_mat.set_shader_parameter("aspect", 1.9)
-	art.material = shader_mat
-	box.add_child(art)
-	var art_column := VBoxContainer.new()
-	art_column.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	art_column.alignment = BoxContainer.ALIGNMENT_CENTER
-	art.add_child(art_column)
-	var name_label := heading(banner.display_name, 38)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	art_column.add_child(name_label)
-	var families := GameState.catalog.balance.families.filter(
-		func(family: FamilyData) -> bool:
-			if banner.featured_family:
-				return family.id == banner.featured_family
-			return Summon.has_family(banner, family.id)
-	)
-	var sigils := VBoxContainer.new()
-	sigils.add_theme_constant_override("separation", 8)
-	var icon_px := 32.0 if families.size() > 4 else 40.0
-	for start in range(0, families.size(), 4):
-		var sigil_row := HBoxContainer.new()
-		sigil_row.alignment = BoxContainer.ALIGNMENT_CENTER
-		sigil_row.add_theme_constant_override("separation", 16)
-		for i in range(start, mini(start + 4, families.size())):
-			sigil_row.add_child(GameIcon.make(families[i].id, icon_px))
-		sigils.add_child(sigil_row)
-	art_column.add_child(sigils)
-	var tagline := "%d archetypes recruit here" % families.size()
-	if banner.featured_family:
-		tagline = (
-			"%s %d%% rate-up · exclusive troops"
-			% [family_name(banner.featured_family), roundi(banner.featured_share * 100)]
-		)
-	var featured := label(tagline, 16, Palette.TEXT)
-	featured.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	art_column.add_child(featured)
 
-	var rates := HFlowContainer.new()
-	rates.add_theme_constant_override("h_separation", 8)
-	box.add_child(rates)
-	for rarity: StringName in banner.rates:
-		var text := "%s %d%%" % [String(rarity).capitalize(), roundi(banner.rates[rarity] * 100)]
-		rates.add_child(chip_panel(&"crystals", text, 15, Palette.rarity(rarity)))
-
+func _guarantee_line(banner: BannerData, save: PlayerSave) -> HBoxContainer:
 	var pity_count: int = save.pity.get(String(banner.id), 0)
 	var left := banner.pity - pity_count
 	var rarity_name := String(banner.pity_rarity).capitalize()
-	var guarantee := "%s guaranteed within %d summons." % [rarity_name, left]
+	var line := HBoxContainer.new()
+	var promise := "%s guaranteed within %d summons" % [rarity_name, left]
 	if left <= 1:
-		guarantee = "Next summon: guaranteed %s." % rarity_name
-	box.add_child(label(guarantee, 18, Palette.rarity(banner.pity_rarity)))
-	if banner.featured_family:
-		box.add_child(_featured_rule(banner, 15))
-	var pity := ProgressBar.new()
-	pity.custom_minimum_size.y = 10
-	pity.show_percentage = false
-	pity.max_value = banner.pity
-	pity.value = pity_count
-	var progress := HBoxContainer.new()
-	pity.size_flags_horizontal = SIZE_EXPAND_FILL
-	pity.size_flags_vertical = SIZE_SHRINK_CENTER
-	progress.add_child(pity)
+		promise = "Next summon: guaranteed %s" % rarity_name
+	var title := label(promise, 18, Palette.GOLD)
+	title.add_theme_font_override("font", Palette.BOLD_FONT)
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.add_child(title)
 	var gap := left * banner.cost - save.crystals
-	var budget := "Guarantee covered"
+	var budget := "enough crystals to reach it"
 	if gap > 0:
 		budget = "%s %s short" % [_format_amount(gap), "crystal" if gap == 1 else "crystals"]
-	progress.add_child(label(budget, 15, Palette.TEXT))
-	box.add_child(progress)
+	line.add_child(label("%d of %d, %s" % [pity_count, banner.pity, budget], 16, Palette.MUTED))
+	return line
 
-	if not banner.featured_family:
-		box.add_child(_focus_picker(banner, save))
 
-	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 10)
-	box.add_child(buttons)
-	for count: int in [1, 10]:
-		var cost := banner.cost * count
-		var pull_button := accent_button(
-			"Summon ×%d" % count, pull.bind(count), save.crystals < cost
-		)
-		pull_button.size_flags_horizontal = SIZE_EXPAND_FILL
-		pull_button.custom_minimum_size.y = 64
-		pull_button.tooltip_text = "%d Crystals" % cost
-		var column := VBoxContainer.new()
-		column.size_flags_horizontal = SIZE_EXPAND_FILL
-		column.add_child(pull_button)
-		var caption := _format_amount(cost)
-		if pull_button.disabled:
-			caption += "  (%s short)" % _format_amount(cost - save.crystals)
-		var price := chip_panel(&"crystals", caption, 15)
-		price.size_flags_horizontal = SIZE_SHRINK_CENTER
-		column.add_child(price)
-		buttons.add_child(column)
-	var links := HBoxContainer.new()
-	links.add_child(button("History", show_history))
-	links.add_child(button("Rate Details", show_rates))
-	box.add_child(links)
-	return frame
+func _pull_button(banner: BannerData, count: int, share: float, compact: bool) -> Button:
+	var cost := banner.cost * count
+	var missing := cost - GameState.save.crystals
+	var pull_button := button("Summon ×%d" % count, pull.bind(count), missing > 0)
+	if count > 1:
+		pull_button.theme_type_variation = &"AccentButton"
+	pull_button.size_flags_horizontal = SIZE_EXPAND_FILL
+	pull_button.size_flags_stretch_ratio = share
+	pull_button.custom_minimum_size.y = 50 if compact else 62
+	pull_button.add_theme_font_size_override("font_size", 24)
+	pull_button.tooltip_text = "%s Crystals" % _format_amount(cost)
+	var price := HBoxContainer.new()
+	price.set_anchors_preset(PRESET_CENTER_RIGHT)
+	price.grow_horizontal = GROW_DIRECTION_BEGIN
+	price.grow_vertical = GROW_DIRECTION_BOTH
+	price.offset_left = -28
+	price.offset_right = -28
+	price.mouse_filter = MOUSE_FILTER_IGNORE
+	price.add_theme_constant_override("separation", 6)
+	pull_button.add_child(price)
+	var ink := Palette.MUTED
+	if missing <= 0:
+		ink = Palette.INK if count > 1 else Palette.TEXT
+	price.add_child(
+		GameIcon.make(&"crystals", 20, Color("2467b5") if ink == Palette.INK else Color.TRANSPARENT)
+	)
+	var caption := _format_amount(cost)
+	if missing > 0:
+		caption += "  (%s short)" % _format_amount(missing)
+	var amount := label(caption, 18, ink)
+	amount.add_theme_font_override("font", Palette.BOLD_FONT)
+	price.add_child(amount)
+	return pull_button
 
 
 ## Says whether the banner's next pity-rarity pull is sure to be featured.
@@ -245,10 +386,11 @@ func _featured_rule(banner: BannerData, font_size: int) -> Label:
 	return rule
 
 
-func _focus_picker(banner: BannerData, save: PlayerSave) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.add_child(label("Focus", 16, Palette.MUTED))
+func _focus_picker(banner: BannerData, save: PlayerSave) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.custom_minimum_size.x = 250
+	column.add_theme_constant_override("separation", 5)
+	column.add_child(label("Focus one family", 16, Palette.MUTED))
 	var picker := OptionButton.new()
 	picker.name = "FocusPicker"
 	picker.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -269,8 +411,8 @@ func _focus_picker(banner: BannerData, save: PlayerSave) -> HBoxContainer:
 	picker.item_selected.connect(
 		func(index: int) -> void: set_focus_family(picker.get_item_metadata(index))
 	)
-	row.add_child(picker)
-	return row
+	column.add_child(picker)
+	return column
 
 
 func set_focus_family(family_id: StringName) -> void:
@@ -282,82 +424,6 @@ func set_focus_family(family_id: StringName) -> void:
 func _show_spotlight() -> void:
 	_last = []
 	refresh()
-
-
-func _spotlight_panel() -> VBoxContainer:
-	var banner := current_banner()
-	var save := GameState.save
-	var focus := Summon.focus_of(banner, save)
-	var box := VBoxContainer.new()
-	box.name = "SummonSpotlight"
-	box.size_flags_vertical = SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 10)
-
-	var header := HBoxContainer.new()
-	header.add_theme_constant_override("separation", 10)
-	var accent: Color = (
-		Palette.FAMILIES.get(focus, Palette.GOLD) if focus else Palette.rarity(&"legendary")
-	)
-	if focus:
-		header.add_child(GameIcon.make(focus, 28))
-		header.add_child(heading("%s Spotlight" % family_name(focus), 26, accent))
-		var rate_up := "×%d Rate-Up" % roundi(banner.focus_weight)
-		if banner.featured_family:
-			rate_up = "%d%% Rate-Up" % roundi(banner.featured_share * 100)
-		header.add_child(chip_panel(&"up", rate_up, 14, Palette.GOLD))
-	else:
-		header.add_child(GameIcon.make(&"crystals", 26, Palette.rarity(&"legendary")))
-		header.add_child(heading("Featured Legendaries", 26, Palette.rarity(&"legendary")))
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
-	header.add_child(spacer)
-	header.add_child(label("Click any card to inspect", 14, Palette.MUTED))
-	box.add_child(header)
-
-	var featured: Array[TroopData] = []
-	for troop: TroopData in banner.pool:
-		if focus:
-			if troop.family == focus:
-				featured.append(troop)
-		elif troop.rarity == &"legendary":
-			featured.append(troop)
-	featured.sort_custom(
-		func(a: TroopData, b: TroopData) -> bool:
-			var ra := TroopData.RARITIES.find(a.rarity)
-			var rb := TroopData.RARITIES.find(b.rarity)
-			return ra > rb or (ra == rb and a.display_name < b.display_name)
-	)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	box.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.name = "SpotlightGrid"
-	grid.columns = 5
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	var margin := MarginContainer.new()
-	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 4)
-	margin.add_child(grid)
-	scroll.add_child(margin)
-	for troop in featured.slice(0, 10):
-		var cell := VBoxContainer.new()
-		cell.add_theme_constant_override("separation", 3)
-		var card := TroopCard.new()
-		card.setup_troop(troop, troop.base_stats, 1, 0, GameState.catalog.balance.max_stars)
-		card.clickable = true
-		card.pressed.connect(inspect_troop.bind(troop))
-		cell.add_child(card)
-		var is_owned := save.troops.has(troop.id)
-		var tag := label(
-			"Owned" if is_owned else "Unowned", 14, Palette.MUTED if is_owned else Palette.GOLD
-		)
-		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		cell.add_child(tag)
-		grid.add_child(cell)
-	return box
 
 
 func inspect_troop(troop: TroopData) -> void:
@@ -603,6 +669,9 @@ func _result_cell(result: Dictionary, index: int) -> VBoxContainer:
 	var tag := label(RESULT_TEXT[result.result], 15, RESULT_COLORS[result.result])
 	tag.add_theme_font_override("font", Palette.HEAVY_FONT)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Keeps the text readable where the moon is behind it.
+	tag.add_theme_color_override("font_outline_color", Palette.PANEL)
+	tag.add_theme_constant_override("outline_size", 8)
 	cell.add_child(tag)
 	if _reveal:
 		cell.modulate.a = 0.0

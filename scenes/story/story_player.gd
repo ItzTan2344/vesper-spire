@@ -142,8 +142,8 @@ func _build() -> void:
 				advance()
 	)
 	add_child(root)
-	var shade := Screen.backdrop(Palette.OMEN)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shade := DuskSky.new()
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.add_child(shade)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

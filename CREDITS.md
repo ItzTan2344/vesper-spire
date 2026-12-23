@@ -6,7 +6,7 @@
 
 ## Fonts
 Both under the **SIL Open Font License 1.1**. Licence texts are in `assets/fonts/`.
-- [Grenze](https://github.com/Omnibus-Type/Grenze) by Omnibus-Type: titles (`Grenze.ttf`, `display.tres`).
+- [Almendra](https://fonts.google.com/specimen/Almendra) by Ana Sanfelippo: titles (`Almendra-Bold.ttf`, `display.tres`).
 - [Barlow Semi Condensed](https://github.com/jpt/barlow) by The Barlow Project Authors: UI text (Medium, SemiBold, Bold, ExtraBold).
 
 ## Original work

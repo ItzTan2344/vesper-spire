@@ -1,17 +1,26 @@
 extends Screen
-## The chapter: fight a stage on the battle screen, or Repeat cleared stages instantly.
+## A chapter as a road of stages, with the picked stage in the side panel: fight it, or Repeat it
+## instantly once cleared. The Chapters view shows every chapter as a stained-glass window.
 
-const REPEAT_COUNTS: Array[int] = [5, 10]
+const SIDE_WIDTH := 375.0
 
 var chapter_index := -1
 
-var _tabs: HBoxContainer
+## The stage chosen by the player, or null to follow the next stage.
+var _picked: StageData
+var _showing_window := false
+var _title_label: Label
+var _cleared_label: Label
+var _road: RoadMap
+var _side: Panel
+var _road_view: HBoxContainer
+var _small_window: RoseWindow
 var _gear_filter: OptionButton
-var _banner_slot: VBoxContainer
-var _scroll: ScrollContainer
-var _list: VBoxContainer
-var _repeat_label: Label
-var _stop_button: Button
+var _no_sources: Label
+var _panel: StagePanel
+var _window_view: HBoxContainer
+var _window: RoseWindow
+var _window_info: VBoxContainer
 var _results: AcceptDialog
 var _recruits: AcceptDialog
 var _preview: AcceptDialog
@@ -20,7 +29,6 @@ var _preview_stage: StageData
 var _preview_from_recruits := false
 var _repeating := false
 var _stop_requested := false
-var _did_initial_scroll := false
 
 
 func _title() -> String:
@@ -65,6 +73,9 @@ func _ready() -> void:
 	GameState.pending_stage_preview = null
 	if source:
 		preview(source)
+		return
+	if not _panel.fight_button.disabled:
+		_panel.fight_button.grab_focus()
 
 
 func _backdrop_glow() -> Color:
@@ -72,61 +83,89 @@ func _backdrop_glow() -> Color:
 
 
 func refresh() -> void:
-	if not _list:
+	if not _road:
 		_build_layout()
 	var save := GameState.save
 	var catalog := GameState.catalog
 	var frontier := _frontier_stage_index(save, catalog)
-	var source := GameState.pending_stage_preview
+	if GameState.pending_stage_preview:
+		_picked = GameState.pending_stage_preview
 	if chapter_index < 0 or chapter_index >= catalog.chapters.size():
 		chapter_index = _chapter_for_stage(
-			catalog, catalog.stages.find(source) if source else frontier
+			catalog, catalog.stages.find(_picked) if _picked else frontier
 		)
-	_refresh_tabs(save, catalog)
-	clear(_list)
-	var can_fight := StageFlow.has_team(save) and not _repeating
-	if not StageFlow.has_team(save):
-		_list.add_child(label("Set up a team first (Hub → Team).", 18, Palette.WARN))
 	var chapter := catalog.chapters[chapter_index]
-	apply_chapter_sky(_backdrop, chapter, 0.58, Vector2(0.75, 0.25))
-	_refresh_chapter_banner(save, chapter)
-	var chapter_stages := chapter.stages
+	apply_menu_sky(_backdrop, chapter, 0.58, Vector2(0.75, 0.25))
+	_title_label.text = "Chapters" if _showing_window else chapter.display_name
+	_cleared_label.text = "%d of %d cleared" % [_cleared_count(chapter), chapter.stages.size()]
+	_cleared_label.visible = not _showing_window
+	_backdrop.visible = _showing_window
+	_road.visible = not _showing_window
+	_side.visible = not _showing_window
+	_road_view.visible = not _showing_window
+	_window_view.visible = _showing_window
+	if _showing_window:
+		for part in ["bottom_color", "ridge_color"]:
+			(_backdrop.material as ShaderMaterial).set_shader_parameter(part, Palette.PANEL)
+		_refresh_window(chapter)
+		return
 	var gear: GearData = _gear_filter.get_selected_metadata()
+	var sources: Array[StageData] = []
 	if gear:
-		var sources := catalog.gear_sources(gear.id)
-		chapter_stages = chapter_stages.filter(
-			func(stage: StageData) -> bool: return sources.has(stage)
+		var all_sources := catalog.gear_sources(gear.id)
+		sources = chapter.stages.filter(
+			func(stage: StageData) -> bool: return all_sources.has(stage)
 		)
-		if chapter_stages.is_empty():
-			var empty := label(
-				"No stages in this chapter drop %s." % gear.display_name, 18, Palette.MUTED
-			)
-			empty.name = "NoGearSources"
-			_list.add_child(empty)
-	var initial_row: Control = null
-	for stage in chapter_stages:
-		var i := catalog.stages.find(stage)
-		var unlocked := StageFlow.is_unlocked(save, catalog.stages, i)
-		var cleared := save.cleared.has(stage.id)
-		var is_next := i == frontier and unlocked and not cleared
-		var chance := -1.0
-		# Only the next stage: an estimate costs ~70 ms, and it is the fight-or-upgrade question.
-		if is_next and StageFlow.has_team(save):
-			chance = StageFlow.win_chance(save, stage, catalog)
-		var row := _stage_row(stage, unlocked, cleared, is_next, can_fight, chance)
-		_list.add_child(row)
-		if stage == source or (not source and is_next):
-			initial_row = row
-	if not _did_initial_scroll and initial_row:
-		_did_initial_scroll = true
-		call_deferred("_scroll_to_row", initial_row)
+		_no_sources.text = "No stages in this chapter drop %s." % gear.display_name
+	_no_sources.visible = gear and sources.is_empty()
+	_road.show_chapter(chapter, sources, gear != null)
+	_small_window.show_chapter(chapter)
+	_refresh_panel()
 
 
 func select_chapter(index: int) -> void:
 	chapter_index = clampi(index, 0, GameState.catalog.chapters.size() - 1)
-	if _scroll:
-		_scroll.scroll_vertical = 0
+	_picked = null
 	refresh()
+
+
+## Swaps the road for the stained-glass chapter windows, or back.
+func show_chapters(on := true) -> void:
+	_showing_window = on
+	refresh()
+
+
+## Shows `stage` in the side panel.
+func pick_stage(stage: StageData) -> void:
+	_picked = stage
+	if _showing_window:
+		show_chapters(false)
+	else:
+		_refresh_panel()
+
+
+func _refresh_panel() -> void:
+	var stage := picked_stage()
+	_road.pick(stage)
+	_panel.show_stage(stage, _repeating)
+
+
+func picked_stage() -> StageData:
+	var stages := GameState.catalog.chapters[chapter_index].stages
+	if _picked and stages.has(_picked):
+		return _picked
+	for stage in stages:
+		if StageGlass.state(stage) == &"next":
+			return stage
+	return stages.back() if StageGlass.state(stages.back()) == &"cleared" else stages[0]
+
+
+func _cleared_count(chapter: ChapterData) -> int:
+	return chapter.stages.reduce(
+		func(sum: int, stage: StageData) -> int:
+			return sum + int(GameState.save.cleared.has(stage.id)),
+		0
+	)
 
 
 func _frontier_stage_index(save: PlayerSave, catalog: Catalog) -> int:
@@ -147,287 +186,86 @@ func _chapter_for_stage(catalog: Catalog, stage_index: int) -> int:
 	return 0
 
 
-func _refresh_tabs(save: PlayerSave, catalog: Catalog) -> void:
-	clear(_tabs)
-	var group := ButtonGroup.new()
-	for i in catalog.chapters.size():
-		var chapter := catalog.chapters[i]
-		var cleared_count := 0
-		for stage in chapter.stages:
-			if save.cleared.has(stage.id):
-				cleared_count += 1
-		var text := "%s (%d/%d)" % [chapter.display_name, cleared_count, chapter.stages.size()]
-		var tab_button := button(text, select_chapter.bind(i))
-		tab_button.toggle_mode = true
-		tab_button.button_group = group
-		tab_button.button_pressed = i == chapter_index
-		tab_button.custom_minimum_size.y = 40
-		_tabs.add_child(tab_button)
-
-
-func _scroll_to_row(row: Control) -> void:
-	if not is_inside_tree():
-		return
-	await get_tree().process_frame
-	if not is_inside_tree():
-		return
-	await get_tree().process_frame
-	if not is_instance_valid(row) or not is_instance_valid(_scroll):
-		return
-	_scroll.scroll_vertical = maxi(0, int(row.position.y) - 8)
-
-
-## `chance` is the team's estimated win chance, or -1 when there is none to show.
-func _stage_row(
-	stage: StageData, unlocked: bool, cleared: bool, is_next: bool, can_fight: bool, chance := -1.0
-) -> PanelContainer:
-	var accent := Palette.BAD if stage.is_boss else Palette.GOLD
-	var bg := Color(Palette.PANEL_HI, 0.95) if is_next else Color(Palette.PANEL, 0.9)
-	var style := Palette.panel_style(bg, Palette.LINE, 12)
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	if is_next:
-		style.border_color = accent
-		style.set_border_width_all(2)
-	elif stage.is_boss:
-		style.border_color = Color(Palette.BAD, 0.5)
-	var row_panel := PanelContainer.new()
-	row_panel.add_theme_stylebox_override("panel", style)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	row_panel.add_child(row)
-
-	var parts := stage.display_name.split(" ", false, 1)
-	var medal := PanelContainer.new()
-	medal.custom_minimum_size = Vector2(64, 52)
-	var medal_style := Palette.panel_style(Color(accent, 0.16), Color(accent, 0.8), 26)
-	medal_style.shadow_size = 0
-	medal.add_theme_stylebox_override("panel", medal_style)
-	var number := heading(parts[0], 22, accent)
-	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	medal.add_child(number)
-	row.add_child(medal)
-	if stage.is_boss and stage.boss_troop:
-		var boss_pic := PanelContainer.new()
-		boss_pic.name = "BossRowPortrait"
-		boss_pic.custom_minimum_size = Vector2(52, 52)
-		boss_pic.size_flags_vertical = SIZE_SHRINK_CENTER
-		boss_pic.tooltip_text = "Boss · %s" % stage.boss_troop.display_name
-		var pic_style := Palette.panel_style(
-			Palette.INK, Palette.rarity(stage.boss_troop.rarity), 10
-		)
-		pic_style.set_border_width_all(2)
-		pic_style.set_content_margin_all(1)
-		pic_style.shadow_size = 0
-		boss_pic.add_theme_stylebox_override("panel", pic_style)
-		boss_pic.add_child(portrait(stage.boss_troop))
-		row.add_child(boss_pic)
-
-	var info := VBoxContainer.new()
-	info.add_theme_constant_override("separation", 2)
-	info.size_flags_horizontal = SIZE_EXPAND_FILL
-	row.add_child(info)
-	var title := heading(parts[1] if parts.size() > 1 else stage.display_name, 24, Palette.TEXT)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.add_child(title)
-	var sub := HFlowContainer.new()
-	sub.add_theme_constant_override("h_separation", 6)
-	info.add_child(sub)
-	var level := label("Lv %d" % stage.level, 15, Palette.MUTED)
-	level.size_flags_vertical = SIZE_SHRINK_CENTER
-	sub.add_child(level)
-	if chance >= 0.0:
-		var odds := chip_panel(
-			&"atk", "Win ~%d%%" % (roundi(chance * 20.0) * 5), 15, odds_color(chance)
-		)
-		odds.tooltip_text = (
-			"Your current team won %d of %d simulated fights here. Real fights vary."
-			% [roundi(chance * StageFlow.WIN_CHANCE_FIGHTS), StageFlow.WIN_CHANCE_FIGHTS]
-		)
-		odds.size_flags_vertical = SIZE_SHRINK_CENTER
-		sub.add_child(odds)
-	for enemy: TroopData in stage.enemies:
-		if enemy:
-			var icon := GameIcon.make(enemy.element, 15)
-			icon.tooltip_text = enemy.display_name
-			icon.mouse_filter = MOUSE_FILTER_PASS
-			icon.size_flags_vertical = SIZE_SHRINK_CENTER
-			sub.add_child(icon)
-	for affix: AffixData in stage.affixes:
-		if affix:
-			var elite := chip_panel(&"atk", affix.display_name, 15, Palette.ELITE)
-			elite.tooltip_text = SkillText.affix(affix)
-			elite.size_flags_vertical = SIZE_SHRINK_CENTER
-			sub.add_child(elite)
-	if stage.omen:
-		var omen := chip_panel(&"star", stage.omen.display_name, 15, Palette.OMEN)
-		omen.tooltip_text = SkillText.omen(stage.omen)
-		omen.size_flags_vertical = SIZE_SHRINK_CENTER
-		sub.add_child(omen)
-	if stage.is_boss and stage.boss_troop:
-		var boss := chip_panel(
-			&"skull", "BOSS  %s" % stage.boss_troop.display_name, 15, Palette.BAD
-		)
-		boss.size_flags_vertical = SIZE_SHRINK_CENTER
-		sub.add_child(boss)
-		if not GameState.save.troops.has(stage.boss_troop.id):
-			var recruit := chip_panel(&"star", "Recruit on 1st clear", 14, Palette.GOLD)
-			recruit.size_flags_vertical = SIZE_SHRINK_CENTER
-			sub.add_child(recruit)
-	if cleared:
-		row.add_child(_state_icon(&"check", Palette.GOOD))
-	elif not unlocked:
-		row.add_child(_state_icon(&"lock", Palette.MUTED))
-
-	var preview_button := button("Preview", preview.bind(stage))
-	preview_button.custom_minimum_size = Vector2(84, 44)
-	preview_button.size_flags_vertical = SIZE_SHRINK_CENTER
-	row.add_child(preview_button)
-	var fight_button := button("Fight", fight.bind(stage), not (unlocked and can_fight))
-	if is_next:
-		fight_button.theme_type_variation = &"AccentButton"
-	fight_button.custom_minimum_size = Vector2(90, 44)
-	fight_button.size_flags_vertical = SIZE_SHRINK_CENTER
-	row.add_child(fight_button)
-	for count in REPEAT_COUNTS:
-		var repeat_button := button(
-			"Repeat ×%d" % count, repeat.bind(stage, count), not (cleared and can_fight)
-		)
-		repeat_button.size_flags_vertical = SIZE_SHRINK_CENTER
-		row.add_child(repeat_button)
-	if not unlocked:
-		row_panel.modulate = Color(1, 1, 1, 0.55)
-	return row_panel
-
-
-func _state_icon(kind: StringName, color: Color) -> GameIcon:
-	var icon := GameIcon.make(kind, 24, color)
-	icon.size_flags_vertical = SIZE_SHRINK_CENTER
-	return icon
-
-
-func _refresh_chapter_banner(save: PlayerSave, chapter: ChapterData) -> void:
-	clear(_banner_slot)
-	if not chapter:
-		return
-	var accent := chapter.arena_glow.lightened(0.25)
-	var frame := PanelContainer.new()
-	frame.name = "ChapterBanner"
-	frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var style := Palette.panel_style(Color(Palette.PANEL, 0.9), accent, 12, accent)
-	style.border_width_top = 2
-	style.set_content_margin_all(0)
-	frame.add_theme_stylebox_override("panel", style)
-
-	var bg := backdrop(chapter.arena_glow)
-	apply_chapter_sky(bg, chapter, 0.82, Vector2(0.8, 0.35))
-	frame.add_child(bg)
-
-	var margin := MarginContainer.new()
-	for side in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	for side in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 10)
-	frame.add_child(margin)
-
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	margin.add_child(row)
-
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 4)
-	row.add_child(left)
-	left.add_child(heading(chapter.display_name, 24, Palette.GOLD))
-
-	var cleared_count := 0
-	var min_lv := 999
-	var max_lv := 0
-	var omen_count := 0
-	var elite_count := 0
-	var bosses: Array[StageData] = []
-	for stage in chapter.stages:
-		if save.cleared.has(stage.id):
-			cleared_count += 1
-		min_lv = mini(min_lv, stage.level)
-		max_lv = maxi(max_lv, stage.level)
-		if stage.omen:
-			omen_count += 1
-		if not stage.affixes.is_empty():
-			elite_count += 1
-		if stage.is_boss and stage.boss_troop:
-			bosses.append(stage)
-
-	var meta := HFlowContainer.new()
-	meta.add_theme_constant_override("h_separation", 8)
-	if min_lv <= max_lv:
-		meta.add_child(label("Lv %d–%d" % [min_lv, max_lv], 14, Palette.TEXT))
-	if omen_count > 0:
-		meta.add_child(chip_panel(&"star", "%d Omen stages" % omen_count, 13, Palette.OMEN))
-	if elite_count > 0:
-		meta.add_child(chip_panel(&"atk", "%d Elite stages" % elite_count, 13, Palette.ELITE))
-	left.add_child(meta)
-
-	if not bosses.is_empty():
-		var boss_row := HBoxContainer.new()
-		boss_row.size_flags_vertical = SIZE_SHRINK_CENTER
-		boss_row.add_theme_constant_override("separation", 6)
-		var boss_lbl := label("Bosses", 13, Palette.MUTED)
-		boss_lbl.size_flags_vertical = SIZE_SHRINK_CENTER
-		boss_row.add_child(boss_lbl)
-		for boss_stage in bosses:
-			var pframe := PanelContainer.new()
-			pframe.custom_minimum_size = Vector2(40, 40)
-			pframe.tooltip_text = (
-				"%s · %s" % [boss_stage.display_name, boss_stage.boss_troop.display_name]
-			)
-			var pstyle := Palette.panel_style(Palette.INK, Palette.BAD, 8)
-			pstyle.set_border_width_all(2)
-			pstyle.set_content_margin_all(1)
-			pstyle.shadow_size = 0
-			pframe.add_theme_stylebox_override("panel", pstyle)
-			pframe.add_child(portrait(boss_stage.boss_troop))
-			if save.cleared.has(boss_stage.id):
-				pframe.modulate = Color(1, 1, 1, 0.55)
-			boss_row.add_child(pframe)
-		row.add_child(boss_row)
-
-	var progress_col := VBoxContainer.new()
-	progress_col.custom_minimum_size.x = 180
-	progress_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	progress_col.add_theme_constant_override("separation", 4)
-	row.add_child(progress_col)
-	var pct_label := label(
-		"%d / %d cleared" % [cleared_count, chapter.stages.size()],
-		15,
-		Palette.GOOD if cleared_count == chapter.stages.size() else Palette.TEXT
-	)
-	pct_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	pct_label.add_theme_font_override("font", Palette.BOLD_FONT)
-	progress_col.add_child(pct_label)
-	var bar := ProgressBar.new()
-	bar.name = "ChapterBannerProgress"
-	bar.custom_minimum_size.y = 8
-	bar.show_percentage = false
-	bar.max_value = maxi(1, chapter.stages.size())
-	bar.value = cleared_count
-	progress_col.add_child(bar)
-	_banner_slot.add_child(frame)
-
-
 func _build_layout() -> void:
-	var controls := HFlowContainer.new()
-	controls.add_theme_constant_override("h_separation", 12)
-	content.add_child(controls)
-	_tabs = HBoxContainer.new()
-	_tabs.name = "ChapterTabs"
-	_tabs.add_theme_constant_override("separation", 8)
-	controls.add_child(_tabs)
+	# The road lies behind the whole screen, so the empty containers over it let clicks through.
+	var column := content.get_parent() as Control
+	for node: Control in [column.get_parent(), column, content, top_bar]:
+		node.mouse_filter = MOUSE_FILTER_IGNORE
+	_title_label = top_bar.get_child(0)
+	_cleared_label = label("", 18, Palette.GOLD)
+	_cleared_label.name = "ChapterCleared"
+	_cleared_label.add_theme_font_override("font", Palette.BOLD_FONT)
+	top_bar.add_child(_cleared_label)
+	top_bar.move_child(_cleared_label, 1)
+
+	_road = RoadMap.new()
+	_road.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_road.offset_left = SideMenu.WIDTH
+	_road.offset_right = -SIDE_WIDTH
+	_road.stage_picked.connect(pick_stage)
+	add_child(_road)
+	move_child(_road, 1)
+	_side = add_side_panel(SIDE_WIDTH)
+	move_child(_side, 2)
+
+	_road_view = HBoxContainer.new()
+	_road_view.mouse_filter = MOUSE_FILTER_IGNORE
+	_road_view.size_flags_vertical = SIZE_EXPAND_FILL
+	_road_view.add_theme_constant_override("separation", 48)
+	content.add_child(_road_view)
+	_road_view.add_child(_build_road_controls())
+	_panel = StagePanel.new()
+	_panel.custom_minimum_size.x = SIDE_WIDTH - 48
+	_panel.fight_pressed.connect(fight)
+	_panel.preview_pressed.connect(preview)
+	_panel.suggest_pressed.connect(
+		func(stage: StageData) -> void: TeamSuggestion.offer(self, stage)
+	)
+	_panel.repeat_pressed.connect(repeat)
+	_panel.stop_pressed.connect(stop)
+	_road_view.add_child(_panel)
+
+	_window_view = HBoxContainer.new()
+	_window_view.name = "ChapterWindows"
+	_window_view.size_flags_vertical = SIZE_EXPAND_FILL
+	_window_view.add_theme_constant_override("separation", 40)
+	content.add_child(_window_view)
+	_window = RoseWindow.new()
+	_window.size_flags_horizontal = SIZE_EXPAND_FILL
+	_window.stage_picked.connect(pick_stage)
+	_window_view.add_child(_window)
+	_window_info = VBoxContainer.new()
+	_window_info.custom_minimum_size.x = 480
+	_window_info.add_theme_constant_override("separation", 12)
+	_window_view.add_child(_window_info)
+
+
+## The chapter link, gear filter and recruit list along the bottom of the road.
+func _build_road_controls() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
+	box.alignment = BoxContainer.ALIGNMENT_END
+	_no_sources = label("", 17, Palette.TEXT)
+	_no_sources.name = "NoGearSources"
+	_no_sources.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	box.add_child(_no_sources)
+	var row := HBoxContainer.new()
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 10)
+	box.add_child(row)
+	_small_window = RoseWindow.new()
+	_small_window.custom_minimum_size = Vector2(52, 52)
+	row.add_child(_small_window)
+	row.add_child(button("Chapters", show_chapters))
+	var spacer := Control.new()
+	spacer.mouse_filter = MOUSE_FILTER_IGNORE
+	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(spacer)
 	_gear_filter = OptionButton.new()
 	_gear_filter.name = "GearDropFilter"
 	_gear_filter.add_item("All gear drops")
-	_gear_filter.tooltip_text = "Show stages that drop the selected piece of gear."
+	_gear_filter.tooltip_text = "Light up the stages that drop the selected piece of gear."
 	var pieces := GameState.catalog.gear.values()
 	pieces.sort_custom(
 		func(a: GearData, b: GearData) -> bool: return a.display_name < b.display_name
@@ -435,35 +273,91 @@ func _build_layout() -> void:
 	for piece: GearData in pieces:
 		_gear_filter.add_item(piece.display_name)
 		_gear_filter.set_item_metadata(_gear_filter.item_count - 1, piece)
-	_gear_filter.item_selected.connect(
-		func(_index: int) -> void:
-			_scroll.scroll_vertical = 0
-			refresh()
-	)
-	controls.add_child(_gear_filter)
-	controls.add_child(button("Campaign Recruits", show_recruits))
-	_banner_slot = VBoxContainer.new()
-	content.add_child(_banner_slot)
-	_scroll = ScrollContainer.new()
-	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	content.add_child(_scroll)
-	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 8)
-	_scroll.add_child(_list)
-	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation", 12)
-	content.add_child(bottom)
-	_repeat_label = label(
-		"Cleared stages can be repeated instantly for rewards.", 16, Palette.MUTED
-	)
-	_repeat_label.size_flags_horizontal = SIZE_EXPAND_FILL
-	_repeat_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	bottom.add_child(_repeat_label)
-	_stop_button = button("Stop", stop)
-	_stop_button.hide()
-	bottom.add_child(_stop_button)
+	_gear_filter.item_selected.connect(func(_index: int) -> void: refresh())
+	row.add_child(_gear_filter)
+	row.add_child(button("Campaign Recruits", show_recruits))
+	for control: Control in row.get_children():
+		control.size_flags_vertical = SIZE_SHRINK_CENTER
+	return box
+
+
+func _refresh_window(chapter: ChapterData) -> void:
+	_window.show_chapter(chapter, true)
+	clear(_window_info)
+	_window_info.add_child(heading(_short_name(chapter), 34, Palette.TEXT))
+	var lit := _cleared_count(chapter)
+	var progress := "%d of %d panes lit." % [lit, chapter.stages.size()]
+	if lit < chapter.stages.size():
+		progress += " Clear a stage to light its pane."
+	_window_info.add_child(label(progress, 18))
+	var facts := HFlowContainer.new()
+	facts.add_theme_constant_override("h_separation", 8)
+	_window_info.add_child(facts)
+	var levels := chapter.stages.map(func(stage: StageData) -> int: return stage.level)
+	facts.add_child(chip_panel(&"up", "Level %d to %d" % [levels.min(), levels.max()], 15))
+	var omens := chapter.stages.filter(func(s: StageData) -> bool: return s.omen != null).size()
+	if omens:
+		facts.add_child(chip_panel(&"star", "%d omen stages" % omens, 15, Palette.OMEN))
+	var elites := chapter.stages.filter(_has_elite).size()
+	if elites:
+		facts.add_child(chip_panel(&"atk", "%d elite stages" % elites, 15, Palette.ELITE))
+	var next := picked_stage()
+	var go_text := "Show the road"
+	if StageGlass.state(next) == &"next":
+		go_text = "Continue at %d" % (chapter.stages.find(next) + 1)
+	var go := accent_button(go_text, show_chapters.bind(false))
+	go.name = "ShowRoad"
+	go.custom_minimum_size = Vector2(240, 54)
+	go.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_window_info.add_child(go)
+	var spacer := Control.new()
+	spacer.size_flags_vertical = SIZE_EXPAND_FILL
+	_window_info.add_child(spacer)
+	for i in GameState.catalog.chapters.size():
+		if i != chapter_index:
+			_window_info.add_child(_chapter_link(i))
+
+
+static func _has_elite(stage: StageData) -> bool:
+	return stage.affixes.any(func(affix: AffixData) -> bool: return affix != null)
+
+
+static func _short_name(chapter: ChapterData) -> String:
+	return chapter.display_name.split(": ")[-1]
+
+
+## A small window that swaps with the large one when clicked.
+func _chapter_link(index: int) -> Button:
+	var chapters := GameState.catalog.chapters
+	var chapter := chapters[index]
+	var link := button("", select_chapter.bind(index))
+	link.name = "Chapter%d" % (index + 1)
+	link.custom_minimum_size.y = 104
+	link.tooltip_text = "Show %s" % _short_name(chapter)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 4)
+	row.offset_left = 10
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 18)
+	link.add_child(row)
+	var picture := RoseWindow.new()
+	picture.custom_minimum_size.x = 94
+	picture.show_chapter(chapter)
+	row.add_child(picture)
+	var text := VBoxContainer.new()
+	text.mouse_filter = MOUSE_FILTER_IGNORE
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	text.add_theme_constant_override("separation", 0)
+	row.add_child(text)
+	text.add_child(heading(_short_name(chapter), 25, Palette.TEXT))
+	var status := "%d of %d cleared" % [_cleared_count(chapter), chapter.stages.size()]
+	if StageGlass.state(chapter.stages[0]) == &"locked":
+		var gate: StageData = chapters[index - 1].stages.back()
+		status = "Opens after chapter %d" % index
+		if StageGlass.state(chapters[index - 1].stages[0]) != &"locked":
+			status = "Beat %s to open" % gate.display_name.split(" ", false, 1)[-1]
+	text.add_child(label(status, 16, Palette.MUTED))
+	return link
 
 
 func show_recruits() -> void:
@@ -900,7 +794,8 @@ func repeat(stage: StageData, count: int) -> void:
 		return
 	_repeating = true
 	_stop_requested = false
-	_stop_button.show()
+	_panel.repeat_row.show()
+	_panel.repeat_label.text = "%s: starting..." % stage.display_name
 	refresh()
 	var totals := StageReward.new()
 	var wins := 0
@@ -921,12 +816,11 @@ func repeat(stage: StageData, count: int) -> void:
 			break
 		wins += 1
 		totals.add(gained)
-		_repeat_label.text = "%s: %d wins..." % [stage.display_name, wins]
-		_repeat_label.add_theme_color_override("font_color", Palette.TEXT)
+		_panel.repeat_label.text = "%s: %d wins..." % [stage.display_name, wins]
 		GameState.commit()
 	_repeating = false
-	_stop_button.hide()
-	_repeat_label.text = "%s: %d wins." % [stage.display_name, wins]
+	_panel.repeat_row.hide()
+	_panel.repeat_label.text = "%s: %d wins." % [stage.display_name, wins]
 	_show_results(stage, totals, wins, lost)
 	refresh()
 

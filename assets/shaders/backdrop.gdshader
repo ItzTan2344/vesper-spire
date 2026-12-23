@@ -9,6 +9,7 @@ uniform vec2 glow_center = vec2(0.5, 0.15);
 uniform float glow_strength = 0.35;
 uniform float fog_strength = 0.18;
 uniform float star_strength = 0.6;
+uniform float brightness = 1.0;
 uniform float floor_amount = 0.0;
 uniform sampler2D city : source_color, filter_linear, repeat_disable;
 uniform float horizon = 0.42;
@@ -242,4 +243,5 @@ void fragment() {
 	vec2 v = uv - 0.5;
 	col *= 1.0 - dot(v, v) * 1.1;
 	COLOR = vec4(col, 1.0);
+	COLOR.rgb *= brightness;
 }

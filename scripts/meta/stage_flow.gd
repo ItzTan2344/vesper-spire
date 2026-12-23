@@ -203,6 +203,14 @@ static func win_chance(
 	return float(wins) / fights
 
 
+## The first campaign stage the player has not cleared, or null when all are.
+static func first_uncleared(save: PlayerSave, catalog: Catalog) -> StageData:
+	for stage in catalog.stages:
+		if not save.cleared.has(stage.id):
+			return stage
+	return null
+
+
 ## "likely", "even" or "unlikely" for a `win_chance` value.
 static func win_band(chance: float) -> StringName:
 	if chance >= LIKELY_FROM:

@@ -12,9 +12,9 @@ const ROWS := 8
 const BELOW_SELECTED := 2
 const CAP_HEIGHT := 70.0
 const BASE_HEIGHT := 26.0
-const STONE := Color("2a2f4a")
-const STONE_LIT := Color("4a3f36")
-const MIST := Color("121626")
+const STONE := Color("5a478f")
+const STONE_LIT := Color("8a5a6c")
+const MIST := Color("33265f")
 
 var selected := 1
 ## The highest cleared floor. Floors up to best + 1 are open.
@@ -29,7 +29,7 @@ var pickable := true
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(170, 360)
+	custom_minimum_size = custom_minimum_size.max(Vector2(280, 400))
 	mouse_filter = MOUSE_FILTER_STOP
 
 
@@ -155,7 +155,7 @@ func _draw() -> void:
 				),
 				Palette.GOLD
 			)
-		var number_x := cx - w0 + 6
+		var number_x := cx - w0 + 20
 		draw_string(
 			font, Vector2(number_x, (y0 + y1) * 0.5 + 6), str(floor_number), 0, -1, 16, tone
 		)

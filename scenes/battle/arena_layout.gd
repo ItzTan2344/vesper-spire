@@ -136,7 +136,7 @@ static func style_hud(screen: Control, ally_glow: Color, enemy_glow: Color) -> v
 		20, Palette.TEXT
 	)
 	var stage_label: Label = screen.get_node("%StageLabel")
-	stage_label.label_settings = Palette.title_settings(20)
+	stage_label.label_settings = Palette.title_settings(18)
 	var stage_glass := HudButton.glass()
 	stage_glass.content_margin_left = 18
 	stage_glass.content_margin_right = 18
@@ -176,7 +176,7 @@ static func title_callout(arena: Control, viewport_width: float, text: String) -
 
 ## A pill with a skill or passive name above the card.
 static func callout(arena: Control, card: TroopCard, text: String, accent: Color) -> void:
-	var style := Palette.panel_style(Color(0.04, 0.04, 0.09, 0.92), accent, 14)
+	var style := Palette.panel_style(Color(Palette.PANEL, 0.95), accent, 14)
 	style.set_border_width_all(2)
 	style.content_margin_top = 5
 	style.content_margin_bottom = 5

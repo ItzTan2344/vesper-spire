@@ -17,7 +17,7 @@ func after_test() -> void:
 func test_index_opens_new_achievements_and_marks_them_seen() -> void:
 	GameState.save.battles_won = 1
 	var hub := scene_runner("res://scenes/hub/hub.tscn")
-	assert_object(_tile(hub.scene(), "Index").find_child("Badge", true, false)).is_not_null()
+	assert_str(_tile(hub.scene(), "Index").tooltip_text).contains("new achievement")
 	var runner := scene_runner("res://scenes/index/index.tscn")
 	var screen: Node = runner.scene()
 	assert_int(screen.get("tab")).is_equal(screen.ACHIEVEMENTS_TAB)

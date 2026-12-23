@@ -1,10 +1,14 @@
 class_name Screen
 extends Control
-## Base for menu screens: animated backdrop, a top bar (Back, title, currency chips) and a
+## Base for menu screens: animated backdrop, side menu, top bar (title, currency chips) and a
 ## content area. Subclasses fill `content` in refresh(), which reruns whenever the save changes.
 
-const HUB := "res://scenes/hub/hub.tscn"
+## Size of a `troop_tile` and the height of its art.
+const TILE := Vector2(86, 112)
+const TILE_ART := 68.0
 const BACKDROP_SHADER := preload("res://assets/shaders/backdrop.gdshader")
+## Dims every menu backdrop. Battles build their own and keep full brightness.
+const BACKDROP_LIGHT := 0.85
 const CURRENCY_NAMES := {
 	&"crystals": "Crystals",
 	&"gold": "Gold",
@@ -35,22 +39,30 @@ const STAT_ROWS := [
 ]
 
 var content: VBoxContainer
+var top_bar: HBoxContainer
 
 ## Currency id → the Label showing its amount.
 var _currency_labels := {}
 var _backdrop: ColorRect
 var _dialog_scrim: ColorRect
+var _side_menu: SideMenu
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_backdrop = backdrop(_backdrop_glow())
+	var sky := _backdrop.material as ShaderMaterial
+	sky.set_shader_parameter("top_color", Palette.PANEL_HI)
+	sky.set_shader_parameter("bottom_color", Palette.INK)
+	sky.set_shader_parameter("brightness", BACKDROP_LIGHT)
 	add_child(_backdrop)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for side in ["left", "right"]:
 		margin.add_theme_constant_override("margin_" + side, 24)
+	if _has_menu():
+		margin.offset_left = SideMenu.WIDTH
 	margin.add_theme_constant_override("margin_top", 14)
 	margin.add_theme_constant_override("margin_bottom", 18)
 	add_child(margin)
@@ -58,36 +70,36 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 14)
 	margin.add_child(column)
 
-	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 14)
-	column.add_child(bar)
-	if _has_back():
-		var back := with_icon(button("Back", GameState.change_screen.bind(HUB)), &"back", 16)
-		back.custom_minimum_size.y = 42
-		bar.add_child(back)
+	top_bar = HBoxContainer.new()
+	top_bar.add_theme_constant_override("separation", 14)
+	column.add_child(top_bar)
 	var title := Label.new()
 	title.text = _title()
 	title.label_settings = Palette.title_settings(36)
-	bar.add_child(title)
+	top_bar.add_child(title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
-	bar.add_child(spacer)
+	top_bar.add_child(spacer)
 	for currency in StageReward.CURRENCIES:
 		var chip := chip_panel(currency, "0")
 		chip.tooltip_text = CURRENCY_NAMES[currency]
-		bar.add_child(chip)
+		top_bar.add_child(chip)
 		_currency_labels[currency] = chip.get_meta(&"label")
-	column.add_child(divider())
 
 	content = VBoxContainer.new()
 	content.size_flags_vertical = SIZE_EXPAND_FILL
 	content.add_theme_constant_override("separation", 12)
 	column.add_child(content)
 
+	if _has_menu():
+		_side_menu = SideMenu.new()
+		add_child(_side_menu)
+		_side_menu.setup(scene_file_path)
+
 	_dialog_scrim = ColorRect.new()
 	_dialog_scrim.name = "DialogScrim"
 	_dialog_scrim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_dialog_scrim.color = Color(0.03, 0.04, 0.09, 0.62)
+	_dialog_scrim.color = Color(Palette.INK, 0.7)
 	_dialog_scrim.mouse_filter = MOUSE_FILTER_STOP
 	_dialog_scrim.z_index = 100
 	_dialog_scrim.visible = false
@@ -106,13 +118,14 @@ func _title() -> String:
 	return ""
 
 
-func _has_back() -> bool:
+## Whether the side menu shows. The Hub is a menu itself, so it turns this off.
+func _has_menu() -> bool:
 	return true
 
 
 ## The backdrop's glow color. Screens override it for a little variety.
 func _backdrop_glow() -> Color:
-	return Color("4a3a8c")
+	return Color("7c55ae")
 
 
 ## Rebuilds the content from GameState.save. Override in each screen.
@@ -124,6 +137,8 @@ func _on_changed() -> void:
 	var save := GameState.save
 	for currency in StageReward.CURRENCIES:
 		_currency_labels[currency].text = _format_amount(save.get(currency))
+	if _side_menu:
+		_side_menu.show_notices(Notices.for_save(save, GameState.catalog))
 	refresh()
 
 
@@ -191,6 +206,17 @@ static func apply_chapter_sky(
 	mat.set_shader_parameter("horizon", horizon)
 
 
+## The chapter's battle sky, warmed toward the menu purple so it never reads as black.
+static func apply_menu_sky(
+	rect: ColorRect, chapter: ChapterData, horizon: float, glow_center: Vector2
+) -> void:
+	apply_chapter_sky(rect, chapter, horizon, glow_center)
+	var sky := rect.material as ShaderMaterial
+	sky.set_shader_parameter("top_color", chapter.arena_top.lerp(Palette.PANEL_HI, 0.7))
+	sky.set_shader_parameter("bottom_color", chapter.arena_bottom.lerp(Palette.INK, 0.8))
+	sky.set_shader_parameter("ridge_color", chapter.arena_ridge.lerp(Palette.INK, 0.7))
+
+
 static func label(text: String, font_size := 18, color := Palette.TEXT) -> Label:
 	var result := Label.new()
 	result.text = text
@@ -222,6 +248,15 @@ static func accent_button(text: String, on_pressed: Callable, disabled := false)
 	return result
 
 
+## The main action of a side panel: a tall gold button in the title font.
+static func big_button(text: String, on_press: Callable, disabled := false) -> Button:
+	var result := accent_button(text, on_press, disabled)
+	result.custom_minimum_size.y = 58
+	result.add_theme_font_override("font", Palette.DISPLAY_FONT)
+	result.add_theme_font_size_override("font_size", 28)
+	return result
+
+
 ## A rounded chip with an icon and a value. The value Label is in meta "label".
 static func chip_panel(
 	icon_kind: StringName, text: String, font_size := 18, icon_color := Color.TRANSPARENT
@@ -250,18 +285,6 @@ static func odds_color(chance: float) -> Color:
 	return Palette.BAD
 
 
-## A chip named "Odds" with the win band of `chance`, estimated over `fights` simulated fights.
-static func odds_chip(chance: float, fights: int, font_size := 16) -> PanelContainer:
-	var band := String(StageFlow.win_band(chance)).capitalize()
-	var chip := chip_panel(&"check", "Odds: %s" % band, font_size, odds_color(chance))
-	chip.name = "Odds"
-	chip.tooltip_text = (
-		"Win rate of your current team over %d simulated fights: %d%%."
-		% [fights, roundi(chance * 100)]
-	)
-	return chip
-
-
 static func panel(child: Control, accent := Color.TRANSPARENT) -> PanelContainer:
 	var result := PanelContainer.new()
 	if accent.a > 0.0:
@@ -270,6 +293,93 @@ static func panel(child: Control, accent := Color.TRANSPARENT) -> PanelContainer
 		)
 	result.add_child(child)
 	return result
+
+
+## A solid panel down the right edge, `width` wide, behind the screen's content. Hides the top
+## bar's divider. Keep the content over it `width - 48` wide to leave an even margin.
+func add_side_panel(width: float) -> Panel:
+	var side := Panel.new()
+	side.name = "SidePanel"
+	side.set_anchors_and_offsets_preset(PRESET_RIGHT_WIDE)
+	side.offset_left = -width
+	var style := StyleBoxFlat.new()
+	style.bg_color = Palette.PANEL
+	style.border_color = Palette.LINE
+	style.border_width_left = 2
+	side.add_theme_stylebox_override("panel", style)
+	add_child(side)
+	move_child(side, _backdrop.get_index() + 1)
+	return side
+
+
+## A dusk sky over the whole backdrop.
+func add_sky() -> DuskSky:
+	var sky := DuskSky.new()
+	sky.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	sky.offset_left = SideMenu.WIDTH
+	add_child(sky)
+	move_child(sky, _backdrop.get_index() + 1)
+	return sky
+
+
+## One round toggle per element. `on_pick` gets the chosen element, or &"" when none is on.
+static func element_filter(chosen: StringName, on_pick: Callable) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "ElementFilter"
+	row.add_theme_constant_override("separation", 6)
+	var group := ButtonGroup.new()
+	group.allow_unpress = true
+	for element: StringName in Palette.ELEMENTS:
+		var toggle := Button.new()
+		toggle.name = "Element_%s" % element
+		toggle.toggle_mode = true
+		toggle.button_pressed = element == chosen
+		toggle.button_group = group
+		toggle.custom_minimum_size = Vector2(36, 36)
+		toggle.size_flags_vertical = SIZE_SHRINK_CENTER
+		toggle.tooltip_text = String(element).capitalize()
+		center_icon(toggle, element, 20)
+		toggle.pressed.connect(
+			func() -> void: on_pick.call(element if toggle.button_pressed else &"")
+		)
+		row.add_child(toggle)
+	return row
+
+
+## Puts a GameIcon in the middle of `target`.
+static func center_icon(
+	target: Control, kind: StringName, px: float, color := Color.TRANSPARENT
+) -> void:
+	var icon := GameIcon.make(kind, px, color)
+	icon.set_anchors_preset(PRESET_CENTER)
+	icon.offset_left = -px / 2.0
+	icon.offset_right = px / 2.0
+	icon.offset_top = -px / 2.0
+	icon.offset_bottom = px / 2.0
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	target.add_child(icon)
+
+
+## A drop-down of `items` ([id, name] pairs) that keeps `caption` on its face.
+static func menu_picker(caption: String, items: Array, on_pick: Callable) -> MenuButton:
+	var menu := MenuButton.new()
+	menu.text = "%s ▾" % caption
+	menu.flat = false
+	menu.custom_minimum_size.y = 36
+	menu.size_flags_vertical = SIZE_SHRINK_CENTER
+	var popup := menu.get_popup()
+	for i in items.size():
+		popup.add_item(items[i][1], i)
+	popup.id_pressed.connect(func(idx: int) -> void: on_pick.call(items[idx][0]))
+	return menu
+
+
+## [id, name] pairs for a role `menu_picker`, starting with "All roles".
+static func role_items() -> Array:
+	var items: Array = [[&"", "All roles"]]
+	for role: StringName in TroopData.ROLES:
+		items.append([role, String(role).capitalize()])
+	return items
 
 
 ## A thin gold line that fades out at both ends.
@@ -359,7 +469,7 @@ static func empty_slot(caption: String, hint := "", on_pressed := Callable()) ->
 		slot.pressed.connect(on_pressed)
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var style := Palette.panel_style(Color(0, 0, 0, 0.25), Color.TRANSPARENT, 10)
+		var style := Palette.panel_style(Color(Palette.PANEL, 0.5), Color.TRANSPARENT, 10)
 		style.set_border_width_all(0)
 		style.shadow_size = 0
 		if state in ["hover", "focus", "pressed"]:
@@ -391,7 +501,9 @@ static func empty_slot(caption: String, hint := "", on_pressed := Callable()) ->
 
 static func _draw_empty_slot(slot: Button) -> void:
 	var lit := slot.is_hovered() or slot.has_focus()
-	var color := Color(Palette.GOLD, 0.8) if lit else Color(Palette.MUTED, 0.45)
+	var color := Palette.GOLD if lit else Color(Palette.GOLD, 0.6)
+	if slot.disabled:
+		color = Color(Palette.MUTED, 0.45)
 	var r := Rect2(Vector2(3, 3), slot.size - Vector2(6, 6))
 	var corners := [
 		r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)
@@ -548,13 +660,14 @@ static func _fill_ignore(node: Control) -> void:
 static func stat_grid(stats: StatBlock) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 8)
 	var values := stat_values(stats)
 	for i in STAT_ROWS.size():
 		var cell := HBoxContainer.new()
 		cell.add_theme_constant_override("separation", 6)
-		cell.custom_minimum_size.x = 150
+		cell.custom_minimum_size.x = 134
+		cell.size_flags_horizontal = SIZE_EXPAND_FILL
 		cell.add_child(GameIcon.make(STAT_ROWS[i][0], 16))
 		cell.add_child(label(STAT_ROWS[i][1], 15, Palette.MUTED))
 		var value := label(values[i], 17)
@@ -563,6 +676,21 @@ static func stat_grid(stats: StatBlock) -> GridContainer:
 		cell.add_child(value)
 		grid.add_child(cell)
 	return grid
+
+
+## A stat's name over its value, for a one-line row of stats.
+static func stat_cell(stat_name: String, value: String) -> VBoxContainer:
+	var cell := VBoxContainer.new()
+	cell.size_flags_horizontal = SIZE_EXPAND_FILL
+	cell.add_theme_constant_override("separation", -2)
+	var caption := label(stat_name, 15, Palette.MUTED)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.add_child(caption)
+	var amount := label(value, 18)
+	amount.add_theme_font_override("font", Palette.BOLD_FONT)
+	amount.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cell.add_child(amount)
+	return cell
 
 
 static func stat_values(stats: StatBlock) -> Array[String]:
@@ -581,6 +709,93 @@ static func stat_values(stats: StatBlock) -> Array[String]:
 static func family_name(family: StringName) -> String:
 	var data := GameState.catalog.balance.family(family)
 	return data.display_name if data else String(family).capitalize()
+
+
+## A troop's name without its family tag, for tight places: "Cinder Ghoul". A name that would
+## be left with one word stays whole: "Anima Master".
+static func short_name(troop: TroopData) -> String:
+	var data := GameState.catalog.balance.family(troop.family)
+	var rest := troop.display_name.trim_prefix(data.name_tag + " ") if data else ""
+	return rest if rest.contains(" ") else troop.display_name
+
+
+## A small portrait button: art in its rarity frame, the element and the short name.
+static func troop_tile(troop: TroopData, on_press: Callable, disabled := false) -> Button:
+	var entry := button("", on_press, disabled)
+	entry.custom_minimum_size = TILE
+	for state in ["normal", "disabled"]:
+		entry.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	for state in ["hover", "pressed", "focus"]:
+		var lit := StyleBoxFlat.new()
+		lit.bg_color = Color(Palette.GOLD, 0.16)
+		lit.set_corner_radius_all(8)
+		lit.set_expand_margin_all(3)
+		entry.add_theme_stylebox_override(state, lit)
+	var art := framed_portrait(troop, Vector2(TILE.x, TILE_ART))
+	entry.add_child(art)
+	var element := GameIcon.make(troop.element, 16)
+	element.position = Vector2(TILE.x - 21, 5)
+	entry.add_child(element)
+	var title := label(short_name(troop), 14)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.max_lines_visible = 2
+	title.add_theme_constant_override("line_spacing", -3)
+	title.set_anchors_preset(PRESET_FULL_RECT)
+	title.offset_left = -3
+	title.offset_right = 3
+	title.offset_top = TILE_ART + 3
+	entry.add_child(title)
+	for control: Control in entry.find_children("*", "Control", true, false):
+		control.mouse_filter = MOUSE_FILTER_IGNORE
+	return entry
+
+
+## Troop art of `area` pixels with its rarity color as a thin frame.
+static func framed_portrait(troop: TroopData, area: Vector2) -> Control:
+	var holder := Control.new()
+	holder.custom_minimum_size = area
+	holder.size = area
+	var art := portrait(troop)
+	art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	art.mouse_filter = MOUSE_FILTER_IGNORE
+	holder.add_child(art)
+	var frame := Panel.new()
+	frame.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
+	var edge := StyleBoxFlat.new()
+	edge.draw_center = false
+	edge.border_color = Palette.rarity(troop.rarity)
+	edge.set_border_width_all(2)
+	edge.set_corner_radius_all(4)
+	frame.add_theme_stylebox_override("panel", edge)
+	holder.add_child(frame)
+	return holder
+
+
+## An amount of a currency: its icon and a bold number, without a frame.
+static func amount(currency: StringName, value: int, px := 16) -> HBoxContainer:
+	var pair := HBoxContainer.new()
+	pair.tooltip_text = CURRENCY_NAMES[currency]
+	pair.add_theme_constant_override("separation", 4)
+	pair.add_child(GameIcon.make(currency, px + 2))
+	var number := label(_format_amount(value), px)
+	number.add_theme_font_override("font", Palette.BOLD_FONT)
+	pair.add_child(number)
+	return pair
+
+
+## Small dark text on a gold pill, such as "New" or "Front".
+static func gold_tag(text: String) -> Label:
+	var tag := label(text, 12, Palette.INK)
+	tag.add_theme_font_override("font", Palette.BOLD_FONT)
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Palette.GOLD
+	pill.set_corner_radius_all(8)
+	pill.content_margin_left = 6
+	pill.content_margin_right = 6
+	tag.add_theme_stylebox_override("normal", pill)
+	return tag
 
 
 static func gear_stats(piece: GearData) -> String:

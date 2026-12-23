@@ -17,7 +17,7 @@ func after_test() -> void:
 func _odds_chips(screen: Node) -> Array[String]:
 	var result: Array[String] = []
 	for found: Label in screen.find_children("*", "Label", true, false):
-		if found.text.begins_with("Win ~"):
+		if found.text.begins_with("Win chance"):
 			result.append(found.text)
 	return result
 
@@ -57,22 +57,26 @@ func test_gear_drop_filter_matches_the_catalog_across_chapters() -> void:
 			picker.item_selected.emit(i)
 			break
 	assert_object(picker.get_selected_metadata()).is_same(gear)
-	var list: VBoxContainer = screen.get("_list")
+	var road: RoadMap = screen.get("_road")
+	var bright := func() -> Array:
+		return (
+			road
+			. get_children()
+			. filter(func(medal: StageMedal) -> bool: return medal.modulate == Color.WHITE)
+			. map(func(medal: StageMedal) -> StageData: return medal.stage)
+		)
 	for chapter_index in catalog.chapters.size():
 		screen.call("select_chapter", chapter_index)
 		var expected := catalog.chapters[chapter_index].stages.filter(
 			func(stage: StageData) -> bool: return sources.has(stage)
 		)
-		var rows := list.find_children("*", "PanelContainer", false, false)
-		assert_int(rows.size()).is_equal(expected.size())
-		for index in mini(rows.size(), expected.size()):
-			var number: Label = rows[index].find_children("*", "Label", true, false)[0]
-			assert_str(number.text).is_equal(expected[index].display_name.get_slice(" ", 0))
-		if expected.is_empty():
-			assert_object(list.find_child("NoGearSources", false, false)).is_not_null()
+		assert_array(bright.call()).is_equal(expected)
+		assert_bool(screen.find_child("NoGearSources", true, false).visible).is_equal(
+			expected.is_empty()
+		)
 	picker.select(0)
 	picker.item_selected.emit(0)
-	assert_int(list.get_child_count()).is_equal(catalog.chapters.back().stages.size())
+	assert_array(bright.call()).is_equal(catalog.chapters.back().stages)
 
 
 func _preview_labels(screen: Node) -> String:
@@ -135,12 +139,9 @@ func test_linked_drop_source_opens_its_chapter_and_respects_unlocks() -> void:
 
 func test_first_boss_stage_shows_identity_and_recruitable_troop_preview() -> void:
 	var screen: Node = scene_runner("res://scenes/stages/stages.tscn").scene()
-	var list: VBoxContainer = screen.get("_list")
-	var portraits := list.find_children("BossRowPortrait", "PanelContainer", true, false)
-	assert_int(portraits.size()).is_equal(3)
-	assert_str(H.labels(list)).contains("Recruit on 1st clear")
-
 	var chapel: StageData = GameState.catalog.stages[3]
+	screen.pick_stage(chapel)
+	assert_str(H.labels(screen.get("_panel"))).contains("Boss, joins on first clear")
 	assert_str(String(chapel.boss_troop.id)).is_equal("pale_saint")
 	screen.call("preview", chapel)
 	var preview_dlg: AcceptDialog = screen.get("_preview")

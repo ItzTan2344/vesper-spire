@@ -1,16 +1,18 @@
 class_name Palette
 extends RefCounted
-## Art direction "Moonlit Arcana" (Updates/000-original-plan.md, M9): colors and fonts
+## Art direction "Moonlit Arcana" in dusk purple (Updates/074-dusk-ui.md): colors and fonts
 ## shared by every screen.
 ## Presentation only, so it lives in code rather than res://data.
 
-const INK := Color("0b0d18")
-const PANEL := Color("151a2c")
-const PANEL_HI := Color("1e2540")
-const LINE := Color("2f3858")
-const TEXT := Color("ece6d6")
-const MUTED := Color("8d93ad")
-const GOLD := Color("e9c46a")
+const INK := Color("1d1342")
+const PANEL := Color("2b1d5a")
+const PANEL_HI := Color("3d2c78")
+const LINE := Color("57439a")
+const TEXT := Color("fdf3dc")
+const MUTED := Color("bcaee0")
+## The cream edge of the Hub's decks.
+const PAPER := Color("fffaf4")
+const GOLD := Color("ffcf6a")
 const GOLD_DEEP := Color("9a6b22")
 const GOOD := Color("5fd08a")
 const WARN := Color("f0a54a")
@@ -96,9 +98,9 @@ static func title_settings(font_size: int, color := GOLD) -> LabelSettings:
 	settings.font_color = color
 	@warning_ignore("integer_division")
 	settings.outline_size = maxi(2, font_size / 10)
-	settings.outline_color = Color(0, 0, 0, 0.85)
+	settings.outline_color = Color(INK, 0.85)
 	settings.shadow_size = 6
-	settings.shadow_color = Color(0, 0, 0, 0.45)
+	settings.shadow_color = Color(INK, 0.45)
 	settings.shadow_offset = Vector2(0, 3)
 	_title_cache[key] = settings
 	return settings

@@ -17,12 +17,10 @@ func after_test() -> void:
 
 func test_hub_links_every_screen() -> void:
 	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	for text in ["Stages", "Summon", "Troops", "Team", "Index", "Settings", "Quit"]:
+	for text in ["All stages", "Summon", "Troops", "Edit team", "Index", "Quit"]:
 		assert_object(H.button_starting(runner.scene(), text)).is_not_null()
-	var menu := H.buttons(runner.scene().find_child("HubMenu", true, false))
-	assert_str(menu[0].text).is_equal("Stages")
 	await runner.simulate_frames(1)
-	assert_bool(H.button_starting(runner.scene(), "Stages").has_focus()).is_true()
+	assert_bool(H.button_starting(runner.scene(), "Fight").has_focus()).is_true()
 
 
 func test_summon_x10_shows_10_results() -> void:
@@ -43,10 +41,10 @@ func test_summon_history_lists_pulls_newest_first() -> void:
 	GameState.save.pity.standard = banner.pity - 1
 	var runner := scene_runner("res://scenes/summon/summon.tscn")
 	var rarity := String(banner.pity_rarity).capitalize()
-	assert_str(H.labels(runner.scene())).contains("Next summon: guaranteed %s." % rarity)
+	assert_str(H.labels(runner.scene())).contains("Next summon: guaranteed %s" % rarity)
 	H.button_starting(runner.scene(), "Summon ×1").pressed.emit()
 	assert_str(H.labels(runner.scene())).contains(
-		"%s guaranteed within %d summons." % [rarity, banner.pity]
+		"%s guaranteed within %d summons" % [rarity, banner.pity]
 	)
 	H.button_starting(runner.scene(), "History").pressed.emit()
 	var history: AcceptDialog = runner.scene().get("_history")
@@ -106,18 +104,14 @@ func test_troops_level_up_button() -> void:
 	var balance := GameState.catalog.balance
 	owned.level = Upgrades.level_cap(owned, balance)
 	screen.select(&"cinder_ghoul")
-	var level_button := H.button_starting(screen, "Level cap (star up to raise)")
-	assert_object(level_button).is_not_null()
-	if level_button:
-		assert_bool(level_button.disabled).is_true()
+	assert_str(H.labels(screen)).contains("Star up to raise")
+	assert_bool(H.button_starting(screen, "Level up").disabled).is_true()
 
 	owned.stars = balance.max_stars
 	owned.level = Upgrades.level_cap(owned, balance)
 	screen.select(&"cinder_ghoul")
-	var max_button := H.button_starting(screen, "Max level")
-	assert_object(max_button).is_not_null()
-	if max_button:
-		assert_bool(max_button.disabled).is_true()
+	assert_str(H.labels(screen.find_child("LevelRow", true, false))).contains("Max level")
+	assert_bool(H.button_starting(screen, "Level up").disabled).is_true()
 
 
 func test_troops_preview_and_confirm_gear_changes() -> void:
@@ -207,12 +201,13 @@ func test_stages_actions_and_currencies_fit_at_1280() -> void:
 func test_stages_lock_and_repeat() -> void:
 	var runner := scene_runner("res://scenes/stages/stages.tscn")
 	var screen: Node = runner.scene()
-	var fights := H.buttons(screen).filter(func(b: Button) -> bool: return b.text == "Fight")
-	assert_bool(fights[0].disabled).is_false()
-	assert_bool(fights[1].disabled).is_true()
-	assert_bool(H.button_starting(screen, "Repeat").disabled).is_true()
+	assert_bool(H.button(screen, "Fight").disabled).is_false()
+	assert_object(H.button_starting(screen, "Repeat")).is_null()
+	screen.pick_stage(GameState.catalog.stages[1])
+	assert_bool(H.button(screen, "Fight").disabled).is_true()
 
 	var stage: StageData = GameState.catalog.stages[0]
+	screen.pick_stage(stage)
 	StageFlow.resolve(GameState.save, stage, true, GameState.catalog, GameState.rng)
 	# Stage 1 is tuned to ~77% for fresh starters and Repeat stops at a loss, so overlevel them.
 	for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
@@ -235,7 +230,7 @@ func test_stages_lock_and_repeat() -> void:
 	GameState.save.team.fill(&"")
 	GameState.commit()
 	assert_bool(H.button_starting(screen, "Fight").disabled).is_true()
-	assert_bool(H.button_starting(screen, "Repeat").disabled).is_true()
+	assert_object(H.button_starting(screen, "Repeat")).is_null()
 
 
 func test_stages_stop_cancels_a_repeat_waiting_for_the_next_frame() -> void:
@@ -245,12 +240,13 @@ func test_stages_stop_cancels_a_repeat_waiting_for_the_next_frame() -> void:
 	GameState.save.cleared[stage.id] = true
 	GameState.commit()
 	var rng_state := GameState.rng.state
+	screen.pick_stage(stage)
 	H.button_starting(screen, "Repeat ×10").pressed.emit()
 	H.button_starting(screen, "Stop").pressed.emit()
 	await runner.simulate_frames(3)
 	assert_int(GameState.rng.state).is_equal(rng_state)
-	assert_str(screen.get("_repeat_label").text).contains("0 wins")
-	assert_bool(H.button_starting(screen, "Stop").visible).is_false()
+	assert_str(screen.get("_panel").repeat_label.text).contains("0 wins")
+	assert_bool(H.button_starting(screen, "Stop").is_visible_in_tree()).is_false()
 
 
 func test_stages_rejects_a_second_repeat_while_one_is_running() -> void:
@@ -262,12 +258,13 @@ func test_stages_rejects_a_second_repeat_while_one_is_running() -> void:
 		owned.level = 10
 	GameState.commit()
 	var gold := GameState.save.gold
+	screen.pick_stage(stage)
 	var repeat_button := H.button_starting(screen, "Repeat ×5")
 	repeat_button.pressed.emit()
 	repeat_button.pressed.emit()
 	await runner.simulate_frames(12)
 	assert_int(GameState.save.gold - gold).is_equal(5 * stage.gold)
-	assert_str(screen.get("_repeat_label").text).contains("5 wins")
+	assert_str(screen.get("_panel").repeat_label.text).contains("5 wins")
 
 
 func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
@@ -284,11 +281,11 @@ func test_stages_repeat_x10_stops_on_the_first_loss() -> void:
 	last_stage_repeat.pressed.emit()
 	await runner.simulate_frames(3)
 	assert_int(GameState.save.daily_base.FIGHT_BATTLES).is_equal(0)
-	assert_str(screen.get("_repeat_label").text).contains("0 wins")
+	assert_str(screen.get("_panel").repeat_label.text).contains("0 wins")
 	assert_bool(screen.get("_results").visible).is_true()
 	assert_bool(H.chip_texts(screen.get("_results")).is_empty()).is_true()
 	assert_int(GameState.save.gold).is_equal(gold)
-	assert_bool(H.button_starting(screen, "Stop").visible).is_false()
+	assert_bool(H.button_starting(screen, "Stop").is_visible_in_tree()).is_false()
 	assert_int(GameState.save.battles_lost).is_equal(1)
 	assert_bool(GameState.load_game()).is_true()
 	assert_int(GameState.save.battles_lost).is_equal(1)
@@ -401,7 +398,7 @@ func test_index_tabs_and_family_links() -> void:
 	H.button_starting(screen, "Status effects").pressed.emit()
 	assert_str(H.labels(screen)).contains("Skips its turns")
 	H.button_starting(screen, "Families").pressed.emit()
-	H.button_starting(screen, "Veil Sage Ihara").pressed.emit()
+	(screen.find_child("Member_ihara", true, false) as Button).pressed.emit()
 	assert_int(screen.get("tab")).is_equal(0)
 	assert_str(screen.get("selected")).is_equal(&"ihara")
 	assert_object(screen.find_child("Beasts", true, false)).is_null()

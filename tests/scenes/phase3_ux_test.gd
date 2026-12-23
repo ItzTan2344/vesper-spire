@@ -15,11 +15,9 @@ func after_test() -> void:
 	Engine.time_scale = 1.0
 
 
-func test_stages_chapter_tabs_preview_and_repeat_gear_names() -> void:
+func test_stages_chapter_preview_and_repeat_gear_names() -> void:
 	var runner := scene_runner("res://scenes/stages/stages.tscn")
 	var screen: Node = runner.scene()
-	var tabs: HBoxContainer = screen.find_child("ChapterTabs", true, false)
-	assert_int(tabs.get_child_count()).is_equal(GameState.catalog.chapters.size())
 	assert_int(screen.get("chapter_index")).is_equal(0)
 	screen.select_chapter(1)
 	assert_int(screen.get("chapter_index")).is_equal(1)
@@ -58,7 +56,7 @@ func test_troops_multi_level_filters_and_team_badge() -> void:
 	var runner := scene_runner("res://scenes/troops/troops.tscn")
 	var screen: Node = runner.scene()
 	screen.select(&"cinder_ghoul")
-	H.button_starting(screen, "×5").pressed.emit()
+	H.button_starting(screen, "+5").pressed.emit()
 	assert_int(GameState.save.troops[&"cinder_ghoul"].level).is_equal(6)
 	H.button_starting(screen, "Max").pressed.emit()
 	var cap := Upgrades.level_cap(GameState.save.troops[&"cinder_ghoul"], GameState.catalog.balance)
@@ -79,14 +77,14 @@ func test_troops_multi_level_filters_and_team_badge() -> void:
 func test_team_presets_ui_save_and_load() -> void:
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	var screen: Node = runner.scene()
-	H.button_starting(screen, "Setup").pressed.emit()
 	var original := GameState.save.team.duplicate()
-	assert_bool(H.button_starting(screen, "Preset 1").disabled).is_true()
-	H.button_starting(screen, "Save 1").pressed.emit()
-	assert_bool(H.button_starting(screen, "Preset 1").disabled).is_false()
+	assert_bool((screen.find_child("Preset1", true, false) as Button).disabled).is_true()
+	var saver: MenuButton = screen.find_child("SavePreset", true, false)
+	saver.get_popup().id_pressed.emit(0)
+	assert_bool((screen.find_child("Preset1", true, false) as Button).disabled).is_false()
 	GameState.save.team.fill(&"")
 	GameState.commit()
-	H.button_starting(screen, "Preset 1").pressed.emit()
+	(screen.find_child("Preset1", true, false) as Button).pressed.emit()
 	assert_array(GameState.save.team).is_equal(original)
 
 
@@ -99,6 +97,21 @@ func test_team_swaps_two_occupied_slots_and_saves_both_moves() -> void:
 	assert_array(GameState.save.team).is_equal(expected)
 	assert_bool(GameState.load_game()).is_true()
 	assert_array(GameState.save.team).is_equal(expected)
+
+
+func test_team_troop_without_a_chosen_slot_fills_the_first_open_one() -> void:
+	GameState.save.team[1] = &""
+	GameState.save.team[2] = &""
+	GameState.commit()
+	var screen: Node = scene_runner("res://scenes/team/team.tscn").scene()
+	var spare: StringName
+	for id: StringName in GameState.save.troops:
+		if id not in GameState.save.team:
+			spare = id
+			break
+	(screen.find_child("Pick_%s" % spare, true, false) as Button).pressed.emit()
+	assert_str(GameState.save.team[1]).is_equal(spare)
+	assert_str(GameState.save.team[2]).is_empty()
 
 
 func test_team_search_filters_roster_and_swaps_deployed_troops() -> void:
@@ -131,8 +144,6 @@ func test_team_reuses_filtered_rows_and_cards_during_selection() -> void:
 	H.button_starting(screen, "Cancel").pressed.emit()
 	assert_bool(card.selected).is_false()
 	assert_bool(mist.disabled).is_true()
-	H.button_starting(screen, "Setup").pressed.emit()
-	H.button_starting(screen, "Roster").pressed.emit()
 	assert_object(screen.find_child("Slot0", true, false)).is_same(card)
 	card.pressed.emit()
 	mist.pressed.emit()
@@ -160,7 +171,6 @@ func test_stage_victory_shows_rewards_card_and_navigation_buttons() -> void:
 func test_team_screen_switches_the_battle_tactic() -> void:
 	var runner := scene_runner("res://scenes/team/team.tscn")
 	await runner.simulate_frames(2)
-	H.button_starting(runner.scene(), "Setup").pressed.emit()
 	var execute: Button = runner.scene().find_child("Tactic_execute", true, false)
 	var penalty := roundi(100 * (1.0 - GameState.catalog.balance.tactic_execute_mult))
 	assert_str(execute.tooltip_text).contains("%d%% less" % penalty)

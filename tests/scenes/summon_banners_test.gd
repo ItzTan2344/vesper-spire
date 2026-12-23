@@ -43,7 +43,7 @@ func test_focus_picker_lists_only_families_in_the_pool() -> void:
 	for index in range(1, picker.item_count):
 		var family: StringName = picker.get_item_metadata(index)
 		assert_bool(Summon.has_family(GameState.catalog.banner, family)).is_true()
-	assert_str(H.labels(runner.scene())).contains("Featured Legendaries")
+	assert_str(H.labels(runner.scene())).contains("Any of these Legendaries can appear.")
 
 
 func test_summon_budget_tracks_balance_and_banner_pity() -> void:
@@ -56,7 +56,7 @@ func test_summon_budget_tracks_balance_and_banner_pity() -> void:
 	assert_str(H.labels(screen)).contains("1 crystal short")
 	GameState.save.crystals += 1
 	screen.refresh()
-	assert_str(H.labels(screen)).contains("Guarantee covered")
+	assert_str(H.labels(screen)).contains("enough crystals to reach it")
 	assert_bool(H.button_starting(screen, "Summon ×10").disabled).is_false()
 	screen.select_banner(1)
 	assert_str(H.labels(screen)).contains("crystals short")

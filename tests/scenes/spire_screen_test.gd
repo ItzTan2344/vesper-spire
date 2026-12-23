@@ -35,7 +35,7 @@ func test_climb_starts_the_next_floor_and_navigation_stays_in_range() -> void:
 	assert_bool((runner.find_child("NextFloor", true, false) as Button).disabled).is_true()
 	(runner.find_child("PrevFloor", true, false) as Button).pressed.emit()
 	assert_str((runner.find_child("FloorTitle", true, false) as Label).text).is_equal("Floor 2")
-	assert_object(runner.find_child("Odds", true, false)).is_not_null()
+	assert_object(runner.find_child("WinChance", true, false)).is_not_null()
 	(runner.find_child("Climb", true, false) as Button).pressed.emit()
 	assert_int(GameState.pending_stage.spire_floor).is_equal(2)
 	GameState.pending_stage = null
@@ -115,8 +115,10 @@ func test_ascent_runs_from_intro_through_a_boon_offer() -> void:
 	save.ascent_offer = ["duelist", "keen_eye"]
 	GameState.commit()
 	var choice: Button = runner.find_child("Boon_duelist", true, false)
+	assert_bool((runner.scene().get("_side") as Panel).visible).is_false()
 	assert_object(choice).is_not_null()
 	choice.pressed.emit()
+	assert_bool((runner.scene().get("_side") as Panel).visible).is_true()
 	assert_array(save.ascent_boons).is_equal(["duelist"])
 	assert_bool(Ascent.has_offer(save)).is_false()
 	(runner.find_child("Climb", true, false) as Button).pressed.emit()

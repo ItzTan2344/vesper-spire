@@ -48,7 +48,7 @@ func _walk() -> void:
 				_press("+10000 Gold")
 				_press("+1000 Crystals")
 			"Summon":
-				_press("Rate Details")
+				_press("Rates")
 				var rates: AcceptDialog = current_scene.find_child("SummonRates", true, false)
 				if (
 					failed
@@ -84,9 +84,6 @@ func _walk() -> void:
 				var confirm: ConfirmationDialog = current_scene.get("_confirm")
 				confirm.get_ok_button().pressed.emit()
 				_press("Upgrade")
-				for toggle: Button in current_scene.find_children("*", "Button", true, false):
-					if toggle.text == "i":
-						toggle.button_pressed = true
 			"Index":
 				await _walk_index()
 			"Stages":
@@ -96,7 +93,7 @@ func _walk() -> void:
 				await _navigate("Continue", "stages")
 		if failed:
 			return
-		await _navigate("Back", "hub")
+		await _navigate("Home", "hub")
 		if failed:
 			return
 	print("Playtest reached Hub Quit")
@@ -108,12 +105,12 @@ func _walk() -> void:
 
 
 func _walk_index() -> void:
-	for tab in ["Gear", "Families", "Veil Sage Ihara"]:
+	for tab in ["Gear", "Families", "Member_ihara"]:
 		_press(tab)
 	await _navigate("Standard Banner", "summon")
 	if failed:
 		return
-	await _navigate("Back", "hub")
+	await _navigate("Home", "hub")
 	await _navigate("Index", "index")
 	var catalog: Catalog = root.get_node("GameState").catalog
 	var boss_stage: StageData = catalog.chapters[1].stages[3]
@@ -126,11 +123,11 @@ func _walk_index() -> void:
 		_fail("Recruitment source did not open its stage preview")
 		return
 	boss_preview.hide()
-	await _navigate("Back", "hub")
+	await _navigate("Home", "hub")
 	await _navigate("Index", "index")
 	_press("Status effects")
 	_press("Gear")
-	await _navigate("1-1 Ashen Gate", "stages")
+	await _navigate("1-1", "stages")
 	if failed:
 		return
 	var preview: AcceptDialog = current_scene.get("_preview")
@@ -161,7 +158,8 @@ func _navigate(label: String, destination: String) -> void:
 
 func _press(label: String) -> void:
 	for button: Button in current_scene.find_children("*", "Button", true, false):
-		if button.text.begins_with(label) and button.is_visible_in_tree() and not button.disabled:
+		var matches := button.text.begins_with(label) or button.name == label
+		if matches and button.is_visible_in_tree() and not button.disabled:
 			button.pressed.emit()
 			return
 	_fail("Missing enabled button '%s' in %s" % [label, current_scene.scene_file_path])

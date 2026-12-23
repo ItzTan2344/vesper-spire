@@ -18,13 +18,15 @@ func test_summon_spotlight_shows_featured_and_inspect_dialog() -> void:
 	var screen: Node = runner.scene()
 	var spotlight: Control = screen.find_child("SummonSpotlight", true, false)
 	assert_object(spotlight).is_not_null()
-	assert_str(H.labels(spotlight)).contains("Featured Legendaries")
-	var grid: GridContainer = spotlight.find_child("SpotlightGrid", true, false)
-	assert_int(grid.get_child_count()).is_greater(0)
+	assert_str(H.labels(spotlight)).contains("Any of these Legendaries can appear.")
+	var fan: CardFan = spotlight.find_child("SpotlightFan", true, false)
+	assert_int(fan.get_child_count()).is_greater(0)
 
 	screen.set_focus_family(&"veil_clan")
 	spotlight = screen.find_child("SummonSpotlight", true, false)
-	assert_str(H.labels(spotlight)).contains("Veil Clan Spotlight")
+	assert_str(H.labels(spotlight)).contains(
+		"Veil Clan ×%d rate-up" % roundi(GameState.catalog.banner.focus_weight)
+	)
 	var first_card: TroopCard = spotlight.find_children("*", "TroopCard", true, false)[0]
 	assert_str(String(first_card.troop.family)).is_equal("veil_clan")
 	first_card.pressed.emit()
@@ -35,45 +37,51 @@ func test_summon_spotlight_shows_featured_and_inspect_dialog() -> void:
 
 	H.button(screen, "Summon ×1").pressed.emit()
 	assert_object(screen.find_child("SummonSpotlight", true, false)).is_null()
-	H.button(screen, "Featured troops").pressed.emit()
+	H.button(screen, "Back to banner").pressed.emit()
 	assert_object(screen.find_child("SummonSpotlight", true, false)).is_not_null()
 
 
-func test_hub_shows_chapter_skyline_and_campaign_card() -> void:
+func test_summon_fan_stays_beside_the_banner_list() -> void:
+	for window: Vector2 in [Vector2(1280, 720), Vector2(1280, 960), Vector2(1706, 720)]:
+		var fan: CardFan = auto_free(CardFan.new())
+		add_child(fan)
+		# What the menu, banner list, title and controls leave of the window.
+		fan.size = window - Vector2(368, 330)
+		for i in 10:
+			fan.add_card(TroopCard.new())
+		for card: TroopCard in fan.get_children():
+			var box := card.get_transform() * Rect2(Vector2.ZERO, TroopCard.SIZE)
+			assert_float(box.position.x).is_greater_equal(-12.0)
+			assert_float(box.end.x).is_less_equal(fan.size.x + 12.0)
+
+
+func test_hub_center_names_the_next_fight() -> void:
 	var save := GameState.save
 	for i in 4:
 		save.cleared[GameState.catalog.stages[i].id] = true
 	GameState.commit()
-	var runner := scene_runner("res://scenes/hub/hub.tscn")
-	var screen: Node = runner.scene()
-	var backdrop: ColorRect = screen.get("_backdrop")
-	var mat: ShaderMaterial = backdrop.material
-	assert_float(mat.get_shader_parameter("ridge_height")).is_greater(0.0)
-	var card: Control = screen.find_child("CampaignCard", true, false)
-	assert_object(card).is_not_null()
-	assert_str(H.labels(card)).contains("NEXT BATTLE")
-	assert_str(H.labels(card)).contains(GameState.catalog.stages[4].display_name)
-	var bar: ProgressBar = card.find_child("ChapterProgress", true, false)
-	assert_float(bar.value).is_equal(4.0)
+	var hub: Node = scene_runner("res://scenes/hub/hub.tscn").scene()
+	var text := H.labels(hub.find_child("NextFight", true, false))
+	var next := GameState.catalog.stages[4]
+	assert_str(text).contains(next.display_name.split(" ", false, 1)[1])
+	assert_str(text).contains("enemy level %d" % next.level)
+	assert_str(text).contains("Win chance")
 
 
-func test_stages_chapter_banner_and_preview_portraits() -> void:
+func test_stages_chapter_title_and_preview_portraits() -> void:
 	var save := GameState.save
 	for i in 3:
 		save.cleared[GameState.catalog.stages[i].id] = true
 	GameState.commit()
 	var runner := scene_runner("res://scenes/stages/stages.tscn")
 	var screen: Node = runner.scene()
-	var banner: Control = screen.find_child("ChapterBanner", true, false)
-	assert_object(banner).is_not_null()
-	assert_str(H.labels(banner)).contains(GameState.catalog.chapters[0].display_name)
-	var bar: ProgressBar = banner.find_child("ChapterBannerProgress", true, false)
-	assert_float(bar.value).is_equal(3.0)
+	var top_bar: Control = screen.get("top_bar")
+	assert_str(H.labels(top_bar)).contains(GameState.catalog.chapters[0].display_name)
+	assert_str(H.labels(top_bar)).contains("3 of 10 cleared")
 
 	screen.select_chapter(1)
-	banner = screen.find_child("ChapterBanner", true, false)
 	var ch2 := GameState.catalog.chapters[1]
-	assert_str(H.labels(banner)).contains(ch2.display_name)
+	assert_str(H.labels(top_bar)).contains(ch2.display_name)
 	var mat: ShaderMaterial = screen.get("_backdrop").material
 	(
 		assert_bool(
@@ -108,3 +116,14 @@ func test_index_status_cards_and_records_dashboard() -> void:
 	assert_int(grid.get_child_count()).is_equal(
 		Records.rows(GameState.save, GameState.catalog).size()
 	)
+
+
+func test_index_tabs_stay_inside_the_window() -> void:
+	var runner := scene_runner("res://scenes/index/index.tscn")
+	var screen: Control = runner.scene()
+	for tab in [1, 2]:
+		screen.call("show_tab", tab)
+		await runner.simulate_frames(3)
+		for button: Button in screen.find_children("*", "Button", true, false):
+			if button.is_visible_in_tree():
+				assert_float(button.get_global_rect().end.x).is_less_equal(screen.size.x)
