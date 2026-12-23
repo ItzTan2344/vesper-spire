@@ -23,6 +23,7 @@ All decisions here are mine; the user gave the loop creative control. No feature
 - An order lands before the next turn. The screen reruns the same seeded sim with the order added, so everything already shown stays the same. Replays store the orders. Older history entries still load.
 - Orders work in every live fight, including Practice. Replays hide the bar. Odds, Suggest Team, bots and stage gates still assume no orders, so shown odds are a floor for a player who uses them well.
 - **Balance:** 1,200 reference-team fights across 12 stages, with orders at fixed turns. No orders won 68%. Focus Fire on the last enemy won 68%, Hold the Line 77%, Press On 82%, and Hold the Line plus Press On 86%. Press On first won 87% alone, so it got the DEF cost.
+- **Rechecked on review:** all 40 stages, 40 fights each, reference teams. No orders won 73% (bosses 57%), Hold the Line on turn 1 plus Press On on turn 9 won 87% (bosses 80%). That matches about 2 extra levels. Press On on turn 1 (60%) and Focus Fire on the lowest-HP enemy (67%) lost more than giving no order.
 - Tests: `order_test.gd`, `battle_orders_test.gd`. `capture.py screens --only battle_orders` shows both states.
 
 ## Iteration 2: Draft Gauntlet
@@ -53,17 +54,9 @@ All decisions here are mine; the user gave the loop creative control. No feature
 - Leaving the results through Team or Troops skips the closing scene. It stays marked New.
 - Tests: `story_test.gd`, `story_screen_test.gd`. `capture.py screens --only story`.
 
-## Iteration 4: Stage medals
+## Iteration 4: Stage medals (cut)
 
-**Why:** a cleared stage had nothing left but farming, and one strong team solved everything. Persona 5 Tactica gives each stage goals like "no one KO'd" or "within X turns", and Capybara Go players say its three-star clears make them rethink their team. [Persona 5 Tactica](https://gematsu.com/2023/10/persona-5-tactica-details-quests-replay-and-new-game), [Capybara Go Star Challenge](https://theriagames.com/capybara-go/guides/star-challenge)
-
-**Pitches:** users can now earn medals for how they win (picked); users can now choose their path through the Ascent; users can now share a team as a code.
-
-- Every campaign stage has three medals: **Unbroken** (no troop lost), **Swift** (within 8 rounds) and one challenge. The challenges rotate by stage: **Kinship** (3 of one family), **Humble** (no Legendary), **Trio** (3 troops or fewer), **Underdog** (no troop above the stage's level).
-- Medals are checked on every live win, together or one at a time, and kept. Repeat ×5 and ×10 don't award them, and wins from before this update don't count.
-- They show as stars on the stage row, a checklist in Preview and chips on the results. No rewards. Two new achievements count them (30, and all 120).
-- **Balance:** 24 reference-team fights per stage at the intended level. Wins usually took 8 to 20 rounds and rarely kept every troop alive, so Unbroken and Swift are goals to come back for.
-- The save gains `medals`. Tests: `medals_test.gd`, `medals_screen_test.gd`. `capture.py screens --only medals`.
+Three optional goals per stage, no rewards. **Cut by the user on review:** the game is hard as it is, and the campaign should stay as it was. The code, content, two achievements and save key are gone. Saves that hold `medals` still load; the key is dropped on the next save.
 
 ## Iteration 5: The Dark Stair
 
@@ -74,5 +67,5 @@ All decisions here are mine; the user gave the loop creative control. No feature
 - Floors 1, 4, 7 and so on (the first after each regular boon, never a boss floor) have two ways up. The **Main Stair** is the usual fight. The **Dark Stair** has enemies 20 levels higher, and a win gives a boon pick at once.
 - The level and win chance update when you switch stairs. Losing on either ends the run.
 - **Balance:** simulated runs with 3 teams at levels 28 and 40. Never taking it ended at floor 10.8 on average, always taking it at 11.0, and taking it only at 80% odds or better at 14.1. At +6 to +14 levels, always taking it won outright, so those were dropped.
-- **Income side effect:** the stair pays nothing extra, but deeper runs reach more one-time first-clear crystals and make the weekly floor-12 bonus easier to earn.
+- **Income side effect:** the stair pays nothing extra, but deeper runs reach more one-time first-clear crystals and make the weekly floor-12 bonus easier to earn. The user is fine with this.
 - No save change. Tests added to `ascent_test.gd` and `spire_screen_test.gd`. `capture.py screens --only stairs`.

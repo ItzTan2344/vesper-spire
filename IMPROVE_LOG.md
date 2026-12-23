@@ -11,18 +11,17 @@ Reasons, sources and pitches for each iteration are in the update.
 - Iteration 1: **Battle Orders**. Two player calls per fight: Focus Fire, Hold the Line, Press On.
 - Iteration 2: **Draft Gauntlet**. Draft a squad one-of-three from the whole roster; 7 wins or 3 losses.
 - Iteration 3: **The Silent Bell**. 16 skippable story scenes and an Index Chronicle.
-- Iteration 4: **Stage medals**. Three optional goals on each of the 40 stages.
+- Iteration 4: **Stage medals**. Cut on user review: the game is hard enough as it is.
 - Iteration 5: **The Dark Stair**. An Ascent route with stronger enemies and an extra boon.
-- Nothing was reverted.
+- Only the medals were reverted.
 
 ### Needs user decision
-- Rewards for stage medals and Draft Gauntlet runs. Both pay nothing today.
-- Whether deeper Ascent runs through the Dark Stair pay too much, and whether orders make the campaign too easy.
+- Rewards for Draft Gauntlet runs. They pay nothing today.
+- Whether orders make the campaign too easy.
 
 ### Ideas from 072
 - Share a team or a draft as a code.
 - A weekly rule set for the Draft Gauntlet.
-- Medals from Repeat fights, and a filter for stages with medals missing.
 - Portrait expressions and more scenes for the Spire's higher floors.
 - Odds that account for orders.
 

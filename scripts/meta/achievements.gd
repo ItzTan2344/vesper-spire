@@ -41,8 +41,6 @@ static func value(save: PlayerSave, catalog: Catalog, stat: AchievementData.Stat
 			return _families_complete(save, catalog)
 		AchievementData.Stat.TRIAL_RECORD:
 			return save.trial_record
-		AchievementData.Stat.MEDALS:
-			return Medals.total(save)
 		AchievementData.Stat.LEGENDARIES_OWNED:
 			return (
 				save
@@ -65,8 +63,6 @@ static func goal(catalog: Catalog, achievement: AchievementData) -> int:
 			return catalog.troops.size()
 		AchievementData.Stat.STAGES_CLEARED:
 			return catalog.stages.size()
-		AchievementData.Stat.MEDALS:
-			return Medals.possible(catalog)
 	return 1
 
 

@@ -17,7 +17,6 @@ these numbers in scripts.
 | `affixes/` | Chapter 3 Elite affixes (enemy only) | Every file in the folder |
 | `spire.tres` | Spire tuning: floor levels, boss floors, omens, elites, rewards, boon cadence and rarity weights, weekly Ascent bonus | Directly |
 | `boons/` | 12 Ascent boons (team-wide bonuses for one run, each common, rare or epic) | Every file in the folder |
-| `medals/` | 2 stage medals every stage has, plus 4 challenges the stages take turns using, in file order. Earned medals are saved by id | Every file in the folder |
 | `story/` | 16 campaign story scenes, each tied to a stage by `stage_id` | Every file in the folder, in number order |
 | `orders/` | 3 battle orders the player can give mid-fight (`orders_per_battle` in `balance.tres` caps them) | Every file in the folder |
 | `missions/` | 7 daily missions | Every file in the folder |

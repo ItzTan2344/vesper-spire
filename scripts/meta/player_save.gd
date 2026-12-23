@@ -128,8 +128,6 @@ var history := {}
 var tactic: StringName = &""
 ## Ids of earned achievements the player has already seen in the Index.
 var achievements_seen: Array[String] = []
-## Stage id -> Array of medal id strings earned there (see `Medals`).
-var medals := {}
 ## Ids of story scenes already played or skipped (see `Story`).
 var story_seen: Array[String] = []
 ## Recent battle snapshots for replay (oldest first, at most BattleHistory.MAX_ENTRIES).
@@ -278,7 +276,6 @@ func to_dict() -> Dictionary:
 		"tactic": String(tactic),
 		"achievements_seen": achievements_seen,
 		"story_seen": story_seen,
-		"medals": medals,
 		"battle_history": battle_history,
 		"volume": volume,
 		"battle_speed": battle_speed,
@@ -357,12 +354,6 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		for id: Variant in seen:
 			if _is_id(id):
 				result.achievements_seen.append(String(id))
-	var saved_medals: Variant = data.get("medals", {})
-	if saved_medals is Dictionary:
-		for stage: Variant in saved_medals:
-			var earned: Variant = saved_medals[stage]
-			if _is_id(stage) and earned is Array and earned.all(_is_id):
-				result.medals[StringName(stage)] = earned
 	var story: Variant = data.get("story_seen", [])
 	if story is Array:
 		for id: Variant in story:

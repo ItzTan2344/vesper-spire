@@ -288,7 +288,6 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 	lookup["battle_orders"] = lookup["battle"]
 	lookup["draft"] = lookup["duel"]
 	lookup["stairs"] = lookup["spire"]
-	lookup["medals"] = lookup["stages"]
 	lookup["story"] = lookup["index"]
 	for name_token in only:
 		var key := name_token.strip_edges()
@@ -312,25 +311,6 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 				GameState.save.ascent_boons.append(String(boon.id))
 			screen.call("set_mode", true)
 			screen.call("take_stair", true)
-			await _wait(0.4)
-		if key == "medals":
-			var stages := GameState.catalog.stages
-			GameState.save.cleared[stages[0].id] = true
-			GameState.save.medals = {}
-			GameState.commit()
-			await _wait(0.4)
-			_shot(out, "medals_rows")
-			for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
-				owned.level = 60
-			GameState.pending_stage = stages[0]
-			var battle: Node = load(lookup["battle"]).instantiate()
-			get_tree().root.add_child(battle)
-			await _wait(0.5)
-			battle.call("skip")
-			await _wait(1.5)
-			_shot(out, "medals_result")
-			battle.queue_free()
-			screen.call("preview", stages[0])
 			await _wait(0.4)
 		if key == "story":
 			var catalog := GameState.catalog

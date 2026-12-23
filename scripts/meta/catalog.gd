@@ -23,8 +23,6 @@ var achievements: Array[AchievementData] = []
 var chapters: Array[ChapterData] = []
 ## Every chapter's stages in play order. Unlocks run along this list.
 var stages: Array[StageData] = []
-## Stage medals, shared ones first.
-var medals: Array[MedalData] = []
 ## Campaign story scenes, in reading order.
 var story: Array[StorySceneData] = []
 ## Troop id -> TroopData.
@@ -54,8 +52,6 @@ static func load_default() -> Catalog:
 	for chapter: ChapterData in load_dir(CHAPTER_DIR, "chapter_"):
 		result.chapters.append(chapter)
 		result.stages.append_array(chapter.stages)
-	for medal: MedalData in load_dir("res://data/medals/"):
-		result.medals.append(medal)
 	for scene: StorySceneData in load_dir("res://data/story/"):
 		result.story.append(scene)
 	for troop: TroopData in load_dir("res://data/troops/"):
