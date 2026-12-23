@@ -28,9 +28,26 @@ const READY := {
 	"Rival Duels": "%d to duel",
 	"Missions": "%d to collect",
 }
+const DEAL_TIME := 0.3
+## Seconds between one card leaving the dealer and the next.
+const DEAL_GAP := 0.04
+const BOB_HEIGHT := 3.0
+const RING_TURN := 0.05
+const HOP_EVERY := 4.5
+const HOP_TIME := 0.4
+const HOP_HEIGHT := 8.0
+const GLINT_TIME := 0.7
 
 var _table: Control
 var _idle: Control
+var _ring: Control
+## Cards in dealing order, and how far off each one starts.
+var _dealt: Array[Control] = []
+var _dealt_from: Array[float] = []
+## Decks with something ready.
+var _ready_decks: Array[Button] = []
+## Seconds since the Hub opened. A refresh keeps it, so cards are dealt once per visit.
+var _clock := 0.0
 
 
 func _ready() -> void:
@@ -52,6 +69,26 @@ func _ready() -> void:
 	var quit := button("Quit", get_tree().quit)
 	quit.size_flags_vertical = SIZE_SHRINK_CENTER
 	top_bar.add_child(quit)
+	set_process(not GameState.save.reduce_effects)
+	var screens := SideMenu.LINKS.map(func(link: Array) -> String: return link[1])
+	GameState.warm_up([BATTLE] + screens)
+
+
+func _process(delta: float) -> void:
+	_clock += delta
+	_ring.rotation = _clock * RING_TURN
+	for i in _dealt.size():
+		var dealt := clampf((_clock - i * DEAL_GAP) / DEAL_TIME, 0.0, 1.0)
+		var away := pow(1.0 - dealt, 3)
+		var bob := sin(_clock * 1.6 + i * 1.3) * BOB_HEIGHT
+		_dealt[i].offset_transform_position.y = lerpf(bob, _dealt_from[i], away)
+		_dealt[i].modulate.a = 1.0 - away
+	for i in _ready_decks.size():
+		var since := fposmod(_clock - 1.0 - i * 0.6, HOP_EVERY)
+		var hop := sin(minf(since / HOP_TIME, 1.0) * PI) * HOP_HEIGHT
+		_ready_decks[i].offset_transform_position.y = -hop
+		var glint: Control = _ready_decks[i].get_meta(&"glint")
+		glint.position.x = lerpf(-30, DECK_CARD.x + 50, minf(since / GLINT_TIME, 1.0))
 
 
 func _title() -> String:
@@ -64,6 +101,9 @@ func _has_menu() -> bool:
 
 func refresh() -> void:
 	clear(content)
+	_dealt.clear()
+	_dealt_from.clear()
+	_ready_decks.clear()
 	var save := GameState.save
 	var next_stage := StageFlow.first_uncleared(save, GameState.catalog)
 	if _idle:
@@ -79,16 +119,22 @@ func refresh() -> void:
 	_table.size_flags_vertical = SIZE_EXPAND_FILL
 	_table.mouse_filter = MOUSE_FILTER_IGNORE
 	content.add_child(_table)
-	var ring := Control.new()
-	ring.mouse_filter = MOUSE_FILTER_IGNORE
-	ring.draw.connect(
+	_ring = Control.new()
+	_ring.mouse_filter = MOUSE_FILTER_IGNORE
+	_ring.draw.connect(
 		func() -> void:
 			for radius in [250.0, 238.0]:
-				ring.draw_arc(
+				_ring.draw_arc(
 					Vector2.ZERO, radius, 0, TAU, 128, Color(Palette.GOLD, 0.28), 2.0, true
 				)
+			for i in 12:
+				_ring.draw_set_transform(Vector2.from_angle(i * TAU / 12) * 244, i * TAU / 12)
+				_ring.draw_colored_polygon(
+					[Vector2(-5, 0), Vector2(0, -4), Vector2(5, 0), Vector2(0, 4)],
+					Color(Palette.GOLD, 0.5)
+				)
 	)
-	_place(ring, Vector2(0, 330), Vector2.ZERO)
+	_place(_ring, Vector2(0, 330), Vector2.ZERO)
 
 	if next_stage:
 		_deal_foes(next_stage)
@@ -151,6 +197,14 @@ func _deal_foes(stage: StageData) -> void:
 		var at := Vector2(turn * 140 - TroopCard.SIZE.x / 2, 70 + absf(turn) * 8)
 		_place(card, at, TroopCard.SIZE, turn * -3)
 		_lift(card, FOE_SCALE)
+		_deal(card, -240.0)
+
+
+## Has `card` slide in from `from` pixels below its place (above if negative), then bob.
+func _deal(card: Control, from: float) -> void:
+	card.offset_transform_enabled = true
+	_dealt.append(card)
+	_dealt_from.append(from)
 
 
 ## Your four slots, fanned from Back on the left to Front on the right.
@@ -176,6 +230,7 @@ func _deal_hand(save: PlayerSave) -> void:
 		var at := Vector2(turn * 182 - TroopCard.SIZE.x / 2, 488 if outer else 468)
 		_place(card, at, TroopCard.SIZE, signf(turn) * (8 if outer else 3))
 		_lift(card)
+		_deal(card, 260.0)
 
 
 ## Grows a card or deck a little while the pointer is on it.
@@ -296,10 +351,31 @@ func _deck(link: Array, notice: Dictionary, save: PlayerSave) -> Button:
 	if notice:
 		status.add_theme_color_override("font_color", Palette.GOLD)
 		deck.tooltip_text = SideMenu.ready_text(notice)
+		_add_glint(deck, Vector2(left, 0))
 	deck.add_child(status)
 	deck.pivot_offset = DECK_SIZE / 2
 	_lift(deck)
 	return deck
+
+
+## A slanted band of light that crosses the deck's top card. It rests out of sight.
+func _add_glint(deck: Button, at: Vector2) -> void:
+	var face := Control.new()
+	face.mouse_filter = MOUSE_FILTER_IGNORE
+	face.clip_contents = true
+	face.position = at + Vector2(6, 6)
+	face.size = DECK_CARD - Vector2(12, 12)
+	deck.add_child(face)
+	var glint := ColorRect.new()
+	glint.mouse_filter = MOUSE_FILTER_IGNORE
+	glint.color = Color(Palette.GOLD, 0.4)
+	glint.position = Vector2(-30, -10)
+	glint.size = Vector2(16, 140)
+	glint.rotation = 0.3
+	face.add_child(glint)
+	deck.set_meta(&"glint", glint)
+	deck.offset_transform_enabled = true
+	_ready_decks.append(deck)
 
 
 func _deck_status(deck: String, notice: Dictionary, save: PlayerSave) -> String:

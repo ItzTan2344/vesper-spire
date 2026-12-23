@@ -18,7 +18,7 @@ belong here. [scripts/](../scripts/README.md)
 | `duel/` | Rival Duels: five daily rivals, rank and attempts, plus the Practice Skirmish sandbox (`skirmish_panel`) and the Draft Gauntlet (`draft_panel`) |
 | `missions/` | Daily Missions: one card per mission, and below them the track (`mission_track`) to the all-done bonus. Claim / Claim All |
 | `settings/` | Volume, default battle speed, Reduce Effects, reset save |
-| `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, side menu, top bar, `content`), `DuskSky` (moon, stars and hills behind Summon, the Spire and stories), `SideMenu` (the links between screens, shared with the Hub), `Palette`, `GameIcon`, `StatusSeal` (status effect emblem), `SettingRows` (settings shared with the battle menu), and `theme.tres` |
+| `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, side menu, top bar, `content`), `DuskSky` (moon, stars and hills behind Summon, the Spire and stories), `SideMenu` (the links between screens, shared with the Hub), `LazyCards` (builds long card lists as they scroll into view), `Palette`, `GameIcon`, `StatusSeal` (status effect emblem), `SettingRows` (settings shared with the battle menu), and `theme.tres` |
 
 ## Rules
 

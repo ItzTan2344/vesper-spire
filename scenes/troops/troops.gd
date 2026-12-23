@@ -42,6 +42,8 @@ var _list_scroll: ScrollContainer
 var _all_chip: Button
 var _details_scroll: ScrollContainer
 var _details: VBoxContainer
+## Troop id -> its place in the grid. Cards are built when they come into view.
+var _holders := {}
 var _cards := {}
 var _ring: Panel
 var _last_selected: StringName
@@ -82,7 +84,6 @@ func refresh() -> void:
 		else 0
 	)
 	clear(content)
-	_cards.clear()
 	_details = null
 	var save := GameState.save
 	var catalog := GameState.catalog
@@ -118,7 +119,7 @@ func refresh() -> void:
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left.add_child(_list_scroll)
 	_grid_holder = _list_scroll
-	_populate_grid(ids, save, scroll_position)
+	_populate_grid(ids, scroll_position)
 
 	_details = VBoxContainer.new()
 	_details.custom_minimum_size.x = SIDE_WIDTH - 48
@@ -130,11 +131,11 @@ func refresh() -> void:
 
 
 func select(id: StringName) -> void:
-	if _cards.has(id) and is_instance_valid(_details):
+	if _holders.has(id) and is_instance_valid(_details):
 		var changed_selection := selected != id
 		selected = id
 		_last_selected = id
-		_mark(_cards[id])
+		_mark(id)
 		clear(_details)
 		_fill_details(_details, selected)
 		if changed_selection:
@@ -200,11 +201,11 @@ func _on_search_changed(value: String) -> void:
 			clear(_details)
 			_fill_details(_details, selected)
 			_details_scroll.set_deferred("scroll_vertical", 0)
-	_populate_grid(ids, save, 0)
+	_populate_grid(ids, 0)
 
 
 ## Rings the picked card in cream: gold would vanish on a Legendary's frame.
-func _mark(card: TroopCard) -> void:
+func _mark(id: StringName) -> void:
 	if is_instance_valid(_ring):
 		_ring.free()
 	_ring = Panel.new()
@@ -218,12 +219,15 @@ func _mark(card: TroopCard) -> void:
 	style.set_corner_radius_all(11)
 	style.set_expand_margin_all(4)
 	_ring.add_theme_stylebox_override("panel", style)
-	card.add_child(_ring)
+	_holders[id].add_child(_ring)
 
 
-func _populate_grid(ids: Array, save: PlayerSave, scroll_position: int) -> void:
+func _populate_grid(ids: Array, scroll_position: int) -> void:
 	clear(_grid_holder)
+	# Cards already seen come back at once, so a level-up doesn't make them blink.
+	var seen := _cards.duplicate()
 	_cards.clear()
+	_holders.clear()
 	if ids.is_empty():
 		var none := label("No troops match the active filters.", 17, Palette.MUTED)
 		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -239,16 +243,43 @@ func _populate_grid(ids: Array, save: PlayerSave, scroll_position: int) -> void:
 		grid_margin.add_theme_constant_override("margin_" + side, 4)
 	grid_margin.add_child(grid)
 	_grid_holder.add_child(grid_margin)
+	var lazy := LazyCards.new(_grid_holder)
 	for id: StringName in ids:
-		var card := owned_card(id)
-		card.set_team_slot(save.team.find(id))
-		card.clickable = true
-		card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
-		grid.add_child(card)
-		_cards[id] = card
+		var holder := Control.new()
+		holder.custom_minimum_size = TroopCard.SIZE
+		holder.mouse_filter = MOUSE_FILTER_IGNORE
+		grid.add_child(holder)
+		_holders[id] = holder
+		if seen.has(id):
+			_build_card(id)
+		else:
+			lazy.add(holder, _build_card.bind(id))
 		if id == selected:
-			_mark(card)
-	_grid_holder.set_deferred("scroll_vertical", scroll_position)
+			_mark(id)
+	if scroll_position > 0:
+		_restore_scroll(grid_margin, scroll_position)
+
+
+## The new list has no height until it is laid out, which would pull the scroll back to the top.
+## So it is held tall enough for one frame.
+func _restore_scroll(list: Control, place: int) -> void:
+	var bar := _list_scroll.get_v_scroll_bar()
+	list.custom_minimum_size.y = place + get_viewport_rect().size.y
+	bar.max_value = list.custom_minimum_size.y
+	_list_scroll.scroll_vertical = place
+	await get_tree().process_frame
+	if is_instance_valid(list):
+		list.custom_minimum_size.y = 0
+
+
+func _build_card(id: StringName) -> void:
+	var card := owned_card(id)
+	card.set_team_slot(GameState.save.team.find(id))
+	card.clickable = true
+	card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
+	_holders[id].add_child(card)
+	_holders[id].move_child(card, 0)
+	_cards[id] = card
 
 
 func _filtered_sorted_ids(all_ids: Array, save: PlayerSave, catalog: Catalog) -> Array:

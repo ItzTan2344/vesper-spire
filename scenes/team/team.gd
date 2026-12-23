@@ -21,6 +21,7 @@ var _roster_levels: Dictionary[StringName, Vector2i] = {}
 var _entries: Dictionary[StringName, Button] = {}
 ## Each roster tile's tag: the troop's slot, or what a click on it does.
 var _actions: Dictionary[StringName, Label] = {}
+var _lazy: LazyCards
 var _selected := -1
 var _query := ""
 var _element: StringName
@@ -275,28 +276,33 @@ func _fill_roster() -> void:
 				return TroopData.RARITIES.find(a.rarity) > TroopData.RARITIES.find(b.rarity)
 			return a.display_name < b.display_name
 	)
+	if _lazy:
+		_lazy.free()
+	_lazy = LazyCards.new(_roster_scroll)
 	for troop in troops:
-		_entries[troop.id] = _entry(troop)
-		_roster.add_child(_entries[troop.id])
+		var entry := empty_tile(_assign.bind(troop.id), true)
+		entry.name = "Pick_%s" % troop.id
+		var tag := gold_tag("")
+		tag.position = Vector2(4, 4)
+		tag.mouse_filter = MOUSE_FILTER_IGNORE
+		entry.add_child(tag)
+		_actions[troop.id] = tag
+		_entries[troop.id] = entry
+		_roster.add_child(entry)
+		_lazy.add(entry, _fill_entry.bind(entry, troop))
 	_filter_roster()
 
 
-func _entry(troop: TroopData) -> Button:
-	var entry := troop_tile(troop, _assign.bind(troop.id), true)
-	entry.name = "Pick_%s" % troop.id
+func _fill_entry(entry: Button, troop: TroopData) -> void:
+	fill_tile(entry, troop)
 	var level := label("Lv %d" % GameState.save.troops[troop.id].level, 13)
 	level.add_theme_font_override("font", Palette.BOLD_FONT)
 	level.add_theme_color_override("font_outline_color", Palette.INK)
 	level.add_theme_constant_override("outline_size", 5)
 	level.position = Vector2(7, TILE_ART - 22)
+	level.mouse_filter = MOUSE_FILTER_IGNORE
 	entry.add_child(level)
-	var tag := gold_tag("")
-	tag.position = Vector2(4, 4)
-	entry.add_child(tag)
-	_actions[troop.id] = tag
-	for control: Control in entry.find_children("*", "Control", true, false):
-		control.mouse_filter = MOUSE_FILTER_IGNORE
-	return entry
+	entry.move_child(_actions[troop.id], -1)
 
 
 func _update_stats(troop: TroopData, entry: Button) -> void:

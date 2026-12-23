@@ -106,3 +106,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 072 | [Auto-improve feature run](072-auto-improve-feature-run.md) | approved (2026-12-23) |
 | 073 | [Anima archetype and beast summoning](073-anima-archetype.md) | approved (2026-12-23) |
 | 074 | [Dusk UI redesign](074-dusk-ui.md) | approved (2026-12-23) |
+| 075 | [Hub motion and smooth screen switches](075-hub-motion.md) | approved (2026-12-23) |

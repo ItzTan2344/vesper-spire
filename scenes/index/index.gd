@@ -28,17 +28,12 @@ const RECORD_ICONS := {
 	"Gear owned": [&"def", Palette.TEXT],
 }
 
-## Troop cards built per frame, so opening the Troops tab never stalls a frame (3 visible rows).
-const CARDS_PER_FRAME := 9
-
 var tab := 0
 var selected: StringName
 
 var _troop_cards := {}
 ## The Troops tab page. Kept while switching tabs; rebuilt only when the save changes.
 var _troops_page: Control
-var _troop_grid: GridContainer
-var _pending_cards: Array = []
 var _troop_details_box: VBoxContainer
 var _troop_details_scroll: ScrollContainer
 
@@ -51,7 +46,6 @@ func refresh() -> void:
 	if _troops_page:
 		_troops_page.queue_free()
 	_troops_page = null
-	_drop_pending_cards()
 	_troop_cards.clear()
 	_troop_details_box = null
 	_troop_details_scroll = null
@@ -163,45 +157,27 @@ func _troops_tab() -> void:
 	_troop_details_scroll = _scroll(split)
 	_troop_details_scroll.add_child(_troop_details_box)
 	_troop_details(_troop_details_box, catalog.troops[selected], owned.has(selected))
-	_troop_grid = grid
-	_pending_cards = ids
+	var lazy := LazyCards.new(list)
 	for id: StringName in ids:
-		(catalog.troops[id] as TroopData).request_art()
-	_build_troop_cards()
+		var holder := Control.new()
+		holder.custom_minimum_size = TroopCard.SIZE
+		holder.mouse_filter = MOUSE_FILTER_IGNORE
+		grid.add_child(holder)
+		lazy.add(holder, _build_card.bind(id, holder))
 
 
-func _process(_delta: float) -> void:
-	_build_troop_cards()
-
-
-func _exit_tree() -> void:
-	_drop_pending_cards()
-
-
-## Claims portraits still loading for unbuilt cards, so no thread load is left orphaned.
-func _drop_pending_cards() -> void:
-	for id: StringName in _pending_cards:
-		GameState.catalog.troops[id].get(&"art")
-	_pending_cards = []
-
-
-func _build_troop_cards() -> void:
-	set_process(_troops_page != null and not _pending_cards.is_empty())
-	if not is_processing():
-		return
+func _build_card(id: StringName, holder: Control) -> void:
 	var catalog := GameState.catalog
-	for _i in mini(CARDS_PER_FRAME, _pending_cards.size()):
-		var id: StringName = _pending_cards.pop_front()
-		var card := TroopCard.new()
-		var troop: TroopData = catalog.troops[id]
-		card.setup_troop(troop, troop.base_stats, 1, 0, catalog.balance.max_stars)
-		card.clickable = true
-		card.selected = id == selected
-		if not GameState.save.troops.has(id):
-			card.modulate = UNOWNED_FADE
-		card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
-		_troop_grid.add_child(card)
-		_troop_cards[id] = card
+	var card := TroopCard.new()
+	var troop: TroopData = catalog.troops[id]
+	card.setup_troop(troop, troop.base_stats, 1, 0, catalog.balance.max_stars)
+	card.clickable = true
+	card.selected = id == selected
+	if not GameState.save.troops.has(id):
+		card.modulate = UNOWNED_FADE
+	card.pressed.connect(select.bind(id), CONNECT_DEFERRED)
+	holder.add_child(card)
+	_troop_cards[id] = card
 
 
 func select(id: StringName) -> void:
@@ -210,7 +186,7 @@ func select(id: StringName) -> void:
 			(_troop_cards[selected] as TroopCard).selected = false
 		var changed_selection := selected != id
 		selected = id
-		# Cards still being built pick up `selected` when they appear.
+		# Cards not built yet pick up `selected` when they appear.
 		if _troop_cards.has(id):
 			(_troop_cards[id] as TroopCard).selected = true
 		clear(_troop_details_box)

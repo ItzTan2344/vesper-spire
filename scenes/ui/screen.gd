@@ -38,6 +38,10 @@ const STAT_ROWS := [
 	[&"def", "Resistance"],
 ]
 
+## Shared by every `empty_tile`, since a roster holds dozens.
+static var _tile_bare := StyleBoxEmpty.new()
+static var _tile_lit: StyleBoxFlat
+
 var content: VBoxContainer
 var top_bar: HBoxContainer
 
@@ -721,16 +725,30 @@ static func short_name(troop: TroopData) -> String:
 
 ## A small portrait button: art in its rarity frame, the element and the short name.
 static func troop_tile(troop: TroopData, on_press: Callable, disabled := false) -> Button:
+	var entry := empty_tile(on_press, disabled)
+	fill_tile(entry, troop)
+	return entry
+
+
+## A `troop_tile` with nothing on it yet. `fill_tile` draws the troop.
+static func empty_tile(on_press: Callable, disabled := false) -> Button:
 	var entry := button("", on_press, disabled)
 	entry.custom_minimum_size = TILE
+	if not _tile_lit:
+		_tile_lit = StyleBoxFlat.new()
+		_tile_lit.bg_color = Color(Palette.GOLD, 0.16)
+		_tile_lit.set_corner_radius_all(8)
+		_tile_lit.set_expand_margin_all(3)
+	entry.begin_bulk_theme_override()
 	for state in ["normal", "disabled"]:
-		entry.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		entry.add_theme_stylebox_override(state, _tile_bare)
 	for state in ["hover", "pressed", "focus"]:
-		var lit := StyleBoxFlat.new()
-		lit.bg_color = Color(Palette.GOLD, 0.16)
-		lit.set_corner_radius_all(8)
-		lit.set_expand_margin_all(3)
-		entry.add_theme_stylebox_override(state, lit)
+		entry.add_theme_stylebox_override(state, _tile_lit)
+	entry.end_bulk_theme_override()
+	return entry
+
+
+static func fill_tile(entry: Button, troop: TroopData) -> void:
 	var art := framed_portrait(troop, Vector2(TILE.x, TILE_ART))
 	entry.add_child(art)
 	var element := GameIcon.make(troop.element, 16)
@@ -748,7 +766,6 @@ static func troop_tile(troop: TroopData, on_press: Callable, disabled := false) 
 	entry.add_child(title)
 	for control: Control in entry.find_children("*", "Control", true, false):
 		control.mouse_filter = MOUSE_FILTER_IGNORE
-	return entry
 
 
 ## Troop art of `area` pixels with its rarity color as a thin frame.

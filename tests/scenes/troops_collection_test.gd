@@ -17,6 +17,7 @@ func after_test() -> void:
 func test_favorites_filter_uses_saved_marks() -> void:
 	var runner := scene_runner(TROOPS_SCENE)
 	var screen: Node = runner.scene()
+	await runner.simulate_frames(10)
 	screen.select(&"mist_initiate")
 	var mark: Button = screen.find_child("Favorite", true, false)
 	assert_str(mark.tooltip_text).is_equal("Add to favorites")
@@ -33,6 +34,7 @@ func test_favorites_filter_uses_saved_marks() -> void:
 	mark.pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
 	H.button_starting(screen, "All ").pressed.emit()
+	await runner.simulate_frames(10)
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("Cinder Ghoul")
 	assert_bool(GameState.load_game()).is_true()
 	screen.refresh()
@@ -48,7 +50,9 @@ func test_upgrade_filter_tracks_available_star_and_level_upgrades() -> void:
 	save.universal_shards = 0
 	save.troops[mist].dupes = catalog.balance.star_costs[save.troops[mist].stars]
 	save.troops[cinder].dupes = 0
-	var screen: Node = scene_runner(TROOPS_SCENE).scene()
+	var runner := scene_runner(TROOPS_SCENE)
+	var screen: Node = runner.scene()
+	await runner.simulate_frames(10)
 	(screen.find_child("Quick_star", true, false) as Button).pressed.emit()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("Mist Initiate")
 	assert_str(H.labels(screen.get("_list_scroll"))).not_contains("Cinder Ghoul")
@@ -62,6 +66,7 @@ func test_upgrade_filter_tracks_available_star_and_level_upgrades() -> void:
 	screen.refresh()
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("No troops match")
 	H.button_starting(screen, "All ").pressed.emit()
+	await runner.simulate_frames(10)
 	assert_str(H.labels(screen.get("_list_scroll"))).contains("Cinder Ghoul")
 
 
@@ -70,8 +75,10 @@ func test_quick_filters_combine() -> void:
 	save.troops[&"mist_initiate"].favorite = true
 	save.troops[&"cinder_ghoul"].favorite = true
 	save.team = [&"cinder_ghoul", &"", &"", &""] as Array[StringName]
-	var screen: Node = scene_runner(TROOPS_SCENE).scene()
+	var runner := scene_runner(TROOPS_SCENE)
+	var screen: Node = runner.scene()
 	screen.toggle_quick(&"favorite")
+	await runner.simulate_frames(10)
 	assert_int(screen.find_children("*", "TroopCard", true, false).size()).is_equal(2)
 	screen.toggle_quick(&"team")
 	assert_int(screen.find_children("*", "TroopCard", true, false).size()).is_equal(1)
@@ -150,3 +157,21 @@ func test_worn_gear_offers_an_enhance_button_that_spends_gold() -> void:
 	await runner.simulate_frames(2)
 	assert_int(Upgrades.gear_level(save, blade)).is_equal(1)
 	assert_int(save.gold).is_less(5000)
+
+
+func test_level_up_keeps_seen_cards_and_scroll_place() -> void:
+	for id: StringName in GameState.catalog.troops:
+		if not GameState.save.troops.has(id):
+			Upgrades.add_troop(GameState.save, id, GameState.catalog.balance)
+	var runner := scene_runner(TROOPS_SCENE)
+	var screen: Node = runner.scene()
+	await runner.simulate_frames(40)
+	assert_int(screen._cards.size()).is_less(GameState.save.troops.size())
+	screen._list_scroll.scroll_vertical = 700
+	await runner.simulate_frames(40)
+	var seen: Array = screen._cards.keys()
+	screen.refresh()
+	# At once, before any frame could show a gap.
+	assert_array(screen._cards.keys()).contains_exactly_in_any_order(seen)
+	await runner.simulate_frames(2)
+	assert_int(screen._list_scroll.scroll_vertical).is_equal(700)

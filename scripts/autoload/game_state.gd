@@ -26,6 +26,10 @@ var pending_index_tab := -1
 var pending_duel_tab := -1
 var save_path := SAVE_PATH
 var _blocked_save_path := ""
+## Resources loaded by `warm_up`, held so they stay in memory.
+var _warm: Array[Resource] = []
+var _warm_thread: Thread
+var _quitting := false
 var _save_warning: CanvasLayer
 
 
@@ -196,6 +200,33 @@ func _is_valid_troop(loaded: PlayerSave, id: StringName) -> bool:
 
 func apply_volume() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(save.volume))
+
+
+## Loads `screens` and every troop portrait on a worker thread, so opening a screen for the first
+## time doesn't freeze the game. Only the first call does anything.
+func warm_up(screens: Array) -> void:
+	# The headless dummy renderer's texture table isn't thread-safe.
+	if _warm_thread or DisplayServer.get_name() == "headless":
+		return
+	var paths := screens.duplicate()
+	for troop: TroopData in catalog.troops.values():
+		if troop.art_path:
+			paths.append(troop.art_path)
+	_warm_thread = Thread.new()
+	_warm_thread.start(_load_all.bind(paths), Thread.PRIORITY_LOW)
+
+
+func _load_all(paths: Array) -> void:
+	for path: String in paths:
+		if _quitting:
+			return
+		_warm.append(load(path))
+
+
+func _exit_tree() -> void:
+	_quitting = true
+	if _warm_thread:
+		_warm_thread.wait_to_finish()
 
 
 func change_screen(path: String) -> void:

@@ -363,11 +363,19 @@ func test_index_shows_every_troop_and_marks_owned() -> void:
 	var screen: Node = runner.scene()
 	var total := GameState.catalog.troops.size()
 	var owned := GameState.save.troops.size()
-	# Cards build a few per frame; the first rows are there at once.
-	var first_rows := screen.find_children("*", "TroopCard", true, false).size()
-	assert_int(first_rows).is_equal(mini(total, screen.CARDS_PER_FRAME))
-	await runner.simulate_frames(ceili(float(total) / screen.CARDS_PER_FRAME))
-	var cards := screen.find_children("*", "TroopCard", true, false)
+	# Only cards near the visible part are built; scrolling builds the rest.
+	await runner.simulate_frames(30)
+	var cards: Dictionary = screen._troop_cards
+	assert_int(cards.size()).is_between(9, total / 2)
+	var list: ScrollContainer = (
+		cards.values()[0].get_parent().get_parent().get_parent().get_parent()
+	)
+	while cards.size() < total and list.scroll_vertical < list.get_v_scroll_bar().max_value:
+		var before := list.scroll_vertical
+		list.scroll_vertical += 400
+		await runner.simulate_frames(15)
+		if list.scroll_vertical == before:
+			break
 	assert_int(cards.size()).is_equal(total)
 	var collected: Label = screen.find_child("Collected", true, false)
 	assert_str(collected.text).is_equal("%d / %d collected" % [owned, total])

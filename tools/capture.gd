@@ -61,7 +61,7 @@ func _ready() -> void:
 			await _wait(0.4)
 			_shot(out, "summon_spotlight")
 			screen.call("pull", 10)
-		await _wait(2.5 if entry[0] == "battle" else 0.6)
+		await _wait(2.5 if entry[0] == "battle" else 1.5)
 		_shot(out, entry[0])
 		if entry[0] == "team":
 			screen.call("auto_gear")
@@ -164,6 +164,9 @@ func _ready() -> void:
 
 
 func _wait(seconds: float) -> void:
+	# The first frame after a load is long and would use up most of the timer.
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await get_tree().create_timer(seconds, true, false, true).timeout
 
 
@@ -332,7 +335,7 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 			GameState.commit()
 		var screen: Node = load(path).instantiate()
 		get_tree().root.add_child(screen)
-		await _wait(1.2 if key == "battle" else 0.5)
+		await _wait(1.5)
 		if key == "trial":
 			screen.call("show_trial")
 		if key == "practice":

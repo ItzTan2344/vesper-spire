@@ -145,3 +145,41 @@ func test_foe_cards_track_next_fight_and_retire_after_campaign() -> void:
 	assert_array(hub.find_children("Foe*", "TroopCard", true, false)).is_empty()
 	assert_object(hub.find_child("QuickFight", true, false)).is_null()
 	assert_bool((hub.find_child("Stages", true, false) as Button).disabled).is_false()
+
+
+func test_cards_are_dealt_once_per_visit() -> void:
+	var hub := scene_runner("res://scenes/hub/hub.tscn").scene()
+	hub._clock = 0.0
+	hub._process(0.01)
+	var card: Control = hub._dealt[-1]
+	assert_float(card.offset_transform_position.y).is_greater(200.0)
+	assert_float(card.modulate.a).is_less(0.1)
+	hub._process(1.0)
+	hub.refresh()
+	hub._process(0.01)
+	for dealt: Control in hub._dealt:
+		assert_float(absf(dealt.offset_transform_position.y)).is_less_equal(HUB_SCRIPT.BOB_HEIGHT)
+		assert_float(dealt.modulate.a).is_equal(1.0)
+
+
+func test_only_ready_decks_hop() -> void:
+	GameState.save.crystals = GameState.catalog.banner.cost
+	GameState.commit()
+	var hub := scene_runner("res://scenes/hub/hub.tscn").scene()
+	var summon := _tile(hub, "Summon")
+	assert_array(hub._ready_decks).contains([summon])
+	assert_array(hub._ready_decks).not_contains([_tile(hub, "Index")])
+	hub._clock = 1.0 + hub._ready_decks.find(summon) * 0.6
+	hub._process(HUB_SCRIPT.HOP_TIME / 2)
+	assert_float(summon.offset_transform_position.y).is_equal_approx(-HUB_SCRIPT.HOP_HEIGHT, 0.1)
+
+
+func test_reduce_effects_keeps_the_hub_still() -> void:
+	GameState.save.reduce_effects = true
+	var runner := scene_runner("res://scenes/hub/hub.tscn")
+	await runner.simulate_frames(3)
+	var hub := runner.scene()
+	assert_float(hub._clock).is_equal(0.0)
+	for card: Control in hub._dealt:
+		assert_vector(card.offset_transform_position).is_equal(Vector2.ZERO)
+		assert_float(card.modulate.a).is_equal(1.0)

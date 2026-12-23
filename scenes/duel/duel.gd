@@ -9,6 +9,8 @@ const RIVAL_ART := Vector2(84, 63)
 const TABS := ["Daily Rivals", "Practice", "Draft"]
 
 var tab := 0
+## Odds labels still to fill -> their rival.
+var _odds: Dictionary[Label, StageData] = {}
 
 
 func _ready() -> void:
@@ -66,6 +68,23 @@ func refresh() -> void:
 		var row := _rival_row(stage, save, catalog)
 		row.size_flags_vertical = SIZE_EXPAND_FILL
 		list.add_child(row)
+	_fill_odds()
+
+
+## Each estimate runs several fights, so the rivals show first and the odds follow, one per frame.
+func _fill_odds() -> void:
+	var waiting := _odds
+	_odds = {}
+	for odds: Label in waiting:
+		await get_tree().process_frame
+		# A refresh or a tab switch has replaced these rows.
+		if not is_instance_valid(odds) or not odds.is_inside_tree():
+			return
+		var chance := StageFlow.win_chance(
+			GameState.save, waiting[odds], GameState.catalog, ODDS_FIGHTS
+		)
+		odds.text = "Win chance about %d%%" % roundi(chance * 100)
+		odds.add_theme_color_override("font_color", odds_color(chance))
 
 
 func fight(stage: StageData) -> void:
@@ -170,8 +189,8 @@ func _rival_row(stage: StageData, save: PlayerSave, catalog: Catalog) -> Control
 	facts.add_theme_constant_override("separation", 12)
 	facts.add_child(label("Level %d" % stage.level, 16, Palette.MUTED))
 	if StageFlow.has_team(save) and not beaten:
-		var chance := StageFlow.win_chance(save, stage, catalog, ODDS_FIGHTS)
-		var odds := label("Win chance about %d%%" % roundi(chance * 100), 16, odds_color(chance))
+		var odds := label("Win chance…", 16, Palette.MUTED)
+		_odds[odds] = stage
 		odds.name = "Odds"
 		odds.tooltip_text = "Estimated from %d simulated fights with your team." % ODDS_FIGHTS
 		odds.mouse_filter = MOUSE_FILTER_PASS

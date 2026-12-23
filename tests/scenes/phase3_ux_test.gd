@@ -61,6 +61,7 @@ func test_troops_multi_level_filters_and_team_badge() -> void:
 	H.button_starting(screen, "Max").pressed.emit()
 	var cap := Upgrades.level_cap(GameState.save.troops[&"cinder_ghoul"], GameState.catalog.balance)
 	assert_int(GameState.save.troops[&"cinder_ghoul"].level).is_equal(cap)
+	await runner.simulate_frames(10)
 	var cards := screen.find_children("*", "TroopCard", true, false)
 	var has_badge := cards.any(
 		func(c: TroopCard) -> bool: return (c.get("_team_badge") as Control).visible
@@ -69,6 +70,7 @@ func test_troops_multi_level_filters_and_team_badge() -> void:
 	screen.set_family_filter(&"hollowborn")
 	assert_int(screen.find_children("*", "TroopCard", true, false).size()).is_equal(1)
 	screen.clear_filters()
+	await runner.simulate_frames(10)
 	assert_int(screen.find_children("*", "TroopCard", true, false).size()).is_equal(
 		GameState.save.troops.size()
 	)
