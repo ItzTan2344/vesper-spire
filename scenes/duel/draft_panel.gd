@@ -5,7 +5,6 @@ extends VBoxContainer
 
 const BATTLE := "res://scenes/battle/battle.tscn"
 const TAB := 2
-const SLOT_NAMES := ["Front", "Middle A", "Middle B", "Back"]
 
 ## The reinforcement being placed (&"" = none) and the squad slot being moved (-1 = none).
 var chosen: StringName = &""
@@ -139,7 +138,7 @@ func _header(phase: Draft.Phase) -> Control:
 	row.add_theme_constant_override("separation", 12)
 	var text := "Next rival"
 	if phase == Draft.Phase.PICKING:
-		text = "Draft your %s" % SLOT_NAMES[save.draft_team.size()]
+		text = "Draft your %s" % Screen.SLOT_NAMES[save.draft_team.size()]
 	elif phase == Draft.Phase.REINFORCING:
 		text = "Reinforcements"
 	row.add_child(Screen.heading(text, 26))
@@ -232,7 +231,7 @@ func _squad(phase: Draft.Phase) -> Control:
 	var squad := Draft.troops(save.draft_team, GameState.catalog)
 	for slot in PlayerSave.TEAM_SIZE:
 		if slot >= squad.size() or not squad[slot]:
-			row.add_child(Screen.empty_slot(SLOT_NAMES[slot]))
+			row.add_child(Screen.empty_slot(Screen.SLOT_NAMES[slot]))
 			continue
 		var card := _card(squad[slot], GameState.catalog.balance.draft_level)
 		card.set_team_slot(slot)

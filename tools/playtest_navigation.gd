@@ -142,6 +142,10 @@ func _walk_index() -> void:
 
 func _navigate(label: String, destination: String) -> void:
 	_press(label)
+	# By name: this script compiles before the autoloads that StoryPlayer needs exist.
+	var story := current_scene.find_child("StoryPlayer", true, false)
+	if story:
+		story.call("end")
 	for frame in 12:
 		await process_frame
 		if (

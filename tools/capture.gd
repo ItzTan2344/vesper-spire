@@ -287,6 +287,8 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 	lookup["spire"] = "res://scenes/spire/spire.tscn"
 	lookup["battle_orders"] = lookup["battle"]
 	lookup["draft"] = lookup["duel"]
+	lookup["medals"] = lookup["stages"]
+	lookup["story"] = lookup["index"]
 	for name_token in only:
 		var key := name_token.strip_edges()
 		var path: String = lookup.get(key, key if key.begins_with("res://") else "")
@@ -300,6 +302,26 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 		var screen: Node = load(path).instantiate()
 		get_tree().root.add_child(screen)
 		await _wait(1.2 if key == "battle" else 0.5)
+		if key == "medals":
+			var stages := GameState.catalog.stages
+			GameState.save.cleared[stages[0].id] = true
+			GameState.save.medals = {stages[0].id: ["unbroken", "kinship"]}
+			GameState.commit()
+			await _wait(0.4)
+			_shot(out, "medals_rows")
+			screen.call("preview", stages[0])
+			await _wait(0.4)
+		if key == "story":
+			var catalog := GameState.catalog
+			for stage in catalog.chapters[0].stages:
+				GameState.save.cleared[stage.id] = true
+			screen.call("show_tab", 7)
+			await _wait(0.4)
+			_shot(out, "chronicle")
+			var player := StoryPlayer.open(screen, catalog.story[2])
+			for i in 3:
+				player.advance()
+			await _wait(4.0)
 		if key == "draft":
 			await _capture_draft(out, screen)
 		if key == "battle_orders":

@@ -39,3 +39,28 @@ All decisions here are mine; the user gave the loop creative control. Nothing in
 - Draft fights count in total battles won and lost, like duels do.
 - **Balance:** 250 simulated runs each. Random picks averaged 3.5 wins and cleared 8%. A simple bot that picks by stats and family averaged 4.9 and cleared 30%. The first curve (-5 to +5) lost the opening fight too often.
 - Tests: `draft_test.gd`, `draft_screen_test.gd`. `capture.py screens --only draft` shows all four views.
+
+## Iteration 3: The Silent Bell (campaign story)
+
+**Why:** 40 stages and 77 characters had no story. Players split into readers and skippers, and a skip button works best next to an archive that can always be reread. Forced dialogue drew complaints in Wuthering Waves. [Skip versus read](https://hostedgg.com/blog/gacha-story-skip-vs-read-culture), [Escapist on Wuthering Waves](https://www.escapistmagazine.com/wuthering-waves-story-skip-function-cant-come-soon-enough/)
+
+**Pitches:** users can now follow a story through the campaign (picked); users can now earn stage stars; users can now choose their path through the Ascent.
+
+- 16 scenes, 4 per chapter, 90 lines, all original: the Vesper Spire's evening bell was taken apart, the sun stopped setting, and each chapter boss holds a piece. It also explains why each boss joins you, and why the Spire goes up forever.
+- A scene plays once, before the fight or after the win. Click, Space or Enter goes on; Skip or Esc ends it. With Reduce effects on, text appears at once.
+- **Index, Chronicle** lists every scene, opens those whose stage is reached or cleared, and marks unread ones. Existing saves can read everything they already passed. A scene they haven't seen also plays when they next fight its stage.
+- Scenes are `StorySceneData` in `data/story/`, spoken by existing troops with their own art. The save gains `story_seen`.
+- Leaving the results through Team or Troops skips the closing scene. It stays marked New.
+- Tests: `story_test.gd`, `story_screen_test.gd`. `capture.py screens --only story`.
+
+## Iteration 4: Stage medals
+
+**Why:** a cleared stage had nothing left but farming, and one strong team solved everything. Persona 5 Tactica gives each stage goals like "no one KO'd" or "within X turns", and Capybara Go players say its three-star clears make them rethink their team. [Persona 5 Tactica](https://gematsu.com/2023/10/persona-5-tactica-details-quests-replay-and-new-game), [Capybara Go Star Challenge](https://theriagames.com/capybara-go/guides/star-challenge)
+
+**Pitches:** users can now earn medals for how they win (picked); users can now choose their path through the Ascent; users can now share a team as a code.
+
+- Every campaign stage has three medals: **Unbroken** (no troop lost), **Swift** (within 8 rounds) and one challenge. The challenges rotate by stage: **Kinship** (3 of one family), **Humble** (no Legendary), **Trio** (3 troops or fewer), **Underdog** (no troop above the stage's level).
+- Medals are checked on every live win, together or one at a time, and kept. Repeat ×5 and ×10 don't award them, and wins from before this update don't count.
+- They show as stars on the stage row, a checklist in Preview and chips on the results. No rewards. Two new achievements count them (30, and all 120).
+- **Balance:** 24 reference-team fights per stage at the intended level. Wins usually took 8 to 20 rounds and rarely kept every troop alive, so Unbroken and Swift are goals to come back for.
+- The save gains `medals`. Tests: `medals_test.gd`, `medals_screen_test.gd`. `capture.py screens --only medals`.

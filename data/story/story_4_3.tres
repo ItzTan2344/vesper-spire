@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/reliquarian_caelith.tres" id="reliquarian_caelith"]
+[ext_resource type="Resource" path="res://data/troops/nightwarden_sable.tres" id="nightwarden_sable"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("reliquarian_caelith")
+text = "The Nightwarden needed hiding places, so I suggested some: a scholar who feared endings, a priest who loved that voice too much. Each kept a piece safe until I was ready."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("nightwarden_sable")
+text = "You were the one who warned me. You said someone would melt it down."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("reliquarian_caelith")
+text = "You brought me the other three. Thank you. Listen to it, Warden. A thousand years of ringing, and every note was a question: may I go home?"
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "But if it leaves, the day never ends!"
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("reliquarian_caelith")
+text = "Every kindness costs somebody something. I chose who. Now stop me, or hold the door."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_4_3"
+display_name = "The Starfall Reliquary"
+stage_id = &"stage_4_10"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])

@@ -5,7 +5,6 @@ extends Control
 
 signal opened
 
-const BATTLE := "res://scenes/battle/battle.tscn"
 const TROOPS := "res://scenes/troops/troops.tscn"
 const TEAM := "res://scenes/team/team.tscn"
 
@@ -119,9 +118,14 @@ func finish(
 		var gained := StageFlow.resolve_fight(
 			GameState.save, _screen.stage, won, GameState.catalog, GameState.rng
 		)
+		var fresh: Array[MedalData] = []
+		if won and _report_stats != null:
+			fresh = Medals.earn(GameState.save, _screen.stage, _screen.sim, GameState.catalog)
 		GameState.commit()
 		if won and not _screen.stage.trial_week and not _screen.stage.draft_round:
 			BattleRewards.fill(_reward_row, _reward_extras, gained)
+			if Medals.for_stage(_screen.stage, GameState.catalog):
+				_reward_extras.add_child(MedalView.result_chips(_screen.stage, fresh))
 			show_rewards = true
 	_rewards_card.visible = show_rewards
 	panel.custom_minimum_size.x = 760 if show_rewards else 560
@@ -179,7 +183,8 @@ func _on_again() -> void:
 	if not _screen.replay_bundle.is_empty():
 		BattleReplay.exit_replay()
 	elif _screen.stage:
-		GameState.change_screen(BattleReplay.return_screen_for(_screen.stage))
+		var back := BattleReplay.return_screen_for(_screen.stage)
+		StoryPlayer.around(self, _screen.stage, true, GameState.change_screen.bind(back))
 	else:
 		_screen.start()
 
@@ -209,9 +214,9 @@ func _next_unlocked_stage() -> StageData:
 
 func _on_next_stage() -> void:
 	var next := _next_unlocked_stage()
-	if next:
-		GameState.pending_stage = next
-		GameState.change_screen(BATTLE)
+	if not next:
+		return
+	StoryPlayer.around(self, _screen.stage, true, StoryPlayer.start_fight.bind(self, next))
 
 
 func _on_retry() -> void:

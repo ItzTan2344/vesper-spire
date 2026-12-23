@@ -3,7 +3,16 @@ extends Screen
 ## plus the player's lifetime records.
 ## Every troop shows from the start; owned ones are marked (Updates/003-index.md).
 
-const TABS := ["Troops", "Gear", "Families", "Status effects", "Records", "Achievements", "History"]
+const TABS := [
+	"Troops",
+	"Gear",
+	"Families",
+	"Status effects",
+	"Records",
+	"Achievements",
+	"History",
+	"Chronicle"
+]
 const ACHIEVEMENTS_TAB := 5
 const HISTORY_TAB := 6
 const UNOWNED_FADE := Color(1, 1, 1, 0.45)
@@ -84,6 +93,8 @@ func _show_current_tab() -> void:
 			_achievements_tab()
 		6:
 			IndexHistoryTab.build(content)
+		7:
+			IndexChronicleTab.build(content)
 
 
 func _ready() -> void:

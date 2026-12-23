@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+text = "Every evening the Vesper Spire rang its bell, and the day was allowed to end."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+text = "Forty nights ago the bell went silent. The sun touched the horizon and stopped there."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "You're the new Warden? Good. I've been holding this lantern for forty nights, and I don't get tired. I'm only bones. But I am bored."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "The bell was not broken. It was taken apart. Four pieces, four thieves."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "Um. I may know one of them. I used to be a student at the Crown Academy. Then I asked what was in the Dean's locked tower."
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "And?"
+
+[sub_resource type="Resource" id="line_7"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "And now I'm available for adventures."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_1_1"
+display_name = "The Silent Bell"
+stage_id = &"stage_01"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7")])

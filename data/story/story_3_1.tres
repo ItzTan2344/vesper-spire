@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/gale_scout.tres" id="gale_scout"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+text = "Above the coast the Windmoor climbs into storm. The wind here has not turned in forty nights, and it is angry about it."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("gale_scout")
+text = "Halt! Nobody crosses Stormstep. Kestrel's orders. The birds are lost, the wind's stuck, and everyone's in a mood."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "We're here to bring back the night."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("gale_scout")
+text = "Oh. Well, I still have to try to stop you. It's a whole thing with the captain. No hard feelings?"
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_3_1"
+display_name = "Up the Windmoor"
+stage_id = &"stage_3_01"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4")])

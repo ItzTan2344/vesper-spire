@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MedalData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/medal_data.gd" id="1_medal"]
+
+[resource]
+script = ExtResource("1_medal")
+id = &"unbroken"
+display_name = "Unbroken"
+description = "Win without losing a troop."
+kind = 0
+every_stage = true

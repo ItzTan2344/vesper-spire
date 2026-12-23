@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AchievementData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/achievement_data.gd" id="1_achievement"]
+
+[resource]
+script = ExtResource("1_achievement")
+id = &"medals_all"
+display_name = "Every Star Accounted For"
+description = "Earn every stage medal."
+stat = 13
+goal = 0
+icon = &"star"

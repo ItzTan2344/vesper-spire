@@ -8,6 +8,8 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 
 - **Campaign.** Fight through 40 stages across four chapters, with bosses, Stage Omens and Elite affixes. Preview enemy formations and element matchups, find stages by gear drop, and repeat cleared stages for rewards.
 - **The Spire.** Clear stage **1-10** to unlock three modes. **Tower** is an endless climb with a boss every five floors and direct access to unlocked floors. In **Ascent**, start at floor one and choose a boon after every third floor. A defeat ends the run. The **Colossus Trial** is a weekly score challenge against one oversized Legendary boss.
+- **Story.** Sixteen short scenes around the campaign tell who silenced the Spire's evening bell. Skip any of them and read them later in Index, Chronicle.
+- **Stage medals.** Three optional goals on every stage, such as winning without a loss or with one family. They give no rewards.
 - **Rival Duels.** Clear five stages to unlock. Five rival teams a day, each stronger, for crystals, gold and a rating that sets your rank. Five attempts a day. The **Draft** tab is always open: pick four troops one-of-three from the whole roster, then try for 7 wins before 3 losses.
 - **Idle cache.** Gold and XP potions pile up while you are away (up to 8 hours) and wait on the Hub.
 - **Daily Missions.** Earn crystals, gold and XP potions by completing daily objectives.

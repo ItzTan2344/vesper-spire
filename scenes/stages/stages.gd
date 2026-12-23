@@ -1,7 +1,6 @@
 extends Screen
 ## The chapter: fight a stage on the battle screen, or Repeat cleared stages instantly.
 
-const BATTLE := "res://scenes/battle/battle.tscn"
 const REPEAT_COUNTS: Array[int] = [5, 10]
 
 var chapter_index := -1
@@ -276,6 +275,7 @@ func _stage_row(
 			var recruit := chip_panel(&"star", "Recruit on 1st clear", 14, Palette.GOLD)
 			recruit.size_flags_vertical = SIZE_SHRINK_CENTER
 			sub.add_child(recruit)
+	row.add_child(MedalView.pips(stage))
 	if cleared:
 		row.add_child(_state_icon(&"check", Palette.GOOD))
 	elif not unlocked:
@@ -588,6 +588,7 @@ func preview(stage: StageData, from_recruits := false) -> void:
 		omen_box.add_child(omen_text)
 		box.add_child(panel(omen_box, Palette.OMEN))
 
+	box.add_child(MedalView.checklist(stage))
 	if stage.is_boss and stage.boss_troop:
 		box.add_child(_boss_spotlight(stage, save, balance))
 
@@ -888,8 +889,7 @@ func _on_preview_action(action: StringName) -> void:
 
 
 func fight(stage: StageData) -> void:
-	GameState.pending_stage = stage
-	GameState.change_screen(BATTLE)
+	StoryPlayer.start_fight(self, stage)
 
 
 func stop() -> void:

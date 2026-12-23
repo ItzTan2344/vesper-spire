@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/dean_marrowtide.tres" id="dean_marrowtide"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("dean_marrowtide")
+text = "Hm. Clear argument. Forceful conclusion. I concede the point."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+text = "Behind the Dean's desk, under nine hundred pages, lies the clapper of the Vesper bell."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("dean_marrowtide")
+text = "Understand this: I did not climb the Spire. The clapper was sent to me, with a note. 'Use this to finish.' It smelled of salt and incense."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "The Ash Choir has a cathedral on the Saltglass Coast."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("dean_marrowtide")
+text = "Then I am coming with you. I should like to correct whoever thought I could be bought. They were right, and it is embarrassing."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_1_4"
+display_name = "A Passing Grade"
+stage_id = &"stage_10"
+after = true
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])

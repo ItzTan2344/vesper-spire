@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/dean_marrowtide.tres" id="dean_marrowtide"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("dean_marrowtide")
+text = "Freshman. You are late, expelled, and trespassing. I admire the ambition."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "You stopped the evening, Dean!"
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("dean_marrowtide")
+text = "I postponed it. I have nine hundred unfinished pages and one lifetime. If the night never falls, the deadline never comes."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "I had a deadline once. You get used to it."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("dean_marrowtide")
+text = "Then let us see your Warden's work. I grade harshly."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_1_3"
+display_name = "Office Hours"
+stage_id = &"stage_10"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])

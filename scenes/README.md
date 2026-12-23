@@ -14,6 +14,7 @@ belong here. [scripts/](../scripts/README.md)
 | `troops/` | Collection, filters for affordable upgrades, searchable gear fitting with a stat preview, favorites and side-by-side compare |
 | `index/` | Troops, Gear, Families, Status, Records, Achievements and History (replays) tabs |
 | `spire/` | Tower floor selection on a drawn, clickable tower (`spire_tower`), enemy formation, Ascent boon cards (`boon_card`), the weekly Colossus Trial tab (`trial_panel`) and Suggest Team |
+| `story/` | `story_player`: a story scene over any screen. `StoryPlayer.start_fight` opens a campaign fight with its scene; the Index Chronicle tab rereads them |
 | `duel/` | Rival Duels: five daily rivals, rank and attempts, plus the Practice Skirmish sandbox (`skirmish_panel`) and the Draft Gauntlet (`draft_panel`) |
 | `missions/` | Daily Missions with a progress track (`mission_track`), Claim / Claim All buttons and the all-done bonus |
 | `settings/` | Volume, default battle speed, Reduce Effects, reset save |

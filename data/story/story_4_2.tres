@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+[ext_resource type="Resource" path="res://data/troops/gravewarden_osric.tres" id="gravewarden_osric"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "Lantern? The ones guarding this barrow look exactly like you."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "Cousins. We don't speak."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("gravewarden_osric")
+text = "Little light. You left your post to follow a living Warden."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "I left because the dead can't sleep, Osric. You can hear them too."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("gravewarden_osric")
+text = "I hear them. Caelith promised that when the star is gone, there will be no night to miss. No sleep. No need of it."
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "That isn't rest. That's just being awake with nothing to do. I've tried it for forty nights."
+
+[sub_resource type="Resource" id="line_7"]
+script = ExtResource("1_line")
+speaker = ExtResource("gravewarden_osric")
+text = "...Raise your lantern, then. Show me it still burns."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_4_2"
+display_name = "Family Matters"
+stage_id = &"stage_4_07"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7")])

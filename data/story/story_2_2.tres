@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/queen_maresh.tres" id="queen_maresh"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("queen_maresh")
+text = "Welcome to the Drowned Exchange. Everything here once belonged to someone careless."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "Did someone sell you part of a bell?"
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("queen_maresh")
+text = "They sold me the ship that carried it. The bell's voice went to the Choir. A bell without a voice is a hat, dear."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "Who was the seller?"
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("queen_maresh")
+text = "Hooded. Polite. Paid in starlight, the real kind. It weighs nothing and spends beautifully."
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("1_line")
+speaker = ExtResource("queen_maresh")
+text = "That answer had a price, by the way. Win, and we'll call it settled."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_2_2"
+display_name = "The Queen's Price"
+stage_id = &"stage_2_07"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6")])

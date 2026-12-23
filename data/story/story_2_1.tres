@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/tide_deckhand.tres" id="tide_deckhand"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+text = "On the Saltglass Coast the waves stand half-frozen in the endless dusk. The tide has nowhere to go."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("tide_deckhand")
+text = "No tide, no ships. No ships, no pay. If you're here to fix the sky, the whole harbor will buy you soup."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "I'd only spill it."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "We're looking for the Ash Choir."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("tide_deckhand")
+text = "Follow the singing. They've been at one hymn for forty nights. It's a good tune. It's a very good tune. I can't stop humming it, please hurry."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_2_1"
+display_name = "Salt and Smoke"
+stage_id = &"stage_2_01"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])

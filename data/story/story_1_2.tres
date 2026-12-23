@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+[ext_resource type="Resource" path="res://data/troops/crown_archivist.tres" id="crown_archivist"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "The Sunken Archive! First-years aren't allowed below the second stair."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("crown_archivist")
+text = "No one is. Lower your voice. The books are finally asleep."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "We're looking for a bell clapper. Bronze, about the size of a horse?"
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("crown_archivist")
+text = "The Dean signed it out forty nights ago. Under 'reason for loan' it says: more time."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "More time for what?"
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("1_line")
+speaker = ExtResource("crown_archivist")
+text = "It also says 'do not ask'. I am an archivist. I underlined it."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_1_2"
+display_name = "Overdue Books"
+stage_id = &"stage_06"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6")])

@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/elder_morrow.tres" id="elder_morrow"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("elder_morrow")
+text = "Small steps, Warden. You are standing on someone's grandmother. She doesn't mind. She's moss."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "Elder, did the Veil Clan come this way with a bell rope?"
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("elder_morrow")
+text = "They did, and they wept as they walked. Thieves do not weep. Guards do."
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "Guards? Guarding it from whom?"
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("elder_morrow")
+text = "From whoever wants all four pieces in one place. Tell me, Warden: how many are you carrying?"
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("1_line")
+speaker = ExtResource("elder_morrow")
+text = "Yes. That is why the wood must test you."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_3_2"
+display_name = "What the Wood Remembers"
+stage_id = &"stage_3_07"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6")])

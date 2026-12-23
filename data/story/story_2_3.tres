@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/hierophant_vael.tres" id="hierophant_vael"]
+[ext_resource type="Resource" path="res://data/troops/dean_marrowtide.tres" id="dean_marrowtide"]
+[ext_resource type="Resource" path="res://data/troops/bone_lantern.tres" id="bone_lantern"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("hierophant_vael")
+text = "Hush. You have come in on the final verse."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("dean_marrowtide")
+text = "You put the bell's voice in a choir, Vael. It isn't an instrument. It's a public service."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("hierophant_vael")
+text = "It rang for one breath each evening. We have made it sing for forty nights. Which of us honored it more?"
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("bone_lantern")
+text = "The dead are waiting for the night, Hierophant. They can't rest through a concert."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("hierophant_vael")
+text = "Then they may join the harmony. Everyone does."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_2_3"
+display_name = "The Last Cantata"
+stage_id = &"stage_2_10"
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])

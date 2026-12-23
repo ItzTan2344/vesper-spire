@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="StorySceneData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/story_line_data.gd" id="1_line"]
+[ext_resource type="Script" path="res://scripts/resources/story_scene_data.gd" id="2_scene"]
+[ext_resource type="Resource" path="res://data/troops/nightwarden_sable.tres" id="nightwarden_sable"]
+[ext_resource type="Resource" path="res://data/troops/greenbook_freshman.tres" id="greenbook_freshman"]
+[ext_resource type="Resource" path="res://data/troops/ihara.tres" id="ihara"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("1_line")
+speaker = ExtResource("nightwarden_sable")
+text = "You held back when Ihara stumbled. Someone after power would not."
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("1_line")
+speaker = ExtResource("nightwarden_sable")
+text = "Here is the rope. The bronze itself I could not hide. The Astral Conclave took it, and their Reliquarian knows what it was cast from."
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("1_line")
+speaker = ExtResource("greenbook_freshman")
+text = "What was it cast from?"
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("1_line")
+speaker = ExtResource("ihara")
+text = "A star that fell on the hill where the Spire now stands. It was not dead. We gave it a tower and a task, so it would not notice it was far from home."
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("1_line")
+speaker = ExtResource("nightwarden_sable")
+text = "And Caelith means to send it back. Come. I know where the reliquary is. I have failed to break into it twice."
+
+[resource]
+script = ExtResource("2_scene")
+id = &"story_3_4"
+display_name = "The Rope"
+stage_id = &"stage_3_10"
+after = true
+lines = Array[ExtResource("1_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5")])
