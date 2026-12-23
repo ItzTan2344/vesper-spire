@@ -10,6 +10,8 @@ var floor_number := 0
 var ascent_mode := false
 ## True shows the weekly Colossus Trial (overrides `ascent_mode`).
 var trial_mode := false
+## True shows the Dark Stair of an Ascent floor that has one.
+var dark_stair := false
 
 
 func _title() -> String:
@@ -46,7 +48,7 @@ func refresh() -> void:
 		return
 	var stage: StageData
 	if ascent_mode:
-		stage = Ascent.stage(save, catalog)
+		stage = Ascent.stage(save, catalog, dark_stair)
 	else:
 		if floor_number == 0:
 			floor_number = save.spire_best + 1
@@ -70,6 +72,11 @@ func set_mode(ascent: bool) -> void:
 
 func show_trial() -> void:
 	trial_mode = true
+	refresh()
+
+
+func take_stair(dark: bool) -> void:
+	dark_stair = dark
 	refresh()
 
 
@@ -152,6 +159,8 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 	box.add_child(nav)
 	if not ascent_mode and best > 0:
 		box.add_child(_floor_jump(best + 1))
+	if ascent_mode and Ascent.has_dark_stair(floor, catalog.spire):
+		box.add_child(_stair_choice(stage, catalog.spire))
 
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 8)
@@ -186,25 +195,59 @@ func _floor_card(stage: StageData, save: PlayerSave, catalog: Catalog) -> Contro
 		rewards.add_child(chip_panel(&"crystals", "+%d first clear" % bonus.crystals, 16))
 		if bonus.universal_shards:
 			rewards.add_child(chip_panel(&"universal_shards", "+%d" % bonus.universal_shards, 16))
+	if stage.dark_stair:
+		rewards.add_child(chip_panel(&"star", "+1 boon", 16, Palette.ELITE))
 	box.add_child(rewards)
 
-	var spacer := Control.new()
-	spacer.size_flags_vertical = SIZE_EXPAND_FILL
-	box.add_child(spacer)
+	# The run's boons scroll in the spare height, so a long run never pushes the buttons off screen.
+	var middle := ScrollContainer.new()
+	middle.size_flags_vertical = SIZE_EXPAND_FILL
+	middle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(middle)
+	if ascent_mode:
+		var owned := _boon_list(save, catalog)
+		owned.size_flags_horizontal = SIZE_EXPAND_FILL
+		middle.add_child(owned)
 	var climb := accent_button("Climb", fight.bind(stage), not StageFlow.has_team(save))
 	climb.name = "Climb"
 	climb.custom_minimum_size.y = 56
 	box.add_child(climb)
 	var suggest := button("Suggest Team", TeamSuggestion.offer.bind(self, stage))
 	suggest.name = "SuggestTeam"
-	box.add_child(suggest)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	suggest.size_flags_horizontal = SIZE_EXPAND_FILL
+	actions.add_child(suggest)
+	box.add_child(actions)
 	if ascent_mode:
-		box.add_child(_boon_list(save, catalog))
-		box.add_child(button("Abandon Ascent", abandon_ascent))
+		var leave := button("Abandon Ascent", abandon_ascent)
+		leave.size_flags_horizontal = SIZE_EXPAND_FILL
+		actions.add_child(leave)
 	elif floor <= best:
 		var latest := select_floor.bind(save.spire_best + 1)
 		box.add_child(button("Go to floor %d" % (save.spire_best + 1), latest))
 	return box
+
+
+## The two ways up an Ascent floor: the main stair, or stronger enemies and an extra boon.
+func _stair_choice(stage: StageData, data: SpireData) -> Control:
+	var row := HBoxContainer.new()
+	row.name = "StairChoice"
+	row.add_theme_constant_override("separation", 8)
+	var group := ButtonGroup.new()
+	for dark: bool in [false, true]:
+		var stair := button("Dark Stair" if dark else "Main Stair", take_stair.bind(dark))
+		stair.name = "DarkStair" if dark else "MainStair"
+		stair.toggle_mode = true
+		stair.button_group = group
+		stair.button_pressed = stage.dark_stair == dark
+		stair.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(stair)
+	row.get_child(1).tooltip_text = (
+		"Enemies are %d levels higher. Win and you choose a boon right away."
+		% data.dark_level_bonus
+	)
+	return row
 
 
 func _floor_jump(highest: int) -> HBoxContainer:

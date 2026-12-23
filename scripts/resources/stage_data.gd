@@ -42,6 +42,8 @@ var trial_week := 0
 var hp_mult := 1.0
 ## True for a Spire Ascent fight, which carries the run's boons.
 var ascent := false
+## True for an Ascent fight on the Dark Stair (see `Ascent.has_dark_stair`).
+var dark_stair := false
 ## Boon bonuses given to the player's troops in this fight.
 var boons: Array[FamilyBonus] = []
 

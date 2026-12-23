@@ -212,3 +212,18 @@ func test_ascent_boons_have_distinct_drawn_icons() -> void:
 	assert_str(String(duelist)).is_not_equal("star")
 	assert_str(String(keen_eye)).is_not_equal("star")
 	assert_str(String(duelist)).is_not_equal(String(keen_eye))
+
+
+func test_the_ascent_offers_a_dark_stair_on_its_floors() -> void:
+	var save := GameState.save
+	save.cleared[GameState.catalog.spire.unlock_stage.id] = true
+	Ascent.start(save, 7)
+	var screen := scene_runner("res://scenes/spire/spire.tscn").scene()
+	screen.set_mode(true)
+	screen.take_stair(true)
+	(screen.find_child("Climb", true, false) as Button).pressed.emit()
+	assert_bool(GameState.pending_stage.dark_stair).is_true()
+	save.ascent_floor = 2
+	screen.refresh()
+	assert_object(screen.find_child("StairChoice", true, false)).is_null()
+	GameState.pending_stage = null

@@ -67,8 +67,20 @@ static func pick(save: PlayerSave, id: StringName) -> bool:
 
 
 ## The fight for the run's current floor, with the run's boons attached.
-static func stage(save: PlayerSave, catalog: Catalog) -> StageData:
-	return stage_for(save.ascent_floor, save, catalog)
+## `dark` takes the Dark Stair where the floor has one.
+static func stage(save: PlayerSave, catalog: Catalog, dark := false) -> StageData:
+	var result := stage_for(save.ascent_floor, save, catalog)
+	if dark and has_dark_stair(save.ascent_floor, catalog.spire):
+		result.dark_stair = true
+		result.level += catalog.spire.dark_level_bonus
+		result.display_name += " (Dark Stair)"
+	return result
+
+
+## The first floor after each regular boon also has a Dark Stair: stronger enemies, but winning
+## earns a boon at once. Boss floors never have one.
+static func has_dark_stair(floor_number: int, data: SpireData) -> bool:
+	return floor_number % data.boon_every == 1 and not Spire.is_boss_floor(floor_number, data)
 
 
 static func stage_for(floor_number: int, save: PlayerSave, catalog: Catalog) -> StageData:
@@ -80,9 +92,9 @@ static func stage_for(floor_number: int, save: PlayerSave, catalog: Catalog) -> 
 
 
 ## Applies a battle on an Ascent floor. A win moves to the next floor and, every `boon_every`
-## floors, sets up a boon offer. A loss ends the run. Crystals pay only for floors beyond the
-## best floor an Ascent has reached, plus the weekly bonus the first time each week the run
-## clears `weekly_floor`.
+## floors or on the Dark Stair, sets up a boon offer. A loss ends the run. Crystals pay only for
+## floors beyond the best floor an Ascent has reached, plus the weekly bonus the first time each
+## week the run clears `weekly_floor`.
 static func resolve(
 	save: PlayerSave, stage_data: StageData, won: bool, catalog: Catalog, week := week_now()
 ) -> StageReward:
@@ -108,7 +120,7 @@ static func resolve(
 	for key in StageReward.CURRENCIES:
 		save.set(key, save.get(key) + gained.get(key))
 	save.ascent_floor = stage_data.spire_floor + 1
-	if stage_data.spire_floor % data.boon_every == 0:
+	if stage_data.dark_stair or stage_data.spire_floor % data.boon_every == 0:
 		save.ascent_offer = _roll_offer(save, catalog)
 	return gained
 

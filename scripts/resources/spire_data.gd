@@ -38,6 +38,8 @@ extends Resource
 ## An Ascent run offers a boon after every Nth floor cleared, from this many choices.
 @export var boon_every: int
 @export var boon_choices: int
+## Extra enemy levels on the Dark Stair, the optional harder way up that earns its own boon.
+@export var dark_level_bonus: int
 ## Relative offer weights of common, rare and epic boons.
 @export var boon_weight_common: int
 @export var boon_weight_rare: int

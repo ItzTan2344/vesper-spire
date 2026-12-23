@@ -133,3 +133,17 @@ func test_rarer_boons_are_offered_less_often() -> void:
 	assert_int(counts[&"common"]).is_greater(counts[&"rare"])
 	assert_int(counts[&"rare"]).is_greater(counts[&"epic"])
 	assert_int(counts[&"epic"]).is_greater(0)
+
+
+func test_the_dark_stair_is_harder_and_earns_a_boon_at_once() -> void:
+	save.ascent_floor = 1
+	var main := Ascent.stage(save, catalog)
+	var dark := Ascent.stage(save, catalog, true)
+	assert_int(dark.level).is_equal(main.level + catalog.spire.dark_level_bonus)
+	assert_int(dark.gold).is_equal(main.gold)
+	Ascent.resolve(save, dark, true, catalog)
+	assert_int(save.ascent_floor).is_equal(2)
+	assert_int(Ascent.offer(save, catalog).size()).is_equal(catalog.spire.boon_choices)
+	for floor_number: int in [2, 3, 10]:
+		save.ascent_floor = floor_number
+		assert_bool(Ascent.stage(save, catalog, true).dark_stair).is_false()

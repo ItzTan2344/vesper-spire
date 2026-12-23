@@ -43,10 +43,10 @@ static func checklist(stage: StageData) -> Control:
 
 ## A chip per medal after a win, with the ones earned just now marked.
 static func result_chips(stage: StageData, fresh: Array[MedalData]) -> Control:
-	var row := HBoxContainer.new()
+	var row := HFlowContainer.new()
 	row.name = "MedalChips"
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 8)
 	for medal in Medals.for_stage(stage, GameState.catalog):
 		var earned := Medals.has(GameState.save, stage, medal)
 		var text := "New medal: %s" % medal.display_name if fresh.has(medal) else medal.display_name

@@ -1,14 +1,14 @@
 # 072: Auto-improve feature run
 
 - **Date:** 2026-12-23
-- **Status:** in progress
+- **Status:** done, awaiting user approval
 - **Asked by the user:** Follow `loop/loop-v2.md`, fire off game-improving iterations, and own the loop.
 
 Branch `auto-improve` from `7840977`. All five iterations go in this update. Baseline: `verify.py` passed (454 game tests, 23 tool tests).
 
 ## Decisions
 
-All decisions here are mine; the user gave the loop creative control. Nothing in this run adds income.
+All decisions here are mine; the user gave the loop creative control. No feature adds a new reward. The Dark Stair can indirectly raise Ascent income (see iteration 5).
 
 ## Iteration 1: Battle Orders
 
@@ -64,3 +64,15 @@ All decisions here are mine; the user gave the loop creative control. Nothing in
 - They show as stars on the stage row, a checklist in Preview and chips on the results. No rewards. Two new achievements count them (30, and all 120).
 - **Balance:** 24 reference-team fights per stage at the intended level. Wins usually took 8 to 20 rounds and rarely kept every troop alive, so Unbroken and Swift are goals to come back for.
 - The save gains `medals`. Tests: `medals_test.gd`, `medals_screen_test.gd`. `capture.py screens --only medals`.
+
+## Iteration 5: The Dark Stair
+
+**Why:** an Ascent run only asked for a boon every third floor; the floors between had no choice. Slay the Spire's elites work because each is a planned risk for a lasting power-up, and guides warn that a route that is always best is no choice. [Slay the Spire notes](https://saschb2b.github.io/game-mechanics/games/slay-the-spire/), [route design](https://www.seeles.ai/resources/blogs/how-to-build-branching-encounter-maps-for-an-original-game-inspired-by-slay-the-spire-with-ai)
+
+**Pitches:** users can now risk a harder stair for an extra boon (picked); users can now share a team as a code; users can now play a weekly rule set.
+
+- Floors 1, 4, 7 and so on (the first after each regular boon, never a boss floor) have two ways up. The **Main Stair** is the usual fight. The **Dark Stair** has enemies 20 levels higher, and a win gives a boon pick at once.
+- The level and win chance update when you switch stairs. Losing on either ends the run.
+- **Balance:** simulated runs with 3 teams at levels 28 and 40. Never taking it ended at floor 10.8 on average, always taking it at 11.0, and taking it only at 80% odds or better at 14.1. At +6 to +14 levels, always taking it won outright, so those were dropped.
+- **Income side effect:** the stair pays nothing extra, but deeper runs reach more one-time first-clear crystals and make the weekly floor-12 bonus easier to earn.
+- No save change. Tests added to `ascent_test.gd` and `spire_screen_test.gd`. `capture.py screens --only stairs`.

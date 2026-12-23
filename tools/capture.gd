@@ -287,6 +287,7 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 	lookup["spire"] = "res://scenes/spire/spire.tscn"
 	lookup["battle_orders"] = lookup["battle"]
 	lookup["draft"] = lookup["duel"]
+	lookup["stairs"] = lookup["spire"]
 	lookup["medals"] = lookup["stages"]
 	lookup["story"] = lookup["index"]
 	for name_token in only:
@@ -302,13 +303,33 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 		var screen: Node = load(path).instantiate()
 		get_tree().root.add_child(screen)
 		await _wait(1.2 if key == "battle" else 0.5)
+		if key == "stairs":
+			GameState.save.cleared[GameState.catalog.spire.unlock_stage.id] = true
+			Ascent.start(GameState.save, 7)
+			# The fullest left column: a late floor with many boons.
+			GameState.save.ascent_floor = 13
+			for boon in GameState.catalog.boons.slice(0, 7):
+				GameState.save.ascent_boons.append(String(boon.id))
+			screen.call("set_mode", true)
+			screen.call("take_stair", true)
+			await _wait(0.4)
 		if key == "medals":
 			var stages := GameState.catalog.stages
 			GameState.save.cleared[stages[0].id] = true
-			GameState.save.medals = {stages[0].id: ["unbroken", "kinship"]}
+			GameState.save.medals = {}
 			GameState.commit()
 			await _wait(0.4)
 			_shot(out, "medals_rows")
+			for owned: PlayerSave.OwnedTroop in GameState.save.troops.values():
+				owned.level = 60
+			GameState.pending_stage = stages[0]
+			var battle: Node = load(lookup["battle"]).instantiate()
+			get_tree().root.add_child(battle)
+			await _wait(0.5)
+			battle.call("skip")
+			await _wait(1.5)
+			_shot(out, "medals_result")
+			battle.queue_free()
 			screen.call("preview", stages[0])
 			await _wait(0.4)
 		if key == "story":
