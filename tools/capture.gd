@@ -256,6 +256,29 @@ func _parse_sizes(raw: PackedStringArray) -> Array[Vector2i]:
 	return out
 
 
+## Leaves `screen` on the squad-versus-rival view, after shots of the steps before it.
+func _capture_draft(out: String, screen: Node) -> void:
+	var save := GameState.save
+	var catalog := GameState.catalog
+	screen.call("show_tab", DraftPanel.TAB)
+	await _wait(0.4)
+	_shot(out, "draft_cover")
+	Draft.start(save, catalog, 7)
+	while Draft.phase(save, catalog.balance) == Draft.Phase.PICKING:
+		if save.draft_team.size() == 2:
+			screen.call("refresh")
+			await _wait(0.4)
+			_shot(out, "draft_pick")
+		Draft.pick(save, StringName(save.draft_offer[0]), catalog)
+	Draft.resolve(save, true, catalog)
+	screen.call("refresh")
+	await _wait(0.4)
+	_shot(out, "draft_reinforce")
+	Draft.skip_offer(save, catalog.balance)
+	screen.call("refresh")
+	await _wait(0.4)
+
+
 func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector2i]) -> void:
 	var multi_size := sizes.size() > 1
 	var lookup := {}
@@ -263,6 +286,7 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 		lookup[entry[0]] = entry[1]
 	lookup["spire"] = "res://scenes/spire/spire.tscn"
 	lookup["battle_orders"] = lookup["battle"]
+	lookup["draft"] = lookup["duel"]
 	for name_token in only:
 		var key := name_token.strip_edges()
 		var path: String = lookup.get(key, key if key.begins_with("res://") else "")
@@ -276,6 +300,8 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 		var screen: Node = load(path).instantiate()
 		get_tree().root.add_child(screen)
 		await _wait(1.2 if key == "battle" else 0.5)
+		if key == "draft":
+			await _capture_draft(out, screen)
 		if key == "battle_orders":
 			screen.get("_orders").pick(GameState.catalog.order(&"focus_fire"))
 			await _wait(0.4)

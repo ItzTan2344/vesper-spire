@@ -18,7 +18,11 @@ static func setup_from_state(screen: BattleScreen) -> Dictionary:
 	if GameState.pending_stage:
 		screen.stage = GameState.pending_stage
 		GameState.pending_stage = null
-		screen.attackers = StageFlow.player_team(GameState.save, GameState.catalog)
+		screen.attackers = (
+			Draft.team(GameState.save, GameState.catalog)
+			if screen.stage.draft_round
+			else StageFlow.player_team(GameState.save, GameState.catalog)
+		)
 		screen.defenders = StageFlow.enemy_team(screen.stage, GameState.catalog.balance)
 		_apply_stage_chrome(screen, screen.stage, GameState.catalog.chapter_of(screen.stage), false)
 	return {}
@@ -56,7 +60,7 @@ static func _apply_stage_chrome(
 static func return_screen_for(stage: StageData) -> String:
 	if stage == null:
 		return INDEX
-	if stage.duel_slot:
+	if stage.duel_slot or stage.draft_round:
 		return BattleScreen.DUEL
 	if stage.spire_floor or stage.trial_week:
 		return BattleScreen.SPIRE

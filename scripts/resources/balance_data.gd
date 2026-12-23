@@ -97,6 +97,16 @@ extends Resource
 @export var duel_rating_loss: int
 @export var duel_rating_per_rank: int
 
+@export_group("Draft Gauntlet")
+## Level of every drafted troop on the player's side.
+@export var draft_level: int
+## Each rival's level compared with draft_level, in win order. Beating them all completes a run.
+@export var draft_rival_offsets: Array[int] = []
+@export var draft_max_losses: int
+## Troops offered per pick, and the chance weight of each rarity (TroopData.RARITIES order).
+@export var draft_choices: int
+@export var draft_rarity_weights: PackedFloat32Array
+
 
 ## The family with this id, or null.
 func family(id: StringName) -> FamilyData:

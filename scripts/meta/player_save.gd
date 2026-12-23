@@ -31,6 +31,10 @@ const COUNT_FIELDS: Array[String] = [
 	"duel_day",
 	"duel_used",
 	"duel_rating",
+	"draft_seed",
+	"draft_wins",
+	"draft_losses",
+	"draft_best",
 ]
 
 
@@ -106,6 +110,14 @@ var duel_day := 0
 var duel_used := 0
 var duel_beaten: Array[int] = []
 var duel_rating := 0
+## Draft Gauntlet run (see `Draft`). `draft_seed` 0 = no run. The team is in slot order and shorter
+## than TEAM_SIZE while drafting.
+var draft_seed := 0
+var draft_wins := 0
+var draft_losses := 0
+var draft_best := 0
+var draft_team: Array[String] = []
+var draft_offer: Array[String] = []
 ## Optional family id with rate-up on the summon banner (&"" = no focus).
 var focus_family: StringName = &""
 ## Banner id -> Array of {"n": pull number, "troop": troop id, "result", "time": unix seconds,
@@ -255,6 +267,8 @@ func to_dict() -> Dictionary:
 		"daily_claimed": daily_claimed,
 		"daily_bonus": daily_bonus,
 		"duel_beaten": duel_beaten,
+		"draft_team": draft_team,
+		"draft_offer": draft_offer,
 		"focus_family": String(focus_family),
 		"history": history,
 		"tactic": String(tactic),
@@ -321,7 +335,7 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		return null
 	if not result._load_ascent(data) or not result._load_daily(data):
 		return null
-	if not result._load_duels(data):
+	if not result._load_duels(data) or not result._load_draft(data):
 		return null
 	var saved_focus: Variant = data.get("focus_family", "")
 	if not saved_focus is String:
@@ -386,6 +400,16 @@ func _load_duels(data: Dictionary) -> bool:
 		return false
 	for slot: Variant in beaten:
 		duel_beaten.append(int(slot))
+	return true
+
+
+func _load_draft(data: Dictionary) -> bool:
+	var ids: Variant = data.get("draft_team", [])
+	var offer: Variant = data.get("draft_offer", [])
+	if not ids is Array or not offer is Array or not (ids + offer).all(_is_id):
+		return false
+	draft_team.assign(ids.slice(0, TEAM_SIZE))
+	draft_offer.assign(offer)
 	return true
 
 

@@ -40,6 +40,13 @@ const EPITHETS: Array[String] = [
 ]
 
 
+static func random_name(rng: RandomNumberGenerator) -> String:
+	return (
+		"%s %s"
+		% [FIRST_NAMES[rng.randi() % FIRST_NAMES.size()], EPITHETS[rng.randi() % EPITHETS.size()]]
+	)
+
+
 static func is_unlocked(save: PlayerSave, balance: BalanceData) -> bool:
 	return save.cleared.size() >= balance.duel_unlock_cleared
 
@@ -120,10 +127,7 @@ static func rival(save: PlayerSave, catalog: Catalog, day: int, slot: int) -> St
 	rng.seed = hash("duel_%d_%d" % [day, slot])
 	var stage := StageData.new()
 	stage.id = StringName("duel_%d" % slot)
-	stage.display_name = (
-		"%s %s"
-		% [FIRST_NAMES[rng.randi() % FIRST_NAMES.size()], EPITHETS[rng.randi() % EPITHETS.size()]]
-	)
+	stage.display_name = random_name(rng)
 	stage.duel_slot = slot
 	stage.level = maxi(power_level(save) + balance.duel_level_offsets[slot - 1], 1)
 	stage.is_boss = slot == SLOTS

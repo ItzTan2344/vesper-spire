@@ -5,7 +5,7 @@ extends Screen
 const BATTLE := "res://scenes/battle/battle.tscn"
 ## Fewer simulated fights than a stage estimate, since every rival card is estimated on refresh.
 const ODDS_FIGHTS := 8
-const TABS := ["Daily Rivals", "Practice"]
+const TABS := ["Daily Rivals", "Practice", "Draft"]
 
 var tab := 0
 
@@ -46,6 +46,9 @@ func refresh() -> void:
 		tabs.add_child(tab_btn)
 	if tab == 1:
 		content.add_child(SkirmishPanel.new())
+		return
+	if tab == DraftPanel.TAB:
+		content.add_child(DraftPanel.new())
 		return
 	var save := GameState.save
 	var catalog := GameState.catalog

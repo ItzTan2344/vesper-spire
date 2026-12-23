@@ -120,7 +120,7 @@ func finish(
 			GameState.save, _screen.stage, won, GameState.catalog, GameState.rng
 		)
 		GameState.commit()
-		if won and not _screen.stage.trial_week:
+		if won and not _screen.stage.trial_week and not _screen.stage.draft_round:
 			BattleRewards.fill(_reward_row, _reward_extras, gained)
 			show_rewards = true
 	_rewards_card.visible = show_rewards
@@ -139,8 +139,9 @@ func finish(
 	_replay_button.visible = is_replay or not _last_replay.is_empty()
 	_replay_button.text = "Watch Again" if is_replay else "Replay"
 	_suggest_rematch_button.visible = suggest_rematch
-	_troops_button.visible = _screen.stage != null and not is_replay
-	_team_button.visible = _screen.stage != null and not is_replay
+	var own_team := _screen.stage != null and not is_replay and not _screen.stage.draft_round
+	_troops_button.visible = own_team
+	_team_button.visible = own_team
 	if _screen.stage:
 		_again_button.theme_type_variation = (
 			&"AccentButton" if (is_replay or (won and next_stage == null)) else &""

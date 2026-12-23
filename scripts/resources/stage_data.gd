@@ -34,6 +34,8 @@ extends Resource
 var spire_floor := 0
 ## 1-5 for a rival duel built by `Duel.rival`, or 0.
 var duel_slot := 0
+## 1-based round of a Draft Gauntlet fight built by `Draft.stage`, or 0. The drafted squad fights.
+var draft_round := 0
 ## The week number of a Colossus Trial fight built by `Trial.stage_for`, or 0.
 var trial_week := 0
 ## Every enemy's HP is multiplied by this (the Trial's oversized boss).
@@ -44,6 +46,6 @@ var ascent := false
 var boons: Array[FamilyBonus] = []
 
 
-## Whether the results screen offers Retry. Ascent fights move the run on; a duel spent its attempt.
+## Whether results offer Retry. Ascent and Draft runs move on; a duel spent its attempt.
 func can_retry(_won: bool) -> bool:
-	return duel_slot == 0 and not ascent
+	return duel_slot == 0 and draft_round == 0 and not ascent

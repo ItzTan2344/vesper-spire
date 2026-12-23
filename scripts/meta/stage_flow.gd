@@ -120,7 +120,7 @@ static func next_stage(save: PlayerSave, stage: StageData, catalog: Catalog) -> 
 		if Ascent.is_running(save) and not Ascent.has_offer(save):
 			return Ascent.stage(save, catalog)
 		return null
-	if stage.duel_slot or stage.trial_week:
+	if stage.duel_slot or stage.trial_week or stage.draft_round:
 		return null
 	if stage.spire_floor:
 		return Spire.stage_for(stage.spire_floor + 1, catalog)
@@ -141,6 +141,8 @@ static func resolve_fight(
 		return none
 	if stage.ascent:
 		return Ascent.resolve(save, stage, won, catalog)
+	if stage.draft_round:
+		return Draft.resolve(save, won, catalog)
 	if stage.duel_slot:
 		return Duel.resolve(save, stage, won, catalog)
 	if stage.spire_floor:

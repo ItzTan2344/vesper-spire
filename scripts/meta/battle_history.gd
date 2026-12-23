@@ -6,7 +6,7 @@ extends RefCounted
 
 const MAX_ENTRIES := 12
 const STAT_COUNT := 8
-const MODES := ["stage", "spire", "ascent", "duel", "trial", "skirmish"]
+const MODES := ["stage", "spire", "ascent", "duel", "trial", "skirmish", "draft"]
 
 
 ## Appends a finished battle snapshot to `save.battle_history` and returns the entry.
@@ -50,7 +50,7 @@ static func record(
 		"rounds": sim.round_num,
 		"score": score,
 		"time": time,
-		"allies": _snapshot_team(attackers, save, true),
+		"allies": _snapshot_team(attackers, save, stage.draft_round == 0),
 		"enemies": _snapshot_team(defenders, save, false),
 	}
 	save.battle_history.append(entry)
@@ -75,6 +75,8 @@ static func build_replay(entry: Dictionary, catalog: Catalog) -> Dictionary:
 		stage.trial_week = 1
 	elif mode == "duel":
 		stage.duel_slot = 1
+	elif mode == "draft":
+		stage.draft_round = 1
 	elif mode == "ascent":
 		stage.ascent = true
 	var omen_id := String(entry.get("omen", ""))
@@ -135,6 +137,8 @@ static func mode_label(mode: String) -> String:
 			return "Trial"
 		"skirmish":
 			return "Skirmish"
+		"draft":
+			return "Draft"
 		_:
 			return "Campaign"
 
@@ -178,6 +182,8 @@ static func _valid_orders(orders: Variant, allies: Array, enemies: Array) -> boo
 static func _mode_for(stage: StageData) -> String:
 	if stage.trial_week:
 		return "trial"
+	if stage.draft_round:
+		return "draft"
 	if stage.duel_slot:
 		return "duel"
 	if stage.ascent:
