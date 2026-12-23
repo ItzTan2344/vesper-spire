@@ -103,4 +103,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 069 | [DEF armor and battle menu](069-def-armor-battle-menu.md) | approved (2026-12-22) |
 | 070 | [Split the battle screen](070-split-battle-screen.md) | approved (2026-12-22) |
 | 071 | [Featured banner rates and guarantee](071-featured-banner-rates.md) | approved (2026-12-23) |
-| 072 | [Auto-improve feature run](072-auto-improve-feature-run.md) | done, awaiting approval |
+| 072 | [Auto-improve feature run](072-auto-improve-feature-run.md) | approved (2026-12-23) |

@@ -1,7 +1,7 @@
 # 072: Auto-improve feature run
 
 - **Date:** 2026-12-23
-- **Status:** done, awaiting user approval
+- **Status:** approved (2026-12-23)
 - **Asked by the user:** Follow `loop/loop-v2.md`, fire off game-improving iterations, and own the loop.
 
 Branch `auto-improve` from `7840977`. All five iterations go in this update. Baseline: `verify.py` passed (454 game tests, 23 tool tests).
@@ -17,13 +17,14 @@ All decisions here are mine; the user gave the loop creative control. No feature
 **Pitches:** users can now give orders mid-battle (picked); users can now draft a team from random troops; users can now read a story between chapters.
 
 - Two orders per battle, each kind once, by button or keys 1 to 3:
-  - **Focus Fire:** choose an enemy. Single-target attacks hit it this round and the next, at 90% damage while someone stands in front of it. Playback holds while you choose, and Esc cancels.
+  - **Focus Fire:** choose an enemy. Single-target attacks hit it this round and the next, at 125% damage while someone stands in front of it. Playback holds while you choose, and Esc cancels.
   - **Hold the Line:** +30% DEF for 2 turns.
   - **Press On:** skills are ready 1 turn sooner, but -40% DEF for 2 turns.
 - An order lands before the next turn. The screen reruns the same seeded sim with the order added, so everything already shown stays the same. Replays store the orders. Older history entries still load.
 - Orders work in every live fight, including Practice. Replays hide the bar. Odds, Suggest Team, bots and stage gates still assume no orders, so shown odds are a floor for a player who uses them well.
 - **Balance:** 1,200 reference-team fights across 12 stages, with orders at fixed turns. No orders won 68%. Focus Fire on the last enemy won 68%, Hold the Line 77%, Press On 82%, and Hold the Line plus Press On 86%. Press On first won 87% alone, so it got the DEF cost.
 - **Rechecked on review:** all 40 stages, 40 fights each, reference teams. No orders won 73% (bosses 57%), Hold the Line on turn 1 plus Press On on turn 9 won 87% (bosses 80%). That matches about 2 extra levels. Press On on turn 1 (60%) and Focus Fire on the lowest-HP enemy (67%) lost more than giving no order.
+- **Decided by the user on review:** orders stay at this strength, and Focus Fire goes from 10% less to 25% more damage while others stand in front of the target. Same 40-stage check, on the lowest-HP enemy: 74% used on turn 1 and 75% on turn 9, against 73% with no order.
 - Tests: `order_test.gd`, `battle_orders_test.gd`. `capture.py screens --only battle_orders` shows both states.
 
 ## Iteration 2: Draft Gauntlet
@@ -32,7 +33,7 @@ All decisions here are mine; the user gave the loop creative control. No feature
 
 **Pitches:** users can now draft a squad from the whole roster and see how far it goes (picked); users can now earn stage stars; users can now choose their path through the Ascent.
 
-- New **Draft** tab in Rival Duels, open from the start. It pays nothing and tracks the best run.
+- New **Draft** tab in Rival Duels, open from the start. It pays nothing (confirmed by the user) and tracks the best run.
 - Pick one of three, four times. The three share a rarity. From the second pick, one comes from a family already in the squad when that rarity has one.
 - After each fight that doesn't end the run, win or lose, one troop may be swapped for one of three. Pressing two squad troops swaps their places.
 - 7 wins or 3 losses ends a run. Rivals are drafted by the same rules, and a loss meets the same rival again. Everyone fights without gear or skill levels: the squad at level 20, rivals from 9 levels below to 8 above.

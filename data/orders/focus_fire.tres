@@ -6,7 +6,7 @@
 script = ExtResource("order")
 id = &"focus_fire"
 display_name = "Focus Fire"
-description = "Choose an enemy. Your single-target attacks hit it this round and the next, for 10% less damage while others stand in front of it."
+description = "Choose an enemy. Your single-target attacks hit it this round and the next, for 25% more damage while others stand in front of it."
 icon = &"impact"
 focus_rounds = 2
-focus_mult = 0.9
+focus_mult = 1.25

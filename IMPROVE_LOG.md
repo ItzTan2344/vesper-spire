@@ -15,9 +15,9 @@ Reasons, sources and pitches for each iteration are in the update.
 - Iteration 5: **The Dark Stair**. An Ascent route with stronger enemies and an extra boon.
 - Only the medals were reverted.
 
-### Needs user decision
-- Rewards for Draft Gauntlet runs. They pay nothing today.
-- Whether orders make the campaign too easy.
+### Decided by the user
+- Draft Gauntlet runs pay no rewards.
+- Orders keep their strength, and Focus Fire deals 25% more damage past the front.
 
 ### Ideas from 072
 - Share a team or a draft as a code.
