@@ -70,6 +70,10 @@ extends Resource
 @export var tactic_execute_mult: float
 @export var tactic_raid_mult: float
 
+@export_group("Battle orders")
+## Orders the player may give in one battle. Each kind works once.
+@export var orders_per_battle: int
+
 @export_group("Gear forge")
 ## A gear piece can be enhanced up to this level. Each level adds gear_bonus_per_level of the
 ## piece's HP, ATK and DEF (0.15 = +15% of the base piece per level).

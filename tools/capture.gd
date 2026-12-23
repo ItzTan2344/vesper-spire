@@ -262,6 +262,7 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 	for entry: Array in SCREENS:
 		lookup[entry[0]] = entry[1]
 	lookup["spire"] = "res://scenes/spire/spire.tscn"
+	lookup["battle_orders"] = lookup["battle"]
 	for name_token in only:
 		var key := name_token.strip_edges()
 		var path: String = lookup.get(key, key if key.begins_with("res://") else "")
@@ -275,6 +276,12 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 		var screen: Node = load(path).instantiate()
 		get_tree().root.add_child(screen)
 		await _wait(1.2 if key == "battle" else 0.5)
+		if key == "battle_orders":
+			screen.get("_orders").pick(GameState.catalog.order(&"focus_fire"))
+			await _wait(0.4)
+			_shot(out, "battle_order_target")
+			screen.get("_orders").take_target(screen.get("sim").units[-1])
+			await _wait(1.6)
 		for sz in sizes:
 			get_tree().root.size = sz
 			await get_tree().process_frame

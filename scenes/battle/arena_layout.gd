@@ -147,8 +147,12 @@ static func style_hud(screen: Control, ally_glow: Color, enemy_glow: Color) -> v
 
 ## A big "ROUND N" that swells and fades in the middle of the arena.
 static func round_callout(arena: Control, viewport_width: float, round_num: int) -> void:
+	title_callout(arena, viewport_width, "ROUND %d" % round_num)
+
+
+static func title_callout(arena: Control, viewport_width: float, text: String) -> void:
 	var label := Label.new()
-	label.text = "ROUND %d" % round_num
+	label.text = text
 	label.label_settings = Palette.title_settings(54, Color(Palette.GOLD, 0.9))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	arena.add_child(label)

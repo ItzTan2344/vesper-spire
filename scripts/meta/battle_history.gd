@@ -32,6 +32,9 @@ static func record(
 	if stage.ascent:
 		for id in save.ascent_boons:
 			boon_ids.append(id)
+	var orders: Array = []
+	for given in sim.orders:
+		orders.append([given.turn, String(given.order.id), given.target])
 	var entry := {
 		"mode": mode,
 		"title": stage.display_name,
@@ -40,6 +43,7 @@ static func record(
 		"omen": String(stage.omen.id) if stage.omen else "",
 		"affixes": affix_ids,
 		"boons": boon_ids,
+		"orders": orders,
 		"chapter": chapter_index,
 		"is_boss": stage.is_boss,
 		"won": sim.winner == BattleSim.ATTACKER,
@@ -98,12 +102,19 @@ static func build_replay(entry: Dictionary, catalog: Catalog) -> Dictionary:
 	var tactic := StringName(String(entry.get("tactic", "")))
 	if not Tactics.IDS.has(tactic):
 		tactic = &""
+	var orders: Array[Dictionary] = []
+	for raw: Array in entry.get("orders", []):
+		var order := catalog.order(StringName(String(raw[1])))
+		if not order or (order.needs_target() and int(raw[2]) < 0):
+			return {}
+		orders.append({"turn": int(raw[0]), "order": order, "target": int(raw[2])})
 	return {
 		"stage": stage,
 		"attackers": allies,
 		"defenders": enemies,
 		"seed": int(entry.seed),
 		"tactic": tactic,
+		"orders": orders,
 		"chapter": chapter,
 		"mode": mode,
 		"won": bool(entry.won),
@@ -142,7 +153,26 @@ static func is_valid_entry(entry: Variant) -> bool:
 		return false
 	if not _valid_team(entry.get("allies")) or not _valid_team(entry.get("enemies")):
 		return false
-	return true
+	return _valid_orders(entry.get("orders", []), entry.allies, entry.enemies)
+
+
+## Entries saved before Update 072 have no orders. A target must be a unit in the battle.
+static func _valid_orders(orders: Variant, allies: Array, enemies: Array) -> bool:
+	if not orders is Array:
+		return false
+	var units := (allies + enemies).filter(func(slot: Variant) -> bool: return slot != null).size()
+	return orders.all(
+		func(raw: Variant) -> bool:
+			return (
+				raw is Array
+				and raw.size() == 3
+				and _is_int(raw[0])
+				and raw[1] is String
+				and _is_int(raw[2])
+				and raw[2] >= -1
+				and raw[2] < units
+			)
+	)
 
 
 static func _mode_for(stage: StageData) -> String:

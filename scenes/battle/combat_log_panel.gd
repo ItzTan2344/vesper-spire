@@ -136,6 +136,7 @@ func _append(line_text: String, event: BattleEvent, query: String) -> void:
 			BattleEvent.Type.DEATH,
 			BattleEvent.Type.BATTLE_END,
 			BattleEvent.Type.DOMAIN_DEPLOYED,
+			BattleEvent.Type.ORDER_GIVEN,
 		]
 	)
 	bold = bold or (event.type == BattleEvent.Type.SKILL_USED and not event.basic)
@@ -159,7 +160,7 @@ static func side_color(sim: BattleSim, event: BattleEvent) -> Color:
 
 static func text_color(event: BattleEvent) -> Color:
 	match event.type:
-		BattleEvent.Type.ROUND_START:
+		BattleEvent.Type.ROUND_START, BattleEvent.Type.ORDER_GIVEN:
 			return Palette.GOLD
 		BattleEvent.Type.BATTLE_END:
 			return Palette.GOLD if event.winner == BattleSim.ATTACKER else Palette.BAD

@@ -18,6 +18,7 @@ enum Type {
 	DOMAIN_EXPIRED,  ## skill_id = domain.id.
 	DEATH,
 	BATTLE_END,
+	ORDER_GIVEN,  ## The player's order skill_id. target = the chosen enemy, if any.
 }
 
 var type: Type

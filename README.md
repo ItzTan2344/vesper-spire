@@ -1,6 +1,6 @@
 # Vesper Spire
 
-A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgrade troops, then build a squad of four around family bonuses, element matchups and gear sets. Your formation fights automatically, so the choices you make before battle determine how it plays out.
+A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgrade troops, then build a squad of four around family bonuses, element matchups and gear sets. Your formation fights automatically, and two well-timed orders per battle can turn it.
 
 ![Two four-troop formations in battle, with the round order and playback controls above the arena](docs/images/battle.png)
 
@@ -17,6 +17,7 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 
 - **Collect and upgrade.** The game has 77 original troops across ten families and five elements. You can summon 65 of them; the other 12 are stage bosses. The Standard Banner offers family focus, and the Astral Conclave and Prism Wardens banners rate up their own exclusive troops. Each banner shows individual pull odds and summon history and keeps its own pity. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
 - **Battle Tactics.** Pick Vanguard, Execute (weakest first, at a damage cost) or Raid (back row first) on the Team screen. Odds and Suggest Team follow the choice.
+- **Battle Orders.** Step in twice per fight: Focus Fire on a chosen enemy, Hold the Line for DEF, or Press On to ready skills sooner. Replays keep your orders.
 - **Gear Forge.** Spend Gold to enhance worn gear up to +5 from the Troops screen.
 - **Territories.** Prism Wardens skills claim the battlefield for a few rounds, strengthening their side. Only one Territory holds at a time, so a new cast replaces the old one.
 - **Plan your formation.** Field two or four troops from a family to gain its bonuses. Search your roster, compare troops side by side, and save three team presets. **Suggest Team** simulates lineups against the selected stage or floor. The Index shows troop recruitment sources, gear drops, status effects, and lifetime records.

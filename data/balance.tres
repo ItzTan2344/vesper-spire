@@ -80,3 +80,4 @@ gear_bonus_per_level = 0.15
 gear_enhance_gold = 300
 tactic_execute_mult = 0.82
 tactic_raid_mult = 1.0
+orders_per_battle = 2

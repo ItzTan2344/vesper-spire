@@ -42,6 +42,11 @@ var _ally_synergy_label: Label
 var _enemy_synergy_label: Label
 var _log_panel: CombatLogPanel
 var _inspector: UnitInspector
+var _orders: OrderBar
+var _focus_mark: FocusMark
+var _focus_until := 0
+## Turns playback has reached. An order lands before the next one.
+var _shown_turns := 0
 ## Events of the current battle that playback has reached. Skip shows the rest at once.
 var _shown_events := 0
 
@@ -87,10 +92,13 @@ func _ready() -> void:
 	# Above the results overlay, so the log can be read after the battle too.
 	_log_panel = CombatLogPanel.attach(self, _fx_overlay.z_index + 1, _results, _results.panel)
 	_inspector = UnitInspector.attach(self, _fx_overlay.z_index + 2)
-	_turn_bar.unit_clicked.connect(_inspector.toggle)
+	_turn_bar.unit_clicked.connect(_on_unit_clicked)
 	menu = BattleMenu.attach(self, _fx_overlay.z_index + 3, _results, _log_panel, _inspector)
 	menu.effects_toggled.connect(_refresh_card_effects)
 	_menu_button.pressed.connect(menu.open)
+	_orders = OrderBar.attach(self, _fx_overlay.z_index + 1, GameState.catalog.orders)
+	_orders.ordered.connect(give_order)
+	move_child(_orders, _results.get_index())
 	resized.connect(_on_resized)
 	replay_bundle = BattleReplay.setup_from_state(self)
 	if stage:
@@ -129,6 +137,8 @@ func start() -> void:
 	_results.reset()
 	_log_panel.clear()
 	_shown_events = 0
+	_shown_turns = 0
+	_focus_mark = null
 	_pause_button.button_pressed = false
 	_pause_button.disabled = false
 	_skip_button.disabled = false
@@ -140,6 +150,47 @@ func start() -> void:
 	_domain_fx.reset(stage != null and stage.omen != null)
 
 	run_seed = battle_seed if battle_seed else randi()
+	var saved_orders: Array[Dictionary] = []
+	saved_orders.assign(replay_bundle.get("orders", []))
+	_run_sim(saved_orders)
+	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
+	_playback_units.clear()
+	for original in sim.units:
+		var unit := original.playback_copy()
+		_playback_units.append(unit)
+		var card := TroopCard.new()
+		_arena.add_child(card)
+		card.setup(unit)
+		card.clickable = true
+		card.pressed.connect(_on_unit_clicked.bind(unit.id))
+		if unit.affix:
+			card.set_elite(unit.affix)
+		card.position = slot_center(unit) - CARD_SIZE / 2
+		card.home_position = card.position
+		_cards[unit.id] = card
+		_playback_cooldowns[unit.id] = [0, 0]
+	_turn_bar.reset(_playback_units)
+	_inspector.reset(_playback_units, _cards, _playback_cooldowns)
+	_refresh_readability_hud()
+	var can_order: bool = replay_bundle.is_empty() or replay_bundle.mode == "skirmish"
+	_orders.reset(sim.balance.orders_per_battle if can_order else 0)
+
+	# An order replaces `sim` during playback, so read its events by position every time.
+	while _shown_events < sim.events.size():
+		while playback_id == _playback_id and _is_held():
+			await get_tree().process_frame
+		if playback_id != _playback_id:
+			return
+		var wait := _show(sim.events[_shown_events])
+		if wait > 0.0:
+			await get_tree().create_timer(wait).timeout
+
+
+func _is_held() -> bool:
+	return _pause_button.button_pressed or menu.visible or _orders.choosing != null
+
+
+func _run_sim(orders: Array[Dictionary]) -> void:
 	sim = BattleSim.new(
 		attackers,
 		defenders,
@@ -150,36 +201,73 @@ func start() -> void:
 		stage.boons if stage else ([] as Array[FamilyBonus])
 	)
 	sim.tactic = replay_bundle.tactic if not replay_bundle.is_empty() else GameState.save.tactic
-	var events := sim.run()
-	_finisher = FinishingBlow.final_death(sim.units, events)
-	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
-	_playback_units.clear()
-	for original in sim.units:
-		var unit := original.playback_copy()
-		_playback_units.append(unit)
-		var card := TroopCard.new()
-		_arena.add_child(card)
-		card.setup(unit)
-		card.clickable = true
-		card.pressed.connect(_inspector.toggle.bind(unit.id))
-		if unit.affix:
-			card.set_elite(unit.affix)
-		card.position = slot_center(unit) - CARD_SIZE / 2
-		card.home_position = card.position
-		_cards[unit.id] = card
-		_playback_cooldowns[unit.id] = [0, 0]
-	_turn_bar.reset(_playback_units)
-	_inspector.reset(_playback_units, _cards, _playback_cooldowns)
-	_refresh_readability_hud()
+	sim.orders = orders
+	_finisher = FinishingBlow.final_death(sim.units, sim.run())
 
-	for event in events:
-		while playback_id == _playback_id and (_pause_button.button_pressed or menu.visible):
-			await get_tree().process_frame
-		if playback_id != _playback_id:
-			return
-		var wait := _show(event)
-		if wait > 0.0:
-			await get_tree().create_timer(wait).timeout
+
+## Reruns the battle with one more order, landing before the next turn. The same seed makes every
+## event up to that turn identical, so playback carries on from where it is.
+func give_order(order: OrderData, target: int) -> void:
+	if _results.visible or _shown_events >= sim.events.size() or _falls_this_turn(target):
+		return
+	var given := {"turn": _shown_turns + 1, "order": order, "target": target}
+	_run_sim(sim.orders + ([given] as Array[Dictionary]))
+	_turn_bar.refresh_round(sim.events)
+	_orders.spend(order)
+	Sfx.play(&"click")
+
+
+## True if `target` is already down, or dies before an order could land.
+func _falls_this_turn(target: int) -> bool:
+	if target == -1:
+		return false
+	if _turn_bar.is_dead(target):
+		return true
+	for i in range(_shown_events, sim.events.size()):
+		if sim.events[i].type == BattleEvent.Type.TURN_START:
+			return false
+		if sim.events[i].type == BattleEvent.Type.DEATH and sim.events[i].target == target:
+			return true
+	return false
+
+
+func _on_unit_clicked(unit_id: int) -> void:
+	if not _orders.take_target(_playback_units[unit_id]):
+		_inspector.toggle(unit_id)
+
+
+## Lights up the living enemies while an order waits for one.
+func mark_targets(on: bool) -> void:
+	if on:
+		_inspector.dismiss()
+	for unit in _playback_units:
+		if unit.side == BattleSim.DEFENDER and is_instance_valid(_cards.get(unit.id)):
+			_cards[unit.id].selected = on and not _turn_bar.is_dead(unit.id)
+
+
+func _show_order(event: BattleEvent) -> float:
+	var order := GameState.catalog.order(event.skill_id)
+	ArenaLayout.title_callout(_arena, size.x, order.display_name)
+	Sfx.play(&"skill", 0.05)
+	if order.needs_target():
+		_focus_until = event.round_num + order.focus_rounds - 1
+		_focus_mark = FocusMark.new()
+		_cards[event.target].add_child(_focus_mark)
+	for unit in _playback_units:
+		if unit.side != BattleSim.ATTACKER or _turn_bar.is_dead(unit.id) or not order.cooldown_cut:
+			continue
+		var cds: Array = _playback_cooldowns[unit.id]
+		for i in cds.size():
+			cds[i] = maxi(0, cds[i] - order.cooldown_cut)
+		_cards[unit.id].set_cooldowns(cds[0], cds[1])
+		_cards[unit.id].play_support_glow(Palette.GOLD)
+	return 0.5
+
+
+func _clear_focus() -> void:
+	if is_instance_valid(_focus_mark):
+		_focus_mark.queue_free()
+	_focus_mark = null
 
 
 ## Jumps to the end: stops playback, logs the remaining events, shows every card's final
@@ -250,9 +338,12 @@ func _show(event: BattleEvent) -> float:
 			if event.round_num > 1:
 				_domain_fx.tick_display_round()
 			_turn_bar.begin_round(sim.events, event.round_num)
+			if event.round_num > _focus_until:
+				_clear_focus()
 			ArenaLayout.round_callout(_arena, size.x, event.round_num)
 			wait = 0.4
 		BattleEvent.Type.TURN_START:
+			_shown_turns += 1
 			_fx.begin_turn(_cards[event.actor])
 			_turn_bar.set_active(event.actor)
 			wait = 0.15
@@ -303,6 +394,8 @@ func _show(event: BattleEvent) -> float:
 			wait = _fx.show_passive(event)
 		BattleEvent.Type.DEATH:
 			_cards[event.target].die()
+			if is_instance_valid(_focus_mark) and _focus_mark.get_parent() == _cards[event.target]:
+				_clear_focus()
 			_turn_bar.mark_dead(event.target)
 			_fx.burst(_cards[event.target], &"burst")
 			Sfx.play(&"death", 0.05)
@@ -310,6 +403,8 @@ func _show(event: BattleEvent) -> float:
 			wait = 0.3
 			if event == _finisher:
 				wait = FinishingBlow.new().play(_fx_overlay, _cards[event.target], sim.winner)
+		BattleEvent.Type.ORDER_GIVEN:
+			wait = _show_order(event)
 		BattleEvent.Type.BATTLE_END:
 			_results.show_result(event.winner)
 	_inspector.on_event(event)
@@ -347,6 +442,8 @@ func _on_results_opened() -> void:
 	_pause_button.disabled = true
 	_skip_button.disabled = true
 	_top_log_button.hide()
+	_orders.close()
+	_clear_focus()
 	_inspector.dismiss()
 	_log_panel.sync_results_position()
 	playback_finished.emit()

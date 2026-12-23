@@ -51,6 +51,11 @@ static func line(sim: BattleSim, event: BattleEvent) -> String:
 			return "Territory %s fades." % title
 		BattleEvent.Type.DEATH:
 			return "%s falls!" % _name(sim, event.target)
+		BattleEvent.Type.ORDER_GIVEN:
+			var order := _order(sim, event.skill_id)
+			if event.target == -1:
+				return "You order: %s." % order.display_name
+			return "You order: %s on %s." % [order.display_name, _name(sim, event.target)]
 		BattleEvent.Type.BATTLE_END:
 			return "Victory." if event.winner == BattleSim.ATTACKER else "Defeat."
 	return ""
@@ -62,11 +67,20 @@ static func subject(event: BattleEvent) -> int:
 	match event.type:
 		BattleEvent.Type.ROUND_START, BattleEvent.Type.BATTLE_END, BattleEvent.Type.DOMAIN_EXPIRED:
 			return -1
+		BattleEvent.Type.ORDER_GIVEN:
+			return -1
 		BattleEvent.Type.SKILL_USED, BattleEvent.Type.PASSIVE_TRIGGERED, BattleEvent.Type.DOMAIN_DEPLOYED:
 			return event.actor
 		BattleEvent.Type.TURN_SKIPPED, BattleEvent.Type.TURN_START:
 			return event.actor
 	return event.target
+
+
+static func _order(sim: BattleSim, id: StringName) -> OrderData:
+	for given in sim.orders:
+		if given.order.id == id:
+			return given.order
+	return null
 
 
 ## "Name" for the player's units, "Foe Name" for the enemy's.

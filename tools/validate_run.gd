@@ -179,6 +179,12 @@ func _check_spire(catalog: Catalog) -> void:
 			_problem(boon.resource_path, "its rarity has offer weight 0, so it is never offered")
 		if boon.bonuses.is_empty() or boon.bonuses.has(null):
 			_problem(boon.resource_path, "no bonuses or an empty bonus entry")
+	if catalog.balance.orders_per_battle < 1:
+		_problem("res://data/balance.tres", "orders_per_battle must be at least 1")
+	for order in catalog.orders:
+		_check_unique_id(order, "order")
+		if not order.skill and order.cooldown_cut <= 0 and not order.needs_target():
+			_problem(order.resource_path, "the order does nothing")
 	for mission in catalog.missions:
 		_check_unique_id(mission, "mission")
 		if mission.target < 1:

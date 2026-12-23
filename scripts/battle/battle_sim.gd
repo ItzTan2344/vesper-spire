@@ -22,6 +22,12 @@ var boons: Array[FamilyBonus] = []
 ## The attacker's targeting tactic (see `Tactics`). Set it before `run()`. The defender always
 ## uses the default rule.
 var tactic: StringName = &""
+## Orders the player gave, each {"turn": the turn it lands before, "order": OrderData, "target":
+## unit id or -1}. Everything before that turn plays out the same with or without the order.
+var orders: Array[Dictionary] = []
+## The enemy under Focus Fire, or null, and the last round it lasts.
+var focus: BattleUnit
+var focus_until := 0
 ## Currently active battlefield domain, or null. Stacks alongside `omen`.
 var active_domain: DomainData
 var domain_side := -1
@@ -37,6 +43,7 @@ var _damage: DamageCalc
 var _pending: Array[Array] = []
 ## Damage multiplier for the single-target action being played (see `_tactic_mult_for`).
 var _action_mult := 1.0
+var _focus_mult := 1.0
 
 
 ## Teams are indexed by slot: 0 Front, 1 Middle A, 2 Middle B, 3 Back. null = empty slot.
@@ -160,6 +167,9 @@ func _turn_order() -> Array[BattleUnit]:
 
 func _take_turn(unit: BattleUnit) -> void:
 	turns += 1
+	for given in orders:
+		if given.turn == turns:
+			_apply_order(given.order, given.target)
 	if _record_events:
 		_emit(BattleEvent.Type.TURN_START).actor = unit.id
 	if unit.has_status(EffectData.Status.BURN):
@@ -184,9 +194,12 @@ func _take_turn(unit: BattleUnit) -> void:
 
 	var skill := _choose_skill(unit)
 	if skill != null:
-		var targets := Targeting.pick(
-			skill, unit, units, _rng, null, tactic if unit.side == ATTACKER else &""
-		)
+		var focused := _is_focused(unit, skill)
+		var targets: Array[BattleUnit] = [focus]
+		if not focused:
+			targets = Targeting.pick(
+				skill, unit, units, _rng, null, tactic if unit.side == ATTACKER else &""
+			)
 		if _record_events:
 			var used := _emit(BattleEvent.Type.SKILL_USED)
 			used.actor = unit.id
@@ -196,7 +209,7 @@ func _take_turn(unit: BattleUnit) -> void:
 				used.targets.append(target.id)
 		if skill.domain:
 			_deploy_domain(skill.domain, unit)
-		_action_mult = _tactic_mult_for(unit, skill)
+		_action_mult = _focus_mult_now() if focused else _tactic_mult_for(unit, skill)
 		for target in targets:
 			_hit(unit, skill, target, null, false)
 		_action_mult = 1.0
@@ -209,6 +222,42 @@ func _take_turn(unit: BattleUnit) -> void:
 		unit.cooldowns[i] = maxi(0, unit.cooldowns[i] - 1)
 	_tick_statuses(unit)
 	_finish_action()
+
+
+func _apply_order(order: OrderData, target: int) -> void:
+	if _record_events:
+		var event := _emit(BattleEvent.Type.ORDER_GIVEN)
+		event.skill_id = order.id
+		event.target = target
+	if order.needs_target():
+		focus = units[target]
+		focus_until = round_num + order.focus_rounds - 1
+		_focus_mult = order.focus_mult
+	for unit in units:
+		if unit.side != ATTACKER or not unit.is_alive():
+			continue
+		for i in unit.cooldowns.size():
+			unit.cooldowns[i] = maxi(0, unit.cooldowns[i] - order.cooldown_cut)
+		if order.skill:
+			_hit(unit, order.skill, unit, null, false)
+
+
+func _is_focused(unit: BattleUnit, skill: SkillData) -> bool:
+	return (
+		focus != null
+		and focus.is_alive()
+		and round_num <= focus_until
+		and unit.side == ATTACKER
+		and skill.target_type == SkillData.TargetType.ENEMY
+	)
+
+
+## `_focus_mult` while a living enemy stands in front of the focused one, else 1.
+func _focus_mult_now() -> float:
+	for unit in units:
+		if unit.side == DEFENDER and unit.is_alive() and unit.row() < focus.row():
+			return _focus_mult
+	return 1.0
 
 
 ## `tactic_action_mult` when a tactic sent a single-target attack past the front row, else 1.

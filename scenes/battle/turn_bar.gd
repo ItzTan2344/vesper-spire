@@ -7,6 +7,7 @@ signal unit_clicked(unit_id: int)
 var _units: Array[BattleUnit] = []
 var _chips := {}
 var _active_id := -1
+var _round := 0
 var _acted := {}
 var _dead := {}
 
@@ -35,6 +36,7 @@ func begin_round(events: Array[BattleEvent], round_num: int) -> void:
 	_chips.clear()
 	_active_id = -1
 	_acted.clear()
+	_round = round_num
 	add_child(Screen.label("Round %d:" % round_num, 18, Palette.TEXT))
 	for event in events:
 		if event.round_num == round_num and event.type == BattleEvent.Type.TURN_START:
@@ -43,6 +45,19 @@ func begin_round(events: Array[BattleEvent], round_num: int) -> void:
 			add_child(chip)
 			_chips[unit.id] = chip
 			_style_chip(unit.id)
+
+
+## Rebuilds the current round's chips after an order changed who gets to act.
+func refresh_round(events: Array[BattleEvent]) -> void:
+	if _chips.is_empty():
+		return
+	var active := _active_id
+	var acted := _acted.duplicate()
+	begin_round(events, _round)
+	_acted = acted
+	_active_id = active
+	for id: int in _chips:
+		_style_chip(id)
 
 
 func set_active(unit_id: int) -> void:

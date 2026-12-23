@@ -13,6 +13,8 @@ var banners: Array[BannerData] = []
 var spire: SpireData
 ## Every Spire Ascent boon, by id.
 var boons: Array[BoonData] = []
+## Every battle order, by id.
+var orders: Array[OrderData] = []
 ## Every daily mission, by id.
 var missions: Array[MissionData] = []
 ## Every achievement, grouped by stat, then by goal.
@@ -55,6 +57,8 @@ static func load_default() -> Catalog:
 	result.boons.sort_custom(
 		func(a: BoonData, b: BoonData) -> bool: return String(a.id) < String(b.id)
 	)
+	for order: OrderData in load_dir("res://data/orders/"):
+		result.orders.append(order)
 	for mission: MissionData in load_dir("res://data/missions/"):
 		result.missions.append(mission)
 	result.missions.sort_custom(
@@ -86,6 +90,14 @@ func chapter_of(stage: StageData) -> ChapterData:
 	for chapter in chapters:
 		if stage in chapter.stages:
 			return chapter
+	return null
+
+
+## The battle order with this id, or null.
+func order(id: StringName) -> OrderData:
+	for data in orders:
+		if data.id == id:
+			return data
 	return null
 
 
