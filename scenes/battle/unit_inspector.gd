@@ -48,8 +48,12 @@ func reset(units: Array[BattleUnit], cards: Dictionary, cooldowns: Dictionary) -
 	_units.clear()
 	_statuses.clear()
 	for unit in units:
-		_units[unit.id] = unit
-		_statuses[unit.id] = []
+		add_unit(unit)
+
+
+func add_unit(unit: BattleUnit) -> void:
+	_units[unit.id] = unit
+	_statuses[unit.id] = []
 
 
 func toggle(unit_id: int) -> void:
@@ -260,6 +264,8 @@ func _add_statuses(unit_id: int) -> void:
 func _add_skills(unit: BattleUnit) -> void:
 	var cds: Array = _cooldowns.get(unit.id, [0, 0])
 	var troop := unit.troop
+	if unit.is_beast():
+		_add_section(troop.basic.display_name, SkillText.describe(troop.basic), Palette.GOOD)
 	if troop.skill_1:
 		var cd1: int = cds[0] if cds.size() > 0 else 0
 		var tag1 := "Ready" if cd1 == 0 else "CD: %dt" % cd1

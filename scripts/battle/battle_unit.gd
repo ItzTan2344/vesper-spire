@@ -48,6 +48,11 @@ var cooldown_reduction := 0
 var cooldowns: Array[int] = [0, 0]
 ## EffectData.Status -> ActiveStatus
 var statuses := {}
+## A beast's master, or -1 for a troop. Ids, not references: a pair would never be freed.
+var master_id := -1
+## The last beast this unit called, or -1, and its index in the skill's `beasts`.
+var beast_id := -1
+var beast_index := -1
 ## Post-setup bonus snapshot so temporary domains apply and clear without drift.
 var _base_bonus_snapshot := {}
 
@@ -71,6 +76,7 @@ func snapshot_bonuses() -> void:
 func playback_copy() -> BattleUnit:
 	var copy := BattleUnit.new(id, side, slot, troop)
 	copy.affix = affix
+	copy.master_id = master_id
 	copy.max_hp = max_hp
 	copy.hp = max_hp
 	copy._base_bonus_snapshot = _base_bonus_snapshot
@@ -99,6 +105,33 @@ func _init(p_id: int, p_side: int, p_slot: int, p_troop: TroopData) -> void:
 	crit_dmg = stats.crit_dmg
 	effectiveness = stats.effectiveness
 	resistance = stats.resistance
+
+
+## A beast for `master`, with shares of its battle-start stats. Family, omen and boon bonuses are
+## already in those stats, so the beast doesn't get them again.
+static func make_beast(p_id: int, master: BattleUnit, beast: BeastData, power: float) -> BattleUnit:
+	var base := master._base_bonus_snapshot
+	var stats := StatBlock.new()
+	stats.hp = maxi(1, roundi(master.max_hp * beast.hp_share * power))
+	stats.atk = roundi(master.atk * (1.0 + base.atk_pct) * beast.atk_share * power)
+	stats.def = roundi(master.def * (1.0 + base.def_pct) * beast.def_share * power)
+	stats.spd = roundi((master.spd + base.spd_flat) * beast.spd_share)
+	stats.crit_rate = base.crit_rate
+	stats.crit_dmg = base.crit_dmg
+	stats.effectiveness = base.effectiveness
+	stats.resistance = base.resistance
+	var troop_copy: BeastData = beast.duplicate()
+	troop_copy.base_stats = stats
+	var unit := BattleUnit.new(p_id, master.side, master.slot, troop_copy)
+	unit.master_id = master.id
+	unit.dodge = base.dodge
+	unit.lifesteal = base.lifesteal
+	unit.snapshot_bonuses()
+	return unit
+
+
+func is_beast() -> bool:
+	return master_id != -1
 
 
 func is_alive() -> bool:

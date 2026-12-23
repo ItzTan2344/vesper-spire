@@ -349,7 +349,7 @@ func _position_marker(card: TroopCard) -> void:
 	if _marker_tween:
 		_marker_tween.kill()
 		_marker_tween = null
-	var top := card.position + Vector2(CARD_SIZE.x / 2 - 11, -40)
+	var top := card.position + CARD_SIZE / 2 - Vector2(11, CARD_SIZE.y / 2 * card.base_scale + 40)
 	_marker.position = top
 	_marker.move_to_front()
 	_marker_tween = _marker.create_tween().set_loops()

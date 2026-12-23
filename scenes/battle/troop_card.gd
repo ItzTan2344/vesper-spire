@@ -13,6 +13,8 @@ const ACTIVE_BORDER := Palette.GOLD
 ## Status seal size, and the width they may fill beside the family icon.
 const STATUS_PX := 25.0
 const STATUS_ROW := 110.0
+## A beast's whole card is this much smaller than its master's.
+const BEAST_SCALE := 0.55
 
 static var _frame_cache := {}
 static var _framed_style_cache := {}
@@ -22,6 +24,8 @@ var hp := 0
 var troop: TroopData
 var aura: StatusAura
 var home_position := Vector2.ZERO
+## Resting size: 1, or BEAST_SCALE for a beast.
+var base_scale := 1.0
 var clickable := false:
 	set(value):
 		clickable = value
@@ -206,7 +210,10 @@ func _build() -> void:
 	info.add_child(_tag_label)
 	_name_label = Label.new()
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.label_settings = Palette.text_settings(16, Palette.TEXT, Palette.BOLD_FONT)
+	# Each card resizes its own name, so it needs its own copy of the shared settings.
+	_name_label.label_settings = (
+		Palette.text_settings(16, Palette.TEXT, Palette.BOLD_FONT).duplicate()
+	)
 	_name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_name_label.custom_minimum_size.x = 10
 	info.add_child(_name_label)
@@ -286,7 +293,37 @@ func setup(unit: BattleUnit) -> void:
 	_corner_label.text = ""
 	max_hp = unit.max_hp
 	_hp_bar.show()
+	if unit.is_beast():
+		_shrink_to_beast()
+	elif unit.side == BattleSim.DEFENDER and unit.troop.summons_beasts():
+		_clear_right_edge()
 	set_hp(max_hp)  # The sim has already run, so unit.hp is the final HP.
+
+
+## A defender's beast covers its master's right edge, so the status badges and the family icon
+## swap sides.
+func _clear_right_edge() -> void:
+	_statuses.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_statuses.offset_left = 4
+	_family_icon.set_anchors_preset(PRESET_BOTTOM_RIGHT)
+	_family_icon.offset_left = -24
+	_family_icon.offset_top = -24
+	_family_icon.offset_right = -6
+	_family_icon.offset_bottom = -6
+
+
+## Drops what can't be read at BEAST_SCALE and enlarges the rest. The inspector has the details.
+func _shrink_to_beast() -> void:
+	base_scale = BEAST_SCALE
+	scale = Vector2.ONE * base_scale
+	_tag_label.hide()
+	_cooldown_row.hide()
+	_family_icon.hide()
+	(_stat_labels[&"atk"] as Label).get_parent().get_parent().hide()
+	_name_label.text = _name_label.text.trim_prefix("Beast ")
+	_name_label.label_settings.font_size = 26
+	_hp_bar.custom_minimum_size.y = 28
+	_hp_bar.font_size = 21
 
 
 func set_battle_stats(unit: BattleUnit) -> void:
@@ -552,12 +589,16 @@ func die() -> void:
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "position", _base_position(), 0.18)
 	tween.tween_property(self, "rotation", 0.0, 0.18)
-	tween.tween_property(self, "modulate", Color(0.42, 0.4, 0.48, 0.6), 0.35)
-	tween.tween_property(self, "scale", Vector2.ONE * 0.94, 0.35)
+	# A fallen beast leaves the field, so the next one can take its place.
+	var is_beast := troop is BeastData
+	if is_beast:
+		clickable = false
+	tween.tween_property(self, "modulate", Color(0.42, 0.4, 0.48, 0.0 if is_beast else 0.6), 0.35)
+	tween.tween_property(self, "scale", Vector2.ONE * 0.94 * base_scale, 0.35)
 
 
 func _rest_scale() -> Vector2:
-	return Vector2.ONE * (1.08 if _active else 1.0)
+	return Vector2.ONE * base_scale * (1.08 if _active else 1.0)
 
 
 func _base_position() -> Vector2:
@@ -796,6 +837,7 @@ class HealthBar:
 	var ratio := 1.0
 	var lag := 1.0
 	var text := ""
+	var font_size := 11
 	var _lag_tween: Tween
 
 	func set_ratio(value: float, p_text: String) -> void:
@@ -833,7 +875,6 @@ class HealthBar:
 			var shine := Rect2(inner.position, Vector2(width, inner.size.y * 0.4))
 			_box(shine, Color(1, 1, 1, 0.18))
 		var font := Palette.HEAVY_FONT
-		var font_size := 11
 		var width_px := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		var baseline := Vector2((size.x - width_px) / 2, size.y / 2 + font_size * 0.36)
 		draw_string_outline(

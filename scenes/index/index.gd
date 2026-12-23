@@ -254,6 +254,42 @@ func _troop_details(box: VBoxContainer, troop: TroopData, is_owned: bool) -> voi
 		row.add_child(label("Cooldown %d" % list[i].cooldown, 16, Palette.MUTED))
 	_skill_entry(skills, "Passive · %s" % troop.passive.display_name, troop.passive, Palette.GOLD)
 	box.add_child(panel(skills))
+	_add_beasts(box, troop)
+
+
+## Each beast a summoner can call: its portrait, share of its master's stats, and skills.
+func _add_beasts(box: VBoxContainer, troop: TroopData) -> void:
+	if not troop.summons_beasts():
+		return
+	var section := VBoxContainer.new()
+	section.name = "Beasts"
+	section.add_theme_constant_override("separation", 14)
+	section.add_child(heading("Beasts", 22))
+	for beast in troop.skill_1.beasts:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		section.add_child(row)
+		var frame := Control.new()
+		frame.custom_minimum_size = Vector2(116, 85)
+		frame.size_flags_vertical = SIZE_SHRINK_BEGIN
+		var picture := portrait(beast)
+		_fill_ignore(picture)
+		frame.add_child(picture)
+		row.add_child(frame)
+		var text := VBoxContainer.new()
+		text.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(text)
+		text.add_child(heading(beast.display_name, 19, Palette.element(beast.element)))
+		var shares := "%d%% HP · %d%% ATK · %d%% DEF · %d%% SPD of its master"
+		var values := [beast.hp_share, beast.atk_share, beast.def_share, beast.spd_share]
+		text.add_child(
+			label(shares % values.map(func(v: float) -> int: return roundi(v * 100)), 15)
+		)
+		_skill_entry(text, beast.basic.display_name, beast.basic, Palette.TEXT)
+		if beast.passive:
+			var passive_name := "Passive · %s" % beast.passive.display_name
+			_skill_entry(text, passive_name, beast.passive, Palette.GOLD)
+	box.add_child(panel(section))
 
 
 func _add_recruitment_sources(box: VBoxContainer, troop: TroopData) -> void:

@@ -16,7 +16,8 @@ func after_test() -> void:
 
 func test_summon_banner_tabs_switch_to_the_featured_banner() -> void:
 	var runner := scene_runner("res://scenes/summon/summon.tscn")
-	var featured: BannerData = GameState.catalog.banners[1]
+	var is_astral := func(b: BannerData) -> bool: return b.featured_family == &"astral_conclave"
+	var featured: BannerData = GameState.catalog.banners.filter(is_astral)[0]
 	assert_object(runner.scene().find_child("FocusPicker", true, false)).is_not_null()
 	H.button_starting(runner.scene(), featured.display_name).pressed.emit()
 	assert_object(runner.scene().find_child("FocusPicker", true, false)).is_null()

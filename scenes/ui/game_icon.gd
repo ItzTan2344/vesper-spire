@@ -19,6 +19,7 @@ const KINDS: Array[StringName] = [
 	&"verdant_pact",
 	&"astral_conclave",
 	&"prism_wardens",
+	&"anima",
 	&"crystals",
 	&"rarity_gem",
 	&"gold",
@@ -338,6 +339,11 @@ func _draw() -> void:
 			_poly([_v(0.5, 0.1), _v(0.76, 0.5), _v(0.5, 0.46), _v(0.24, 0.5)], lighter)
 			draw_line(_v(0.5, 0.14), _v(0.5, 0.86), darker, 0.045, true)
 			draw_circle(_v(0.5, 0.5), 0.06, lighter)
+		&"anima":  # a paw print
+			_poly([_v(0.5, 0.46), _v(0.76, 0.72), _v(0.66, 0.9), _v(0.34, 0.9), _v(0.24, 0.72)], c)
+			draw_circle(_v(0.5, 0.62), 0.15, c)
+			for toe: Vector2 in [_v(0.18, 0.46), _v(0.38, 0.24), _v(0.62, 0.24), _v(0.82, 0.46)]:
+				draw_circle(toe, 0.1, lighter)
 		&"crystals", &"rarity_gem":
 			var gem := [_v(0.5, 0.06), _v(0.85, 0.36), _v(0.5, 0.94), _v(0.15, 0.36)]
 			if kind == &"rarity_gem":

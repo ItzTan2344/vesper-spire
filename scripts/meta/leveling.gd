@@ -77,7 +77,7 @@ static func active_gear_sets(gear: Array[GearData]) -> Array[Dictionary]:
 	return result
 
 
-## A copy of `skill` whose damage and heal multipliers grow with its level.
+## A copy of `skill` whose damage, heal and beast multipliers grow with its level.
 static func skill_at(skill: SkillData, skill_level: int, balance: BalanceData) -> SkillData:
 	if skill == null or skill_level <= 1:
 		return skill
@@ -90,6 +90,7 @@ static func skill_at(skill: SkillData, skill_level: int, balance: BalanceData) -
 			copy.multiplier *= mult
 		effects.append(copy)
 	result.effects = effects
+	result.beast_power *= mult
 	return result
 
 

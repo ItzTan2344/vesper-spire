@@ -10,6 +10,7 @@ enum Type {
 	UNIT_FAMILY,  ## The unit itself (the owner or caster) is of `family`.
 	DOMAIN_ACTIVE,  ## Any battlefield domain is currently active.
 	ALLY_DOMAIN_ACTIVE,  ## A battlefield domain deployed by the actor's side is active.
+	BEAST_ALIVE,  ## The unit itself (the owner or caster) has a living beast.
 }
 
 @export var type: Type

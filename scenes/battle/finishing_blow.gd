@@ -25,7 +25,9 @@ static func final_death(units: Array[BattleUnit], events: Array[BattleEvent]) ->
 		return null
 	for i in range(events.size() - 1, -1, -1):
 		var event := events[i]
-		if event.type == BattleEvent.Type.DEATH and units[event.target].side == loser:
+		if event.type != BattleEvent.Type.DEATH or units[event.target].is_beast():
+			continue
+		if units[event.target].side == loser:
 			return event
 	return null
 

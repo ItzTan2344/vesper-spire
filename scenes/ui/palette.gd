@@ -52,6 +52,7 @@ const FAMILIES := {
 	&"verdant_pact": Color("6cc858"),
 	&"astral_conclave": Color("b59cff"),
 	&"prism_wardens": Color("4ce0d2"),
+	&"anima": Color("e58fb8"),
 }
 
 const DISPLAY_FONT: Font = preload("res://assets/fonts/display.tres")

@@ -16,10 +16,11 @@ A 2D single-player auto-battler for PC, made in **Godot 4.7.2**. Summon and upgr
 
 ## Building and testing a squad
 
-- **Collect and upgrade.** The game has 77 original troops across ten families and five elements. You can summon 65 of them; the other 12 are stage bosses. The Standard Banner offers family focus, and the Astral Conclave and Prism Wardens banners rate up their own exclusive troops. Each banner shows individual pull odds and summon history and keeps its own pity. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
+- **Collect and upgrade.** The game has 82 original troops across eleven families and five elements. You can summon 70 of them; the other 12 are stage bosses. The Standard Banner offers family focus, and the Astral Conclave, Prism Wardens and Anima banners rate up their own exclusive troops. Each banner shows individual pull odds and summon history and keeps its own pity. Raise troops to 7★, upgrade skills and equip 12 gear pieces across four sets. Preview stat changes before confirming an equipment move. Every currency is earned in game.
 - **Battle Tactics.** Pick Vanguard, Execute (weakest first, at a damage cost) or Raid (back row first) on the Team screen. Odds and Suggest Team follow the choice.
 - **Battle Orders.** Step in twice per fight: Focus Fire on a chosen enemy, Hold the Line for DEF, or Press On to ready skills sooner. Replays keep your orders.
 - **Gear Forge.** Spend Gold to enhance worn gear up to +5 from the Troops screen.
+- **Beasts.** Anima masters call a smaller beast that fights beside them. Each master has two, and they alternate as they fall.
 - **Territories.** Prism Wardens skills claim the battlefield for a few rounds, strengthening their side. Only one Territory holds at a time, so a new cast replaces the old one.
 - **Plan your formation.** Field two or four troops from a family to gain its bonuses. Search your roster, compare troops side by side, and save three team presets. **Suggest Team** simulates lineups against the selected stage or floor. The Index shows troop recruitment sources, gear drops, status effects, and lifetime records.
 - **Review the fight.** Pause, skip, or play battles at 1×, 2× or 3× speed. Filter the Combat Log by round and text, then check individual troop contributions in the results screen.

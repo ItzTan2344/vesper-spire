@@ -39,6 +39,10 @@ var _art_loaded := false
 var _art_requested := false
 
 
+func summons_beasts() -> bool:
+	return skill_1 != null and not skill_1.beasts.is_empty()
+
+
 ## Starts decoding the portrait on a worker thread; the next `art` read picks it up.
 func request_art() -> void:
 	# The headless dummy renderer's texture table isn't thread-safe; plain lazy load there.

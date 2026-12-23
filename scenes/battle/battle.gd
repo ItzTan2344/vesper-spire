@@ -38,6 +38,8 @@ var _turn_bar: BattleTurnBar
 var _playback_cooldowns := {}
 var _omen_banner: PanelContainer
 var _domain_fx := DomainFx.new()
+var _shown_domain: DomainData
+var _shown_domain_side := -1
 var _ally_synergy_label: Label
 var _enemy_synergy_label: Label
 var _log_panel: CombatLogPanel
@@ -138,6 +140,8 @@ func start() -> void:
 	_log_panel.clear()
 	_shown_events = 0
 	_shown_turns = 0
+	_shown_domain = null
+	_shown_domain_side = -1
 	_focus_mark = null
 	_pause_button.button_pressed = false
 	_pause_button.disabled = false
@@ -156,19 +160,8 @@ func start() -> void:
 	_round_label.text = "Round 0 / %d" % sim.balance.round_cap
 	_playback_units.clear()
 	for original in sim.units:
-		var unit := original.playback_copy()
-		_playback_units.append(unit)
-		var card := TroopCard.new()
-		_arena.add_child(card)
-		card.setup(unit)
-		card.clickable = true
-		card.pressed.connect(_on_unit_clicked.bind(unit.id))
-		if unit.affix:
-			card.set_elite(unit.affix)
-		card.position = slot_center(unit) - CARD_SIZE / 2
-		card.home_position = card.position
-		_cards[unit.id] = card
-		_playback_cooldowns[unit.id] = [0, 0]
+		if not original.is_beast():
+			_add_unit(original)
 	_turn_bar.reset(_playback_units)
 	_inspector.reset(_playback_units, _cards, _playback_cooldowns)
 	_refresh_readability_hud()
@@ -184,6 +177,37 @@ func start() -> void:
 		var wait := _show(sim.events[_shown_events])
 		if wait > 0.0:
 			await get_tree().create_timer(wait).timeout
+
+
+## Puts a unit on the field: every troop at the start, each beast when it is called.
+func _add_unit(original: BattleUnit) -> TroopCard:
+	var unit := original.playback_copy()
+	_playback_units.append(unit)
+	var card := TroopCard.new()
+	_arena.add_child(card)
+	card.setup(unit)
+	card.clickable = true
+	card.pressed.connect(_on_unit_clicked.bind(unit.id))
+	if unit.affix:
+		card.set_elite(unit.affix)
+	card.position = slot_center(unit) - CARD_SIZE / 2
+	card.home_position = card.position
+	_cards[unit.id] = card
+	_playback_cooldowns[unit.id] = [0, 0]
+	return card
+
+
+func _show_beast(event: BattleEvent) -> float:
+	var card := _add_unit(sim.units[event.target])
+	_inspector.add_unit(_playback_units[-1])
+	_show_domain_stats(_shown_domain, _shown_domain_side)
+	if not GameState.save.reduce_effects:
+		card.scale = Vector2.ZERO
+		var grow := card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		grow.tween_property(card, "scale", Vector2.ONE * card.base_scale, 0.3)
+	_fx.burst(card, &"heal", Palette.element(card.troop.element))
+	Sfx.play(&"skill", 0.05)
+	return 0.35
 
 
 func _is_held() -> bool:
@@ -280,6 +304,9 @@ func skip() -> void:
 	for event in sim.events.slice(_shown_events):
 		_log_panel.add(sim, event)
 	_shown_events = sim.events.size()
+	for unit in sim.units:
+		if not _cards.has(unit.id):
+			_add_unit(unit)
 	_show_domain_stats(sim.active_domain, sim.domain_side)
 	_round_label.text = "Round %d / %d" % [sim.round_num, sim.balance.round_cap]
 	for unit in sim.units:
@@ -293,6 +320,8 @@ func skip() -> void:
 
 
 func _show_domain_stats(domain: DomainData, side: int) -> void:
+	_shown_domain = domain
+	_shown_domain_side = side
 	BattleSim.apply_domain_bonuses(_playback_units, domain, side)
 	for unit in _playback_units:
 		_cards[unit.id].set_battle_stats(unit)
@@ -309,7 +338,7 @@ func retreat() -> void:
 
 
 func slot_center(unit: BattleUnit) -> Vector2:
-	return ArenaLayout.slot_center(size, unit.side, unit.slot)
+	return ArenaLayout.slot_center(size, unit.side, unit.slot, unit.is_beast())
 
 
 func _on_resized() -> void:
@@ -403,6 +432,8 @@ func _show(event: BattleEvent) -> float:
 			wait = 0.3
 			if event == _finisher:
 				wait = FinishingBlow.new().play(_fx_overlay, _cards[event.target], sim.winner)
+		BattleEvent.Type.BEAST_SUMMONED:
+			wait = _show_beast(event)
 		BattleEvent.Type.ORDER_GIVEN:
 			wait = _show_order(event)
 		BattleEvent.Type.BATTLE_END:

@@ -2,7 +2,8 @@ extends Node
 ## Dev tool: screenshots each troop's active skills mid-cast, a few frames per skill.
 ## Run: Godot --audio-driver Dummy --path . res://tools/vfx_capture.tscn -- <out dir> [troop_id ...]
 ## Or `-- <out dir> --statuses` for every status's lasting card visual, or `--passives` for
-## each passive trigger's echo, or `--battle` for a frame every 0.4 s of a real battle.
+## each passive trigger's echo, or `--battle [8 ids]` for a frame every 0.4 s
+## of a real battle.
 
 const BATTLE := "res://scenes/battle/battle.tscn"
 ## Seconds after the cast starts at which each frame is taken.
@@ -22,7 +23,13 @@ func _ready() -> void:
 	var ids: Array = args.slice(1) if args.size() > 1 else catalog.troops.keys()
 	var all: Array = catalog.troops.values()
 	if args.size() > 1 and args[1] == "--battle":
-		await _capture_battle(out, all)
+		var picked := args.slice(2)
+		var fighters: Array = (
+			Array(picked).map(func(id: String) -> TroopData: return catalog.troops[StringName(id)])
+			if picked
+			else all.filter(func(t: TroopData) -> bool: return t.rarity == &"legendary")
+		)
+		await _capture_battle(out, fighters)
 		get_tree().quit()
 		return
 	if args.size() > 1 and args[1] in ["--statuses", "--passives"]:
@@ -125,11 +132,10 @@ func _capture_statuses(out: String, all: Array, passives: bool) -> void:
 	screen.queue_free()
 
 
-func _capture_battle(out: String, all: Array) -> void:
-	var legendary := all.filter(func(t: TroopData) -> bool: return t.rarity == &"legendary")
+func _capture_battle(out: String, fighters: Array) -> void:
 	var screen: BattleScreen = load(BATTLE).instantiate()
-	screen.attackers.assign(legendary.slice(0, 4))
-	screen.defenders.assign(legendary.slice(4, 8))
+	screen.attackers.assign(fighters.slice(0, 4))
+	screen.defenders.assign(fighters.slice(4, 8))
 	screen.battle_seed = 11
 	get_tree().root.add_child(screen)
 	for i in 40:

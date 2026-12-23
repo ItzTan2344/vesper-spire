@@ -8,7 +8,9 @@ extends RefCounted
 ## This week's boss: the Legendaries in id order, one per week.
 static func boss(catalog: Catalog, week := Ascent.week_now()) -> TroopData:
 	var ids := catalog.troops.keys().filter(
-		func(id: StringName) -> bool: return catalog.troops[id].rarity == &"legendary"
+		func(id: StringName) -> bool:
+			var troop: TroopData = catalog.troops[id]
+			return troop.rarity == &"legendary" and not troop.summons_beasts()
 	)
 	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return catalog.troops[ids[posmod(week, ids.size())]]

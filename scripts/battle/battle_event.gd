@@ -16,9 +16,10 @@ enum Type {
 	STATUS_EXPIRED,
 	DOMAIN_DEPLOYED,  ## actor = caster, skill_id = domain.id, amount = duration, status = 1 if clash.
 	DOMAIN_EXPIRED,  ## skill_id = domain.id.
-	DEATH,
+	DEATH,  ## target fell. actor = its master, if it is a beast that left because the master fell.
 	BATTLE_END,
 	ORDER_GIVEN,  ## The player's order skill_id. target = the chosen enemy, if any.
+	BEAST_SUMMONED,  ## actor = master, target = the new beast's unit id.
 }
 
 var type: Type

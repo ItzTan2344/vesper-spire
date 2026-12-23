@@ -68,6 +68,7 @@ func _check_condition_family(condition: ConditionData, family_ids: Array) -> voi
 				ConditionData.Type.UNIT_ELEMENT,
 				ConditionData.Type.DOMAIN_ACTIVE,
 				ConditionData.Type.ALLY_DOMAIN_ACTIVE,
+				ConditionData.Type.BEAST_ALIVE,
 			]
 		)
 	):
@@ -80,10 +81,10 @@ func _check_troop_refs(troops: Array[TroopData], catalog: Catalog) -> void:
 			assert_object(catalog.troops.get(troop.id)).is_same(troop)
 
 
-## 7 per non-Prism family (5 for Prism), plus Chapter 2–3 bosses.
+## 7 per family (5 for Prism and Anima), plus Chapter 2–3 bosses.
 func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 	var troops := Catalog.load_dir("res://data/troops/")
-	assert_int(troops.size()).is_equal(77)
+	assert_int(troops.size()).is_equal(82)
 	# Chapter 1 bosses are each family's fifth troop; later chapters add extra bosses.
 	var extra_bosses := {}
 	for chapter in Catalog.load_default().chapters.slice(1):
@@ -93,11 +94,11 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 					extra_bosses.get(stage.boss_troop.family, 0) + 1
 				)
 	var balance: BalanceData = load("res://data/balance.tres")
-	assert_int(balance.families.size()).is_equal(10)
+	assert_int(balance.families.size()).is_equal(11)
 	var ids := {}
 	for family in balance.families:
 		var members := troops.filter(func(t: TroopData) -> bool: return t.family == family.id)
-		var base_count := 5 if family.id == &"prism_wardens" else 7
+		var base_count := 5 if family.id in [&"prism_wardens", &"anima"] else 7
 		assert_int(members.size()).is_equal(base_count + extra_bosses.get(family.id, 0))
 	for troop: TroopData in troops:
 		ids[troop.id] = true
@@ -107,7 +108,7 @@ func test_roster_has_5_troops_per_family_with_full_kits() -> void:
 		assert_object(troop.passive).is_not_null()
 		assert_int(troop.passive.trigger).is_not_equal(SkillData.Trigger.NONE)
 		assert_bool(balance.element_chart.has(troop.element)).is_true()
-	assert_int(ids.size()).is_equal(77)
+	assert_int(ids.size()).is_equal(82)
 
 
 ## Element counts stay within 1 of each other (later bosses fill in the elements).
@@ -259,7 +260,9 @@ func test_every_skill_has_a_description() -> void:
 
 func test_every_troop_has_card_art_and_a_frame() -> void:
 	var portraits := {}
-	for troop: TroopData in Catalog.load_default().troops.values():
+	var troops := Catalog.load_default().troops.values()
+	troops.append_array(Catalog.load_dir("res://data/beasts/"))
+	for troop: TroopData in troops:
 		assert_object(troop.art).override_failure_message(str(troop.id)).is_not_null()
 		assert_bool(portraits.has(troop.art)).override_failure_message(str(troop.id)).is_false()
 		portraits[troop.art] = true
@@ -291,3 +294,17 @@ func test_every_status_and_family_bonus_has_index_text() -> void:
 	bonus.type = FamilyBonus.Type.ATK_PCT
 	bonus.value = 0.1
 	assert_str(SkillText.family_bonus(bonus)).is_equal("+10% ATK")
+
+
+func test_every_summoner_calls_two_beasts_of_its_element() -> void:
+	var called := {}
+	for troop: TroopData in Catalog.load_default().troops.values():
+		if not troop.summons_beasts():
+			continue
+		assert_int(troop.skill_1.beasts.size()).is_equal(2)
+		for beast in troop.skill_1.beasts:
+			called[beast.id] = true
+			assert_str(beast.element).is_equal(troop.element)
+			assert_str(beast.display_name).starts_with("Anima Beast ")
+			assert_str(SkillText.describe(beast.basic)).is_not_empty()
+	assert_int(called.size()).is_equal(10)

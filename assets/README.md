@@ -5,7 +5,7 @@ Only CC0 or permissively licensed assets. Record anything that needs credit in
 
 | Folder | What it holds |
 |---|---|
-| `cards/portraits/` | 77 original SVG troop portraits, referenced by the troop `.tres` files. Cards fall back to a monogram without art |
+| `cards/portraits/` | 92 original SVG portraits (82 troops, 10 Anima beasts), referenced by the troop and beast `.tres` files. Cards fall back to a monogram without art |
 | `cards/frames/` | Four rarity frames |
 | `moon_gate.svg` | Default battle scenery, used by Chapter 1 and exhibitions |
 | `saltglass_coast.svg`, `windmoor_wilds.svg`, `starfall_reliquary.svg` | Battle scenery for Chapters 2, 3 and 4. A chapter picks its own with `arena_scenery`; draw new ones at 2304×320 with the horizon at the bottom |

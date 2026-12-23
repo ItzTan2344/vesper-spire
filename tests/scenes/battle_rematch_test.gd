@@ -95,3 +95,50 @@ func test_territory_stats_follow_playback() -> void:
 	battle._show(expired)
 	assert_str(atk.text).is_equal(str(binder.base_stats.atk))
 	battle.retreat()
+
+
+func _beast_battle() -> BattleScreen:
+	H.use_test_save(REMATCH_SAVE)
+	var battle: BattleScreen = auto_free(load(BATTLE_SCENE).instantiate())
+	battle.attackers = [GameState.catalog.troops[&"anima_tamer"]]
+	battle.defenders = [GameState.catalog.troops[&"mist_initiate"]]
+	battle.battle_seed = 8
+	add_child(battle)
+	return battle
+
+
+func test_a_beast_gets_a_small_card_when_it_is_summoned() -> void:
+	var battle := _beast_battle()
+	assert_int(battle._cards.size()).is_equal(2)
+	for event in battle.sim.events:
+		if event.type == BattleEvent.Type.BEAST_SUMMONED:
+			battle._show(event)
+			assert_float(battle._cards[event.target].base_scale).is_equal(TroopCard.BEAST_SCALE)
+			break
+	assert_int(battle._cards.size()).is_equal(3)
+	# The beast's bigger name must not leak into other cards or the shared text style.
+	assert_int(battle._cards[0]._name_label.label_settings.font_size).is_less_equal(16)
+	assert_int(Palette.text_settings(16).font_size).is_equal(16)
+	battle.retreat()
+
+
+func test_beasts_mirror_and_never_cover_their_masters_badges() -> void:
+	var mirrored := ArenaLayout.BASE_SIZE.x
+	for slot in 4:
+		var left := ArenaLayout.slot_center(Vector2.ZERO, BattleSim.ATTACKER, slot, true)
+		var right := ArenaLayout.slot_center(Vector2.ZERO, BattleSim.DEFENDER, slot, true)
+		assert_vector(right).is_equal(Vector2(mirrored - left.x, left.y))
+	var tamer: TroopData = GameState.catalog.troops[&"anima_tamer"]
+	for side: int in [BattleSim.ATTACKER, BattleSim.DEFENDER]:
+		var card: TroopCard = auto_free(TroopCard.new())
+		add_child(card)
+		card.setup(BattleUnit.new(0, side, 0, tamer))
+		var on_right := card._statuses.alignment == BoxContainer.ALIGNMENT_END
+		assert_bool(on_right).is_equal(side == BattleSim.ATTACKER)
+
+
+func test_skipping_adds_beasts_that_were_never_shown() -> void:
+	var battle := _beast_battle()
+	battle.skip()
+	assert_int(battle._cards.size()).is_equal(battle.sim.units.size())
+	assert_int(battle.sim.units.size()).is_greater(2)

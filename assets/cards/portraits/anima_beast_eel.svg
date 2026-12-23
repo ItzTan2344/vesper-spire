@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="568" height="416" viewBox="0 0 284 208" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0e1029"/><stop offset=".65" stop-color="#102847"/><stop offset="1" stop-color="#100d22"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#caffff"/><stop offset=".5" stop-color="#54deff" stop-opacity=".54"/><stop offset="1" stop-color="#237fac" stop-opacity="0"/></radialGradient>
+<linearGradient id="fur" x2=".22" y2="1"><stop stop-color="#237fac"/><stop offset=".7" stop-color="#193b69"/><stop offset="1" stop-color="#102847"/></linearGradient>
+<linearGradient id="ray" x2="0" y2="1"><stop stop-color="#caffff"/><stop offset="1" stop-color="#54deff"/></linearGradient>
+</defs>
+<rect width="284" height="208" fill="url(#sky)"/>
+<circle cx="142" cy="94" r="141" fill="url(#glow)"/>
+<g fill="none" opacity=".58">
+<circle cx="142" cy="105" r="91" stroke="#e58fb8" stroke-width="2"/>
+<path stroke="#efbf72" d="M142 5 243 105 142 205 41 105Z"/>
+</g>
+<path fill="#e58fb8" d="M41 96l5 9-5 9-5-9ZM243 96l5 9-5 9-5-9Z"/>
+<path fill="#caffff" d="M53 30l2 6 5 2-5 1-2 7-2-7-5-1 5-2ZM232 39l1 5 5 1-5 2-1 5-2-5-4-2 4-1ZM26 77h2v2h-2ZM192 17h2v2h-2ZM252 134h3v3h-3ZM89 16h2v2h-2Z"/>
+<g fill="none" stroke="#bffaff" opacity=".7" stroke-width="1.6"><circle cx="48" cy="68" r="5"/><circle cx="39" cy="56" r="2"/><circle cx="242" cy="164" r="6"/><circle cx="255" cy="150" r="3"/></g>
+<path fill="url(#fur)" stroke="#100e22" stroke-width="2.7" d="M12 207C75 153 254 213 204 104L150 119C202 157 30 126 12 207Z"/>
+<path fill="none" stroke="#54deff" stroke-width="5" d="M31 190C97 150 224 199 195 120"/>
+<path fill="url(#ray)" stroke="#100e22" stroke-width="2.7" d="M93 86L70 42 118 62 140 24 164 55 223 39 197 79Z"/>
+<path fill="url(#fur)" stroke="#100e22" stroke-width="2.7" d="M218 123Q177 161 103 135L68 111 95 75Q154 28 207 88Z"/>
+<path fill="#100e22" d="M70 111L122 117 173 101 146 131 107 139Z"/>
+<path fill="#fffde7" d="M83 113l15 2 2 8ZM109 116h17l-11 13ZM134 113l24-8-15 15Z"/>
+<path fill="#100e22" d="M111 84L161 69 139 96 120 95Z"/>
+<path fill="#caffff" d="M119 86l31-10-14 15h-12Z"/>
+<path fill="#fffde7" stroke="#54deff" stroke-width="2" d="M17 137L53 81 52 114 84 98 34 158 45 124ZM185 105l56-43-14 41 40-15-47 66 11-41Z"/>
+<path fill="#caffff" d="M64 177l32-21-5 11 38-9-53 22 5-10Z"/>
+<path fill="#237fac" d="M170 101l-7 15 14-8 2 13 7-21Z"/>
+<path fill="#54deff" d="M165 65l20 13-15 4 18 10-34-10 16-6Z"/>
+</svg>

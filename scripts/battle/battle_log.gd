@@ -50,7 +50,11 @@ static func line(sim: BattleSim, event: BattleEvent) -> String:
 			var title := domain.display_name if domain else String(event.skill_id)
 			return "Territory %s fades." % title
 		BattleEvent.Type.DEATH:
+			if sim.units[event.target].is_beast() and event.actor != -1:
+				return "%s leaves with its master." % _name(sim, event.target)
 			return "%s falls!" % _name(sim, event.target)
+		BattleEvent.Type.BEAST_SUMMONED:
+			return "%s calls %s." % [_name(sim, event.actor), _name(sim, event.target)]
 		BattleEvent.Type.ORDER_GIVEN:
 			var order := _order(sim, event.skill_id)
 			if event.target == -1:

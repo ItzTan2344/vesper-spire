@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BeastData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="1_eff"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_skill"]
+[ext_resource type="Script" path="res://scripts/resources/beast_data.gd" id="3_troop"]
+
+[sub_resource type="Resource" id="Resource_basic_0"]
+script = ExtResource("1_eff")
+multiplier = 0.75
+
+[sub_resource type="Resource" id="Resource_basic"]
+script = ExtResource("2_skill")
+id = &"pack_rush"
+display_name = "Pack Rush"
+target_type = 2
+target_count = 2
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_basic_0")])
+
+[resource]
+script = ExtResource("3_troop")
+id = &"anima_beast_wolf"
+display_name = "Anima Beast Wolf"
+family = &"anima"
+element = &"dark"
+rarity = &"legendary"
+role = &"attacker"
+art_path = "res://assets/cards/portraits/anima_beast_wolf.svg"
+hp_share = 0.45
+atk_share = 0.45
+def_share = 0.4
+spd_share = 1.05
+basic = SubResource("Resource_basic")

@@ -112,6 +112,15 @@ static func _unit_kind(condition: ConditionData) -> String:
 
 
 static func describe(skill: SkillData) -> String:
+	if skill.beasts:
+		var names := skill.beasts.map(func(beast: BeastData) -> String: return beast.display_name)
+		return (
+			(
+				"Calls %s to fight beside it. The first is random, then they alternate."
+				+ " Held while its beast lives."
+			)
+			% " or ".join(PackedStringArray(names))
+		)
 	var parts := PackedStringArray()
 	for effect in skill.effects:
 		parts.append(_effect(effect))
@@ -205,6 +214,8 @@ static func _condition(condition: ConditionData) -> String:
 			return "a Territory is active"
 		ConditionData.Type.ALLY_DOMAIN_ACTIVE:
 			return "an ally Territory is active"
+		ConditionData.Type.BEAST_ALIVE:
+			return "its beast is alive"
 	return "the source is %s" % family
 
 

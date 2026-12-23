@@ -87,3 +87,12 @@ func test_best_floor_survives_the_save_round_trip() -> void:
 	var data := save.to_dict()
 	data.erase("spire_best")
 	assert_int(PlayerSave.from_dict(data).spire_best).is_equal(0)
+
+
+## Summoners only appear in Duels and Drafts (Update 073).
+func test_no_floor_or_trial_fields_a_summoner() -> void:
+	for floor_number in range(1, 121):
+		for enemy: TroopData in Spire.stage_for(floor_number, catalog).enemies:
+			assert_bool(enemy.summons_beasts()).is_false()
+	for week in catalog.troops.size():
+		assert_bool(Trial.boss(catalog, week).summons_beasts()).is_false()

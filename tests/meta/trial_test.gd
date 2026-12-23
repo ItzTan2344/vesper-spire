@@ -93,7 +93,7 @@ func test_the_spire_tile_flags_an_unchallenged_colossus() -> void:
 func test_rotation_follows_text_order() -> void:
 	var ids: Array[String] = []
 	for troop: TroopData in catalog.troops.values():
-		if troop.rarity == &"legendary":
+		if troop.rarity == &"legendary" and not troop.summons_beasts():
 			ids.append(String(troop.id))
 	ids.sort()
 	for week in ids.size():

@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BeastData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="1_eff"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_skill"]
+[ext_resource type="Script" path="res://scripts/resources/beast_data.gd" id="3_troop"]
+
+[sub_resource type="Resource" id="Resource_basic_0"]
+script = ExtResource("1_eff")
+multiplier = 1.0
+
+[sub_resource type="Resource" id="Resource_basic"]
+script = ExtResource("2_skill")
+id = &"dive"
+display_name = "Dive"
+target_type = 0
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_basic_0")])
+
+[sub_resource type="Resource" id="Resource_passive_0"]
+script = ExtResource("1_eff")
+type = 1
+multiplier = 0.6
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("2_skill")
+id = &"dawn_feather"
+display_name = "Dawn Feather"
+target_type = 6
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_passive_0")])
+trigger = 2
+
+[resource]
+script = ExtResource("3_troop")
+id = &"anima_beast_hawk"
+display_name = "Anima Beast Hawk"
+family = &"anima"
+element = &"light"
+rarity = &"epic"
+role = &"attacker"
+art_path = "res://assets/cards/portraits/anima_beast_hawk.svg"
+hp_share = 0.35
+atk_share = 0.35
+def_share = 0.3
+spd_share = 1.2
+basic = SubResource("Resource_basic")
+passive = SubResource("Resource_passive")

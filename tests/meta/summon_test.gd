@@ -219,10 +219,11 @@ func test_each_banner_keeps_its_own_pity() -> void:
 
 func test_featured_troops_are_not_in_the_standard_pool() -> void:
 	for banner in catalog.banners:
+		assert_bool(banner.pool.any(func(t: TroopData) -> bool: return t is BeastData)).is_false()
 		if banner.featured_family == &"":
 			continue
 		var is_featured := func(t: TroopData) -> bool: return t.family == banner.featured_family
-		var expected := 5 if banner.featured_family == &"prism_wardens" else 7
+		var expected := 5 if banner.featured_family in [&"prism_wardens", &"anima"] else 7
 		assert_bool(catalog.banner.pool.any(is_featured)).is_false()
 		assert_int(banner.pool.filter(is_featured).size()).is_equal(expected)
 		assert_int(banner.pool.size()).is_equal(catalog.banner.pool.size() + expected)

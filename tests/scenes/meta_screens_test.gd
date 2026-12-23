@@ -404,6 +404,11 @@ func test_index_tabs_and_family_links() -> void:
 	H.button_starting(screen, "Veil Sage Ihara").pressed.emit()
 	assert_int(screen.get("tab")).is_equal(0)
 	assert_str(screen.get("selected")).is_equal(&"ihara")
+	assert_object(screen.find_child("Beasts", true, false)).is_null()
+	screen.call("select", &"anima_tamer")
+	var beasts := H.labels(screen.find_child("Beasts", true, false))
+	assert_str(beasts).contains("Anima Beast Bear")
+	assert_str(beasts).contains("Anima Beast Tortoise")
 	# Switching tabs keeps the Troops page; a save change rebuilds it.
 	assert_object(screen.get("_troops_page")).is_same(page)
 	assert_bool(page.visible).is_true()

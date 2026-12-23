@@ -36,6 +36,11 @@ enum Trigger {
 @export var effects: Array[EffectData] = []
 ## Optional battlefield domain deployed once when this skill is used, before hits resolve.
 @export var domain: DomainData
+## Beasts this skill can call, one at a time. The first is random, then they alternate. The skill
+## is held while the caster's beast lives.
+@export var beasts: Array[BeastData] = []
+## Scales the beast's HP, ATK and DEF. Skill levels raise it.
+@export var beast_power := 1.0
 
 @export_group("Passive")
 @export var trigger: Trigger = Trigger.NONE

@@ -21,6 +21,8 @@ In Update 043, the 5 Prism Wardens portraits (`assets/cards/portraits/prism_*.sv
 
 In Update 056, 18 additional troop portraits (2 per non-Prism archetype) were drawn as original Moonlit Arcana SVGs for this project.
 
+In Update 073, the 5 Anima masters and 10 Anima beasts (`assets/cards/portraits/anima_*.svg`) were drawn as original Moonlit Arcana SVGs for this project by GPT-6.3-Astra.
+
 ## Visual effects
 - [GODOT-VFX-LIBRARY](https://github.com/haowg/GODOT-VFX-LIBRARY) by haowg, **MIT**. Licence text: `assets/vfx/LICENSE_godot_vfx_library.txt`.
   - `assets/vfx/hit.tscn` (from `combat_particle.tscn`), `crit.tscn` (from `sparks.tscn`, with `spark_particle2.png`), `heal.tscn` (from `heal_particles.tscn`, changed to a one-shot burst) and `burst.tscn` (from `energy_burst.tscn`). All are set to start idle.

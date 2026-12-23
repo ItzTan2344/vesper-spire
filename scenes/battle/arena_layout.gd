@@ -6,6 +6,9 @@ const MOON_GATE := preload("res://assets/moon_gate.svg")
 const BASE_SIZE := Vector2(1280.0, 720.0)
 ## Card centers for the attacker's slots (Front, Mid A, Mid B, Back). The defender mirrors them.
 const SLOT_CENTERS := [Vector2(520, 404), Vector2(330, 274), Vector2(330, 534), Vector2(132, 404)]
+## Where a beast's small card sits from its master's center: the same spot in every slot, so it's
+## clear whose beast it is. The defender mirrors it.
+const BEAST_OFFSET := Vector2(-80, -10)
 
 
 static func make_backdrop() -> ColorRect:
@@ -30,9 +33,11 @@ static func apply_arena(backdrop: ColorRect, chapter: ChapterData) -> void:
 	mat.set_shader_parameter("ridge_scale", chapter.arena_ridge_scale)
 
 
-static func slot_center(viewport_size: Vector2, side: int, slot: int) -> Vector2:
+static func slot_center(viewport_size: Vector2, side: int, slot: int, beast := false) -> Vector2:
 	var area := viewport_size if viewport_size.x > 0.0 and viewport_size.y > 0.0 else BASE_SIZE
 	var center: Vector2 = SLOT_CENTERS[slot]
+	if beast:
+		center += BEAST_OFFSET
 	if side == BattleSim.DEFENDER:
 		center.x = BASE_SIZE.x - center.x
 	return center + (area - BASE_SIZE) * 0.5
@@ -112,7 +117,7 @@ static func synergy_summary(sim: BattleSim, side: int) -> String:
 	for family in sim.balance.families:
 		var count := 0
 		for unit in sim.units:
-			if unit.side == side and unit.troop.family == family.id:
+			if unit.side == side and not unit.is_beast() and unit.troop.family == family.id:
 				count += 1
 		var active := family.active_bonuses(count)
 		if active.is_empty():

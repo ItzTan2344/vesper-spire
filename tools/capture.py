@@ -3,6 +3,7 @@
   python tools/capture.py screens --only hub,battle --sizes 1280x720,1706x720 --out reports/shot
   python tools/capture.py screens --out reports/all_screens
   python tools/capture.py vfx --troops cinder_ghoul,mist_initiate --out reports/vfx
+  python tools/capture.py vfx --battle --troops <8 ids> --out reports/battle
   python tools/capture.py vfx --statuses --out reports/statuses
   python tools/capture.py bot --seed 0 --out reports/bot_visual
   python tools/capture.py diff reports/before reports/after --out reports/diff --json
@@ -164,6 +165,7 @@ def main():
         user_args = [str(out)]
         if args.battle:
             user_args.append("--battle")
+            user_args.extend(t.strip() for t in args.troops.split(",") if t.strip())
         elif args.statuses:
             user_args.append("--statuses")
         elif args.passives:

@@ -80,6 +80,8 @@ static func _enemies(rng: RandomNumberGenerator, boss: bool, catalog: Catalog) -
 	var legends: Array[TroopData] = []
 	for id: StringName in _sorted_ids(catalog.troops):
 		var troop: TroopData = catalog.troops[id]
+		if troop.summons_beasts():
+			continue  # only Duels and Drafts field them (Update 073)
 		(legends if troop.rarity == &"legendary" else common).append(troop)
 	var picked: Array[TroopData] = []
 	for _i in catalog.spire.boss_legends if boss else 0:

@@ -209,6 +209,8 @@ func _take_turn(unit: BattleUnit) -> void:
 				used.targets.append(target.id)
 		if skill.domain:
 			_deploy_domain(skill.domain, unit)
+		if skill.beasts:
+			_summon_beast(unit, skill)
 		_action_mult = _focus_mult_now() if focused else _tactic_mult_for(unit, skill)
 		for target in targets:
 			_hit(unit, skill, target, null, false)
@@ -277,10 +279,34 @@ func _choose_skill(unit: BattleUnit) -> SkillData:
 	var skills: Array[SkillData] = [unit.troop.skill_1, unit.troop.skill_2]
 	for i in skills.size():
 		if skills[i] and unit.cooldowns[i] == 0:
+			if skills[i].beasts and _has_beast(unit):
+				continue
 			if skills[i].cooldown > 0:
 				unit.cooldowns[i] = maxi(1, skills[i].cooldown - unit.cooldown_reduction)
 			return skills[i]
 	return unit.troop.basic
+
+
+func _has_beast(unit: BattleUnit) -> bool:
+	return unit.beast_id != -1 and units[unit.beast_id].is_alive()
+
+
+## The new beast joins `units` now and takes its first turn next round.
+func _summon_beast(master: BattleUnit, skill: SkillData) -> void:
+	if master.beast_index == -1:
+		master.beast_index = _rng.randi_range(0, skill.beasts.size() - 1)
+	else:
+		master.beast_index = (master.beast_index + 1) % skill.beasts.size()
+	var beast := BattleUnit.make_beast(
+		units.size(), master, skill.beasts[master.beast_index], skill.beast_power
+	)
+	master.beast_id = beast.id
+	units.append(beast)
+	apply_domain_bonuses([beast], active_domain, domain_side)
+	if _record_events:
+		var event := _emit(BattleEvent.Type.BEAST_SUMMONED)
+		event.actor = master.id
+		event.target = beast.id
 
 
 ## Applies every effect of `skill` from `actor` to one target. Dodge cancels the whole hit.
@@ -410,7 +436,16 @@ func _on_death(dead: BattleUnit, killer: BattleUnit, from_passive: bool) -> void
 		_emit(BattleEvent.Type.DEATH).target = dead.id
 	_check_survivors = true
 	dead.statuses.clear()
-	if from_passive:
+	if _has_beast(dead):
+		var beast := units[dead.beast_id]
+		beast.hp = 0
+		beast.statuses.clear()
+		if _record_events:
+			var left := _emit(BattleEvent.Type.DEATH)
+			left.actor = dead.id
+			left.target = beast.id
+	# Beasts can be called again, so their deaths would feed these passives forever.
+	if from_passive or dead.is_beast():
 		return
 	if killer:
 		_queue(killer, SkillData.Trigger.ON_KILL, dead)
@@ -542,6 +577,8 @@ func _check(
 			result = active_domain != null
 		ConditionData.Type.ALLY_DOMAIN_ACTIVE:
 			result = active_domain != null and actor != null and domain_side == actor.side
+		ConditionData.Type.BEAST_ALIVE:
+			result = _has_beast(actor)
 	return result
 
 

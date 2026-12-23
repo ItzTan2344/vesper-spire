@@ -22,7 +22,7 @@ static func defeat_text(sim: BattleSim, suggest_rematch: bool) -> String:
 		if event.type != BattleEvent.Type.DEATH:
 			continue
 		var unit := sim.units[event.target]
-		if unit.side == BattleSim.ATTACKER:
+		if unit.side == BattleSim.ATTACKER and not unit.is_beast():
 			return (
 				"%s\n%s (%s) fell first in round %d."
 				% [detail, unit.troop.display_name, Screen.SLOT_NAMES[unit.slot], event.round_num]
@@ -91,7 +91,7 @@ static func fill(
 	var mvp := stats.mvp(side)
 	var i := 0
 	for unit in units:
-		if unit.side != side:
+		if unit.side != side or unit.is_beast():
 			continue
 		var row := _row(unit, stats, scale, unit.id == mvp)
 		row.tooltip_text = lines[i]

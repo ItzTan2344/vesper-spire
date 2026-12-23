@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="TroopData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/effect_data.gd" id="1_eff"]
+[ext_resource type="Script" path="res://scripts/resources/skill_data.gd" id="2_skill"]
+[ext_resource type="Script" path="res://scripts/resources/troop_data.gd" id="3_troop"]
+[ext_resource type="Script" path="res://scripts/resources/stat_block.gd" id="4_stat"]
+[ext_resource type="Resource" path="res://data/skills/strike.tres" id="5_strike"]
+[ext_resource type="Script" path="res://scripts/resources/condition_data.gd" id="6_cond"]
+[ext_resource type="Script" path="res://scripts/resources/beast_data.gd" id="7_beast"]
+[ext_resource type="Resource" path="res://data/beasts/anima_beast_hawk.tres" id="8_0"]
+[ext_resource type="Resource" path="res://data/beasts/anima_beast_hare.tres" id="8_1"]
+
+[sub_resource type="Resource" id="Resource_stats"]
+script = ExtResource("4_stat")
+hp = 2620
+atk = 300
+def = 185
+spd = 122
+crit_rate = 0.15
+crit_dmg = 1.5
+effectiveness = 0.15
+resistance = 0.1
+
+[sub_resource type="Resource" id="Resource_cond"]
+script = ExtResource("6_cond")
+type = 7
+
+[sub_resource type="Resource" id="Resource_skill_1"]
+script = ExtResource("2_skill")
+id = &"call_of_the_dawn"
+display_name = "Call of the Dawn"
+cooldown = 4
+target_type = 5
+beasts = Array[ExtResource("7_beast")]([ExtResource("8_0"), ExtResource("8_1")])
+
+[sub_resource type="Resource" id="Resource_skill_2_0"]
+script = ExtResource("1_eff")
+type = 1
+multiplier = 0.75
+
+[sub_resource type="Resource" id="Resource_skill_2"]
+script = ExtResource("2_skill")
+id = &"lantern_feast"
+display_name = "Lantern Feast"
+cooldown = 3
+target_type = 7
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_skill_2_0")])
+
+[sub_resource type="Resource" id="Resource_passive_0"]
+script = ExtResource("1_eff")
+type = 1
+multiplier = 0.3
+
+[sub_resource type="Resource" id="Resource_passive"]
+script = ExtResource("2_skill")
+id = &"shared_breath"
+display_name = "Shared Breath"
+target_type = 6
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_passive_0")])
+trigger = 2
+trigger_condition = SubResource("Resource_cond")
+
+[resource]
+script = ExtResource("3_troop")
+id = &"anima_keeper"
+display_name = "Anima Keeper"
+family = &"anima"
+element = &"light"
+rarity = &"epic"
+role = &"healer"
+art_path = "res://assets/cards/portraits/anima_keeper.svg"
+base_stats = SubResource("Resource_stats")
+basic = ExtResource("5_strike")
+skill_1 = SubResource("Resource_skill_1")
+skill_2 = SubResource("Resource_skill_2")
+passive = SubResource("Resource_passive")
