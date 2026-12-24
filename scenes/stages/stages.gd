@@ -393,8 +393,13 @@ func show_recruits() -> void:
 			status = "Recruited"
 			if stage.troop_shards > 0:
 				status += (
-					"  |  %d/%d shards (+%d per clear)"
-					% [owned.boss_shards, catalog.balance.boss_shards_per_dupe, stage.troop_shards]
+					"  |  %d/%d shards (+%d per win, %d wins a day)"
+					% [
+						owned.boss_shards,
+						catalog.balance.boss_shards_per_dupe,
+						stage.troop_shards,
+						catalog.balance.shard_wins_per_day,
+					]
 				)
 		elif not StageFlow.is_unlocked(save, catalog.stages, i):
 			status = "Locked  |  Recruit on first clear"
@@ -567,8 +572,6 @@ func preview(stage: StageData, from_recruits := false) -> void:
 	base_chips.add_theme_constant_override("v_separation", 6)
 	if stage.gold:
 		base_chips.add_child(chip_panel(&"gold", "+%d Gold" % stage.gold, 15))
-	if stage.crystals:
-		base_chips.add_child(chip_panel(&"crystals", "+%d Crystals" % stage.crystals, 15))
 	if stage.xp_potions:
 		base_chips.add_child(chip_panel(&"xp_potions", "+%d XP potions" % stage.xp_potions, 15))
 	if stage.universal_shards:
@@ -582,13 +585,15 @@ func preview(stage: StageData, from_recruits := false) -> void:
 			)
 		)
 	drops_box.add_child(base_chips)
+	if stage.troop_shards or stage.universal_shards:
+		drops_box.add_child(label(StagePanel.shard_limit_text(stage), 15, Palette.MUTED))
 	if (
 		not cleared
 		and (stage.first_clear_crystals > 0 or stage.boss_troop or not stage.gear_drops.is_empty())
 	):
 		var first_parts := PackedStringArray()
 		if stage.first_clear_crystals > 0:
-			first_parts.append("+%d Crystals" % stage.first_clear_crystals)
+			first_parts.append("+%d Crystals" % (stage.crystals + stage.first_clear_crystals))
 		if stage.boss_troop:
 			first_parts.append("Unlock %s" % stage.boss_troop.display_name)
 		if not stage.gear_drops.is_empty():

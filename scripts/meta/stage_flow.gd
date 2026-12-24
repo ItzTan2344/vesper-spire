@@ -150,7 +150,15 @@ static func resolve_fight(
 	return resolve(save, stage, won, catalog, rng)
 
 
-## Applies a battle's outcome to the save and returns what was gained.
+## Wins on `stage` that still pay shards today. 0 for a stage that pays none.
+static func shard_wins_left(save: PlayerSave, stage: StageData, balance: BalanceData) -> int:
+	if not stage.troop_shards and not stage.universal_shards:
+		return 0
+	return maxi(balance.shard_wins_per_day - save.daily_shard_wins.get(String(stage.id), 0), 0)
+
+
+## Applies a battle's outcome to the save and returns what was gained. Crystals only come from the
+## first clear, and shards from the day's first few wins (`Missions.sync` starts a new day).
 static func resolve(
 	save: PlayerSave, stage: StageData, won: bool, catalog: Catalog, rng: RandomNumberGenerator
 ) -> StageReward:
@@ -166,9 +174,13 @@ static func resolve(
 	var first := not save.cleared.has(stage.id)
 	gained.first_clear = first
 	gained.gold = stage.gold
-	gained.crystals = stage.crystals + (stage.first_clear_crystals if first else 0)
+	gained.crystals = stage.crystals + stage.first_clear_crystals if first else 0
 	gained.xp_potions = stage.xp_potions
-	gained.universal_shards = stage.universal_shards
+	var pays_shards := shard_wins_left(save, stage, balance) > 0
+	if pays_shards:
+		gained.universal_shards = stage.universal_shards
+		var key := String(stage.id)
+		save.daily_shard_wins[key] = save.daily_shard_wins.get(key, 0) + 1
 	for piece in stage.gear_drops:
 		if first or rng.randf() < balance.gear_repeat_chance:
 			save.add_gear(piece.id)
@@ -179,7 +191,7 @@ static func resolve(
 		if first:
 			if Upgrades.add_troop(save, stage.boss_troop.id, balance) == "new":
 				gained.boss = stage.boss_troop.id
-		if save.troops.has(stage.boss_troop.id):
+		if pays_shards and save.troops.has(stage.boss_troop.id):
 			Upgrades.add_boss_shards(save, stage.boss_troop.id, stage.troop_shards, balance)
 			gained.troop_shards = stage.troop_shards
 	save.cleared[stage.id] = true

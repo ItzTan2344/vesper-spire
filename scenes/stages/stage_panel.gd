@@ -67,6 +67,10 @@ func show_stage(stage: StageData, repeating: bool) -> void:
 		omen.size_flags_horizontal = SIZE_SHRINK_BEGIN
 		_info.add_child(omen)
 	_info.add_child(_reward_row(stage, state == &"cleared"))
+	if state == &"cleared" and (stage.troop_shards or stage.universal_shards):
+		var shards := Screen.label(shard_limit_text(stage), 15, Palette.MUTED)
+		shards.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_info.add_child(shards)
 	if not stage.gear_drops.is_empty():
 		var names := stage.gear_drops.map(
 			func(piece: GearData) -> String: return piece.display_name
@@ -147,12 +151,18 @@ func _reward_row(stage: StageData, cleared: bool) -> HFlowContainer:
 	row.add_child(Screen.label("Each clear" if cleared else "First clear", 16, Palette.MUTED))
 	for currency in StageReward.CURRENCIES:
 		var amount: int = stage.get(currency)
-		if currency == &"crystals" and not cleared:
-			amount += stage.first_clear_crystals
+		if currency == &"crystals":
+			amount = 0 if cleared else amount + stage.first_clear_crystals
 		if not amount:
 			continue
 		row.add_child(Screen.amount(currency, amount))
 	return row
+
+
+static func shard_limit_text(stage: StageData) -> String:
+	var balance := GameState.catalog.balance
+	var left := StageFlow.shard_wins_left(GameState.save, stage, balance)
+	return "Shards today: %d of %d wins left" % [left, balance.shard_wins_per_day]
 
 
 ## The win chance of the player's team on `stage`, with its average level and open slots.

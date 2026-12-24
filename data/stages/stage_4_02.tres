@@ -17,7 +17,7 @@
 script = ExtResource("stage")
 id = &"stage_4_02"
 display_name = "4-2 The Glass Barrows"
-level = 124
+level = 126
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 gold = 4820
 crystals = 5

@@ -37,6 +37,8 @@ extends Resource
 @export_group("Economy")
 ## Boss troop shards that convert into one duplicate.
 @export var boss_shards_per_dupe: int
+## Wins per campaign stage each day that pay its boss and universal shards.
+@export var shard_wins_per_day: int
 ## Crystals for a duplicate that no star-up can use any more.
 @export var spare_dupe_crystals: int
 ## Chance a stage drops its gear again on a repeat clear.

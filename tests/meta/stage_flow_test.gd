@@ -45,7 +45,7 @@ func test_first_clear_gives_bonus_crystals_and_gear_once() -> void:
 	assert_array(first.gear).is_equal([&"weapon_t1"])
 	var second := StageFlow.resolve(save, stage, true, catalog, H.rng())
 	assert_bool(second.first_clear).is_false()
-	assert_int(second.crystals).is_equal(stage.crystals)
+	assert_int(second.crystals).is_equal(0)
 
 
 func test_repeat_gear_drops_about_a_quarter_of_the_time() -> void:
@@ -81,7 +81,7 @@ func test_boss_rewards_grant_troop_shards_and_report_crystal_conversion() -> voi
 	boss.boss_shards = balance.boss_shards_per_dupe - stage.troop_shards
 	var crystals := save.crystals
 	gained = StageFlow.resolve(save, stage, true, catalog, H.rng())
-	assert_int(gained.crystals).is_equal(stage.crystals + balance.spare_dupe_crystals)
+	assert_int(gained.crystals).is_equal(balance.spare_dupe_crystals)
 	assert_int(save.crystals - crystals).is_equal(gained.crystals)
 
 

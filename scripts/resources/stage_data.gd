@@ -22,7 +22,7 @@ extends Resource
 @export var first_clear_crystals: int
 @export var xp_potions: int
 @export var gear_drops: Array[GearData] = []
-## Shards of boss_troop per clear.
+## Shards of boss_troop per win, for the first `BalanceData.shard_wins_per_day` wins a day.
 @export var troop_shards: int
 @export var universal_shards: int
 

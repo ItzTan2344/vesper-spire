@@ -55,6 +55,7 @@ skill_max_level = 5
 skill_bonus_per_level = 0.1
 skill_gold = 175
 boss_shards_per_dupe = 25
+shard_wins_per_day = 5
 spare_dupe_crystals = 50
 gear_repeat_chance = 0.25
 start_crystals = 1000

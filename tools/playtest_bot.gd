@@ -6,6 +6,7 @@ signal milestone(kind: String, account: PlayerSave, stage: StageData, rng_state:
 
 const STRATEGIES := ["greedy", "spread", "minimal", "random"]
 const ATTEMPT_LIMIT := 50
+const PACING := preload("res://tests/content/pacing_test.gd")
 
 var catalog: Catalog
 var save: PlayerSave
@@ -161,6 +162,12 @@ func _fight(
 	var gained := StageFlow.resolve(save, stage, won, catalog, rng)
 	income.gold += gained.gold
 	income.xp_potions += gained.xp_potions
+	# Mission rewards count as income too.
+	var gold_before := save.gold
+	var potions_before := save.xp_potions
+	PACING.end_day_if_done(save, catalog)
+	income.gold += save.gold - gold_before
+	income.xp_potions += save.xp_potions - potions_before
 	income.crystals += save.crystals - crystals_before
 	return won
 

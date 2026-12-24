@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Resource_ba2oe"]
 script = ExtResource("1_xxp40")
 hp = 3120
-atk = 330
+atk = 315
 def = 196
 spd = 118
 crit_rate = 0.1

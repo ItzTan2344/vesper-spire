@@ -17,7 +17,7 @@
 script = ExtResource("stage")
 id = &"stage_4_01"
 display_name = "4-1 Cinder Vigil"
-level = 122
+level = 125
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 gold = 4660
 crystals = 5

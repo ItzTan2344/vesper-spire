@@ -25,5 +25,6 @@ gold = 3700
 crystals = 5
 first_clear_crystals = 100
 xp_potions = 25
+universal_shards = 1
 gear_drops = Array[ExtResource("gear")]([ExtResource("r9")])
 reference_team = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r6"), ExtResource("r7"), ExtResource("r2")])

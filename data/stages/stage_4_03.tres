@@ -16,7 +16,7 @@
 script = ExtResource("stage")
 id = &"stage_4_03"
 display_name = "4-3 Lecture of Falling Stars"
-level = 126
+level = 128
 enemies = Array[ExtResource("troop")]([ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4")])
 gold = 4980
 crystals = 5

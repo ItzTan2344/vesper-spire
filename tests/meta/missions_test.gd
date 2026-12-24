@@ -104,9 +104,31 @@ func test_daily_state_round_trips_and_old_saves_load() -> void:
 	assert_bool(loaded.daily_bonus).is_true()
 	assert_dict(loaded.daily_base).is_equal(save.daily_base)
 	var old := save.to_dict()
-	for key in ["daily_day", "daily_base", "daily_claimed", "daily_bonus"]:
+	for key in ["daily_day", "daily_base", "daily_claimed", "daily_bonus", "daily_shard_wins"]:
 		old.erase(key)
 	assert_int(PlayerSave.from_dict(old).daily_day).is_equal(0)
+
+
+func test_shards_stop_after_the_daily_wins_and_return_the_next_day() -> void:
+	var stage := catalog.stages[3]
+	var limit := catalog.balance.shard_wins_per_day
+	Missions.sync(save, DAY)
+	var totals := StageReward.new()
+	for i in limit:
+		totals.add(StageFlow.resolve(save, stage, true, catalog, H.rng()))
+	assert_int(totals.troop_shards).is_equal(stage.troop_shards * limit)
+	assert_int(totals.universal_shards).is_equal(stage.universal_shards * limit)
+	assert_int(StageFlow.shard_wins_left(save, stage, catalog.balance)).is_equal(0)
+
+	save = PlayerSave.from_dict(JSON.parse_string(JSON.stringify(save.to_dict())))
+	var over := StageFlow.resolve(save, stage, true, catalog, H.rng())
+	assert_int(over.troop_shards + over.universal_shards).is_equal(0)
+	assert_int(over.gold).is_equal(stage.gold)
+	assert_int(save.universal_shards).is_equal(stage.universal_shards * limit)
+
+	Missions.sync(save, DAY + 1)
+	var fresh := StageFlow.resolve(save, stage, true, catalog, H.rng())
+	assert_int(fresh.troop_shards).is_equal(stage.troop_shards)
 
 
 func test_claim_all_collects_every_ready_mission_and_bonus() -> void:

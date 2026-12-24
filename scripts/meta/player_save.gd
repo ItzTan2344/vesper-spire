@@ -96,11 +96,13 @@ var trial_best := 0
 var trial_record := 0
 ## Daily missions. `daily_day` is the local day number they were rolled for, `daily_base` the
 ## counters (by mission kind name) at that moment, `daily_claimed` the mission ids collected,
-## `daily_bonus` whether the all-done bonus was collected.
+## `daily_bonus` whether the all-done bonus was collected, `daily_shard_wins` the wins per stage id
+## that paid shards that day.
 var daily_day := 0
 var daily_base := {}
 var daily_claimed: Array[String] = []
 var daily_bonus := false
+var daily_shard_wins := {}
 ## Unix seconds the idle cache started filling (0 = not started; see `Idle`).
 var idle_since := 0
 ## Rival duels. `duel_day` is the local day the attempts belong to, `duel_used` the attempts
@@ -268,6 +270,7 @@ func to_dict() -> Dictionary:
 		"daily_base": daily_base,
 		"daily_claimed": daily_claimed,
 		"daily_bonus": daily_bonus,
+		"daily_shard_wins": daily_shard_wins,
 		"duel_beaten": duel_beaten,
 		"draft_team": draft_team,
 		"draft_offer": draft_offer,
@@ -425,8 +428,15 @@ func _load_daily(data: Dictionary) -> bool:
 	var base: Variant = data.get("daily_base", {})
 	var claimed: Variant = data.get("daily_claimed", [])
 	var bonus: Variant = data.get("daily_bonus", false)
+	var shard_wins: Variant = data.get("daily_shard_wins", {})
 	if not base is Dictionary or not claimed is Array or not bonus is bool:
 		return false
+	if not shard_wins is Dictionary:
+		return false
+	for key: Variant in shard_wins:
+		if not _is_id(key) or not _is_count(shard_wins[key]):
+			return false
+		daily_shard_wins[String(key)] = int(shard_wins[key])
 	for key: Variant in base:
 		if not _is_id(key) or not _is_count(base[key]):
 			return false

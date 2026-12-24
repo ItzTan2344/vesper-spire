@@ -14,6 +14,7 @@ static func sync(save: PlayerSave, day: int) -> bool:
 	save.daily_base = _counters(save)
 	save.daily_claimed = []
 	save.daily_bonus = false
+	save.daily_shard_wins = {}
 	return true
 
 

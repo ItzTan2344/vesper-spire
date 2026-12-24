@@ -5,6 +5,8 @@ const H := preload("res://tests/meta/meta_helpers.gd")
 const ACCOUNTS := 24
 const MAX_ATTEMPTS := 50
 const FARM_ATTEMPTS := 12
+## Stage wins an account plays before it stops for the day. Shards are limited per day.
+const WINS_PER_DAY := 20
 
 
 func test_fresh_accounts_clear_every_chapter_at_target_pace() -> void:
@@ -116,9 +118,18 @@ static func repeat_clear(
 		for _attempt in FARM_ATTEMPTS:
 			if StageFlow.simulate(save, farm, catalog, battle_rng.randi(), team, foes):
 				StageFlow.resolve(save, farm, true, catalog, reward_rng)
+				end_day_if_done(save, catalog)
 				prepare_team(save, catalog, reward_rng)
 				return true
 	return false
+
+
+## After WINS_PER_DAY wins, collects the finished daily missions and starts the next day.
+static func end_day_if_done(save: PlayerSave, catalog: Catalog) -> void:
+	if save.battles_won - save.daily_base.get("WIN_BATTLES", 0) < WINS_PER_DAY:
+		return
+	Missions.claim_all(save, catalog, save.daily_day)
+	Missions.sync(save, save.daily_day + 1)
 
 
 static func prepare_team(save: PlayerSave, catalog: Catalog, rng: RandomNumberGenerator) -> void:

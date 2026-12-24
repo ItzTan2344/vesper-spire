@@ -166,6 +166,24 @@ func test_first_boss_stage_shows_identity_and_recruitable_troop_preview() -> voi
 	preview_dlg.hide()
 
 
+func test_a_cleared_boss_stage_shows_the_shard_wins_left_and_no_crystals() -> void:
+	var save := GameState.save
+	var chapel: StageData = GameState.catalog.stages[3]
+	for i in 4:
+		save.cleared[GameState.catalog.stages[i].id] = true
+	save.daily_shard_wins[String(chapel.id)] = 2
+	var screen: Node = scene_runner("res://scenes/stages/stages.tscn").scene()
+	screen.pick_stage(chapel)
+	var limit: int = GameState.catalog.balance.shard_wins_per_day
+	var expected := "Shards today: %d of %d wins left" % [limit - 2, limit]
+	assert_str(H.labels(screen.get("_panel"))).contains(expected)
+	screen.call("preview", chapel)
+	var preview_dlg: AcceptDialog = screen.get("_preview")
+	assert_str(H.labels(preview_dlg)).contains(expected)
+	assert_str(H.labels(preview_dlg)).not_contains("Crystals")
+	preview_dlg.hide()
+
+
 func test_campaign_recruits_show_shard_progress_and_open_the_source() -> void:
 	var save := GameState.save
 	var catalog := GameState.catalog
