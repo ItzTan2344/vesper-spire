@@ -1,7 +1,8 @@
 extends Screen
-## Volume, default battle speed, reduce effects, reset, and a debug-only cheat panel.
+## Volume, default battle speed, reduce effects, reset, credits, and a debug-only cheat panel.
 
 var _confirm: ConfirmationDialog
+var _credits: CreditsDialog
 var _setting_volume := false
 
 
@@ -15,6 +16,8 @@ func _ready() -> void:
 	_confirm.dialog_text = "Delete all progress and start over?"
 	_confirm.confirmed.connect(GameState.new_game)
 	add_child(_confirm)
+	_credits = CreditsDialog.new()
+	add_child(_credits)
 	super()
 
 
@@ -38,7 +41,14 @@ func refresh() -> void:
 	battle.add_child(SettingRows.speed(SettingRows.save_speed))
 	battle.add_child(SettingRows.reduce_effects(SettingRows.save_reduce_effects))
 
-	var data := _section(column, "Save data")
+	var pair := HBoxContainer.new()
+	pair.add_theme_constant_override("separation", 14)
+	column.add_child(pair)
+	var credits := _section(pair, "Credits")
+	var show_credits := button("Music, sound and art", _credits.popup_centered)
+	show_credits.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	credits.add_child(show_credits)
+	var data := _section(pair, "Save data")
 	var reset := button("Reset save...", _confirm.popup_centered)
 	reset.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	reset.add_theme_color_override("font_color", Palette.BAD.lightened(0.2))
@@ -61,7 +71,9 @@ func _section(parent: Control, title: String, accent := Palette.GOLD) -> VBoxCon
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	box.add_child(heading(title, 22, accent))
-	parent.add_child(panel(box))
+	var frame := panel(box)
+	frame.size_flags_horizontal = SIZE_EXPAND_FILL
+	parent.add_child(frame)
 	return box
 
 

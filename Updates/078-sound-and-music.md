@@ -20,7 +20,10 @@ The 14 old effects were up to about 30 dB apart in average level. `crit` peaked 
   - Settings and the battle menu have Volume, Music and Effects sliders. Old saves start with the new ones at 100%.
   - The music is CC BY 3.0, so its credit in `CREDITS.md` must stay, and a public release needs it too.
 
+- **Added after approval, at the user's request:** a Credits section in Settings that opens a scrollable list of the artists, with links and licence notices.
+
 ## Changes
+- `scenes/settings/credits_dialog.gd`: the in-game credits. Keep it in step with `CREDITS.md`.
 - `tools/audio/`: the sound recipes and their CC0 source recordings.
 - `assets/sfx/` rebuilt (42 files), `assets/music/` added (3 loops, about 6 MB).
 - `Sfx`: takes, repeat gap, start offset, `play_music`. `default_bus_layout.tres`: Music bus, ducking, limiter.

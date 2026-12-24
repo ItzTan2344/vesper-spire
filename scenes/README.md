@@ -17,7 +17,7 @@ belong here. [scripts/](../scripts/README.md)
 | `story/` | `story_player`: a story scene over any screen. `StoryPlayer.start_fight` opens a campaign fight with its scene; the Index Chronicle tab rereads them |
 | `duel/` | Rival Duels: five daily rivals, rank and attempts, plus the Practice Skirmish sandbox (`skirmish_panel`) and the Draft Gauntlet (`draft_panel`) |
 | `missions/` | Daily Missions: one card per mission, and below them the track (`mission_track`) to the all-done bonus. Claim / Claim All |
-| `settings/` | Overall, music and effects volume, default battle speed, Reduce Effects, reset save |
+| `settings/` | Overall, music and effects volume, default battle speed, Reduce Effects, credits (keep in step with `CREDITS.md`), reset save |
 | `ui/` | Shared pieces: `TeamSuggestion` (the Suggest Team dialog), `Screen` (base class for menu screens: backdrop, side menu, top bar, `content`), `DuskSky` (moon, stars and hills behind Summon, the Spire and stories), `SideMenu` (the links between screens, shared with the Hub), `LazyCards` (builds long card lists as they scroll into view), `Palette`, `GameIcon`, `StatusSeal` (status effect emblem), `SettingRows` (settings shared with the battle menu), and `theme.tres` |
 
 ## Rules
