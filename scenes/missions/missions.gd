@@ -44,7 +44,7 @@ func claim(mission: MissionData) -> void:
 	if _refresh_if_new_day():
 		return
 	if Missions.claim(GameState.save, mission, GameState.catalog):
-		Sfx.play(&"victory")
+		Sfx.play(&"reward")
 		GameState.commit()
 
 
@@ -53,7 +53,7 @@ func claim_bonus() -> void:
 		return
 	var save := GameState.save
 	if Missions.claim_bonus(save, GameState.catalog, save.daily_day):
-		Sfx.play(&"victory")
+		Sfx.play(&"reward")
 		GameState.commit()
 
 
@@ -62,7 +62,7 @@ func claim_all() -> void:
 		return
 	var save := GameState.save
 	if Missions.claim_all(save, GameState.catalog, save.daily_day) > 0:
-		Sfx.play(&"victory")
+		Sfx.play(&"reward")
 		GameState.commit()
 
 

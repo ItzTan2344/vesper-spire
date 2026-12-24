@@ -95,7 +95,7 @@ func set_leave(text: String, hint: String) -> void:
 func open() -> void:
 	# Rebuilt each time, so the rows show the saved values.
 	Screen.clear(_settings)
-	_settings.add_child(SettingRows.volume(SettingRows.save_volume))
+	_settings.add_child(SettingRows.volumes(SettingRows.save_volume))
 	_settings.add_child(SettingRows.speed(_pick_speed))
 	_settings.add_child(SettingRows.reduce_effects(_toggle_effects))
 	show()

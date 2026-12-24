@@ -12,4 +12,5 @@ Only CC0 or permissively licensed assets. Record anything that needs credit in
 | `fonts/` | Almendra (titles), Barlow Semi Condensed (UI), `display.tres`. SIL OFL |
 | `shaders/` | `backdrop.gdshader` (screen and arena skies), `portrait.gdshader`, `art_fade.gdshader` (hero art melting into the Troops panel), `status_aura.gdshader` (fire, armor, cracks and frost on battle cards) |
 | `vfx/` | Battle hit, crit, heal and burst particles |
-| `sfx/` | Kenney sound effects (CC0) |
+| `sfx/` | Sound effects. Built files: change the recipe in `tools/audio/build_sfx.py`, not the `.ogg` |
+| `music/` | Menu, battle and boss loops (CC BY 3.0, credit required). The loop point is `loop_offset` in each `.import` |

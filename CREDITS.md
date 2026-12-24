@@ -28,6 +28,28 @@ In Update 073, the 5 Anima masters and 10 Anima beasts (`assets/cards/portraits/
   - `assets/vfx/hit.tscn` (from `combat_particle.tscn`), `crit.tscn` (from `sparks.tscn`, with `spark_particle2.png`), `heal.tscn` (from `heal_particles.tscn`, changed to a one-shot burst) and `burst.tscn` (from `energy_burst.tscn`). All are set to start idle.
 
 ## Sound effects
-All **CC0** (credit not required, given anyway). Licence texts are in `assets/sfx/`.
-- [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) by Kenney (kenney.nl): click, heal, status, resist, upgrade, summon, summon_legendary, victory, defeat.
-- [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio) by Kenney (kenney.nl): hit, crit, miss, death, skill.
+`tools/audio/build_sfx.py` layers these recordings with synthesis made for this project. All **CC0** (credit not required, given anyway).
+- [Interface Sounds](https://opengameart.org/content/interface-sounds) by Kenney
+- [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) by Kenney
+- [54 Casino sound effects](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) by Kenney
+- [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) by rubberduck
+- [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) by rubberduck
+- [Swish - bamboo stick weapon swhoshes](https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes) by qubodup
+- [Punch](https://opengameart.org/content/punch) by qubodup
+- [20 Rustles of dry leaves](https://opengameart.org/content/20-rustles-dry-leaves) by qubodup
+- [Dull explosion](https://opengameart.org/content/dull-explosion) by qubodup
+- [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) by artisticdude
+- [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) by artisticdude
+- [Teleport Spell](https://opengameart.org/content/teleport-spell) by Ogrebane
+- [Ghost](https://opengameart.org/content/ghost) by Ogrebane
+- [Catching fire](https://opengameart.org/content/catching-fire) by themightyglider
+- [Explosion somewhere far](https://opengameart.org/content/explosion-somewhere-far) by pauliuw
+- [rumble fx](https://opengameart.org/content/rumble-fx) by cinameng
+- [Wind](https://opengameart.org/content/wind) by IgnasD
+- [Water waves](https://opengameart.org/content/water-waves), from a Freesound recording by transitking
+
+## Music
+All three by **Jonathan Shaw** (www.jshaw.co.uk), **[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)**. **Credit is required**, in any public release too. Changes: trimmed to a loop, volume lowered, converted to Ogg Vorbis.
+- `menu.ogg`: ["Memories of a Lost Autumn"](https://opengameart.org/content/memories-of-a-lost-autumn-rpg-orchestral-essentials-conversation-music) Composed by Jonathan Shaw (www.jshaw.co.uk)
+- `battle.ogg`: ["The Tread of War"](https://opengameart.org/content/the-tread-of-war-rpg-orchestral-essentials-military-music) Composed by Jonathan Shaw (www.jshaw.co.uk)
+- `boss.ogg`: ["A Slave To No One"](https://opengameart.org/content/a-slave-to-no-one-rpg-orchestral-essentials-boss-music) Composed by Jonathan Shaw (www.jshaw.co.uk)

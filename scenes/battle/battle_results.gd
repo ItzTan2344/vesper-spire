@@ -148,6 +148,7 @@ func finish(
 	else:
 		_again_button.theme_type_variation = &"AccentButton"
 	Sfx.play(&"victory" if won else &"defeat")
+	Sfx.play_music(&"menu")
 	(%ResultBanner as ResultBanner).show_result(title, won)
 	var tint := Palette.GOLD if won else Color("e8a0a0")
 	_result_title.label_settings = Palette.title_settings(64, tint)

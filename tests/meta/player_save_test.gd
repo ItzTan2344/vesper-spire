@@ -19,6 +19,8 @@ func test_round_trip_through_json_keeps_everything() -> void:
 	save.featured_due = {"astral_conclave": true}
 	save.cleared[&"stage_01"] = true
 	save.volume = 0.5
+	save.music_volume = 0.25
+	save.sfx_volume = 0.75
 	save.reduce_effects = true
 	save.add_history(&"standard", &"cinder_ghoul", "new", 1_700_000_000)
 	var uid := save.add_gear(&"weapon_t1")
@@ -38,6 +40,8 @@ func test_round_trip_through_json_keeps_everything() -> void:
 	assert_int(loaded_owned.gear[&"weapon"]).is_equal(uid)
 	assert_str(loaded.team[0]).is_equal(&"cinder_ghoul")
 	assert_bool(loaded.cleared.has(&"stage_01")).is_true()
+	assert_float(loaded.music_volume).is_equal(0.25)
+	assert_float(loaded.sfx_volume).is_equal(0.75)
 	assert_bool(loaded.reduce_effects).is_true()
 	assert_int(loaded.history["standard"][0].time).is_equal(1_700_000_000)
 

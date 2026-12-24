@@ -6,6 +6,8 @@ const VERSION := 1
 const TEAM_SIZE := 4
 const PRESET_COUNT := 3
 const BATTLE_SPEEDS := [1.0, 2.0, 3.0]
+## Volume settings, each from 0 to 1.
+const VOLUME_FIELDS := ["volume", "music_volume", "sfx_volume"]
 ## Summon history entries kept per banner. Older ones drop off.
 const HISTORY_SIZE := 100
 ## Whole-number fields saved as-is. Each is written by `to_dict`, must be a non-negative whole
@@ -135,6 +137,8 @@ var story_seen: Array[String] = []
 ## Recent battle snapshots for replay (oldest first, at most BattleHistory.MAX_ENTRIES).
 var battle_history: Array[Dictionary] = []
 var volume := 1.0
+var music_volume := 1.0
+var sfx_volume := 1.0
 var battle_speed := 1.0
 ## Turns off screen shake and hit-stop. Particles stay on.
 var reduce_effects := false
@@ -281,6 +285,8 @@ func to_dict() -> Dictionary:
 		"story_seen": story_seen,
 		"battle_history": battle_history,
 		"volume": volume,
+		"music_volume": music_volume,
+		"sfx_volume": sfx_volume,
 		"battle_speed": battle_speed,
 		"reduce_effects": reduce_effects,
 	}
@@ -301,17 +307,13 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 		return null
 	if not _valid_counts(data, COUNT_FIELDS) or not _is_count(data.get("next_gear_uid", 1)):
 		return null
-	var saved_volume: Variant = data.get("volume", 1.0)
+	for key: String in VOLUME_FIELDS:
+		var saved_volume: Variant = data.get(key, 1.0)
+		if not _is_number(saved_volume) or saved_volume < 0.0 or saved_volume > 1.0:
+			return null
 	var saved_speed: Variant = data.get("battle_speed", 1.0)
 	var saved_reduce_effects: Variant = data.get("reduce_effects", false)
-	if not (
-		_is_number(saved_volume)
-		and saved_volume >= 0.0
-		and saved_volume <= 1.0
-		and _is_number(saved_speed)
-		and saved_speed > 0.0
-		and saved_reduce_effects is bool
-	):
+	if not (_is_number(saved_speed) and saved_speed > 0.0 and saved_reduce_effects is bool):
 		return null
 
 	var result := PlayerSave.new()
@@ -369,7 +371,8 @@ static func from_dict(data: Dictionary) -> PlayerSave:
 				result.battle_history.append(entry)
 		if result.battle_history.size() > BattleHistory.MAX_ENTRIES:
 			result.battle_history = result.battle_history.slice(-BattleHistory.MAX_ENTRIES)
-	result.volume = float(saved_volume)
+	for key: String in VOLUME_FIELDS:
+		result.set(key, float(data.get(key, 1.0)))
 	result.battle_speed = float(saved_speed)
 	result.reduce_effects = saved_reduce_effects
 	return result

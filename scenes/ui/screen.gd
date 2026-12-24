@@ -53,6 +53,7 @@ var _side_menu: SideMenu
 
 
 func _ready() -> void:
+	Sfx.play_music(&"menu")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_backdrop = backdrop(_backdrop_glow())
 	var sky := _backdrop.material as ShaderMaterial

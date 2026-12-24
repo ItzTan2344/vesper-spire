@@ -200,6 +200,10 @@ func _is_valid_troop(loaded: PlayerSave, id: StringName) -> bool:
 
 func apply_volume() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(save.volume))
+	AudioServer.set_bus_volume_db(
+		AudioServer.get_bus_index(&"Music"), linear_to_db(save.music_volume)
+	)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"SFX"), linear_to_db(save.sfx_volume))
 
 
 ## Loads `screens` and every troop portrait on a worker thread, so opening a screen for the first

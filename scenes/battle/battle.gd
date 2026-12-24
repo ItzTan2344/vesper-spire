@@ -105,6 +105,7 @@ func _ready() -> void:
 	replay_bundle = BattleReplay.setup_from_state(self)
 	if stage:
 		_domain_fx.capture_arena_base()
+	Sfx.play_music(&"boss" if stage and stage.is_boss else &"battle")
 	start()
 
 
@@ -206,7 +207,7 @@ func _show_beast(event: BattleEvent) -> float:
 		var grow := card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		grow.tween_property(card, "scale", Vector2.ONE * card.base_scale, 0.3)
 	_fx.burst(card, &"heal", Palette.element(card.troop.element))
-	Sfx.play(&"skill", 0.05)
+	Sfx.play(&"beast", 0.03)
 	return 0.35
 
 
@@ -272,7 +273,7 @@ func mark_targets(on: bool) -> void:
 func _show_order(event: BattleEvent) -> float:
 	var order := GameState.catalog.order(event.skill_id)
 	ArenaLayout.title_callout(_arena, size.x, order.display_name)
-	Sfx.play(&"skill", 0.05)
+	Sfx.play(&"order")
 	if order.needs_target():
 		_focus_until = event.round_num + order.focus_rounds - 1
 		_focus_mark = FocusMark.new()
@@ -394,7 +395,9 @@ func _show(event: BattleEvent) -> float:
 			_cards[event.target].add_status(event.status)
 			if EffectData.status_sign(event.status) > 0:
 				_cards[event.target].play_support_glow(Palette.GOOD)
-			Sfx.play(&"status", 0.05)
+				Sfx.play(&"buff", 0.03)
+			else:
+				Sfx.play(&"debuff", 0.03)
 			wait = 0.12
 		BattleEvent.Type.STATUS_RESISTED:
 			_fx.float_text(_cards[event.target], "Resist", BattleFx.WEAK_COLOR, 20)
@@ -406,7 +409,7 @@ func _show(event: BattleEvent) -> float:
 			var dom: DomainData = sim.domains.get(event.skill_id)
 			if dom:
 				_show_domain_stats(dom, sim.units[event.actor].side)
-				Sfx.play(&"skill", 0.05)
+				Sfx.play(&"domain")
 				_fx.shake(BattleFx.SHAKE_SKILL)
 				wait = _domain_fx.on_deployed(
 					dom, sim.units[event.actor], event.amount, event.status == 1, _fx_overlay
@@ -427,7 +430,7 @@ func _show(event: BattleEvent) -> float:
 				_clear_focus()
 			_turn_bar.mark_dead(event.target)
 			_fx.burst(_cards[event.target], &"burst")
-			Sfx.play(&"death", 0.05)
+			Sfx.play(&"finish" if event == _finisher else &"death", 0.03)
 			_fx.shake(BattleFx.SHAKE_DEATH)
 			wait = 0.3
 			if event == _finisher:

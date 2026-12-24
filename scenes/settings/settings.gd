@@ -32,7 +32,7 @@ func refresh() -> void:
 	center.add_child(column)
 
 	var audio := _section(column, "Sound")
-	audio.add_child(SettingRows.volume(set_volume))
+	audio.add_child(SettingRows.volumes(set_volume))
 
 	var battle := _section(column, "Battle")
 	battle.add_child(SettingRows.speed(SettingRows.save_speed))
@@ -65,9 +65,9 @@ func _section(parent: Control, title: String, accent := Palette.GOLD) -> VBoxCon
 	return box
 
 
-func set_volume(value: float) -> void:
+func set_volume(value: float, field: String) -> void:
 	_setting_volume = true
-	SettingRows.save_volume(value)
+	SettingRows.save_volume(value, field)
 	_setting_volume = false
 
 

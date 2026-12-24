@@ -24,6 +24,15 @@ const SHAKE_SKILL := 2.5
 const HIT_STOP := 0.06
 ## A signature cast (Legendary Skill 2) runs this much longer, so its cut-in can land.
 const SIGNATURE_STRETCH := 1.6
+## Extra sound layer for each way a skill travels.
+const TRAVEL_SOUNDS := {
+	AttackEffect.Delivery.STORM: &"travel_storm",
+	AttackEffect.Delivery.BARRAGE: &"travel_barrage",
+	AttackEffect.Delivery.COLUMN: &"travel_column",
+	AttackEffect.Delivery.EXECUTE: &"travel_execute",
+}
+## Seconds a cast sound swells before its projectile leaves.
+const SOUND_WINDUP := 0.2
 
 ## The card whose turn it is, or null.
 var active: TroopCard
@@ -100,8 +109,8 @@ func show_skill(event: BattleEvent, skill: SkillData) -> float:
 	_last_cast_active = not basic
 	_last_cast_element = unit.troop.element
 	_skill_shake_pending = not basic
+	_play_cast_sound(event, unit, skill)
 	if not basic:
-		Sfx.play(&"skill", 0.05)
 		if GameState.save.reduce_effects:
 			ArenaLayout.callout(
 				_arena, card, skill.display_name, Palette.element(unit.troop.element)
@@ -113,6 +122,31 @@ func show_skill(event: BattleEvent, skill: SkillData) -> float:
 				cast *= SIGNATURE_STRETCH
 			_show_skill_banner(unit, skill.display_name, cast, signature)
 	return animate_cast(event, basic)
+
+
+func _play_cast_sound(event: BattleEvent, unit: BattleUnit, skill: SkillData) -> void:
+	var on_ally := (
+		not event.targets.is_empty() and _screen.sim.units[event.targets[0]].side == unit.side
+	)
+	if event.basic and not on_ally:
+		Sfx.play(&"slash", 0.08)
+		return
+	var delivery := AttackEffect.delivery_for(skill)
+	# Faster playback reaches the release sooner, so it skips part of the swell.
+	var release := AttackEffect.cast_time(delivery) * AttackEffect.WINDUP_END / Engine.time_scale
+	var skipped := maxf(0.0, SOUND_WINDUP - release)
+	if on_ally:
+		Sfx.play(&"cast_ward", 0.03, skipped)
+		return
+	if SignatureCutIn.is_signature(unit, skill):
+		Sfx.play(&"signature")
+	Sfx.play(StringName("cast_%s" % unit.troop.element), 0.03, skipped)
+	if TRAVEL_SOUNDS.has(delivery):
+		Sfx.play(TRAVEL_SOUNDS[delivery], 0.03, skipped)
+
+
+func _play_impact() -> void:
+	Sfx.play(StringName("impact_%s" % _last_cast_element), 0.03)
 
 
 ## Omen, affix and domain passives get a quick tag, the rest a full cast. Returns the wait.
@@ -136,6 +170,7 @@ func show_passive(event: BattleEvent) -> float:
 		float_text(_cards[event.actor], dom.display_name, dom.color, 16)
 		return 0.12
 	_skill_shake_pending = false
+	Sfx.play(&"passive", 0.03)
 	ArenaLayout.callout(_arena, _cards[event.actor], passive.display_name, Palette.GOLD)
 	show_passive_echo(event, passive.trigger)
 	return animate_cast(event, false)
@@ -237,14 +272,20 @@ func show_damage(event: BattleEvent) -> float:
 			else Color.WHITE
 		)
 		burst(card, &"hit", spark_tint)
-		Sfx.play(&"hit", 0.1)
-		if _skill_shake_pending and event.status != EffectData.Status.BURN:
+		if event.status == EffectData.Status.BURN:
+			Sfx.play(&"burn", 0.06)
+			return 0.0
+		Sfx.play(&"hit", 0.06)
+		if _skill_shake_pending:
 			_skill_shake_pending = false
+			_play_impact()
 			shake(SHAKE_SKILL)
 		return 0.0
-	_skill_shake_pending = false
+	if _skill_shake_pending:
+		_skill_shake_pending = false
+		_play_impact()
 	burst(card, &"crit")
-	Sfx.play(&"crit", 0.05)
+	Sfx.play(&"crit", 0.03)
 	shake(SHAKE_CRIT)
 	return hit_stop()
 
@@ -255,7 +296,7 @@ func show_heal(event: BattleEvent) -> void:
 	healed.play_support_glow(HEAL_COLOR)
 	float_text(healed, "+%d" % event.amount, HEAL_COLOR, 24)
 	burst(healed, &"heal")
-	Sfx.play(&"heal", 0.05)
+	Sfx.play(&"heal", 0.02)
 
 
 func float_text(card: TroopCard, text: String, color: Color, font_size: int) -> void:

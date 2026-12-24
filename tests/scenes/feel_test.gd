@@ -46,6 +46,19 @@ func test_every_played_sound_exists() -> void:
 					for found in regex.search_all(line):
 						names[found.get_string(1)] = true
 	names[&"click"] = true
+	# Names built at runtime, which the search above can't see.
+	for element: StringName in [&"fire", &"nature", &"water", &"light", &"dark"]:
+		names["cast_%s" % element] = true
+		names["impact_%s" % element] = true
+	for sound: StringName in BattleFx.TRAVEL_SOUNDS.values():
+		names[sound] = true
+	for sound: StringName in Sfx.TAKES:
+		names.erase(String(sound))
+		for take in Sfx.TAKES[sound]:
+			names["%s_%d" % [sound, take + 1]] = true
+	for track: String in ["menu", "battle", "boss"]:
+		var music: AudioStreamOggVorbis = load(Sfx.MUSIC_PATH % track)
+		assert_bool(music.loop).override_failure_message(track).is_true()
 	assert_int(names.size()).is_greater(10)
 	for sound: String in names:
 		(

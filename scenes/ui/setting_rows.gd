@@ -4,15 +4,26 @@ extends RefCounted
 ## `on_changed` gets the new value and saves it.
 
 
-static func volume(on_changed: Callable) -> HBoxContainer:
+## The overall, music and effects volume rows. `on_changed` also gets the save field's name.
+static func volumes(on_changed: Callable) -> VBoxContainer:
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 10)
+	var titles := ["Volume", "Music", "Effects"]
+	for i in titles.size():
+		var field: String = PlayerSave.VOLUME_FIELDS[i]
+		rows.add_child(_volume(titles[i], GameState.save.get(field), on_changed.bind(field)))
+	return rows
+
+
+static func _volume(title: String, value: float, on_changed: Callable) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	row.add_child(_row_label("Volume"))
+	row.add_child(_row_label(title))
 	var slider := HSlider.new()
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.max_value = 1.0
 	slider.step = 0.05
-	slider.value = GameState.save.volume
+	slider.value = value
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(on_changed)
 	row.add_child(slider)
@@ -20,7 +31,7 @@ static func volume(on_changed: Callable) -> HBoxContainer:
 	percent.custom_minimum_size.x = 52
 	percent.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	slider.value_changed.connect(
-		func(value: float) -> void: percent.text = "%d%%" % roundi(value * 100)
+		func(changed: float) -> void: percent.text = "%d%%" % roundi(changed * 100)
 	)
 	row.add_child(percent)
 	return row
@@ -50,8 +61,8 @@ static func reduce_effects(on_changed: Callable) -> CheckButton:
 	return toggle
 
 
-static func save_volume(value: float) -> void:
-	GameState.save.volume = value
+static func save_volume(value: float, field: String) -> void:
+	GameState.save.set(field, value)
 	GameState.apply_volume()
 	GameState.commit()
 

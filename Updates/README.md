@@ -109,3 +109,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 075 | [Hub motion and smooth screen switches](075-hub-motion.md) | approved (2026-12-23) |
 | 076 | [Team formation as the battle diamond](076-team-formation-diamond.md) | approved (2026-12-24) |
 | 077 | [Repeat limits and a smaller Pale Saint](077-repeat-limits.md) | approved (2026-12-24) |
+| 078 | [Sound and music](078-sound-and-music.md) | approved (2026-12-24) |
