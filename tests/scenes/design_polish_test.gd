@@ -27,8 +27,15 @@ func test_summon_spotlight_shows_featured_and_inspect_dialog() -> void:
 	assert_str(H.labels(spotlight)).contains(
 		"Veil Clan ×%d rate-up" % roundi(GameState.catalog.banner.focus_weight)
 	)
-	var first_card: TroopCard = spotlight.find_children("*", "TroopCard", true, false)[0]
+	fan = spotlight.find_child("SpotlightFan", true, false)
+	var first_card := fan.hero()
 	assert_str(String(first_card.troop.family)).is_equal("veil_clan")
+	# A card behind comes to the front before it can be inspected.
+	var behind: TroopCard = fan.get_child(0)
+	behind.pressed.emit()
+	assert_object(fan.hero()).is_same(behind)
+	first_card.pressed.emit()
+	assert_object(fan.hero()).is_same(first_card)
 	first_card.pressed.emit()
 	var preview: AcceptDialog = screen.find_child("TroopPreview", true, false)
 	assert_bool(preview.visible).is_true()

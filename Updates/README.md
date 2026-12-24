@@ -110,3 +110,4 @@ Only one update is in progress at a time. Don't start the next one until the use
 | 076 | [Team formation as the battle diamond](076-team-formation-diamond.md) | approved (2026-12-24) |
 | 077 | [Repeat limits and a smaller Pale Saint](077-repeat-limits.md) | approved (2026-12-24) |
 | 078 | [Sound and music](078-sound-and-music.md) | approved (2026-12-24) |
+| 079 | [The gilded tower](079-gilded-tower.md) | approved (2026-12-24) |

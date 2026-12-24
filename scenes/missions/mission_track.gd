@@ -1,16 +1,25 @@
 class_name MissionTrack
 extends Control
-## A row of nodes joined by a line, one per daily mission: dark while in progress, a gold ring
-## when ready to claim, filled gold once claimed. The line fills up to the last claimed node.
+## One lock per daily mission: dim while in progress, a gold ring when ready to claim, solid gold
+## once claimed.
 
 enum { TODO, READY, CLAIMED }
+
+const STEP := 56.0
+const RADIUS := 21.0
 
 var states: Array[int] = []
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(160, 44)
+	custom_minimum_size = Vector2(STEP * states.size(), 44)
+	size_flags_vertical = SIZE_SHRINK_CENTER
 	mouse_filter = MOUSE_FILTER_IGNORE
+	for i in states.size():
+		var tone: Color = [Palette.LINE, Palette.GOLD, Palette.INK][states[i]]
+		var icon := GameIcon.make(&"check" if states[i] == CLAIMED else &"lock", 22, tone)
+		add_child(icon)
+		icon.position = Vector2(STEP * (i + 0.5) - 11, 11)
 
 
 func claimed_count() -> int:
@@ -18,36 +27,12 @@ func claimed_count() -> int:
 
 
 func _draw() -> void:
-	if states.is_empty():
-		return
-	var y := size.y * 0.5
-	var step := size.x / states.size()
-	var start := Vector2(step * 0.5, y)
-	var end := Vector2(size.x, y)
-	draw_line(start, end, Palette.LINE, 6.0, true)
-	var lit := 0
-	while lit < states.size() and states[lit] == CLAIMED:
-		lit += 1
-	if lit > 0:
-		var reach := end if lit == states.size() else Vector2(step * (lit - 0.5), y)
-		draw_line(start, reach, Palette.GOLD, 6.0, true)
 	for i in states.size():
-		var center := Vector2(step * (i + 0.5), y)
-		match states[i]:
-			CLAIMED:
-				draw_circle(center, 13, Palette.GOLD)
-				draw_polyline(
-					PackedVector2Array(
-						[center + Vector2(-6, 0), center + Vector2(-2, 5), center + Vector2(7, -5)]
-					),
-					Palette.INK,
-					3.0,
-					true
-				)
-			READY:
-				draw_circle(center, 13, Palette.INK)
-				draw_arc(center, 13, 0, TAU, 32, Palette.GOLD, 3.0, true)
-				draw_circle(center, 5, Palette.GOLD)
-			_:
-				draw_circle(center, 11, Palette.INK)
-				draw_arc(center, 11, 0, TAU, 32, Palette.LINE.lightened(0.2), 2.0, true)
+		var center := Vector2(STEP * (i + 0.5), 22)
+		if states[i] == CLAIMED:
+			for glow in 4:
+				draw_circle(center, RADIUS + 2 + glow * 3, Color(Palette.WARN, 0.1))
+		var lit := states[i] == CLAIMED
+		draw_circle(center, RADIUS, Palette.GOLD if lit else Palette.INK, true, -1.0, true)
+		var edge := Palette.LINE if states[i] == TODO else Palette.GOLD_LIT
+		Engraving.ring(self, center, RADIUS, 2.0, edge)

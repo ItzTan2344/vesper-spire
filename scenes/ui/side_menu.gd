@@ -1,7 +1,7 @@
 class_name SideMenu
 extends PanelContainer
-## The slim menu on the left of every menu screen: one click to any other screen. The current
-## screen is highlighted, and a dot marks screens with something ready to do.
+## The tower on the left of every menu screen: a lit window per screen, one click to any other. The
+## current floor's window is gold, and a dot marks screens with something ready to do.
 
 const WIDTH := 80.0
 const HUB := "res://scenes/hub/hub.tscn"
@@ -17,7 +17,14 @@ const LINKS := [
 	["Index", "res://scenes/index/index.tscn", &"book"],
 	["Settings", "res://scenes/settings/settings.tscn", &"cog"],
 ]
-const ICON_SIZE := 26.0
+const ICON_SIZE := 22.0
+const ROOF := 36.0
+## Each floor's window: its size, and its top inside the floor's button.
+const WINDOW := Vector2(42, 40)
+const WINDOW_TOP := 4.0
+const BRICK := Vector2(27, 15)
+const STONE := Color("4a3326")
+const MORTAR := Color("2c1b14")
 const TOOLTIP_LINES := 8
 
 ## Link name -> its Button.
@@ -29,7 +36,9 @@ var _dots := {}
 ## Builds the menu. `current` is the scene path of the screen it is shown on.
 func setup(current: String) -> void:
 	name = "SideMenu"
-	theme_type_variation = &"RailPanel"
+	var bare := StyleBoxEmpty.new()
+	bare.content_margin_top = ROOF
+	add_theme_stylebox_override("panel", bare)
 	set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
 	custom_minimum_size.x = WIDTH
 	var column := VBoxContainer.new()
@@ -44,8 +53,9 @@ func setup(current: String) -> void:
 		item.disabled = on
 		item.pressed.connect(GameState.change_screen.bind(link[1]))
 		column.add_child(item)
-		var icon := GameIcon.make(link[2], ICON_SIZE, Palette.GOLD if on else Palette.MUTED)
-		_pin_top(icon, -ICON_SIZE / 2, 11, ICON_SIZE)
+		item.draw.connect(_draw_window.bind(item, StringName(link[0])))
+		var icon := GameIcon.make(link[2], ICON_SIZE, Palette.INK if on else Palette.GOLD)
+		_pin_top(icon, -ICON_SIZE / 2, WINDOW_TOP + 11, ICON_SIZE)
 		item.add_child(icon)
 		var dot := Panel.new()
 		var style := StyleBoxFlat.new()
@@ -54,10 +64,57 @@ func setup(current: String) -> void:
 		dot.add_theme_stylebox_override("panel", style)
 		dot.mouse_filter = MOUSE_FILTER_IGNORE
 		dot.visible = false
-		_pin_top(dot, 14, 7, 11)
+		_pin_top(dot, 14, WINDOW_TOP - 1, 11)
 		item.add_child(dot)
 		_buttons[link[0]] = item
 		_dots[link[0]] = dot
+
+
+func _draw() -> void:
+	if size.y < ROOF or size.x < WIDTH:
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), MORTAR)
+	var wall := Rect2(0, ROOF, size.x - 6, size.y - ROOF)
+	var rows := ceili((size.y - ROOF) / BRICK.y)
+	for y in rows:
+		for x in range(-1, 3):
+			var shade := 0.82 + 0.12 * ((x * 5 + y * 7 + 9) % 4) / 3.0
+			var at := Vector2((x + 0.5 * (y % 2)) * BRICK.x + 1, ROOF + y * BRICK.y + 1)
+			var brick := Rect2(at, BRICK - Vector2(2, 2)).intersection(wall)
+			draw_rect(brick, STONE * Color(shade, shade, shade))
+	draw_colored_polygon(
+		[Vector2(0, ROOF), Vector2(size.x / 2, -6), Vector2(size.x, ROOF)], Color("27435a")
+	)
+	draw_colored_polygon(
+		[Vector2(size.x / 2, ROOF), Vector2(size.x / 2, -6), Vector2(size.x, ROOF)], Color("1b3346")
+	)
+	draw_rect(Rect2(0, ROOF - 3, size.x, 4), Palette.GOLD.darkened(0.25))
+	draw_line(Vector2(size.x - 1, 0), Vector2(size.x - 1, size.y), Palette.GOLD, 2.0)
+	draw_line(Vector2(size.x - 5, 0), Vector2(size.x - 5, size.y), Color(Palette.GOLD, 0.5), 1.0)
+
+
+## One arched window. Gold on the current floor, lit in the room's color under the pointer.
+func _draw_window(item: Button, room: StringName) -> void:
+	var tone := Palette.room(room).darkened(0.35)
+	if item.disabled:
+		tone = Palette.GOLD
+	elif item.is_hovered() or item.has_focus():
+		tone = Palette.room(room).lightened(0.2)
+	var left := (item.size.x - WINDOW.x) / 2
+	var radius := WINDOW.x / 2
+	var middle := Vector2(item.size.x / 2, WINDOW_TOP + radius)
+	var arch := PackedVector2Array()
+	for i in 17:
+		arch.append(middle + Vector2.from_angle(PI + i * PI / 16) * radius)
+	arch.append(Vector2(left + WINDOW.x, WINDOW_TOP + WINDOW.y))
+	arch.append(Vector2(left, WINDOW_TOP + WINDOW.y))
+	if item.disabled:
+		for i in 6:
+			item.draw_circle(middle + Vector2(0, 3), radius + 4 + i * 3, Color(Palette.WARN, 0.09))
+	item.draw_colored_polygon(arch, tone)
+	arch.append(arch[0])
+	item.draw_polyline(arch, MORTAR, 6.0, true)
+	item.draw_polyline(arch, Palette.GOLD_LIT if item.disabled else Palette.GOLD, 2.0, true)
 
 
 ## Shows a dot on each link in `notices` (from Notices.for_save) and lists what is ready on hover.

@@ -1,6 +1,7 @@
 extends Screen
-## Main menu as a card table: the next enemies across from you, your team as your hand, and a
-## deck for every other screen. Places on the table are written for the 1280x720 base window.
+## Main menu as a gilded card table (`HubTable`): the next enemies across from you, your team as
+## your hand, and a tarot deck for every other room. Places on the table are written for the
+## 1280x720 base window.
 
 const TEAM := "res://scenes/team/team.tscn"
 const TROOPS := "res://scenes/troops/troops.tscn"
@@ -32,15 +33,17 @@ const DEAL_TIME := 0.3
 ## Seconds between one card leaving the dealer and the next.
 const DEAL_GAP := 0.04
 const BOB_HEIGHT := 3.0
-const RING_TURN := 0.05
+const RING_TURN := 0.02
 const HOP_EVERY := 4.5
 const HOP_TIME := 0.4
 const HOP_HEIGHT := 8.0
 const GLINT_TIME := 0.7
+## How far the two cards under a deck lean out, at rest and under the pointer, in degrees.
+const DECK_LEAN := [Vector2(-7, 4), Vector2(-17, 15)]
 
 var _table: Control
 var _idle: Control
-var _ring: Control
+var _felt: HubTable
 ## Cards in dealing order, and how far off each one starts.
 var _dealt: Array[Control] = []
 var _dealt_from: Array[float] = []
@@ -52,10 +55,10 @@ var _clock := 0.0
 
 func _ready() -> void:
 	super()
-	var sky := _backdrop.material as ShaderMaterial
-	sky.set_shader_parameter("top_color", Color("6a48a4"))
-	sky.set_shader_parameter("bottom_color", Palette.PANEL_HI)
-	sky.set_shader_parameter("glow_center", Vector2(0.5, 0.44))
+	_felt = HubTable.new()
+	add_child(_felt)
+	move_child(_felt, _backdrop.get_index() + 1)
+	_backdrop.hide()
 	var settings := button("", GameState.change_screen.bind(SideMenu.LINKS[-1][1]))
 	settings.name = "Settings"
 	settings.tooltip_text = "Settings"
@@ -76,7 +79,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_ring.rotation = _clock * RING_TURN
+	_felt.move(_clock * RING_TURN, _clock)
 	for i in _dealt.size():
 		var dealt := clampf((_clock - i * DEAL_GAP) / DEAL_TIME, 0.0, 1.0)
 		var away := pow(1.0 - dealt, 3)
@@ -119,22 +122,6 @@ func refresh() -> void:
 	_table.size_flags_vertical = SIZE_EXPAND_FILL
 	_table.mouse_filter = MOUSE_FILTER_IGNORE
 	content.add_child(_table)
-	_ring = Control.new()
-	_ring.mouse_filter = MOUSE_FILTER_IGNORE
-	_ring.draw.connect(
-		func() -> void:
-			for radius in [250.0, 238.0]:
-				_ring.draw_arc(
-					Vector2.ZERO, radius, 0, TAU, 128, Color(Palette.GOLD, 0.28), 2.0, true
-				)
-			for i in 12:
-				_ring.draw_set_transform(Vector2.from_angle(i * TAU / 12) * 244, i * TAU / 12)
-				_ring.draw_colored_polygon(
-					[Vector2(-5, 0), Vector2(0, -4), Vector2(5, 0), Vector2(0, 4)],
-					Color(Palette.GOLD, 0.5)
-				)
-	)
-	_place(_ring, Vector2(0, 330), Vector2.ZERO)
 
 	if next_stage:
 		_deal_foes(next_stage)
@@ -197,6 +184,7 @@ func _deal_foes(stage: StageData) -> void:
 		var at := Vector2(turn * 140 - TroopCard.SIZE.x / 2, 70 + absf(turn) * 8)
 		_place(card, at, TroopCard.SIZE, turn * -3)
 		_lift(card, FOE_SCALE)
+		_add_sheen(card)
 		_deal(card, -240.0)
 
 
@@ -222,6 +210,7 @@ func _deal_hand(save: PlayerSave) -> void:
 			)
 			troop_card.pressed.connect(_open_troop.bind(id))
 			card = troop_card
+			_add_sheen(card)
 		else:
 			card = empty_slot("Add troop", SLOT_NAMES[slot], GameState.change_screen.bind(TEAM))
 			card.tooltip_text = SLOT_HINTS[slot]
@@ -240,6 +229,27 @@ static func _lift(card: Control, rest := 1.0) -> void:
 		card.create_tween().tween_property(card, "scale", Vector2.ONE * to, 0.1)
 	card.mouse_entered.connect(grow.bind(rest * 1.05))
 	card.mouse_exited.connect(grow.bind(rest))
+
+
+## A band of foil light that sweeps across `card` when the pointer arrives.
+static func _add_sheen(card: TroopCard) -> void:
+	var face := Control.new()
+	face.mouse_filter = MOUSE_FILTER_IGNORE
+	face.clip_contents = true
+	card.add_child(face)
+	var band := ColorRect.new()
+	band.mouse_filter = MOUSE_FILTER_IGNORE
+	band.color = Color(Palette.GOLD_LIT, 0.35)
+	band.size = Vector2(34, 320)
+	band.position = Vector2(-90, -40)
+	band.rotation = 0.35
+	face.add_child(band)
+	card.mouse_entered.connect(
+		func() -> void:
+			if not GameState.save.reduce_effects:
+				band.position.x = -40
+				band.create_tween().tween_property(band, "position:x", 290.0, 0.45)
+	)
 
 
 func _center(save: PlayerSave, stage: StageData) -> VBoxContainer:
@@ -331,20 +341,23 @@ func _deck(link: Array, notice: Dictionary, save: PlayerSave) -> Button:
 	for state in ["normal", "hover", "pressed", "hover_pressed"]:
 		deck.add_theme_stylebox_override(state, bare)
 	var left := (DECK_SIZE.x - DECK_CARD.x) / 2
-	for depth: int in [2, 1, 0]:
-		var back := Panel.new()
-		back.mouse_filter = MOUSE_FILTER_IGNORE
-		var style := Palette.panel_style(Color("35206b"), Palette.PAPER, 11)
-		style.border_color = Palette.PAPER.darkened(depth * 0.22)
-		style.set_border_width_all(6)
-		style.shadow_size = 0 if depth < 2 else 8
-		back.add_theme_stylebox_override("panel", style)
-		back.position = Vector2(left + depth * 2, depth * 4)
-		back.size = DECK_CARD
+	var pile: Array[CardBack] = []
+	for depth in 3:
+		var back := CardBack.make(StringName(link[0]), DECK_CARD)
+		back.position.x = left
+		back.pivot_offset = DECK_CARD * Vector2(0.5, 0.9)
 		deck.add_child(back)
-	var icon := GameIcon.make(link[2], 40, Palette.GOLD)
-	icon.position = Vector2(DECK_SIZE.x / 2 - 20, DECK_CARD.y / 2 - 20)
-	deck.add_child(icon)
+		pile.append(back)
+	var lean := func(by: Vector2, time: float) -> void:
+		var tween := deck.create_tween().set_parallel().set_trans(Tween.TRANS_BACK)
+		tween.set_ease(Tween.EASE_OUT)
+		for i in 2:
+			tween.tween_property(pile[i], "rotation_degrees", by[i], time)
+	for i in 2:
+		pile[i].rotation_degrees = DECK_LEAN[0][i]
+	deck.mouse_entered.connect(lean.bind(DECK_LEAN[1], 0.25))
+	deck.mouse_exited.connect(lean.bind(DECK_LEAN[0], 0.2))
+	deck.set_meta(&"pile", Vector2(DECK_SIZE.x / 2, DECK_CARD.y / 2))
 	var status := _centered(label(_deck_status(link[0], notice, save), 16, Palette.MUTED))
 	status.name = "Status"
 	status.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
@@ -363,8 +376,8 @@ func _add_glint(deck: Button, at: Vector2) -> void:
 	var face := Control.new()
 	face.mouse_filter = MOUSE_FILTER_IGNORE
 	face.clip_contents = true
-	face.position = at + Vector2(6, 6)
-	face.size = DECK_CARD - Vector2(12, 12)
+	face.position = at
+	face.size = DECK_CARD
 	deck.add_child(face)
 	var glint := ColorRect.new()
 	glint.mouse_filter = MOUSE_FILTER_IGNORE
@@ -431,6 +444,10 @@ func _idle_row(save: PlayerSave) -> HBoxContainer:
 	var cap := balance.idle_cap_hours * 3600
 	var row := HBoxContainer.new()
 	row.name = "IdleCard"
+	row.draw.connect(
+		func() -> void:
+			row.draw_rect(Rect2(Vector2.ZERO, row.size).grow(5), Color(Palette.INK, 0.6))
+	)
 	row.add_theme_constant_override("separation", 6)
 	var potions := Idle.potions_per_hour(save, balance)
 	row.tooltip_text = (

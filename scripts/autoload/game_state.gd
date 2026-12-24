@@ -25,6 +25,8 @@ var pending_index_tab := -1
 ## Optional tab index for the Rival Duels screen to open on (-1 = default).
 var pending_duel_tab := -1
 var save_path := SAVE_PATH
+## The moves between screens, drawn over everything.
+var room_change: RoomChange
 var _blocked_save_path := ""
 ## Resources loaded by `warm_up`, held so they stay in memory.
 var _warm: Array[Resource] = []
@@ -45,6 +47,8 @@ func _ready() -> void:
 	):
 		commit()
 	apply_volume()
+	room_change = RoomChange.new()
+	add_child(room_change)
 
 
 ## A fresh save: starter troops and team, starting currencies.
@@ -233,5 +237,13 @@ func _exit_tree() -> void:
 		_warm_thread.wait_to_finish()
 
 
+## Whether decorative motion may play: not with Reduce effects, and not without a display.
+func animated() -> bool:
+	return not save.reduce_effects and DisplayServer.get_name() != "headless"
+
+
 func change_screen(path: String) -> void:
-	get_tree().change_scene_to_file.call_deferred(path)
+	if animated():
+		room_change.go.call_deferred(path)
+	else:
+		get_tree().change_scene_to_file.call_deferred(path)

@@ -1,18 +1,20 @@
 class_name Palette
 extends RefCounted
-## Art direction "Moonlit Arcana" in dusk purple (Updates/074-dusk-ui.md): colors and fonts
-## shared by every screen.
+## Art direction "The Gilded Tower" (Updates/079-gilded-tower.md): dark walnut, gold line work and
+## one color per room. Colors and fonts shared by every screen.
 ## Presentation only, so it lives in code rather than res://data.
 
-const INK := Color("1d1342")
-const PANEL := Color("2b1d5a")
-const PANEL_HI := Color("3d2c78")
-const LINE := Color("57439a")
-const TEXT := Color("fdf3dc")
-const MUTED := Color("bcaee0")
-## The cream edge of the Hub's decks.
-const PAPER := Color("fffaf4")
-const GOLD := Color("ffcf6a")
+const INK := Color("1b0f0b")
+const PANEL := Color("341c12")
+const PANEL_HI := Color("512d1c")
+const LINE := Color("8a6034")
+const TEXT := Color("fbeed0")
+const MUTED := Color("d0b48c")
+## The gold face of a claimed card.
+const PAPER := Color("f3d592")
+const GOLD := Color("f0c878")
+## Gold where light catches it.
+const GOLD_LIT := Color("ffe9b5")
 const GOLD_DEEP := Color("9a6b22")
 const GOOD := Color("5fd08a")
 const WARN := Color("f0a54a")
@@ -41,6 +43,20 @@ const RARITIES := {
 	&"rare": Color("4fa8ff"),
 	&"epic": Color("b46cff"),
 	&"legendary": Color("ffc54d"),
+}
+## Each room of the tower, by its name in `SideMenu.LINKS`: [color, icon].
+const ROOMS := {
+	&"Home": [Color("5f1629"), &"home"],
+	&"Stages": [Color("2f4a72"), &"atk"],
+	&"The Spire": [Color("665a2c"), &"tower"],
+	&"Rival Duels": [Color("702520"), &"swords"],
+	&"Missions": [Color("0f4a40"), &"scroll"],
+	&"Summon": [Color("1d3c7c"), &"crystals"],
+	&"Troops": [Color("35602f"), &"star"],
+	&"Team": [Color("1f5a56"), &"def"],
+	&"Index": [Color("61385f"), &"book"],
+	&"Settings": [Color("4f4a46"), &"cog"],
+	&"Battle": [Color("6b1a20"), &"swords"],
 }
 const RARITY_GEMS := {&"common": 1, &"rare": 2, &"epic": 3, &"legendary": 4}
 const FAMILIES := {
@@ -72,6 +88,14 @@ static func element(id: StringName) -> Color:
 
 static func rarity(id: StringName) -> Color:
 	return RARITIES.get(id, MUTED)
+
+
+static func room(id: StringName) -> Color:
+	return ROOMS[id][0] if ROOMS.has(id) else PANEL
+
+
+static func room_icon(id: StringName) -> StringName:
+	return ROOMS[id][1] if ROOMS.has(id) else &"star"
 
 
 ## A cached FontVariation with extra glyph spacing (shared across cards and banners).

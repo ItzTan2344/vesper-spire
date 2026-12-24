@@ -212,7 +212,12 @@ func _show_beast(event: BattleEvent) -> float:
 
 
 func _is_held() -> bool:
-	return _pause_button.button_pressed or menu.visible or _orders.choosing != null
+	return (
+		_pause_button.button_pressed
+		or menu.visible
+		or _orders.choosing != null
+		or GameState.room_change.is_busy()
+	)
 
 
 func _run_sim(orders: Array[Dictionary]) -> void:

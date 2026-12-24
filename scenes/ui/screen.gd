@@ -57,7 +57,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_backdrop = backdrop(_backdrop_glow())
 	var sky := _backdrop.material as ShaderMaterial
-	sky.set_shader_parameter("top_color", Palette.PANEL_HI)
+	sky.set_shader_parameter("top_color", Palette.PANEL_HI.lerp(_backdrop_glow(), 0.3))
 	sky.set_shader_parameter("bottom_color", Palette.INK)
 	sky.set_shader_parameter("brightness", BACKDROP_LIGHT)
 	add_child(_backdrop)
@@ -115,8 +115,9 @@ func _ready() -> void:
 
 	GameState.changed.connect(_on_changed)
 	_on_changed()
-	modulate.a = 0.0
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
+	if not GameState.room_change.is_busy():
+		modulate.a = 0.0
+		create_tween().tween_property(self, "modulate:a", 1.0, 0.2)
 
 
 func _title() -> String:
@@ -128,9 +129,9 @@ func _has_menu() -> bool:
 	return true
 
 
-## The backdrop's glow color. Screens override it for a little variety.
+## The backdrop's glow, in the room's own color.
 func _backdrop_glow() -> Color:
-	return Color("7c55ae")
+	return Palette.room(RoomChange.room_of(scene_file_path)).lerp(Palette.WARN, 0.25)
 
 
 ## Rebuilds the content from GameState.save. Override in each screen.
