@@ -3,11 +3,11 @@ extends Screen
 ## panel shows what the team can do and holds its tactic, saved teams and gear.
 
 const SIDE_WIDTH := 375.0
-## How far the Front and Back cards stand below the Middles.
-const ROW_DROP := 20
+## Longest line of a skill in the hover text.
+const HOVER_CHARS := 60
 
 var _formation := HBoxContainer.new()
-var _slot_boxes: Dictionary[int, VBoxContainer] = {}
+var _slot_tiles: Dictionary[int, Control] = {}
 var _prompt: Label
 var _selection_buttons := HBoxContainer.new()
 var _roster := HFlowContainer.new()
@@ -26,6 +26,8 @@ var _selected := -1
 var _query := ""
 var _element: StringName
 var _role: StringName
+var _family: StringName
+var _badge_style := Palette.panel_style(Color(Palette.INK, 0.85), Color.TRANSPARENT, 11)
 ## Each team troop's gear before the last Auto-Gear, for Undo. Empty when there is nothing to undo.
 var _gear_undo := {}
 var _gear_note := ""
@@ -56,8 +58,6 @@ func refresh() -> void:
 		_fill_roster()
 	_refresh_formation()
 	_update_actions()
-	for id: StringName in _entries:
-		_update_stats(GameState.catalog.troops[id], _entries[id])
 	_refresh_info()
 	_refresh_gear_box()
 
@@ -80,7 +80,7 @@ func _build_layout() -> void:
 	left.add_theme_constant_override("separation", 14)
 	row.add_child(left)
 	_formation.alignment = BoxContainer.ALIGNMENT_CENTER
-	_formation.add_theme_constant_override("separation", 36)
+	_formation.add_theme_constant_override("separation", 12)
 	left.add_child(_formation)
 	left.add_child(_roster_bar())
 	_roster_scroll = ScrollContainer.new()
@@ -113,11 +113,18 @@ func _build_layout() -> void:
 	side.add_child(_gear_box)
 
 
+## The same diamond as in battle: Back, the Middles stacked, then Front beside the enemies.
 func _refresh_formation() -> void:
 	clear(_formation)
-	# The enemies stand to the right, as in battle.
-	for slot: int in [3, 1, 2, 0]:
-		_formation.add_child(_slot(slot))
+	for slot in SLOT_NAMES.size():
+		_slot_tiles[slot] = _slot(slot)
+	var middles := VBoxContainer.new()
+	middles.add_theme_constant_override("separation", 10)
+	middles.add_child(_slot_tiles[1])
+	middles.add_child(_slot_tiles[2])
+	_formation.add_child(_slot_tiles[3])
+	_formation.add_child(middles)
+	_formation.add_child(_slot_tiles[0])
 	var arrow := Control.new()
 	arrow.custom_minimum_size = Vector2(16, 36)
 	arrow.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -130,53 +137,34 @@ func _refresh_formation() -> void:
 	_formation.add_child(arrow)
 
 
-func _slot(slot: int) -> MarginContainer:
-	var frame := MarginContainer.new()
-	var is_middle := slot in [1, 2]
-	frame.add_theme_constant_override("margin_top", 0 if is_middle else ROW_DROP)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 0)
-	frame.add_child(box)
-	_slot_boxes[slot] = box
+func _slot(slot: int) -> Control:
 	var id := GameState.save.team[slot]
 	var press := _select_slot.bind(slot)
+	var tile: Control
 	if id:
-		var card := owned_card(id)
+		var card := owned_card(id, SLOT_NAMES[slot])
 		card.name = "Slot%d" % slot
 		card.clickable = true
 		card.pressed.connect(press)
-		box.add_child(card)
+		card.tooltip_text = "%s · %s\n\n%s" % [SLOT_NAMES[slot], SLOT_HINTS[slot], _troop_text(id)]
+		tile = card
 	else:
-		box.add_child(empty_slot("Add troop", "", press))
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 6
-	box.add_child(gap)
-	var caption := label(SLOT_NAMES[slot], 17)
-	caption.name = "Caption"
-	caption.add_theme_font_override("font", Palette.BOLD_FONT)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(caption)
-	var hint := label(SLOT_HINTS[slot], 14, Palette.MUTED)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(hint)
-	return frame
+		tile = empty_slot("Add troop", "%s · %s" % [SLOT_NAMES[slot], SLOT_HINTS[slot]], press)
+		tile.custom_minimum_size = TroopCard.SIDEWAYS_SIZE
+	tile.size_flags_vertical = SIZE_SHRINK_CENTER
+	return tile
 
 
 func _update_actions() -> void:
 	clear(_selection_buttons)
 	var team := GameState.save.team
-	for slot: int in _slot_boxes:
-		var box := _slot_boxes[slot]
+	for slot: int in _slot_tiles:
 		var is_selected := slot == _selected
-		var caption := box.get_node(^"Caption") as Label
-		caption.add_theme_color_override(
-			"font_color", Palette.GOLD if is_selected else Palette.TEXT
-		)
-		var card := box.get_child(0) as TroopCard
+		var card := _slot_tiles[slot] as TroopCard
 		if card:
 			card.selected = is_selected
 		else:
-			var text := box.find_child("SlotCaption", true, false) as Label
+			var text := _slot_tiles[slot].find_child("SlotCaption", true, false) as Label
 			text.text = "Pick a troop" if is_selected else "Add troop"
 	if _selected >= 0:
 		_prompt.text = "Pick a troop for %s, or click another slot to swap." % SLOT_NAMES[_selected]
@@ -240,6 +228,11 @@ func set_role_filter(role: StringName) -> void:
 	_filter_roster()
 
 
+func set_family_filter(family: StringName) -> void:
+	_family = family
+	_filter_roster()
+
+
 func _filter_roster() -> void:
 	var found := false
 	for id: StringName in _entries:
@@ -252,6 +245,7 @@ func _filter_roster() -> void:
 			(_query.is_empty() or words.containsn(_query))
 			and (not _element or troop.element == _element)
 			and (not _role or troop.role == _role)
+			and (not _family or troop.family == _family)
 		)
 		found = found or _entries[id].visible
 	_no_matches.visible = not found
@@ -282,6 +276,8 @@ func _fill_roster() -> void:
 	for troop in troops:
 		var entry := empty_tile(_assign.bind(troop.id), true)
 		entry.name = "Pick_%s" % troop.id
+		# Written on hover, because writing every troop's skills would slow down each refresh.
+		entry.mouse_entered.connect(func() -> void: entry.tooltip_text = _troop_text(troop.id))
 		var tag := gold_tag("")
 		tag.position = Vector2(4, 4)
 		tag.mouse_filter = MOUSE_FILTER_IGNORE
@@ -302,23 +298,47 @@ func _fill_entry(entry: Button, troop: TroopData) -> void:
 	level.position = Vector2(7, TILE_ART - 22)
 	level.mouse_filter = MOUSE_FILTER_IGNORE
 	entry.add_child(level)
+	var badge := Panel.new()
+	badge.add_theme_stylebox_override("panel", _badge_style)
+	badge.position = Vector2(TILE.x - 25, TILE_ART - 25)
+	badge.size = Vector2(22, 22)
+	badge.mouse_filter = MOUSE_FILTER_IGNORE
+	center_icon(badge, troop.family, 16)
+	entry.add_child(badge)
 	entry.move_child(_actions[troop.id], -1)
 
 
-func _update_stats(troop: TroopData, entry: Button) -> void:
-	var stats := StageFlow.owned_stats(GameState.save, troop.id, GameState.catalog)
-	entry.tooltip_text = (
-		"%s  ·  %s  ·  %s\nHP %d   ATK %d   DEF %d   SPD %d"
-		% [
-			troop.display_name,
-			family_name(troop.family),
-			String(troop.role).capitalize(),
-			stats.hp,
-			stats.atk,
-			stats.def,
-			stats.spd
+## The hover text: name, stats and skills.
+func _troop_text(id: StringName) -> String:
+	var troop: TroopData = GameState.catalog.troops[id]
+	var stats := StageFlow.owned_stats(GameState.save, id, GameState.catalog)
+	var lines := PackedStringArray(
+		[
+			(
+				"%s  ·  %s  ·  %s"
+				% [troop.display_name, family_name(troop.family), String(troop.role).capitalize()]
+			),
+			"HP %d   ATK %d   DEF %d   SPD %d" % [stats.hp, stats.atk, stats.def, stats.spd]
 		]
 	)
+	var skills := {"Skill 1": troop.skill_1, "Skill 2": troop.skill_2, "Passive": troop.passive}
+	for kind: String in skills:
+		var skill: SkillData = skills[kind]
+		if skill:
+			var cooldown := " (CD %d)" % skill.cooldown if skill.cooldown > 0 else ""
+			lines.append("\n%s · %s%s" % [kind, skill.display_name, cooldown])
+			lines.append(_wrap(SkillText.describe(skill)))
+	return "\n".join(lines)
+
+
+## Tooltips never wrap by themselves, so a long skill would run off the screen.
+static func _wrap(text: String) -> String:
+	var lines := PackedStringArray([""])
+	for word in text.split(" "):
+		if lines[-1] and lines[-1].length() + word.length() >= HOVER_CHARS:
+			lines.append("")
+		lines[-1] += (" " if lines[-1] else "") + word
+	return "\n".join(lines)
 
 
 func _assign(id: StringName) -> void:
@@ -335,6 +355,8 @@ func _refresh_info() -> void:
 	clear(_info)
 	var save := GameState.save
 	if not StageFlow.has_team(save):
+		# No family rows are shown, so nothing could turn this filter off.
+		set_family_filter(&"")
 		var empty := label("Add at least one troop to battle.", 17, Palette.WARN)
 		_info.add_child(empty)
 	else:
@@ -366,7 +388,8 @@ func _totals_row() -> HBoxContainer:
 	return row
 
 
-## The families on the team, each with its running bonus or the one it is closest to.
+## The families on the team, each with its running bonus or the one it is closest to. Clicking one
+## shows only its troops; it stays listed until it is clicked again.
 func _add_bonuses() -> void:
 	var head := HBoxContainer.new()
 	var title := heading("Family bonuses", 22, Palette.TEXT)
@@ -375,9 +398,11 @@ func _add_bonuses() -> void:
 	head.add_child(button("See all", show_bonuses))
 	_info.add_child(head)
 	var counts := _family_counts()
+	var group := ButtonGroup.new()
+	group.allow_unpress = true
 	for family: FamilyData in GameState.catalog.balance.families:
 		var count: int = counts.get(family.id, 0)
-		if count == 0 or family.bonuses.is_empty():
+		if (count == 0 and family.id != _family) or family.bonuses.is_empty():
 			continue
 		var active := family.active_bonuses(count)
 		var texts := PackedStringArray()
@@ -399,7 +424,24 @@ func _add_bonuses() -> void:
 		gain.custom_minimum_size.x = 84
 		gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(gain)
-		_info.add_child(row)
+		_info.add_child(_family_toggle(family, row, group))
+
+
+func _family_toggle(family: FamilyData, row: HBoxContainer, group: ButtonGroup) -> Button:
+	var on_press := func() -> void: set_family_filter(&"" if _family == family.id else family.id)
+	var toggle := empty_tile(on_press)
+	toggle.name = "Family_%s" % family.id
+	toggle.toggle_mode = true
+	toggle.button_pressed = family.id == _family
+	toggle.button_group = group
+	toggle.add_theme_stylebox_override("hover_pressed", toggle.get_theme_stylebox("pressed"))
+	toggle.custom_minimum_size = Vector2(0, 24)
+	toggle.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	toggle.tooltip_text = "Show only your %s troops" % family.display_name
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	toggle.add_child(row)
+	return toggle
 
 
 func _family_counts() -> Dictionary:

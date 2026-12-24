@@ -369,6 +369,27 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 			(screen.find_child("Slot3", true, false) as TroopCard).pressed.emit()
 			await _wait(0.2)
 			_shot(out, "team_slot_chosen")
+			for id: StringName in GameState.catalog.troops:
+				Upgrades.add_troop(GameState.save, id, GameState.catalog.balance)
+			GameState.save.team[GameState.save.team.find(&"")] = &"oathkeeper_brann"
+			GameState.commit()
+			await _wait(0.4)
+			_shot(out, "team_full")
+			var family := screen.find_child("Family_hollowborn", true, false) as Button
+			family.button_pressed = true
+			family.pressed.emit()
+			await _wait(0.3)
+			_shot(out, "team_family")
+			var hover := InputEventMouseMotion.new()
+			var target := screen.find_child("Pick_cinder_ghoul", true, false) as Control
+			hover.position = target.get_global_rect().get_center()
+			hover.global_position = hover.position
+			for i in 3:
+				hover.position.x += 1
+				get_tree().root.push_input(hover.duplicate(), true)
+				await _wait(0.1)
+			await _wait(1.0)
+			_shot(out, "team_hover")
 			screen.call("refresh")
 		if key == "summon":
 			for i in range(1, GameState.catalog.banners.size()):

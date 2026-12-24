@@ -101,6 +101,64 @@ func test_team_swaps_two_occupied_slots_and_saves_both_moves() -> void:
 	assert_array(GameState.save.team).is_equal(expected)
 
 
+func test_team_formation_stands_like_the_battle_diamond() -> void:
+	for id: StringName in GameState.catalog.troops:
+		Upgrades.add_troop(GameState.save, id, GameState.catalog.balance)
+	GameState.save.team.assign(GameState.save.troops.keys().slice(0, 4))
+	GameState.commit()
+	var screen: Node = scene_runner("res://scenes/team/team.tscn").scene()
+	await get_tree().process_frame
+	var centers: Array[Vector2] = []
+	var stat_offsets: Array[Vector2] = []
+	for slot in 4:
+		var card := screen.find_child("Slot%d" % slot, true, false) as TroopCard
+		# Four-digit stats from late in the game still fit.
+		card.call("_set_stats", 8888, 8888, 888)
+		assert_vector(card.get_combined_minimum_size()).is_equal(TroopCard.SIDEWAYS_SIZE)
+		assert_vector(card.size).is_equal(TroopCard.SIDEWAYS_SIZE)
+		centers.append(card.get_global_rect().get_center())
+		for value: Label in (card.get("_stat_labels") as Dictionary).values():
+			var icon := value.get_parent().get_child(0) as Control
+			stat_offsets.append(icon.global_position - card.global_position)
+	for a in 4:
+		for b in 4:
+			var shown := (centers[a] - centers[b]).sign()
+			var from: Vector2 = ArenaLayout.SLOT_CENTERS[b]
+			var fought := from.direction_to(ArenaLayout.SLOT_CENTERS[a]).sign()
+			assert_vector(shown).is_equal(fought)
+	# Every card shows its three stats in the same places.
+	for i in stat_offsets.size():
+		assert_vector(stat_offsets[i]).is_equal_approx(stat_offsets[i % 3], Vector2(0.5, 0.5))
+
+
+func test_team_family_bonus_filters_roster_and_hover_shows_skills() -> void:
+	var screen: Node = scene_runner("res://scenes/team/team.tscn").scene()
+	var ghoul := screen.find_child("Pick_cinder_ghoul", true, false) as Button
+	var mist := screen.find_child("Pick_mist_initiate", true, false) as Button
+	(screen.find_child("Family_hollowborn", true, false) as Button).pressed.emit()
+	assert_bool(ghoul.visible).is_true()
+	assert_bool(mist.visible).is_false()
+	# With its last member off the team, the family stays listed so the filter can be turned off.
+	GameState.save.team[GameState.save.team.find(&"cinder_ghoul")] = &""
+	GameState.commit()
+	(screen.find_child("Family_hollowborn", true, false) as Button).pressed.emit()
+	assert_bool(mist.visible).is_true()
+	# An empty team lists no families, so it drops the filter.
+	(screen.find_child("Family_veil_clan", true, false) as Button).pressed.emit()
+	assert_bool(ghoul.visible).is_false()
+	GameState.save.team.fill(&"")
+	GameState.commit()
+	assert_bool(ghoul.visible).is_true()
+
+	mist.mouse_entered.emit()
+	var troop: TroopData = GameState.catalog.troops[&"mist_initiate"]
+	for skill: SkillData in [troop.skill_1, troop.skill_2, troop.passive]:
+		if skill:
+			assert_str(mist.tooltip_text).contains(skill.display_name)
+	for line in mist.tooltip_text.split("\n"):
+		assert_int(line.length()).is_less_equal(80)
+
+
 func test_team_troop_without_a_chosen_slot_fills_the_first_open_one() -> void:
 	GameState.save.team[1] = &""
 	GameState.save.team[2] = &""

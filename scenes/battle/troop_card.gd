@@ -7,6 +7,9 @@ extends PanelContainer
 signal pressed
 
 const SIZE := Vector2(150, 206)
+## The sideways card: art on the left, text on the right.
+const SIDEWAYS_SIZE := Vector2(240, 130)
+const SIDEWAYS_ART := 96.0
 const PORTRAIT_SHADER := preload("res://assets/shaders/portrait.gdshader")
 const FRAME_PATH := "res://assets/cards/frames/%s.svg"
 const ACTIVE_BORDER := Palette.GOLD
@@ -36,6 +39,8 @@ var selected := false:
 		selected = value
 		_refresh_border()
 
+var _column: BoxContainer
+var _slot_label: Label
 var _style: StyleBoxFlat
 var _rarity_color := Palette.MUTED
 var _active := false
@@ -94,16 +99,17 @@ func _init() -> void:
 
 
 func _build() -> void:
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 0)
-	column.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(column)
+	_column = BoxContainer.new()
+	_column.vertical = true
+	_column.add_theme_constant_override("separation", 0)
+	_column.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_column)
 
 	var portrait := Control.new()
 	portrait.custom_minimum_size = Vector2(0, 104)
 	portrait.clip_contents = true
 	portrait.mouse_filter = MOUSE_FILTER_IGNORE
-	column.add_child(portrait)
+	_column.add_child(portrait)
 	_shader_rect = ColorRect.new()
 	_portrait_material = ShaderMaterial.new()
 	_portrait_material.shader = PORTRAIT_SHADER
@@ -198,7 +204,7 @@ func _build() -> void:
 	info_margin.add_theme_constant_override("margin_top", 4)
 	info_margin.add_theme_constant_override("margin_bottom", 0)
 	info_margin.mouse_filter = MOUSE_FILTER_IGNORE
-	column.add_child(info_margin)
+	_column.add_child(info_margin)
 	var info := VBoxContainer.new()
 	info.add_theme_constant_override("separation", 2)
 	info.mouse_filter = MOUSE_FILTER_IGNORE
@@ -332,9 +338,10 @@ func set_battle_stats(unit: BattleUnit) -> void:
 	)
 
 
-## Collection mode: level and stars instead of HP.
+## Collection mode: level and stars instead of HP. A `slot_name` lays the card on its side, headed
+## by that formation slot.
 func setup_troop(
-	p_troop: TroopData, stats: StatBlock, level: int, stars: int, max_stars: int
+	p_troop: TroopData, stats: StatBlock, level: int, stars: int, max_stars: int, slot_name := ""
 ) -> void:
 	_apply_troop(p_troop)
 	_set_stats(stats.atk, stats.def, stats.spd)
@@ -344,6 +351,38 @@ func setup_troop(
 	Screen.clear(_stars)
 	GameIcon.add_stars(_stars, stars, max_stars, 12)
 	_star_row.show()
+	if slot_name:
+		_lay_sideways(slot_name)
+
+
+## The rarity frame only fits an upright card, so a plain rarity border replaces it.
+func _lay_sideways(slot_name: String) -> void:
+	custom_minimum_size = SIDEWAYS_SIZE
+	size = SIDEWAYS_SIZE
+	pivot_offset = SIDEWAYS_SIZE / 2
+	_column.vertical = false
+	(_art.get_parent() as Control).custom_minimum_size = Vector2(SIDEWAYS_ART, 0)
+	_frame_top.hide()
+	add_theme_stylebox_override("panel", _style)
+	var info := _name_label.get_parent()
+	var info_margin := info.get_parent() as MarginContainer
+	info_margin.size_flags_horizontal = SIZE_EXPAND_FILL
+	info_margin.add_theme_constant_override("margin_bottom", 5)
+	_slot_label = Label.new()
+	_slot_label.name = "Caption"
+	_slot_label.text = slot_name
+	_slot_label.label_settings = Palette.text_settings(17).duplicate()
+	info.add_child(_slot_label)
+	info.move_child(_slot_label, 0)
+	_tag_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_stars.alignment = BoxContainer.ALIGNMENT_BEGIN
+	# Equal columns along the bottom edge, so the stats line up from card to card.
+	for value: Label in _stat_labels.values():
+		(value.get_parent() as HBoxContainer).alignment = BoxContainer.ALIGNMENT_BEGIN
+	var stats := (_stat_labels[&"atk"] as Label).get_parent().get_parent() as Control
+	stats.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_END
+	_refresh_border()
 
 
 ## Collection mode: marks a troop that is assigned to an active team slot (-1 hides it).
@@ -786,7 +825,9 @@ func _refresh_border() -> void:
 	var lit := _active or selected or (_hovered and clickable)
 	# Ring only: a StyleBoxFlat shadow would also tint the card's transparent middle.
 	_glow_style.set_border_width_all(3)
-	_glow.visible = _has_art and lit
+	_glow.visible = _frame_top.visible and lit
+	if _slot_label:
+		_slot_label.label_settings.font_color = Palette.GOLD if selected else Palette.TEXT
 	_style.border_color = ACTIVE_BORDER if lit else _rarity_color.darkened(0.15)
 	_style.shadow_color = Color(Palette.GOLD, 0.45) if lit else Color(0, 0, 0, 0.5)
 	_style.shadow_size = 14 if lit else 8

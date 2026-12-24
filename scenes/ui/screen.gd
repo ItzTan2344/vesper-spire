@@ -443,8 +443,8 @@ static func _format_amount(amount: int) -> String:
 	return ("-" if amount < 0 else "") + digits + grouped
 
 
-## A collection-mode card for an owned troop, with its built stats.
-static func owned_card(id: StringName) -> TroopCard:
+## A collection-mode card for an owned troop, with its built stats. Sideways with a `slot_name`.
+static func owned_card(id: StringName, slot_name := "") -> TroopCard:
 	var save := GameState.save
 	var catalog := GameState.catalog
 	var owned: PlayerSave.OwnedTroop = save.troops[id]
@@ -454,7 +454,8 @@ static func owned_card(id: StringName) -> TroopCard:
 		StageFlow.owned_stats(save, id, catalog),
 		owned.level,
 		owned.stars,
-		catalog.balance.max_stars
+		catalog.balance.max_stars,
+		slot_name
 	)
 	var cost := Upgrades.star_cost(owned, catalog.balance)
 	card.set_dupes(owned.dupes, cost.dupes + cost.shards if cost else 0)
