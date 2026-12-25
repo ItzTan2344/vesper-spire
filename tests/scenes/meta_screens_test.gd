@@ -396,6 +396,16 @@ func test_index_shows_every_troop_and_marks_owned() -> void:
 	assert_object(H.button_starting(screen, catalog.banner.display_name)).is_null()
 
 
+## The Families pages show one family at a time, so this turns pages until `member` is there.
+func _turn_to_member(screen: Node, member: String) -> Button:
+	for i in GameState.catalog.balance.families.size():
+		var found := screen.find_child(member, true, false) as Button
+		if found:
+			return found
+		(screen.find_child("NextPage", true, false) as Button).pressed.emit()
+	return null
+
+
 func test_index_tabs_and_family_links() -> void:
 	var runner := scene_runner("res://scenes/index/index.tscn")
 	var screen: Node = runner.scene()
@@ -406,7 +416,7 @@ func test_index_tabs_and_family_links() -> void:
 	H.button_starting(screen, "Status effects").pressed.emit()
 	assert_str(H.labels(screen)).contains("Skips its turns")
 	H.button_starting(screen, "Families").pressed.emit()
-	(screen.find_child("Member_ihara", true, false) as Button).pressed.emit()
+	_turn_to_member(screen, "Member_ihara").pressed.emit()
 	assert_int(screen.get("tab")).is_equal(0)
 	assert_str(screen.get("selected")).is_equal(&"ihara")
 	assert_object(screen.find_child("Beasts", true, false)).is_null()

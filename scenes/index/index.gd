@@ -1,6 +1,6 @@
 extends Screen
-## Read-only reference of all game content: troops, gear, families and status effects,
-## plus the player's lifetime records.
+## Read-only reference of all game content, written in one open book: troops, gear, families and
+## status effects, plus the player's lifetime records. A ribbon marks each tab.
 ## Every troop shows from the start; owned ones are marked (Updates/003-index.md).
 
 const TABS := [
@@ -15,6 +15,19 @@ const TABS := [
 ]
 const ACHIEVEMENTS_TAB := 5
 const HISTORY_TAB := 6
+## The space two-page content leaves for the fold.
+const GUTTER := 56
+## Each tab's ribbon.
+const RIBBONS := [
+	Color("35602f"),
+	Color("2f4a72"),
+	Color("8a2820"),
+	Color("665a2c"),
+	Color("1f5a56"),
+	Color("9a6b22"),
+	Color("61385f"),
+	Color("5f1629"),
+]
 const UNOWNED_FADE := Color(1, 1, 1, 0.45)
 const RECORD_ICONS := {
 	"Battles won": [&"atk", Palette.GOOD],
@@ -31,6 +44,11 @@ const RECORD_ICONS := {
 var tab := 0
 var selected: StringName
 
+var _book: OpenBook
+var _ribbons: Array[Bookmark] = []
+## The family and the spread of medals the book is open at.
+var _family := 0
+var _medal_spread := 0
 var _troop_cards := {}
 ## The Troops tab page. Kept while switching tabs; rebuilt only when the save changes.
 var _troops_page: Control
@@ -43,6 +61,8 @@ func _title() -> String:
 
 
 func refresh() -> void:
+	if not _book:
+		_build_layout()
 	if _troops_page:
 		_troops_page.queue_free()
 	_troops_page = null
@@ -52,25 +72,42 @@ func refresh() -> void:
 	_show_current_tab()
 
 
+func _build_layout() -> void:
+	var library := Library.new()
+	add_child(library)
+	move_child(library, _backdrop.get_index() + 1)
+	_backdrop.hide()
+	content.add_theme_constant_override("separation", 0)
+	var shelf := Control.new()
+	shelf.custom_minimum_size.y = 52
+	content.add_child(shelf)
+	var ribbons := MarginContainer.new()
+	ribbons.add_theme_constant_override("margin_left", 32)
+	ribbons.z_index = 1  # the ribbons hang over the book's edge
+	content.add_child(ribbons)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	ribbons.add_child(row)
+	var group := ButtonGroup.new()
+	for i in TABS.size():
+		var ribbon := Bookmark.new(TABS[i], RIBBONS[i])
+		ribbon.button_group = group
+		ribbon.pressed.connect(show_tab.bind(i))
+		row.add_child(ribbon)
+		_ribbons.append(ribbon)
+	_book = OpenBook.new()
+	_book.size_flags_vertical = SIZE_EXPAND_FILL
+	content.add_child(_book)
+
+
 func _show_current_tab() -> void:
-	for child in content.get_children():
+	for child in _book.body.get_children():
 		if child != _troops_page:
-			content.remove_child(child)
+			_book.body.remove_child(child)
 			child.queue_free()
 	if _troops_page:
 		_troops_page.visible = tab == 0
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 8)
-	content.add_child(tabs)
-	content.move_child(tabs, 0)
-	var group := ButtonGroup.new()
-	for i in TABS.size():
-		var tab_button := button(TABS[i], show_tab.bind(i))
-		tab_button.toggle_mode = true
-		tab_button.button_group = group
-		tab_button.button_pressed = i == tab
-		tab_button.custom_minimum_size.y = 42
-		tabs.add_child(tab_button)
+	_ribbons[tab].button_pressed = true
 	match tab:
 		0:
 			if not _troops_page:
@@ -86,9 +123,10 @@ func _show_current_tab() -> void:
 		5:
 			_achievements_tab()
 		6:
-			IndexHistoryTab.build(content)
+			IndexHistoryTab.build(_book.body)
 		7:
-			IndexChronicleTab.build(content)
+			IndexChronicleTab.build(_book.body)
+	Parchment.ink(_book.body)
 
 
 func _ready() -> void:
@@ -102,8 +140,11 @@ func _ready() -> void:
 
 
 func show_tab(index: int) -> void:
+	var from := tab
 	tab = index
 	_show_current_tab()
+	if from != tab:
+		_book.turn(tab > from)
 
 
 ## Opens the Troops tab on troop `id`.
@@ -130,8 +171,8 @@ func _troops_tab() -> void:
 
 	var split := HBoxContainer.new()
 	split.size_flags_vertical = SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 20)
-	content.add_child(split)
+	split.add_theme_constant_override("separation", GUTTER)
+	_book.body.add_child(split)
 	_troops_page = split
 	var left := VBoxContainer.new()
 	left.custom_minimum_size.x = 500
@@ -195,6 +236,7 @@ func select(id: StringName) -> void:
 			GameState.catalog.troops[selected],
 			GameState.save.troops.has(selected)
 		)
+		Parchment.ink(_troop_details_box)
 		if changed_selection:
 			_troop_details_scroll.set_deferred("scroll_vertical", 0)
 		return
@@ -327,9 +369,9 @@ func _gear_tab() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 4  # one row per slot, one column per tier
 	grid.size_flags_horizontal = SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 12)
-	_scroll(content).add_child(grid)
+	_scroll(_book.body).add_child(grid)
 	for piece: GearData in pieces:
 		var card := _gear_card(piece, copies.get(piece.id, 0))
 		card.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -385,47 +427,17 @@ func _open_stage_preview(stage: StageData) -> void:
 
 
 func _families_tab() -> void:
-	var catalog := GameState.catalog
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 12)
-	_scroll(content).add_child(column)
-	for family: FamilyData in catalog.balance.families:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		var box := VBoxContainer.new()
-		box.custom_minimum_size.x = 300
-		box.add_theme_constant_override("separation", 6)
-		row.add_child(box)
-		var title := HBoxContainer.new()
-		title.add_theme_constant_override("separation", 10)
-		title.add_child(GameIcon.make(family.id, 34))
-		title.add_child(heading(family.display_name, 28, Palette.TEXT))
-		box.add_child(title)
-		box.add_child(label("Team bonuses, for family members only", 15, Palette.MUTED))
-		for bonus in family.bonuses:
-			var text := "%d members: %s" % [bonus.members, SkillText.family_bonus(bonus)]
-			box.add_child(_wrapped(text, 17, Palette.TEXT))
-		var members := HFlowContainer.new()
-		members.size_flags_horizontal = SIZE_EXPAND_FILL
-		members.add_theme_constant_override("h_separation", 12)
-		members.add_theme_constant_override("v_separation", 10)
-		row.add_child(members)
-		var ids: Array = catalog.troops.keys().filter(
-			func(id: StringName) -> bool: return catalog.troops[id].family == family.id
-		)
-		ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-		for id: StringName in ids:
-			var troop: TroopData = catalog.troops[id]
-			var link := troop_tile(troop, show_troop.bind(id))
-			link.name = "Member_%s" % id
-			link.tooltip_text = "See %s" % troop.display_name
-			members.add_child(link)
-		column.add_child(panel(row))
+	IndexFamiliesTab.build(_book.body, _family, show_troop, turn_family)
+
+
+func turn_family(step: int) -> void:
+	_family = posmod(_family + step, GameState.catalog.balance.families.size())
+	_show_current_tab()
+	_book.turn(step > 0)
 
 
 func _status_tab() -> void:
-	var scroll := _scroll(content)
+	var scroll := _scroll(_book.body)
 	var page := VBoxContainer.new()
 	page.size_flags_horizontal = SIZE_EXPAND_FILL
 	page.add_theme_constant_override("separation", 14)
@@ -467,7 +479,7 @@ func _status_section(
 
 	var grid := GridContainer.new()
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("h_separation", GUTTER)
 	grid.add_theme_constant_override("v_separation", 10)
 	section.add_child(grid)
 	for status in statuses:
@@ -501,7 +513,7 @@ func _status_section(
 func _records_tab() -> void:
 	var save := GameState.save
 	var catalog := GameState.catalog
-	var scroll := _scroll(content)
+	var scroll := _scroll(_book.body)
 	var page := VBoxContainer.new()
 	page.size_flags_horizontal = SIZE_EXPAND_FILL
 	page.add_theme_constant_override("separation", 14)
@@ -511,8 +523,8 @@ func _records_tab() -> void:
 
 	var grid := GridContainer.new()
 	grid.name = "RecordsGrid"
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 12)
+	grid.columns = 2  # one per page
+	grid.add_theme_constant_override("h_separation", GUTTER)
 	grid.add_theme_constant_override("v_separation", 12)
 	for row: Array in Records.rows(save, catalog):
 		var meta: Array = RECORD_ICONS.get(row[0], [&"star", Palette.GOLD])
@@ -550,7 +562,7 @@ func _records_tab() -> void:
 func _records_progress_row(save: PlayerSave, catalog: Catalog) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "RecordsProgress"
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", GUTTER)
 
 	# Collection progress card
 	var coll := VBoxContainer.new()
@@ -632,92 +644,19 @@ func _records_progress_row(save: PlayerSave, catalog: Catalog) -> HBoxContainer:
 
 
 func _achievements_tab() -> void:
-	var save := GameState.save
-	var catalog := GameState.catalog
-	var fresh := Achievements.unseen(save, catalog)
-	var earned := Achievements.earned_count(save, catalog)
-	var total := maxi(catalog.achievements.size(), 1)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 12)
-	head.add_child(heading("%d / %d earned" % [earned, catalog.achievements.size()], 22))
-	var bar := ProgressBar.new()
-	bar.custom_minimum_size = Vector2(260, 10)
-	bar.size_flags_vertical = SIZE_SHRINK_CENTER
-	bar.show_percentage = false
-	bar.max_value = total
-	bar.value = earned
-	head.add_child(bar)
+	var fresh := Achievements.unseen(GameState.save, GameState.catalog)
 	if fresh:
-		head.add_child(chip_panel(&"star", "%d new" % fresh.size(), 16, Palette.GOLD))
-	content.add_child(head)
-
-	var grid := GridContainer.new()
-	grid.name = "AchievementGrid"
-	grid.columns = 3
-	grid.size_flags_horizontal = SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 12)
-	grid.add_theme_constant_override("v_separation", 12)
-	for achievement in catalog.achievements:
-		grid.add_child(_achievement_card(achievement, achievement in fresh))
-	_scroll(content).add_child(grid)
+		_medal_spread = IndexAchievementsTab.spread_of(fresh)
+	IndexAchievementsTab.build(_book.body, _medal_spread, fresh, turn_medals)
 	# Seen once it is on screen; the NEW chips stay until the next refresh.
-	if Achievements.mark_seen(save, catalog):
+	if Achievements.mark_seen(GameState.save, GameState.catalog):
 		GameState.save_game()
 
 
-func _achievement_card(achievement: AchievementData, is_new: bool) -> PanelContainer:
-	var save := GameState.save
-	var catalog := GameState.catalog
-	var goal := Achievements.goal(catalog, achievement)
-	var value := mini(Achievements.value(save, catalog, achievement.stat), goal)
-	var done := value >= goal
-	var accent := Palette.GOLD if done else Palette.MUTED
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	var medal := PanelContainer.new()
-	medal.custom_minimum_size = Vector2(52, 52)
-	medal.size_flags_vertical = SIZE_SHRINK_CENTER
-	var mstyle := Palette.panel_style(Color(accent, 0.16 if done else 0.06), accent, 26)
-	mstyle.set_content_margin_all(10)
-	medal.add_theme_stylebox_override("panel", mstyle)
-	medal.add_child(GameIcon.make(achievement.icon, 28, accent))
-	row.add_child(medal)
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 3)
-	var title_row := HBoxContainer.new()
-	var title := label(achievement.display_name, 18, Palette.GOLD if done else Palette.TEXT)
-	title.add_theme_font_override("font", Palette.HEAVY_FONT)
-	title.size_flags_horizontal = SIZE_EXPAND_FILL
-	title_row.add_child(title)
-	if is_new:
-		var new_chip := label("NEW", 13, Palette.GOOD)
-		new_chip.name = "NewChip"
-		title_row.add_child(new_chip)
-	elif done:
-		title_row.add_child(GameIcon.make(&"check", 18, Palette.GOOD))
-	col.add_child(title_row)
-	var desc := label(achievement.description, 14, Palette.MUTED)
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(desc)
-	var progress := HBoxContainer.new()
-	progress.add_theme_constant_override("separation", 8)
-	var bar := ProgressBar.new()
-	bar.custom_minimum_size.y = 8
-	bar.size_flags_horizontal = SIZE_EXPAND_FILL
-	bar.size_flags_vertical = SIZE_SHRINK_CENTER
-	bar.show_percentage = false
-	bar.max_value = goal
-	bar.value = value
-	progress.add_child(bar)
-	progress.add_child(label("%d / %d" % [value, goal], 13, accent))
-	col.add_child(progress)
-	row.add_child(col)
-	var card := panel(row, accent if done else Color.TRANSPARENT)
-	card.name = "Achievement_" + String(achievement.id)
-	card.size_flags_horizontal = SIZE_EXPAND_FILL
-	card.modulate = Color.WHITE if done else Color(1, 1, 1, 0.8)
-	return card
+func turn_medals(step: int) -> void:
+	_medal_spread = clampi(_medal_spread + step, 0, IndexAchievementsTab.spreads() - 1)
+	_show_current_tab()
+	_book.turn(step > 0)
 
 
 ## A vertical-only ScrollContainer that fills the rest of `parent`.

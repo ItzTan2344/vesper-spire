@@ -5,10 +5,13 @@ extends VBoxContainer
 
 const BATTLE := "res://scenes/battle/battle.tscn"
 const TAB := 2
+const CLOTH := Color("4a2a6a")
 
 ## The reinforcement being placed (&"" = none) and the squad slot being moved (-1 = none).
 var chosen: StringName = &""
 var moving := -1
+## Whether the cover shows instead of a running draft.
+var on_cover := false
 
 var _offer_cards := {}
 var _squad_cards: Array[TroopCard] = []
@@ -20,6 +23,7 @@ func _init() -> void:
 	size_flags_vertical = SIZE_EXPAND_FILL
 	var phase := Draft.phase(GameState.save, GameState.catalog.balance)
 	if phase == Draft.Phase.NONE or phase == Draft.Phase.OVER:
+		on_cover = true
 		add_child(_cover(phase == Draft.Phase.OVER))
 		return
 	add_child(_header(phase))
@@ -80,12 +84,18 @@ func fight() -> void:
 func _cover(over: bool) -> Control:
 	var save := GameState.save
 	var balance := GameState.catalog.balance
-	var center := CenterContainer.new()
-	center.size_flags_vertical = SIZE_EXPAND_FILL
+	var wall := MarginContainer.new()
+	wall.size_flags_vertical = SIZE_EXPAND_FILL
+	wall.add_theme_constant_override("margin_top", 36)
+	wall.add_theme_constant_override("margin_bottom", 104)
+	var banner := HallBanner.new(CLOTH, 60)
+	banner.size_flags_horizontal = SIZE_SHRINK_CENTER
+	wall.add_child(banner)
 	var box := VBoxContainer.new()
 	box.name = "DraftCover"
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 14)
-	center.add_child(box)
+	banner.add_child(box)
 	var title := "Draft Gauntlet"
 	if over:
 		title = (
@@ -104,6 +114,8 @@ func _cover(over: bool) -> Control:
 			if troop:
 				row.add_child(_card(troop, balance.draft_level))
 		box.add_child(row)
+	else:
+		box.add_child(_face_down(balance.draft_choices))
 	var rules := Screen.label(
 		(
 			(
@@ -128,7 +140,17 @@ func _cover(over: bool) -> Control:
 	go.custom_minimum_size = Vector2(180, 50)
 	actions.add_child(go)
 	box.add_child(actions)
-	return center
+	return wall
+
+
+## One face-down card per choice, waiting to be drafted.
+static func _face_down(count: int) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	for i in count:
+		row.add_child(CardBack.make(&"Rival Duels", Vector2(84, 124)))
+	return row
 
 
 func _header(phase: Draft.Phase) -> Control:

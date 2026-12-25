@@ -105,8 +105,14 @@ func _walk() -> void:
 
 
 func _walk_index() -> void:
-	for tab in ["Gear", "Families", "Member_ihara"]:
-		_press(tab)
+	_press("Gear")
+	_press("Families")
+	# One family shows at a time, so turn pages to Ihara's.
+	for page in root.get_node("GameState").catalog.balance.families.size():
+		if current_scene.find_child("Member_ihara", true, false):
+			break
+		_press("NextPage")
+	_press("Member_ihara")
 	await _navigate("Standard Banner", "summon")
 	if failed:
 		return

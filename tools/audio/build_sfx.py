@@ -438,6 +438,10 @@ def click():
     return mix((0.8, 0.0, rec("drop", 0.1, high=1600)), (0.4, 0.0, bell(D5, 0.07)))
 
 
+def place():
+    return mix((0.9, 0.0, thud(120, 0.2)), (0.7, 0.0, rec("drop", 0.12, high=1200)))
+
+
 def upgrade():
     return mix((0.7, 0.0, notes([D5, E5, A5], 0.07, 0.5)), (0.4, 0.0, air(0.4, 400, 1400, 0.7)))
 
@@ -524,6 +528,7 @@ SOUNDS = {
     "signature": (signature, -17, BIG),
     "finish": (finish, -15, BIG),
     "click": (click, -29, {"room": 0.08, "tail": 0.4}),
+    "place": (place, -26, {"room": 0.1, "tail": 0.4}),
     "upgrade": (upgrade, -22, {}),
     "reward": (reward, -21, {}),
     "summon": (summon, -20, {}),

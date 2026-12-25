@@ -5,7 +5,7 @@ extends RefCounted
 const BATTLE := "res://scenes/battle/battle.tscn"
 const INDEX := "res://scenes/index/index.tscn"
 const HISTORY_TAB := 6
-const PORTRAIT_SIZE := 38
+const PORTRAIT_SIZE := 36
 
 
 static func build(parent: Control) -> void:
@@ -13,7 +13,7 @@ static func build(parent: Control) -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 	parent.add_child(header)
-	var title := Screen.label("Recent Battles", 22, Palette.GOLD)
+	var title := Parchment.heading("Recent battles")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	header.add_child(
@@ -22,27 +22,38 @@ static func build(parent: Control) -> void:
 		)
 	)
 	if history.is_empty():
+		# On the left page only, so no line runs into the fold.
+		var pages := HBoxContainer.new()
+		pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		pages.add_theme_constant_override("separation", 56)
+		parent.add_child(pages)
 		var center := CenterContainer.new()
-		center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pages.add_child(center)
+		var blank := Control.new()
+		blank.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pages.add_child(blank)
 		var empty_text := (
 			"No battles recorded yet.\n"
 			+ "Fight any stage, Spire floor, Rival Duel, or Colossus Trial to save replays here."
 		)
 		var note := Screen.label(empty_text, 17, Palette.MUTED)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.custom_minimum_size.x = 420
 		center.add_child(note)
-		var empty := Screen.panel(center)
-		empty.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		parent.add_child(empty)
 		return
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	parent.add_child(scroll)
-	var list := VBoxContainer.new()
+	# One column per page, so no battle runs across the fold.
+	var list := GridContainer.new()
+	list.columns = 2
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 10)
+	list.add_theme_constant_override("h_separation", 56)
+	list.add_theme_constant_override("v_separation", 10)
 	scroll.add_child(list)
 	# Newest first.
 	for i in range(history.size() - 1, -1, -1):
@@ -53,18 +64,20 @@ static func _row(entry: Dictionary, idx: int) -> PanelContainer:
 	var mode := String(entry.get("mode", "stage"))
 	var won := bool(entry.get("won", false))
 	var accent := Palette.GOLD if (won or mode == "trial") else Palette.BAD
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
-	var card := Screen.panel(row, accent)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	var card := Screen.panel(box, accent)
 	card.name = "HistoryRow%d" % idx
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-	var left := VBoxContainer.new()
-	left.custom_minimum_size.x = 240
-	left.add_theme_constant_override("separation", 4)
-	row.add_child(left)
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
-	left.add_child(top)
+	box.add_child(top)
+	var title := Screen.label(String(entry.get("title", "Battle")), 18, Palette.TEXT)
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
+	top.add_child(Screen.label("Round %d" % int(entry.get("rounds", 0)), 14, Palette.MUTED))
 	top.add_child(_badge(BattleHistory.mode_label(mode), Palette.OMEN))
 	var outcome_text := (
 		"%s DMG" % Screen._format_amount(int(entry.get("score", 0)))
@@ -73,15 +86,13 @@ static func _row(entry: Dictionary, idx: int) -> PanelContainer:
 	)
 	var outcome_color := Palette.GOLD if mode == "trial" else (Palette.GOOD if won else Palette.BAD)
 	top.add_child(_badge(outcome_text, outcome_color))
-	var title := Screen.label(String(entry.get("title", "Battle")), 17, Palette.TEXT)
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	left.add_child(title)
-	left.add_child(Screen.label("Round %d" % int(entry.get("rounds", 0)), 13, Palette.MUTED))
 
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	box.add_child(row)
 	var teams := HBoxContainer.new()
 	teams.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	teams.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	teams.alignment = BoxContainer.ALIGNMENT_CENTER
 	teams.add_theme_constant_override("separation", 10)
 	row.add_child(teams)
 	teams.add_child(_team_strip(entry.get("allies", []), BattleScreen.ALLY_GLOW))
@@ -96,15 +107,15 @@ static func _row(entry: Dictionary, idx: int) -> PanelContainer:
 	return card
 
 
-static func _badge(text: String, color: Color) -> PanelContainer:
-	var pill := PanelContainer.new()
-	var style := Palette.panel_style(Color(color, 0.18), color, 6)
-	style.set_border_width_all(1)
+## Light words on a block of ink.
+static func _badge(text: String, color: Color) -> Label:
+	var style := Palette.panel_style(Parchment.tone(color), Color.TRANSPARENT, 5)
+	style.shadow_size = 0
 	style.set_content_margin_all(3)
 	style.content_margin_left = 7
 	style.content_margin_right = 7
-	pill.add_theme_stylebox_override("panel", style)
-	pill.add_child(Screen.label(text, 12, color.lightened(0.25)))
+	var pill := Screen.label(text, 13, Parchment.PAGE)
+	pill.add_theme_stylebox_override("normal", style)
 	return pill
 
 
@@ -123,6 +134,7 @@ static func _team_strip(slots: Array, border: Color) -> HBoxContainer:
 		var style := Palette.panel_style(Palette.PANEL, border, 6)
 		style.set_border_width_all(2)
 		style.set_content_margin_all(1)
+		style.shadow_size = 0
 		frame.add_theme_stylebox_override("panel", style)
 		frame.add_child(Screen.portrait(troop))
 		strip.add_child(frame)

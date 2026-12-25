@@ -16,10 +16,15 @@ static func build(parent: Control) -> void:
 	scroll.add_child(list)
 	for chapter in catalog.chapters:
 		list.add_child(Screen.heading(chapter.display_name, 24))
+		var pages := GridContainer.new()
+		pages.columns = 2
+		pages.add_theme_constant_override("h_separation", 56)
+		pages.add_theme_constant_override("v_separation", 8)
+		list.add_child(pages)
 		for scene in catalog.story:
 			for stage in chapter.stages:
 				if stage.id == scene.stage_id:
-					list.add_child(_row(parent, scene, stage, save, catalog))
+					pages.add_child(_row(parent, scene, stage, save, catalog))
 
 
 static func _row(
@@ -49,4 +54,6 @@ static func _row(
 	read.name = "Read_%s" % scene.id
 	read.custom_minimum_size = Vector2(130, 42)
 	row.add_child(read)
-	return Screen.panel(row)
+	var card := Screen.panel(row)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return card

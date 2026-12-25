@@ -42,6 +42,26 @@ func test_lists_five_rivals_and_fighting_spends_an_attempt() -> void:
 	GameState.pending_stage = null
 
 
+func test_one_candle_burns_for_each_duel_left() -> void:
+	_unlock()
+	GameState.save.duel_used = 2
+	GameState.commit()
+	var screen: Node = scene_runner("res://scenes/duel/duel.tscn").scene()
+	var lit := 0
+	for candle: Candle in screen.find_child("Candles", true, false).get_children():
+		lit += int(candle.lit)
+	assert_int(lit).is_equal(Duel.attempts_left(GameState.save, GameState.catalog.balance))
+
+
+func test_the_rarest_troop_leads_the_banner() -> void:
+	var team: Array[TroopData] = [null]
+	for rarity: StringName in [&"rare", &"legendary", &"legendary", &"common"]:
+		var troop := TroopData.new()
+		troop.rarity = rarity
+		team.append(troop)
+	assert_object((load("res://scenes/duel/duel.gd") as GDScript).lead(team)).is_same(team[2])
+
+
 func test_a_beaten_rival_is_closed_for_the_day() -> void:
 	_unlock()
 	var stage := Duel.rival(GameState.save, GameState.catalog, GameState.save.duel_day, 1)

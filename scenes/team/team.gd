@@ -1,12 +1,17 @@
 extends Screen
-## Pick up to 4 different troops and place them in Front / Middle A / Middle B / Back. The side
-## panel shows what the team can do and holds its tactic, saved teams and gear.
+## Pick up to 4 different troops and place them in Front / Middle A / Middle B / Back on the war
+## table. The marching orders show what the team can do and hold its tactic, saved teams and gear.
 
-const SIDE_WIDTH := 375.0
+const SIDE_WIDTH := 326.0
+const TOKEN := 50.0
+const TOKEN_ICONS := {&"": &"def", &"execute": &"skull", &"raid": &"spd"}
+const SEAT := 36.0
 ## Longest line of a skill in the hover text.
 const HOVER_CHARS := 60
 
-var _formation := HBoxContainer.new()
+var _table := WarTable.new()
+## The team at the last refresh. A troop new to its slot lands on the table.
+var _seated: Array[StringName] = []
 var _slot_tiles: Dictionary[int, Control] = {}
 var _prompt: Label
 var _selection_buttons := HBoxContainer.new()
@@ -69,25 +74,29 @@ func _build_layout() -> void:
 	top_bar.move_child(_prompt, 1)
 	top_bar.add_child(_selection_buttons)
 	top_bar.move_child(_selection_buttons, 2)
-	add_side_panel(SIDE_WIDTH)
+	var room := WarRoom.new()
+	add_child(room)
+	move_child(room, _backdrop.get_index() + 1)
+	_backdrop.hide()
 
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 48)
+	row.add_theme_constant_override("separation", 26)
 	content.add_child(row)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 14)
+	left.add_theme_constant_override("separation", 22)
 	row.add_child(left)
-	_formation.alignment = BoxContainer.ALIGNMENT_CENTER
-	_formation.add_theme_constant_override("separation", 12)
-	left.add_child(_formation)
-	left.add_child(_roster_bar())
+	left.add_child(_table)
+	var drawer := TroopDrawer.new()
+	drawer.size_flags_vertical = SIZE_EXPAND_FILL
+	left.add_child(drawer)
+	drawer.add_child(_roster_bar())
 	_roster_scroll = ScrollContainer.new()
 	_roster_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_roster_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_roster_scroll.follow_focus = true
-	left.add_child(_roster_scroll)
+	drawer.add_child(_roster_scroll)
 	var stack := VBoxContainer.new()
 	stack.size_flags_horizontal = SIZE_EXPAND_FILL
 	_roster_scroll.add_child(stack)
@@ -97,16 +106,21 @@ func _build_layout() -> void:
 	_roster.add_theme_constant_override("v_separation", 8)
 	stack.add_child(_roster)
 
+	var sheet := OrdersSheet.new()
+	sheet.custom_minimum_size.x = SIDE_WIDTH
+	row.add_child(sheet)
 	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = SIDE_WIDTH - 48
-	side.add_theme_constant_override("separation", 10)
-	row.add_child(side)
+	side.add_theme_constant_override("separation", 4)
+	sheet.add_child(side)
+	var title := Parchment.heading("Marching orders", 26)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	side.add_child(title)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	side.add_child(scroll)
 	_info.size_flags_horizontal = SIZE_EXPAND_FILL
-	_info.add_theme_constant_override("separation", 9)
+	_info.add_theme_constant_override("separation", 4)
 	scroll.add_child(_info)
 	_gear_box.name = "GearBox"
 	_gear_box.add_theme_constant_override("separation", 6)
@@ -115,16 +129,16 @@ func _build_layout() -> void:
 
 ## The same diamond as in battle: Back, the Middles stacked, then Front beside the enemies.
 func _refresh_formation() -> void:
-	clear(_formation)
+	clear(_table.formation)
 	for slot in SLOT_NAMES.size():
 		_slot_tiles[slot] = _slot(slot)
 	var middles := VBoxContainer.new()
 	middles.add_theme_constant_override("separation", 10)
 	middles.add_child(_slot_tiles[1])
 	middles.add_child(_slot_tiles[2])
-	_formation.add_child(_slot_tiles[3])
-	_formation.add_child(middles)
-	_formation.add_child(_slot_tiles[0])
+	_table.formation.add_child(_slot_tiles[3])
+	_table.formation.add_child(middles)
+	_table.formation.add_child(_slot_tiles[0])
 	var arrow := Control.new()
 	arrow.custom_minimum_size = Vector2(16, 36)
 	arrow.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -134,7 +148,12 @@ func _refresh_formation() -> void:
 			var tip := PackedVector2Array([Vector2(0, 2), Vector2(14, 18), Vector2(0, 34)])
 			arrow.draw_polyline(tip, Color(Palette.GOLD, 0.8), 3.0, true)
 	)
-	_formation.add_child(arrow)
+	_table.formation.add_child(arrow)
+	var team := GameState.save.team
+	for slot in _seated.size():
+		if team[slot] and team[slot] != _seated[slot]:
+			_table.land(_slot_tiles[slot])
+	_seated.assign(team)
 
 
 func _slot(slot: int) -> Control:
@@ -364,19 +383,22 @@ func _refresh_info() -> void:
 		if stage:
 			var title := "Next: %s" % stage.display_name.split(" ", false, 1)[-1]
 			_info.add_child(heading(title, 22))
-			_info.add_child(StagePanel.odds_note(stage))
+			var odds := StagePanel.odds_note(stage)
+			for line: Label in odds.find_children("*", "Label", true, false):
+				line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_info.add_child(odds)
 		_info.add_child(_totals_row())
 		_info.add_child(HSeparator.new())
 		_add_bonuses()
 	_info.add_child(HSeparator.new())
 	_info.add_child(heading("Target first", 22, Palette.TEXT))
 	_info.add_child(_tactic_bar())
-	var summary := label(Tactics.summary(save.tactic, GameState.catalog.balance), 15, Palette.MUTED)
+	var summary := label(Tactics.summary(save.tactic, GameState.catalog.balance), 14, Palette.MUTED)
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.add_child(summary)
 	_info.add_child(HSeparator.new())
-	_info.add_child(heading("Saved teams", 22, Palette.TEXT))
 	_info.add_child(_preset_bar())
+	Parchment.ink(_info)
 
 
 func _totals_row() -> HBoxContainer:
@@ -420,11 +442,13 @@ func _add_bonuses() -> void:
 		row.add_child(name_label)
 		var state := "On" if active else "%d of %d" % [count, needed]
 		row.add_child(label(state, 15, Palette.GOOD if active else Palette.MUTED))
-		var gain := label(", ".join(texts), 15, Palette.GOOD if active else Palette.MUTED)
+		var gain := label("\n".join(texts), 15, Palette.GOOD if active else Palette.MUTED)
 		gain.custom_minimum_size.x = 84
 		gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(gain)
-		_info.add_child(_family_toggle(family, row, group))
+		var toggle := _family_toggle(family, row, group)
+		toggle.custom_minimum_size.y = 24.0 * texts.size()
+		_info.add_child(toggle)
 
 
 func _family_toggle(family: FamilyData, row: HBoxContainer, group: ButtonGroup) -> Button:
@@ -526,6 +550,7 @@ func _refresh_gear_box() -> void:
 	undo.name = "UndoGear"
 	buttons.add_child(undo)
 	_gear_box.add_child(buttons)
+	Parchment.ink(_gear_box)
 
 
 func auto_gear() -> void:
@@ -633,16 +658,18 @@ func _preset_bar() -> HBoxContainer:
 	var bar := HBoxContainer.new()
 	bar.name = "SavedTeams"
 	bar.add_theme_constant_override("separation", 6)
+	var title := heading("Saved", 20, Palette.TEXT)
+	title.size_flags_horizontal = SIZE_EXPAND_FILL
+	bar.add_child(title)
 	var slots: Array = []
 	for i in PlayerSave.PRESET_COUNT:
 		var has_data := save.has_team_preset(i)
 		slots.append([i, "%s Team %d" % ["Replace" if has_data else "Save as", i + 1]])
-		var load_button := button(
-			"Team %d" % (i + 1) if has_data else "Empty", load_preset.bind(i), not has_data
-		)
+		var load_button := _token(SEAT, has_data, load_preset.bind(i))
+		load_button.disabled = not has_data
+		load_button.text = str(i + 1)
+		load_button.accessibility_name = "Team %d" % (i + 1)
 		load_button.name = "Preset%d" % (i + 1)
-		load_button.size_flags_horizontal = SIZE_EXPAND_FILL
-		load_button.add_theme_font_size_override("font_size", 15)
 		load_button.tooltip_text = "Nothing saved here yet"
 		if has_data:
 			var names := PackedStringArray()
@@ -665,15 +692,55 @@ func _tactic_bar() -> HBoxContainer:
 	bar.name = "TacticBar"
 	bar.add_theme_constant_override("separation", 6)
 	for id in Tactics.IDS:
-		var choice := button(Tactics.display_name(id), set_tactic.bind(id))
+		var chosen := id == GameState.save.tactic
+		var spot := VBoxContainer.new()
+		spot.size_flags_horizontal = SIZE_EXPAND_FILL
+		spot.add_theme_constant_override("separation", 0)
+		bar.add_child(spot)
+		var choice := _token(TOKEN, chosen, set_tactic.bind(id))
 		choice.name = "Tactic_%s" % (id if id else &"vanguard")
-		choice.size_flags_horizontal = SIZE_EXPAND_FILL
+		choice.accessibility_name = Tactics.display_name(id)
+		center_icon(choice, TOKEN_ICONS[id], 26, Parchment.ACCENT if chosen else Parchment.SOFT)
+		spot.add_child(choice)
+		var caption := label(
+			Tactics.display_name(id), 15, Palette.TEXT if chosen else Palette.MUTED
+		)
+		caption.add_theme_font_override("font", Palette.BOLD_FONT)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		spot.add_child(caption)
 		choice.tooltip_text = Tactics.summary(id, GameState.catalog.balance)
-		if id == GameState.save.tactic:
+		if chosen:
 			choice.theme_type_variation = &"AccentButton"
-			choice.add_theme_font_size_override("font_size", 16)
-		bar.add_child(choice)
 	return bar
+
+
+## A round wooden token, gilded with a red rim when `lit`. A disabled one is only an outline.
+func _token(px: float, lit: bool, on_press: Callable) -> Button:
+	var token := button("", on_press)
+	token.custom_minimum_size = Vector2(px, px)
+	token.size_flags_horizontal = SIZE_SHRINK_CENTER
+	token.size_flags_vertical = SIZE_SHRINK_CENTER
+	token.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var face := StyleBoxFlat.new()
+		face.bg_color = Palette.PAPER if lit else Color("cfa665")
+		if state in ["hover", "focus"]:
+			face.bg_color = Palette.GOLD_LIT
+		face.border_color = Parchment.ACCENT if lit else Palette.GOLD_DEEP
+		face.set_border_width_all(3 if lit else 2)
+		face.set_corner_radius_all(int(px / 2))
+		if state == "disabled":
+			face.bg_color = Color.TRANSPARENT
+			face.border_color = Color(Parchment.SOFT, 0.45)
+		else:
+			face.shadow_color = Color(Parchment.INK, 0.3)
+			face.shadow_size = 3
+			face.shadow_offset = Vector2(0, 2)
+		token.add_theme_stylebox_override(state, face)
+	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		token.add_theme_color_override(state, Parchment.INK)
+	token.add_theme_color_override("font_disabled_color", Color(Parchment.SOFT, 0.7))
+	return token
 
 
 func set_tactic(id: StringName) -> void:

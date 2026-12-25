@@ -4,7 +4,9 @@ extends Node
 
 const SAVE := "user://capture.json"
 ## Filter names for single Index tabs.
-const INDEX_TABS := {"gear": 1, "families": 2, "records": 4}
+const INDEX_TABS := {
+	"gear": 1, "families": 2, "effects": 3, "records": 4, "achievements": 5, "history": 6
+}
 const SCREENS := [
 	["hub", "res://scenes/hub/hub.tscn"],
 	["stages", "res://scenes/stages/stages.tscn"],
@@ -333,15 +335,25 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 			):
 				GameState.save.cleared[stage.id] = true
 			GameState.commit()
+		if key == "history":
+			_fill_history()
 		var screen: Node = load(path).instantiate()
 		get_tree().root.add_child(screen)
 		await _wait(1.5)
+		if key == "rivals":
+			_shot(out, "rivals_new")
+			var rival := Duel.rival(GameState.save, GameState.catalog, GameState.save.duel_day, 1)
+			GameState.save.duel_used = 2
+			Duel.resolve(GameState.save, rival, true, GameState.catalog)
+			GameState.commit()
+			await _wait(1.8)  # the smoke clears
 		if key == "trial":
 			screen.call("show_trial")
 		if key == "practice":
 			screen.call("show_tab", 1)
 		if key in INDEX_TABS:
 			screen.call("show_tab", INDEX_TABS[key])
+			await _wait(0.6)  # the page turns
 		if key == "stairs":
 			GameState.save.cleared[GameState.catalog.spire.unlock_stage.id] = true
 			Ascent.start(GameState.save, 7)
@@ -419,3 +431,15 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 			_shot(out, shot_name)
 		screen.queue_free()
 		await get_tree().process_frame
+
+
+## Three finished battles for the Index History page.
+func _fill_history() -> void:
+	var catalog := GameState.catalog
+	for i in 3:
+		var stage: StageData = catalog.chapters[0].stages[i * 4]
+		var allies := StageFlow.player_team(GameState.save, catalog)
+		var foes := StageFlow.enemy_team(stage, catalog.balance)
+		var sim := BattleSim.new(allies, foes, i, catalog.balance)
+		sim.run()
+		BattleHistory.record(GameState.save, stage, allies, foes, sim, i, catalog, 1000)

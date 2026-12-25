@@ -119,7 +119,7 @@ func test_index_status_cards_and_records_dashboard() -> void:
 	assert_object(screen.find_child("RecordsProgress", true, false)).is_not_null()
 	var grid: GridContainer = screen.find_child("RecordsGrid", true, false)
 	assert_object(grid).is_not_null()
-	assert_int(grid.columns).is_equal(3)
+	assert_int(grid.columns).is_equal(2)
 	assert_int(grid.get_child_count()).is_equal(
 		Records.rows(GameState.save, GameState.catalog).size()
 	)
@@ -134,3 +134,14 @@ func test_index_tabs_stay_inside_the_window() -> void:
 		for button: Button in screen.find_children("*", "Button", true, false):
 			if button.is_visible_in_tree():
 				assert_float(button.get_global_rect().end.x).is_less_equal(screen.size.x)
+
+
+func test_index_family_pages_wrap_around() -> void:
+	var screen: Node = scene_runner("res://scenes/index/index.tscn").scene()
+	H.button_starting(screen, "Families").pressed.emit()
+	var families: Array = GameState.catalog.balance.families
+	assert_str(H.labels(screen)).contains("Family 1 of %d" % families.size())
+	(screen.find_child("PrevPage", true, false) as Button).pressed.emit()
+	assert_str(H.labels(screen)).contains("Family %d of %d" % [families.size(), families.size()])
+	(screen.find_child("NextPage", true, false) as Button).pressed.emit()
+	assert_str(H.labels(screen)).contains("Family 1 of %d" % families.size())

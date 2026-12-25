@@ -31,6 +31,19 @@ func test_index_opens_new_achievements_and_marks_them_seen() -> void:
 	assert_object(first.find_child("NewChip", true, false)).is_null()
 
 
+func test_every_medal_shows_on_exactly_one_spread() -> void:
+	var screen: Node = scene_runner("res://scenes/index/index.tscn").scene()
+	screen.show_tab(screen.ACHIEVEMENTS_TAB)
+	var seen: Array[StringName] = []
+	for spread in IndexAchievementsTab.spreads():
+		for medal: Control in screen.find_child("AchievementGrid", true, false).get_children():
+			if medal.visible:
+				assert_array(seen).not_contains([medal.name])
+				seen.append(medal.name)
+		screen.turn_medals(1)
+	assert_int(seen.size()).is_equal(GameState.catalog.achievements.size())
+
+
 func test_index_starts_on_troops_without_new_achievements() -> void:
 	var runner := scene_runner("res://scenes/index/index.tscn")
 	assert_int(runner.scene().get("tab")).is_equal(0)

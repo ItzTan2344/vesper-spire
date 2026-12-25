@@ -6,6 +6,7 @@ extends VBoxContainer
 const BATTLE := "res://scenes/battle/battle.tscn"
 const DUEL := "res://scenes/duel/duel.tscn"
 const SIM_FIGHTS := 20
+const CLOTH := Color("2a3a52")
 
 var enemy_ids: Array[StringName] = []
 var enemy_level := 1
@@ -65,6 +66,12 @@ func _build() -> void:
 	controls.add_child(Screen.button("+1", _adjust_level.bind(1)))
 	controls.add_child(Screen.button("+5", _adjust_level.bind(5)))
 	controls.add_child(Screen.button("Match my team", _match_team_level))
+	var mirror := Screen.button("Mirror my team", _use_mirror)
+	mirror.name = "MirrorPreset"
+	controls.add_child(mirror)
+	var random_btn := Screen.button("Random squad", _use_random)
+	random_btn.name = "RandomPreset"
+	controls.add_child(random_btn)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -73,7 +80,7 @@ func _build() -> void:
 	controls.add_child(Screen.label("Omen", 16, Palette.TEXT))
 	_omen_picker = OptionButton.new()
 	_omen_picker.name = "OmenPicker"
-	_omen_picker.custom_minimum_size = Vector2(210, 38)
+	_omen_picker.custom_minimum_size = Vector2(180, 38)
 	_omen_picker.add_item("None", 0)
 	for i in _sorted_omen_ids.size():
 		var omen: OmenData = GameState.catalog.omens[_sorted_omen_ids[i]]
@@ -81,23 +88,16 @@ func _build() -> void:
 	_omen_picker.item_selected.connect(_on_omen_selected)
 	controls.add_child(_omen_picker)
 
-	var squad := HBoxContainer.new()
-	squad.add_theme_constant_override("separation", 10)
-	add_child(squad)
-	squad.add_child(Screen.label("Enemy squad", 16))
-	var mirror := Screen.button("Mirror my team", _use_mirror)
-	mirror.name = "MirrorPreset"
-	squad.add_child(mirror)
-	var random_btn := Screen.button("Random squad", _use_random)
-	random_btn.name = "RandomPreset"
-	squad.add_child(random_btn)
-
+	var wall := MarginContainer.new()
+	wall.add_theme_constant_override("margin_top", 18)
+	wall.size_flags_vertical = SIZE_EXPAND_FILL
+	add_child(wall)
 	_slots_row = HBoxContainer.new()
-	_slots_row.add_theme_constant_override("separation", 12)
-	_slots_row.size_flags_vertical = SIZE_EXPAND_FILL
-	add_child(_slots_row)
+	_slots_row.add_theme_constant_override("separation", 14)
+	wall.add_child(_slots_row)
 
 	var footer := HBoxContainer.new()
+	footer.custom_minimum_size.y = 84
 	footer.add_theme_constant_override("separation", 14)
 	add_child(footer)
 	_sim_label = Screen.label(
@@ -109,10 +109,12 @@ func _build() -> void:
 	_sim_button = Screen.button("Simulate", _run_sim)
 	_sim_button.name = "SimButton"
 	_sim_button.custom_minimum_size = Vector2(128, 46)
+	_sim_button.size_flags_vertical = SIZE_SHRINK_CENTER
 	footer.add_child(_sim_button)
 	_fight_button = Screen.accent_button("Fight", _start_fight)
 	_fight_button.name = "FightSkirmish"
 	_fight_button.custom_minimum_size = Vector2(168, 46)
+	_fight_button.size_flags_vertical = SIZE_SHRINK_CENTER
 	footer.add_child(_fight_button)
 
 	_refresh_slots()
@@ -131,13 +133,16 @@ func _refresh_slots() -> void:
 	_fight_button.disabled = not can_fight
 
 
-func _slot_card(slot: int) -> VBoxContainer:
+func _slot_card(slot: int) -> Control:
 	var id := enemy_ids[slot]
 	var troop: TroopData = GameState.catalog.troops.get(id) if id else null
+	var banner := HallBanner.new(CLOTH, 10)
+	banner.cord = 20.0
+	banner.size_flags_horizontal = SIZE_EXPAND_FILL
 	var col := VBoxContainer.new()
-	col.size_flags_horizontal = SIZE_EXPAND_FILL
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 10)
+	col.add_theme_constant_override("separation", 8)
+	banner.add_child(col)
 	var place := Screen.heading(Screen.SLOT_NAMES[slot], 20)
 	place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(place)
@@ -160,7 +165,7 @@ func _slot_card(slot: int) -> VBoxContainer:
 
 	var picker := OptionButton.new()
 	picker.name = "EnemySlot_%d" % slot
-	picker.custom_minimum_size = Vector2(256, 38)
+	picker.custom_minimum_size = Vector2(236, 38)
 	picker.size_flags_horizontal = SIZE_SHRINK_CENTER
 	picker.clip_text = true
 	picker.add_item("(Empty)", 0)
@@ -173,7 +178,7 @@ func _slot_card(slot: int) -> VBoxContainer:
 	picker.select(selected)
 	picker.item_selected.connect(_on_slot_picked.bind(slot))
 	col.add_child(picker)
-	return col
+	return banner
 
 
 func _adjust_level(delta: int) -> void:
