@@ -21,7 +21,7 @@ these numbers in scripts.
 | `story/` | 16 campaign story scenes, each tied to a stage by `stage_id` | Every file in the folder, in number order |
 | `orders/` | 3 battle orders the player can give mid-fight (`orders_per_battle` in `balance.tres` caps them) | Every file in the folder |
 | `missions/` | 7 daily missions | Every file in the folder |
-| `achievements/` | 32 lifetime achievements (badges, no rewards) | Every file in the folder |
+| `achievements/` | 30 lifetime achievements (badges, no rewards) | Every file in the folder |
 | `banners/` | The Standard Banner, plus featured banners (`featured_family` and `featured_share` set) for Astral Conclave, Prism Wardens and Anima | Standard directly, the rest from the folder |
 | `skills/` | `strike.tres`, the shared basic attack | Through troops |
 

@@ -1,6 +1,6 @@
 # Agent instructions
 
-Read the Updates index before doing anything, then the updates it lists. `Updates/` is the source of truth for design decisions. The frozen v1 spec is in Update 000, and each newer numbered file overrides older ones. [Updates index](Updates/README.md)
+Read the Updates index before doing anything, then the updates your task touches, newest first. `Updates/` is the source of truth for design decisions. The frozen v1 spec is in Update 000, and each newer numbered file overrides older ones. [Updates index](Updates/README.md)
 
 ## Working rules
 - **Never spawn subagents, delegates or child agents in any form unless the user asks.** If a task seems to need them, explain why and wait for approval first.
@@ -20,7 +20,7 @@ Read the Updates index before doing anything, then the updates it lists. `Update
 ## Tools
 - Godot (GUI): `D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe`
 - Godot (CLI/headless): `D:\Game\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe`. The Python tools use it unless `GODOT_PATH` is set.
-- **Gate before every commit: `python tools/verify.py`** (~2.5 min, exit 0 = pass, 100 = failure). `python tools/check.py` runs only import, tests, lint and format. Prefer both to raw Godot commands.
+- **Gate before every commit: `python tools/verify.py`** (~2 min, exit 0 = pass, 100 = failure). `python tools/check.py` runs only import, tests, lint and format. Prefer both to raw Godot commands.
 - **Prefer headless.** If you must open a rendered window, mute it first (`--audio-driver Dummy`). Never play sound out loud on the user's machine.
 - Skills: the GodotPrompter plugin (`godot-prompter@skillsmith`) is enabled at project scope in `.claude/settings.json`. Every other agent uses the copy in `.agents/skills/`: before building a **new** Godot system, load the matching skill. [Skill guide](.agents/README.md)
 - Style: the official [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html), with static typing everywhere.
