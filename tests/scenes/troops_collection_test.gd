@@ -124,10 +124,8 @@ func test_hero_showcase_header_on_troops_and_index() -> void:
 	assert_object(showcase).is_not_null()
 	var portrait: Control = showcase.find_child("HeroPortrait", true, false)
 	assert_object(portrait).is_not_null()
-	var tex_rects := portrait.find_children("*", "TextureRect", true, false)
-	assert_int(tex_rects.size()).is_greater(0)
 	var cinder: TroopData = GameState.catalog.troops[&"cinder_ghoul"]
-	assert_object((tex_rects[0] as TextureRect).texture).is_equal(cinder.art)
+	assert_object((portrait as ArchPortrait).troop).is_same(cinder)
 	var gems: Node = showcase.find_child("HeroGems", true, false)
 	assert_int(gems.get_child_count()).is_equal(Palette.RARITY_GEMS[cinder.rarity])
 	assert_str(H.labels(showcase)).contains("In team · Front")

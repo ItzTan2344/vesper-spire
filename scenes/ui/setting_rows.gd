@@ -3,15 +3,17 @@ extends RefCounted
 ## The play settings as ready-made rows, shared by the Settings screen and the battle menu.
 ## `on_changed` gets the new value and saves it.
 
+## In the order of `PlayerSave.VOLUME_FIELDS`.
+const VOLUME_TITLES := ["Volume", "Music", "Effects"]
+
 
 ## The overall, music and effects volume rows. `on_changed` also gets the save field's name.
 static func volumes(on_changed: Callable) -> VBoxContainer:
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 10)
-	var titles := ["Volume", "Music", "Effects"]
-	for i in titles.size():
+	for i in VOLUME_TITLES.size():
 		var field: String = PlayerSave.VOLUME_FIELDS[i]
-		rows.add_child(_volume(titles[i], GameState.save.get(field), on_changed.bind(field)))
+		rows.add_child(_volume(VOLUME_TITLES[i], GameState.save.get(field), on_changed.bind(field)))
 	return rows
 
 

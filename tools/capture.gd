@@ -403,6 +403,16 @@ func _capture_filtered(out: String, only: PackedStringArray, sizes: Array[Vector
 			await _wait(1.0)
 			_shot(out, "team_hover")
 			screen.call("refresh")
+		if key == "troops":
+			_shot(out, "troops_new")
+			# The fullest side panel: a team member with a piece in every slot.
+			var id := GameState.save.team[0]
+			for piece: StringName in GameState.catalog.gear:
+				var uid := GameState.save.add_gear(piece)
+				Upgrades.equip(GameState.save, id, uid, GameState.catalog)
+			GameState.commit()
+			screen.call("select", id)
+			await _wait(0.6)
 		if key == "summon":
 			for i in range(1, GameState.catalog.banners.size()):
 				screen.call("select_banner", i)

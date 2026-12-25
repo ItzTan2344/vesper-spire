@@ -5,12 +5,12 @@ extends Control
 const RAYS := 64
 const SHAPE := 0.92
 
-var _troop: TroopData
+var troop: TroopData
 var _art: Control
 
 
-func _init(troop: TroopData, least := 112.0) -> void:
-	_troop = troop
+func _init(p_troop: TroopData, least := 112.0) -> void:
+	troop = p_troop
 	custom_minimum_size = Vector2(least, least)
 	size_flags_vertical = SIZE_EXPAND_FILL
 	mouse_filter = MOUSE_FILTER_PASS
@@ -25,8 +25,8 @@ func _init(troop: TroopData, least := 112.0) -> void:
 
 
 func _ready() -> void:
-	if not _troop.art:
-		_art = Screen.portrait(_troop)
+	if not troop.art:
+		_art = Screen.portrait(troop)
 		add_child(_art)
 	resized.connect(_arrange)
 	_arrange()
@@ -56,10 +56,10 @@ func _draw() -> void:
 	)
 	draw_colored_polygon(_arch(frame), Palette.INK)
 	var inner := _arch(frame.grow(-4))
-	if _troop.art:
-		draw_colored_polygon(inner, Color.WHITE, _cover(inner, frame.grow(-4)), _troop.art)
+	if troop.art:
+		draw_colored_polygon(inner, Color.WHITE, _cover(inner, frame.grow(-4)), troop.art)
 	else:
-		draw_colored_polygon(inner, Palette.element(_troop.element).darkened(0.55))
+		draw_colored_polygon(inner, Palette.element(troop.element).darkened(0.55))
 	inner.append(inner[0])
 	draw_polyline(inner, Palette.GOLD, 2.5, true)
 
@@ -77,7 +77,7 @@ static func _arch(area: Rect2) -> PackedVector2Array:
 
 ## Texture coordinates that crop the art to `area` without stretching it.
 func _cover(points: PackedVector2Array, area: Rect2) -> PackedVector2Array:
-	var art := _troop.art.get_size()
+	var art := troop.art.get_size()
 	var shown := area.size / maxf(area.size.x / art.x, area.size.y / art.y) / art
 	var uvs := PackedVector2Array()
 	for point in points:

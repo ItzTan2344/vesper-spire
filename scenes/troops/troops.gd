@@ -3,8 +3,6 @@ extends Screen
 ## upgrades, gear and compare on one page.
 
 const SIDE_WIDTH := 504.0
-const FADE_SHADER := preload("res://assets/shaders/art_fade.gdshader")
-const HERO_ART := Vector2(300, 176)
 
 const SORT_MODES := [
 	[&"rarity", "Rarity"],
@@ -20,8 +18,6 @@ const QUICK_FILTERS := [
 	[&"team", "In team"],
 	[&"favorite", "Favorites"],
 ]
-## Room for the full names in one line.
-const STAT_NAMES := ["HP", "ATK", "DEF", "SPD", "Crit", "Crit DMG", "Effect", "Resist"]
 
 var selected: StringName
 var sort_mode: StringName = &"rarity"
@@ -48,6 +44,9 @@ var _cards := {}
 var _ring: Panel
 var _last_selected: StringName
 var _side: Panel
+var _hero: TroopHero
+## The troop whose picture was last shown, so only a new one makes an entrance.
+var _revealed: StringName
 
 
 func _title() -> String:
@@ -77,6 +76,10 @@ func _ready() -> void:
 func refresh() -> void:
 	if not _side:
 		_side = add_side_panel(SIDE_WIDTH)
+		var album := Album.new()
+		add_child(album)
+		move_child(album, _side.get_index())
+		_backdrop.hide()
 	var scroll_position := _list_scroll.scroll_vertical if is_instance_valid(_list_scroll) else 0
 	var details_scroll_pos := (
 		_details_scroll.scroll_vertical
@@ -117,7 +120,13 @@ func refresh() -> void:
 	_list_scroll = ScrollContainer.new()
 	_list_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left.add_child(_list_scroll)
+	# The list clips its own drawing, so the page is drawn by the box around it.
+	var page := MarginContainer.new()
+	page.size_flags_vertical = SIZE_EXPAND_FILL
+	page.add_theme_constant_override("margin_top", int(Album.OVERHANG))
+	page.draw.connect(Album.draw_page.bind(page))
+	page.add_child(_list_scroll)
+	left.add_child(page)
 	_grid_holder = _list_scroll
 	_populate_grid(ids, scroll_position)
 
@@ -235,6 +244,8 @@ func _populate_grid(ids: Array, scroll_position: int) -> void:
 		return
 	var grid := HFlowContainer.new()
 	grid.size_flags_horizontal = SIZE_EXPAND_FILL
+	grid.alignment = FlowContainer.ALIGNMENT_CENTER
+	grid.last_wrap_alignment = FlowContainer.LAST_WRAP_ALIGNMENT_BEGIN
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 12)
 	var grid_margin := MarginContainer.new()
@@ -248,6 +259,7 @@ func _populate_grid(ids: Array, scroll_position: int) -> void:
 		var holder := Control.new()
 		holder.custom_minimum_size = TroopCard.SIZE
 		holder.mouse_filter = MOUSE_FILTER_IGNORE
+		holder.draw.connect(Album.draw_mounts.bind(holder))
 		grid.add_child(holder)
 		_holders[id] = holder
 		if seen.has(id):
@@ -421,17 +433,11 @@ func _quick_chip(caption: String, on_pressed: Callable, is_on: bool) -> Button:
 ## scroll, when their text is long.
 func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	var troop: TroopData = GameState.catalog.troops[id]
-	box.add_child(_hero(troop))
-	var stats := HBoxContainer.new()
-	stats.name = "Stats"
-	stats.add_theme_constant_override("separation", 0)
-	var values := stat_values(StageFlow.owned_stats(GameState.save, id, GameState.catalog))
-	for i in values.size():
-		var cell := stat_cell(STAT_NAMES[i], values[i])
-		cell.tooltip_text = STAT_ROWS[i][1]
-		stats.add_child(cell)
-	box.add_child(stats)
-	box.add_child(HSeparator.new())
+	_hero = TroopHero.new(troop, _comparison.compare.bind(id))
+	box.add_child(_hero)
+	if _revealed != id:
+		_revealed = id
+		_hero.reveal()
 	box.add_child(_level_row(id))
 	box.add_child(_star_row(id))
 	box.add_child(HSeparator.new())
@@ -441,88 +447,6 @@ func _fill_details(box: VBoxContainer, id: StringName) -> void:
 	box.add_child(_details_scroll)
 	_details_scroll.add_child(_skill_list(id))
 	_add_gear(box, id)
-
-
-func _hero(troop: TroopData) -> Control:
-	var save := GameState.save
-	var owned: PlayerSave.OwnedTroop = save.troops[troop.id]
-	var hero := Control.new()
-	hero.name = "HeroShowcase"
-	hero.custom_minimum_size.y = 142
-	var art := portrait(troop)
-	art.name = "HeroPortrait"
-	art.set_anchors_preset(PRESET_TOP_RIGHT)
-	art.offset_left = 24 - HERO_ART.x
-	art.offset_right = 24
-	art.offset_top = -14
-	art.offset_bottom = HERO_ART.y - 14
-	var picture := art.get_child(0) as TextureRect
-	if picture:
-		var fade := ShaderMaterial.new()
-		fade.shader = FADE_SHADER
-		fade.set_shader_parameter("rect_size", HERO_ART)
-		fade.set_shader_parameter("fade", Vector4(110, 24, 30, 90))
-		picture.material = fade
-	hero.add_child(art)
-
-	var info := VBoxContainer.new()
-	info.alignment = BoxContainer.ALIGNMENT_END
-	info.add_theme_constant_override("separation", 4)
-	info.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	hero.add_child(info)
-	var team_slot := save.team.find(troop.id)
-	if team_slot >= 0:
-		var place := label("In team · %s" % SLOT_NAMES[team_slot], 15, Palette.GOLD)
-		place.add_theme_font_override("font", Palette.BOLD_FONT)
-		info.add_child(place)
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 8)
-	info.add_child(line)
-	var title := heading(short_name(troop), 32)
-	title.tooltip_text = troop.display_name
-	title.mouse_filter = MOUSE_FILTER_PASS
-	title.size_flags_horizontal = SIZE_EXPAND_FILL
-	title.clip_text = true
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	line.add_child(title)
-	var favorite := button(
-		"",
-		func() -> void:
-			owned.favorite = not owned.favorite
-			GameState.commit()
-	)
-	favorite.name = "Favorite"
-	favorite.custom_minimum_size = Vector2(40, 38)
-	favorite.size_flags_vertical = SIZE_SHRINK_CENTER
-	favorite.tooltip_text = "Remove favorite" if owned.favorite else "Add to favorites"
-	center_icon(favorite, &"hp", 18, Palette.ELITE if owned.favorite else Palette.MUTED)
-	line.add_child(favorite)
-	var compare := button("Compare", _comparison.compare.bind(troop.id), save.troops.size() < 2)
-	compare.size_flags_vertical = SIZE_SHRINK_CENTER
-	line.add_child(compare)
-
-	var tags := HBoxContainer.new()
-	tags.add_theme_constant_override("separation", 5)
-	info.add_child(tags)
-	var gems := HBoxContainer.new()
-	gems.name = "HeroGems"
-	gems.add_theme_constant_override("separation", 1)
-	var rarity_color := Palette.rarity(troop.rarity)
-	for _i in int(Palette.RARITY_GEMS.get(troop.rarity, 1)):
-		gems.add_child(GameIcon.make(&"rarity_gem", 14, rarity_color))
-	tags.add_child(gems)
-	tags.add_child(label(String(troop.rarity).capitalize(), 16, rarity_color))
-	for tag: Array in [
-		[ROLE_ICONS[troop.role], String(troop.role).capitalize()],
-		[troop.element, String(troop.element).capitalize()],
-		[troop.family, family_name(troop.family)],
-	]:
-		var gap := Control.new()
-		gap.custom_minimum_size.x = 4
-		tags.add_child(gap)
-		tags.add_child(GameIcon.make(tag[0], 16))
-		tags.add_child(label(tag[1], 16))
-	return hero
 
 
 func _level_row(id: StringName) -> HBoxContainer:
@@ -663,10 +587,16 @@ func _skill_list(id: StringName) -> VBoxContainer:
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 9)
 	var skills: Array[SkillData] = [troop.skill_1, troop.skill_2, troop.passive]
+	var icons: Array[StringName] = [troop.element, ROLE_ICONS[troop.role], troop.family]
 	for i in skills.size():
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 12)
+		list.add_child(line)
+		line.add_child(_skill_seal(icons[i], troop))
 		var entry := VBoxContainer.new()
+		entry.size_flags_horizontal = SIZE_EXPAND_FILL
 		entry.add_theme_constant_override("separation", 0)
-		list.add_child(entry)
+		line.add_child(entry)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		entry.add_child(row)
@@ -683,6 +613,19 @@ func _skill_list(id: StringName) -> VBoxContainer:
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD
 		entry.add_child(text)
 	return list
+
+
+## A round badge in the troop's element color.
+func _skill_seal(icon: StringName, troop: TroopData) -> Panel:
+	var seal := Panel.new()
+	seal.custom_minimum_size = Vector2(40, 40)
+	seal.size_flags_vertical = SIZE_SHRINK_BEGIN
+	var tone := Palette.element(troop.element).darkened(0.65)
+	var style := Palette.panel_style(tone, Palette.GOLD, 20)
+	style.shadow_size = 0
+	seal.add_theme_stylebox_override("panel", style)
+	center_icon(seal, icon, 20)
+	return seal
 
 
 ## How often the skill comes up, its level and the button that raises it.
@@ -967,3 +910,4 @@ func _do(action: Callable) -> void:
 	if action.call():
 		Sfx.play(&"upgrade")
 		GameState.commit()
+		_hero.celebrate()
